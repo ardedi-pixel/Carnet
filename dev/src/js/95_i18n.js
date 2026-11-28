@@ -41,10 +41,13 @@ function trS(t){if(S.lang==='fr'||!t)return t;const D=DICT[S.lang];if(!D)return 
   const r=trS0(t,D,0);if(C.size>6000)C.clear();C.set(t,r);return r}
 const NOTR='SCRIPT,STYLE,TEXTAREA,CODE,R-N,R-C';
 function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(!p||p.closest&&p.closest('textarea,script,style,.notr,.snote,code'))return;const o=n.data,v=trS(o);if(v!==o)n.data=v;return}
-  if(n.nodeType!==1)return;if(n.matches&&n.matches('textarea,script,style,.notr,.snote,code')){if(n.tagName==='TEXTAREA')['placeholder','aria-label','title'].forEach(a=>{if(n.hasAttribute(a)){const o=n.getAttribute(a),v=trS(o);if(v!==o)n.setAttribute(a,v)}});return} /* v7.4 : le texte d'aide des zones de texte se traduit aussi (jamais leur contenu) */
+  if(n.nodeType!==1)return;if(n.dataset&&n.dataset.tri){trTri(n);return}if(n.matches&&n.matches('textarea,script,style,.notr,.snote,code')){if(n.tagName==='TEXTAREA')['placeholder','aria-label','title'].forEach(a=>{if(n.hasAttribute(a)){const o=n.getAttribute(a),v=trS(o);if(v!==o)n.setAttribute(a,v)}});return} /* v7.4 : le texte d'aide des zones de texte se traduit aussi (jamais leur contenu) */
   ['placeholder','aria-label','title','alt'].forEach(a=>{if(n.hasAttribute&&n.hasAttribute(a)){const o=n.getAttribute(a),v=trS(o);if(v!==o)n.setAttribute(a,v)}});
   if(n.tagName==='INPUT'&&(n.type==='button'||n.type==='submit')&&n.value){const v=trS(n.value);if(v!==n.value)n.value=v}
-  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===1){['placeholder','aria-label','title','alt'].forEach(a=>{if(x.hasAttribute(a)){const o=x.getAttribute(a),v=trS(o);if(v!==o)x.setAttribute(a,v)}})}else trNode(x)}}
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===1){if(x.dataset&&x.dataset.tri)trTri(x);['placeholder','aria-label','title','alt'].forEach(a=>{if(x.hasAttribute(a)){const o=x.getAttribute(a),v=trS(o);if(v!==o)x.setAttribute(a,v)}})}else trNode(x)}}
+/* v7.8 : clé de contexte. <span class="notr" data-tri="Réduire l'écran">Réduire</span> : le texte français reste
+   « Réduire », la traduction vient de la clé (« Minimize ») et non du mot seul (« Show less » pour une liste). */
+function trTri(n){if(S.lang==='fr')return;const v=trS(n.dataset.tri);if(v!==n.dataset.tri&&n.textContent!==v)n.textContent=v}
 let trObs=null;
 function i18nStart(){document.documentElement.lang=S.lang;if(S.lang==='fr'){if(trObs){trObs.disconnect();trObs=null}return}
   if(!DICT[S.lang])return;trNode(document.body);document.title=trS('Carnet de séances');

@@ -244,7 +244,7 @@ function renderRecs(){
 function favList(){const c={};S.sessions.forEach(s=>s.ex.forEach(x=>c[x]=(c[x]||0)+1));return Object.keys(c).filter(x=>S.exg.some(g=>g[1].includes(x))).sort((a,b)=>c[b]-c[a]).slice(0,6)}
 function lastPerfOf(x){const ed=form&&form.editId,L=S.sessions.filter(s=>s.id!==ed&&s.perf&&s.perf[x]).sort((a,b)=>a.date<b.date?1:-1);return L.length?L[0].perf[x]:null}
 function drawPerf(){const el=$('cPerf');if(!form||!form.ex.length){el.innerHTML='';return}const LB={s:'séries',r:'répétitions',sec:'secondes',kg:'kg'};
-  el.innerHTML=(typeof plPerfHead==='function'?plPerfHead():'')+'<h5>Tes performances</h5><p class="findsub" style="margin:-6px 0 10px;font-size:13px">Facultatif. En gris : ta dernière fois. Si tu bats un record, l\'appli le détecte toute seule.</p><div class="pfh"><span></span><span>Séries</span><span>Rép. / s</span><span>Kg</span></div><div class="perf">'+form.ex.map(x=>{const p=form.perf[x]||{},tm=isTimed(x),lp=lastPerfOf(x)||{};const f=(k,ph,st)=>'<input type="number" inputmode="decimal" min="0" step="'+(st||'1')+'" placeholder="'+ph+'" value="'+(p[k]||'')+'" data-pf="'+esc(x)+'" data-pk="'+k+'" aria-label="'+esc(x)+' : '+LB[k]+'">';const ep=form.pl&&form.pl[x],pr=ep?{s:ep.s,r:ep.r,sec:ep.sec,kg:ep.kg}:lp; /* v7.7 : valeurs prévues en gris quand la séance vient du programme */
+  el.innerHTML=(typeof plPerfHead==='function'?plPerfHead():'')+(form&&!form.editId&&typeof lvFromForm==='function'?'<button type="button" class="btn ghost sm lv7f" data-lvf="1">'+ico('play')+' Faire la séance en direct</button>':'')+'<h5>Tes performances</h5><p class="findsub" style="margin:-6px 0 10px;font-size:13px">Facultatif. En gris : ta dernière fois. Si tu bats un record, l\'appli le détecte toute seule.</p><div class="pfh"><span></span><span>Séries</span><span>Rép. / s</span><span>Kg</span></div><div class="perf">'+form.ex.map(x=>{const p=form.perf[x]||{},tm=isTimed(x),lp=lastPerfOf(x)||{};const f=(k,ph,st)=>'<input type="number" inputmode="decimal" min="0" step="'+(st||'1')+'" placeholder="'+ph+'" value="'+(p[k]||'')+'" data-pf="'+esc(x)+'" data-pk="'+k+'" aria-label="'+esc(x)+' : '+LB[k]+'">';const ep=form.pl&&form.pl[x],pr=ep?{s:ep.s,r:ep.r,sec:ep.sec,kg:ep.kg}:lp; /* v7.7 : valeurs prévues en gris quand la séance vient du programme */
     return '<div class="pf"><b>'+esc(x)+(tm?'<small>en secondes</small>':'')+'</b>'+f('s',pr.s||'–')+(tm?f('sec',pr.sec||'s'):f('r',pr.r||'–'))+f('kg',pr.kg?String(pr.kg).replace('.',','):'–','0.5')+(typeof plPerfExtra==='function'?plPerfExtra(x):'')+'</div>'}).join('')+'</div>'}
 function drawForm(){
   $('cPl').innerHTML=PL.map(p=>'<button type="button" class="plc" data-pl="'+p[0]+'" aria-pressed="'+(form.place===p[0])+'">'+scene(p[0],form.date||sel)+'<span class="tagp">'+p[1]+'</span></button>').join('');
@@ -315,7 +315,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='7.7.0';
+const APP_V='7.8.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -614,7 +614,7 @@ function renderProg(){const L=progList(),sl=$('prSel');if(!L.length){sl.hidden=t
   if(!D.pts.length){$('prSub').textContent='Pas encore de données chiffrées pour cet exercice.';return}
   const f=D.pts[0].v,l=D.pts[D.pts.length-1].v,best=Math.max(...D.pts.map(p=>p.v));
   $('prSub').textContent=D.pts.length<2?'Un seul point pour l\'instant ('+fmtN(l)+' '+u+'). Continue à noter tes perfs !':('Meilleur : '+fmtN(best)+' '+u+' · '+(l-f>=0?'+':'−')+fmtN(Math.abs(l-f))+' '+u+' depuis le '+dLong(D.pts[0].d)+'.');
-  vChart('cProg',D.pts,u,{fmt:v=>fmtN(v)})}
+  if(typeof pfPanel==='function'){$('cProg').hidden=true;pfPanel(progSel)}else vChart('cProg',D.pts,u,{fmt:v=>fmtN(v)})} /* v7.8 : la courbe vit dans le panneau d'analyse (mesure, période), plus de doublon */
 function renderBW5(){const L=S.bw.slice().sort((a,b)=>a.d<b.d?-1:1),last=L[L.length-1];
   $('bwSub').textContent=last?'Dernière pesée : '+fmtN(last.v)+' kg le '+dLong(last.d)+(L.length>1?' · '+(last.v-L[0].v>=0?'+':'−')+fmtN(Math.abs(last.v-L[0].v))+' kg depuis le '+dLong(L[0].d):'')+'.':'Note ton poids de temps en temps pour suivre son évolution.';
   $('cBW').hidden=L.length<2;if(L.length>=2)vChart('cBW',L.map(x=>({v:x.v,l:dShort(x.d),d:x.d})),'kg');

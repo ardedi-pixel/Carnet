@@ -56,9 +56,9 @@
  </div>
  <div class="gr" id="vRe" hidden>
   <section class="panel wide" id="tstBox"></section>
-  <section class="panel wide"><h2 class="t">Mes objectifs</h2><div id="goalList"></div><div class="fld" style="margin-top:12px"><select id="gEx" aria-label="Exercice"></select><input id="gVal" type="number" inputmode="decimal" min="1" placeholder="À atteindre" style="max-width:130px;min-width:110px"><select id="gUnit" aria-label="Unité" style="max-width:130px;min-width:96px"><option value="reps">rép.</option><option value="kg">kg</option><option value="sec">secondes</option></select><label class="dlab">Échéance<input id="gBy" type="date" aria-label="Échéance (facultatif)"></label><button type="button" class="btn" id="gAdd">Ajouter</button></div><p class="msg" id="gMsg"></p></section>
+  <section class="panel wide"><h2 class="t">Mes objectifs</h2><div id="goalList"></div><details class="addf" id="gForm"><summary><span class="btn ghost sm">+ Nouvel objectif</span></summary><div class="fld" style="margin-top:12px"><select id="gEx" aria-label="Exercice"></select><input id="gVal" type="number" inputmode="decimal" min="1" placeholder="À atteindre" style="max-width:130px;min-width:110px"><select id="gUnit" aria-label="Unité" style="max-width:130px;min-width:96px"><option value="reps">rép.</option><option value="kg">kg</option><option value="sec">secondes</option></select><label class="dlab">Échéance<input id="gBy" type="date" aria-label="Échéance (facultatif)"></label><button type="button" class="btn" id="gAdd">Ajouter</button></div></details><p class="msg" id="gMsg"></p></section>
   <section class="panel wide"><h2 class="t">Tes records</h2><p class="findsub">Tes meilleures performances. Ils se mettent à jour tout seuls quand tu notes tes perfs ; tu peux aussi les ajuster ici.</p>
-   <div class="fld"><select id="rEx" aria-label="Exercice"></select><input id="rOther" placeholder="Nom de l'exercice" maxlength="40" hidden><select id="rUnit" aria-label="Unité"><option value="reps">Répétitions</option><option value="kg">Kilos</option><option value="sec">Secondes</option></select><input id="rVal" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Valeur" style="max-width:120px"><button type="button" class="btn" id="rAdd">Ajouter</button></div><p class="msg" id="rMsg"></p></section>
+   <details class="addf" id="rForm"><summary><span class="btn ghost sm">+ Ajouter un record</span></summary><div class="fld" style="margin-top:12px"><select id="rEx" aria-label="Exercice"></select><input id="rOther" placeholder="Nom de l'exercice" maxlength="80" hidden><select id="rUnit" aria-label="Unité"><option value="reps">Répétitions</option><option value="kg">Kilos</option><option value="sec">Secondes</option></select><input id="rVal" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Valeur" style="max-width:120px"><button type="button" class="btn" id="rAdd">Ajouter</button></div></details><p class="msg" id="rMsg"></p></section>
   <div class="wide rgrid" id="rList"></div>
   <section class="panel wide"><h2 class="t">Tes badges</h2><p class="findsub" id="bdSub"></p><div class="badges" id="badges"></div></section>
  </div>
@@ -119,12 +119,14 @@
     <button type="button" class="btn ghost sm redo" id="redo" hidden>Refaire ma dernière séance</button>
     <div class="chips dsel" id="cDate"></div>
     <h5>Où ?</h5><p class="err" id="plHint" hidden style="margin:-4px 0 8px">Touche un des trois lieux pour continuer.</p><div class="plcs" id="cPl"></div>
-    <h5>Type de séance <small>plusieurs possibles</small></h5><div class="chips" id="cTy"></div>
-    <div id="cMeta"></div>
     <h5>Exercices</h5><div class="xsearch fx"><input id="fxQ" type="search" placeholder="Rechercher ou ajouter un exercice…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher ou ajouter un exercice"></div>
     <div id="cEx"></div>
     <div id="cPerf"></div>
-    <div id="cFeel"></div>
+    <details class="fdet" id="fDet"><summary><span class="fdt">Détails</span><small id="fDetS"></small></summary>
+     <h5>Type de séance <small>plusieurs possibles</small></h5><div class="chips" id="cTy"></div>
+     <div id="cMeta"></div>
+     <div id="cFeel"></div>
+    </details>
     <p class="err" id="err"></p>
     <div class="acts"><button type="button" class="btn ghost" id="cancel">Annuler</button><button type="button" class="btn" id="ok">Coller la séance</button></div>
   </div>

@@ -264,3 +264,36 @@ Demande de Diego (« évolution majeure », 14 parties) : travailler par étapes
 - Pas encore fait : bilans hebdomadaires et mensuels (PDF), défis personnalisés, recherche globale, comparaison de périodes, déséquilibres gauche / droite, exercices de remplacement, assistant de séance, bibliothèque d'exercices personnalisable.
 - Tests : **t16.py 467/467** ; section S (10 vérifications : ligne d'accueil, feuille complète, notes, retrait, durée et muscles, résumé, annulation, moyennes et courbe, tendances descriptives, choix de la courbe gardé, fusion, anglais).
 - Version 8.0.0 (APP_V, APP6, version.json, cache `carnet-v8-0-0`).
+
+## v8.1.0 (28/11/2026) : PUBLIÉE (corrections, Skills sans jeu, interface simplifiée)
+Demande de Diego « Corrections des bugs, simplification de l'interface et refonte du système de Skills ». Styles `src/css/79_v81.css`, module Skills réécrit `src/js/72_skills.js` (ancien `72_skills61.js`).
+- **Bug A (enregistrement avec beaucoup d'exercices)** : causes trouvées et corrigées.
+  - Récap avant de coller : la carte dépassait l'écran sans défiler. Elle défile maintenant, « Coller la séance » reste collé en bas, et le détail par série est montré.
+  - Éditeur de programme : un exercice tapé sans toucher « Ajouter » était perdu ; il est maintenant ajouté à l'enregistrement et gardé si on change un autre réglage.
+  - Erreur de l'éditeur : elle s'affichait hors de vue. Elle est maintenant montrée (message, champ montré et sélectionné).
+  - Nom d'exercice vidé : il supprimait l'exercice sans prévenir ; l'ancien nom est gardé.
+  - Noms coupés à 40 caractères : la limite passe à 80, partout où on nomme un exercice.
+  - Modifier une séance qui a un détail par série : changer le résumé était ignoré. Le détail s'ouvre, le résumé suit le détail (lecture seule), et « Effacer le détail » (annulable) permet de revenir à la saisie rapide.
+  - Mode séance : un même exercice fait deux fois perdait les séries de la première fois ; elles sont maintenant réunies.
+  - Séance prévue avec un exercice en double : une seule ligne dans le formulaire, séries additionnées (`plMerge`).
+  - Aucune limite du nombre d'exercices (testé avec 23).
+- **Bug B (noms longs, ordre)** :
+  - Éditeur de programme : ligne compacte (numéro, nom entier sur plusieurs lignes, résumé séries × rép. · kg · repos, consigne) avec **monter et descendre** (désactivés en haut et en bas). Le reste (nom, séries, rép. ou secondes, kg, repos, consigne, retirer annulable) est dans les détails dépliables.
+  - Formulaire de séance : nom entier sur sa ligne, avec monter, descendre et retirer (annulable). La ligne déplacée reste sous le doigt (`plKeep`), donc on peut la descendre de 20 places en touchant au même endroit.
+- **Skills** : plus d'XP, de niveaux, de rangs, de médailles, de couronnes, de carte de jeu ni de pop-up de récompense.
+  - Choix du skill en haut (nom et étapes validées / total). Fiche du skill : description, barre d'étapes, « n étapes validées · n restantes ».
+  - Étapes avec leur statut (validée le…, étape en cours, à venir) et un bouton « Valider ». Valider une étape valide les précédentes ; annuler annule aussi les suivantes ; message court avec « Annuler ».
+  - Sections repliables : prérequis (reliés aux étapes d'autres skills, avec leur statut, ou texte), points techniques, exercices utiles (ouvrent le guide quand il existe), tutos vidéo.
+  - Réglages : le nombre de séances remplace le rang. Accueil : « Ta prochaine étape » sans émoji. Les badges de la veste restent.
+- **Simplification** (rien de retiré) :
+  - Formulaire de séance : lieu, exercices et performances d'abord ; type, moment, durée, ressenti et note dans « Détails » (repliés, avec leur résumé ; ouverts en modification s'ils sont remplis).
+  - Calendrier : séance prévue = « Commencer » et « Noter », le reste dans « ⋯ » (Noter, Reporter, Marquer non faite). « + Séance » retiré du jour (doublon du bouton +).
+  - Programmes : « Modifier » et « Commencer », le reste dans « ⋯ » (Arrêter, Dupliquer, Archiver). Les jours ne chevauchent plus le nom. L'explication est repliée dans (i).
+  - Éditeur de programme : description et consignes de séance repliées ; avertissement si une séance n'a pas de jour.
+  - Records : « + Nouvel objectif » et « + Ajouter un record » déplient leur formulaire.
+  - Stats : période de l'analyse en liste (au lieu de 6 boutons), réglage des muscles secondaires replié, comparaison « il y a 3 mois » masquée sans données.
+  - Mode séance : séries prévues en un réglage (− n +), « Ajouter un exercice » replié.
+- Pas encore fait (suite du chantier) : bilans PDF, défis personnalisés, recherche globale, comparaison de périodes, bibliothèque d'exercices, remplacements, assistant de séance, déséquilibres gauche / droite, résultats EMOM / AMRAP / For Time, assistance élastique.
+- Traductions : l'outil `dev/tools/i18n_static.py` lit aussi `body.html` (il manquait « Détails », « + Nouvel objectif », « + Ajouter un record »).
+- Tests : **t16.py 543/543** ; section T (vérifiée en 375 x 667 et 390 x 844) : 23 exercices dans un programme, noms longs entiers, monter / descendre (premier et dernier désactivés, 22 places en touchant au même endroit), réglages enregistrés, exercice tapé sans « Ajouter », réouverture sans perte, erreur visible ; séance à 19 exercices (ordre, retrait annulable, récap défilable, enregistrement) ; modification avec détail par série ; exercice en double (prévu et mode séance) ; Skills sans XP (10 fiches complètes, statuts, annulation) ; menus « ⋯ », formulaires repliés, période en liste ; anglais.
+- Version 8.1.0 (APP_V, APP6, version.json, cache `carnet-v8-1-0`).

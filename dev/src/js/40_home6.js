@@ -45,7 +45,7 @@ function renderHome(){const ls=lastSess(),mk=TK.slice(0,7),tdone=Object.keys(obj
     else if(k==='test'&&!tdone)h=hcard(' data-go="tests"',icBox('','MAX'),'Test max de '+esc(mName(T.getFullYear(),T.getMonth(),'long')),'Pas encore fait','Tractions, pompes et dips : note ton maximum du mois. 📈');
     else if(k==='deload'&&dl.n>=6&&!dl.on)h=hcard(' data-go="adv"',icBox('','−50%'),'Semaine d\'allègement',dl.n+' semaines depuis la dernière','Environ 50 % de volume en moins, même charge.');
     else if(k==='objectif'){const g=S.goals.find(x=>!x.done);if(g){const cur=goalCur(g),p=Math.min(1,cur/g.target);h=hcard(' data-go="records"',icBox('',Math.round(p*100)+'%'),'Objectif en cours',esc(goalTxt(g)),'','<span class="track"><i style="width:'+(p*100).toFixed(1)+'%"></i></span>')}}
-    else if(k==='skills'){const sk=skNext();if(sk)h=hcard(' data-go="skills"','<span class="hcic emo">'+sk.e+'</span>','Skills · <span>'+esc(sk.n)+'</span> · '+sk.done+'/'+sk.tot,esc(sk.next),'Ta prochaine étape à débloquer')}
+    else if(k==='skills'){const sk=skNext();if(sk)h=hcard(' data-go="skills"','<span class="hcic">'+ico('target')+'</span>','Skills · <span>'+esc(sk.n)+'</span> · '+sk.done+'/'+sk.tot,esc(sk.next),'Ta prochaine étape')}
     else if(k==='compare'&&typeof cmpCard==='function')h=cmpCard();
     return h};
   /* « À la une » (si activée) : une seule carte, la plus utile du moment */

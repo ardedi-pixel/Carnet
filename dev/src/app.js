@@ -115,7 +115,7 @@ function render(){
 function renderDetail(){
   const ss=sOf(sel),rest=isRest(sel),ph=typeof plDayHtml==='function'?plDayHtml(sel):'',hasPl=!!ph&&plOn(sel).some(i=>!i.sid&&plSt(i)!=='skip');
   /* v7.7 : jour de repos aussi pour un jour à venir (planification), sauf s'il a une séance prévue (la reporter d'abord) */
-  $('detail').innerHTML='<div class="dh"><h3>'+esc(fmtDay(parse(sel)))+'</h3><div class="row">'+(ss.length||hasPl?'':'<button type="button" class="btn ghost" id="rest">'+(rest?'Retirer le repos':'Jour de repos')+'</button>')+(sel<=TK?'<button type="button" class="btn" id="add">+ Séance</button>':'')+'</div></div>'
+  $('detail').innerHTML='<div class="dh"><h3>'+esc(fmtDay(parse(sel)))+'</h3><div class="row">'+(ss.length||hasPl?'':'<button type="button" class="btn ghost" id="rest">'+(rest?'Retirer le repos':'Jour de repos')+'</button>')+'</div></div>' /* v8.1 : plus de « + Séance » ici (doublon du bouton + toujours visible) */
   +ph+(!ss.length&&!rest&&ph?'':ss.length?ss.map(s=>{const f=feelOf(s),meta=[s.tod?todN[s.tod]:'',s.dur?fmtDur(s.dur):'',f?f[1]+' '+f[2]:'',sVol(s)?'Volume '+fmtKg(sVol(s)):''].filter(Boolean);
     return '<div class="sess"><div class="pic">'+scene(s.place,s.date,{who:1,fam:i7fam([s],s.place)})+'<b class="tagp">'+esc(plN[s.place]||s.place)+'</b></div><div><div class="stickers">'+s.types.filter(okT).map(t=>'<span class="stkr" style="background:'+tyC[t]+';transform:rotate('+(rot(s.id+t)/3)+'deg)"><span class="ic">'+ic(t)+'</span>'+esc(tyN[t])+'</span>').join('')+'</div>'+(meta.length?'<div class="smeta">'+meta.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(s.ex.length?'<div class="exl">'+s.ex.map(x=>'<span>'+esc(x)+perfTxt(s,x)+'</span>').join('')+'</div>':'')+(s.note?'<p class="snote">'+esc(s.note)+'</p>':'')+'</div><div class="sbtn"><button type="button" class="ib" data-edit="'+esc(s.id)+'" aria-label="Modifier la séance">'+PEN+'</button><button type="button" class="ib" data-more="'+esc(s.id)+'" aria-label="Partager, dupliquer, déplacer ou supprimer">'+DOTS+'</button></div></div>'}).join('')
   :rest?'<div class="empty"><span class="bedbig r7">'+illTile('rest')+'</span><span><b>Repos</b>'+emo('Récupération, ça fait partie de l\'entraînement. 😴')+'</span></div>'
@@ -243,9 +243,12 @@ function renderRecs(){
 /* ---------- formulaire ---------- */
 function favList(){const c={};S.sessions.forEach(s=>s.ex.forEach(x=>c[x]=(c[x]||0)+1));return Object.keys(c).filter(x=>S.exg.some(g=>g[1].includes(x))).sort((a,b)=>c[b]-c[a]).slice(0,6)}
 function lastPerfOf(x){const ed=form&&form.editId,L=S.sessions.filter(s=>s.id!==ed&&s.perf&&s.perf[x]).sort((a,b)=>a.date<b.date?1:-1);return L.length?L[0].perf[x]:null}
-function drawPerf(){const el=$('cPerf');if(!form||!form.ex.length){el.innerHTML='';return}const LB={s:'séries',r:'répétitions',sec:'secondes',kg:'kg'};
-  el.innerHTML=(typeof plPerfHead==='function'?plPerfHead():'')+(form&&!form.editId&&typeof lvFromForm==='function'?'<button type="button" class="btn ghost sm lv7f" data-lvf="1">'+ico('play')+' Faire la séance en direct</button>':'')+'<h5>Tes performances</h5><p class="findsub" style="margin:-6px 0 10px;font-size:13px">Facultatif. En gris : ta dernière fois. Si tu bats un record, l\'appli le détecte toute seule.</p><div class="pfh"><span></span><span>Séries</span><span>Rép. / s</span><span>Kg</span></div><div class="perf">'+form.ex.map(x=>{const p=form.perf[x]||{},tm=isTimed(x),lp=lastPerfOf(x)||{};const f=(k,ph,st)=>'<input type="number" inputmode="decimal" min="0" step="'+(st||'1')+'" placeholder="'+ph+'" value="'+(p[k]||'')+'" data-pf="'+esc(x)+'" data-pk="'+k+'" aria-label="'+esc(x)+' : '+LB[k]+'">';const ep=form.pl&&form.pl[x],pr=ep?{s:ep.s,r:ep.r,sec:ep.sec,kg:ep.kg}:lp; /* v7.7 : valeurs prévues en gris quand la séance vient du programme */
-    return '<div class="pf"><b>'+esc(x)+(tm?'<small>en secondes</small>':'')+'</b>'+f('s',pr.s||'–')+(tm?f('sec',pr.sec||'s'):f('r',pr.r||'–'))+f('kg',pr.kg?String(pr.kg).replace('.',','):'–','0.5')+(typeof plPerfExtra==='function'?plPerfExtra(x):'')+'</div>'}).join('')+'</div>'}
+function drawPerf(){const el=$('cPerf');if(!form||!form.ex.length){el.innerHTML='';return}const LB={s:'séries',r:'répétitions',sec:'secondes',kg:'kg'},N=form.ex.length;
+  /* v8.1 : nom en entier (plusieurs lignes), monter / descendre / retirer sur la ligne du nom ; résumé en lecture seule quand le détail par série est rempli */
+  el.innerHTML=(typeof plPerfHead==='function'?plPerfHead():'')+(form&&!form.editId&&typeof lvFromForm==='function'?'<button type="button" class="btn ghost sm lv7f" data-lvf="1">'+ico('play')+' Faire la séance en direct</button>':'')+'<h5>Tes performances</h5><p class="findsub" style="margin:-6px 0 10px;font-size:13px">Facultatif. En gris : ta dernière fois. Si tu bats un record, l\'appli le détecte toute seule.</p><div class="pfh"><span></span><span>Séries</span><span>Rép. / s</span><span>Kg</span></div><div class="perf">'+form.ex.map((x,xi)=>{const p=form.perf[x]||{},tm=isTimed(x),lp=lastPerfOf(x)||{},ro=Array.isArray(p.sets)&&p.sets.some(z=>+z.r||+z.kg||+z.sec);
+      const f=(k,ph,st)=>'<input type="number" inputmode="decimal" min="0" step="'+(st||'1')+'" placeholder="'+ph+'" value="'+(p[k]||'')+'" data-pf="'+esc(x)+'" data-pk="'+k+'" aria-label="'+esc(x)+' : '+LB[k]+'"'+(ro?' readonly':'')+'>';const ep=form.pl&&form.pl[x],pr=ep?{s:ep.s,r:ep.r,sec:ep.sec,kg:ep.kg}:lp; /* v7.7 : valeurs prévues en gris quand la séance vient du programme */
+    return '<div class="pf" data-pfx="'+xi+'"><div class="pfn"><b>'+esc(x)+(tm?'<small>en secondes</small>':'')+'</b><span class="pfmv">'+(N>1?'<button type="button" class="ib sm2" data-pfmv="'+xi+':-1" aria-label="Monter"'+(xi?'':' disabled')+'>'+ico('up')+'</button><button type="button" class="ib sm2" data-pfmv="'+xi+':1" aria-label="Descendre"'+(xi<N-1?'':' disabled')+'>'+ico('down')+'</button>':'')+'<button type="button" class="ib sm2" data-pfrm="'+xi+'" aria-label="Retirer de la séance">'+ico('close')+'</button></span></div>'
+      +'<span class="pfi">'+(typeof plPerfPlan==='function'?plPerfPlan(x):'')+'</span>'+f('s',pr.s||'–')+(tm?f('sec',pr.sec||'s'):f('r',pr.r||'–'))+f('kg',pr.kg?String(pr.kg).replace('.',','):'–','0.5')+(typeof plPerfExtra==='function'?plPerfExtra(x):'')+'</div>'}).join('')+'</div>'}
 function drawForm(){
   $('cPl').innerHTML=PL.map(p=>'<button type="button" class="plc" data-pl="'+p[0]+'" aria-pressed="'+(form.place===p[0])+'">'+scene(p[0],form.date||sel)+'<span class="tagp">'+p[1]+'</span></button>').join('');
   $('cTy').innerHTML=TY.map(t=>'<button type="button" class="chip ty" data-ty="'+t[0]+'" style="--c:'+t[3]+'" aria-pressed="'+form.types.includes(t[0])+'">'+stk(t[0],' big')+'<span>'+esc(t[1])+(t[2]?'<small>'+esc(t[2])+'</small>':'')+'</span></button>').join('');
@@ -254,13 +257,15 @@ function drawForm(){
   if(q){const L=allEx().filter(x=>norm(x).includes(q));$('cEx').innerHTML='<div class="chips">'+L.map(chip).join('')+(L.some(x=>norm(x)===q)?'':'<button type="button" class="chip addx" data-addq="1">+ Ajouter « '+esc(raw)+' »</button>')+'</div>';drawPerf();drawMeta();return}
   const fv=edit?[]:favList();
   $('cEx').innerHTML=(fv.length?'<h5><span>Tes plus fréquents</span></h5><div class="chips">'+fv.map(chip).join('')+'</div>':'')+S.exg.map((g,gi)=>'<h5><span>'+esc(g[0])+'</span>'+(gi===0?'<button type="button" class="btn ghost sm" id="edit">'+(edit?'Terminé':'Modifier la liste')+'</button>':'')+'</h5>'+(edit
-    ?'<div class="mg">'+g[1].map((x,xi)=>'<div class="mrow" data-x="'+xi+'"><span class="hdl" data-g="'+gi+'" role="button" aria-label="Glisser pour déplacer '+esc(x)+'">'+GRIP+'</span><input value="'+esc(x)+'" data-g="'+gi+'" data-x="'+xi+'" aria-label="Nom de l\'exercice" maxlength="40"><button type="button" class="ib" data-rm="'+gi+'-'+xi+'" aria-label="Retirer '+esc(x)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')+'<div><input id="new'+gi+'" placeholder="Nouvel exercice…" maxlength="40"><button type="button" class="btn sm" data-addx="'+gi+'">Ajouter</button></div></div>'
+    ?'<div class="mg">'+g[1].map((x,xi)=>'<div class="mrow" data-x="'+xi+'"><span class="hdl" data-g="'+gi+'" role="button" aria-label="Glisser pour déplacer '+esc(x)+'">'+GRIP+'</span><input value="'+esc(x)+'" data-g="'+gi+'" data-x="'+xi+'" aria-label="Nom de l\'exercice" maxlength="80"><button type="button" class="ib" data-rm="'+gi+'-'+xi+'" aria-label="Retirer '+esc(x)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')+'<div><input id="new'+gi+'" placeholder="Nouvel exercice…" maxlength="80"><button type="button" class="btn sm" data-addx="'+gi+'">Ajouter</button></div></div>'
     :'<div class="chips">'+g[1].map(chip).join('')+'</div>')).join('');
   drawPerf();drawMeta()
 }
 function openForm(eid){const es=eid?S.sessions.find(s=>s.id===eid):null,lastP=(lastSess()||{}).place||'';
   form=es?{editId:es.id,date:es.date,place:es.place,types:es.types.filter(okT),ex:es.ex.slice(),perf:clone(es.perf||{}),tod:es.tod||'',dur:es.dur||'',feel:es.feel||0,note:es.note||''}
     :{date:sel>TK?TK:sel,place:lastP||'street',types:[],ex:[],perf:{},tod:(sel===TK||sel>TK)?todNow():'',dur:'',feel:0,note:''};
+  {const fd=$('fDet');if(fd)fd.open=!!(es&&(es.types.length||es.feel||(es.note||'').trim()))}
+  if(es){form.det={};Object.keys(form.perf).forEach(x=>{const p=form.perf[x];if(p&&Array.isArray(p.sets)&&p.sets.some(z=>+z.r||+z.kg||+z.sec))form.det[x]=true})} /* v8.1 : détail par série affiché (c'est lui qui compte) */
   if(typeof plFormOpen==='function')plFormOpen(es);$('redo').hidden=!!es||!S.sessions.length;edit=false;$('ok').textContent=es?'Enregistrer':'Coller la séance';$('err').textContent='';$('plHint').hidden=true;$('cPl').classList.remove('need');$('fxQ').value='';drawForm();$('sheet').classList.add('open');$('sheet').querySelector('.box').scrollTop=0}
 function needPlace(){const b=document.querySelector('.box');b.scrollTo({top:0,behavior:'smooth'});const c=$('cPl');c.classList.remove('need');void c.offsetWidth;c.classList.add('need');$('plHint').hidden=false}
 function toast(m){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=m;el.className='on';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',1900)} /* v7.6 : 1,9 s au lieu de 2,6 s */
@@ -315,7 +320,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='8.0.0';
+const APP_V='8.1.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -367,7 +372,7 @@ const PLAY='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const stepper=(l,k,v,u)=>'<div class="stp"><span>'+l+'</span><button type="button" class="ib" data-stp="'+k+':-1" aria-label="Moins">−</button><b>'+v+(u||'')+'</b><button type="button" class="ib" data-stp="'+k+':1" aria-label="Plus">+</button></div>';
 const allEx=()=>[...new Set(S.exg.flatMap(g=>g[1]))];
-function addExercise(raw){const n=String(raw||'').trim().replace(/\s+/g,' ').slice(0,40);if(!n)return '';const ex=allEx().find(x=>norm(x)===norm(n));if(ex)return ex;let g=S.exg.find(g=>g[0]==='Mes exercices');if(!g){g=['Mes exercices',[]];S.exg.push(g)}g[1].push(n);save();return n}
+function addExercise(raw){const n=String(raw||'').trim().replace(/\s+/g,' ').slice(0,80);if(!n)return '';const ex=allEx().find(x=>norm(x)===norm(n));if(ex)return ex;let g=S.exg.find(g=>g[0]==='Mes exercices');if(!g){g=['Mes exercices',[]];S.exg.push(g)}g[1].push(n);save();return n}
 
 /* ---------- chiffres animés ---------- */
 /* ---------- anneau d'objectif et flamme ---------- */
@@ -519,7 +524,10 @@ function drawMeta5(){if(!form)return;const d=form.date||sel,yest=key(add(T,-1)),
   const D=[30,45,60,75,90,120];
   $('cMeta').innerHTML='<h5>Moment</h5><div class="chips">'+TODS.map(t=>'<button type="button" class="chip" data-tod="'+t[0]+'" aria-pressed="'+(form.tod===t[0])+'">'+t[1]+'</button>').join('')+'</div>'
    +'<h5>Durée <small>facultatif</small></h5><div class="chips">'+D.map(m=>'<button type="button" class="chip" data-dur="'+m+'" aria-pressed="'+(+form.dur===m)+'">'+fmtDur(m)+'</button>').join('')+'<label class="chip dmin"><input type="number" inputmode="numeric" min="1" max="600" id="fDur" placeholder="autre" value="'+(D.includes(+form.dur)?'':(form.dur||''))+'"> min</label></div>';
-  $('cFeel').innerHTML='<h5>Ressenti <small>facultatif</small></h5><div class="chips feel">'+FEEL.map(f=>'<button type="button" class="chip" data-feel="'+f[0]+'" aria-pressed="'+(form.feel===f[0])+'"><span class="emo">'+f[1]+'</span>'+f[2]+'</button>').join('')+'</div><h5>Note <small>facultatif</small></h5><textarea id="fNote" rows="2" maxlength="500" placeholder="Ex. douleur à l\'épaule, nouvelle prise…">'+esc(form.note||'')+'</textarea>'}
+  $('cFeel').innerHTML='<h5>Ressenti <small>facultatif</small></h5><div class="chips feel">'+FEEL.map(f=>'<button type="button" class="chip" data-feel="'+f[0]+'" aria-pressed="'+(form.feel===f[0])+'"><span class="emo">'+f[1]+'</span>'+f[2]+'</button>').join('')+'</div><h5>Note <small>facultatif</small></h5><textarea id="fNote" rows="2" maxlength="500" placeholder="Ex. douleur à l\'épaule, nouvelle prise…">'+esc(form.note||'')+'</textarea>';fDetSum()}
+/* v8.1 : « Détails » repliés (type, moment, durée, ressenti, note) avec leur résumé */
+function fDetSum(){const el=$('fDetS');if(!el||!form)return;const P=[];form.types.filter(okT).forEach(t=>P.push(tyN[t]));if(form.tod&&todN[form.tod])P.push(todN[form.tod]);if(+form.dur>0)P.push(fmtDur(+form.dur));if(form.feel&&FEEL[form.feel-1])P.push(FEEL[form.feel-1][2]);if((form.note||'').trim())P.push('Note');
+  el.innerHTML=P.length?P.map(x=>'<span>'+esc(x)+'</span>').join('<span> · </span>'):'<span>Type, moment, durée, ressenti, note</span>'}
 function ctxSnap(){const wk=monday(T).getTime(),on=badgeList().filter(b=>b.on);return {bad:on.length,badk:on.map(b=>b.k),wn:S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,last:lastSess()}}
 function submitForm(){if(!form)return;const d=form.date&&form.date<=TK?form.date:(sel<=TK?sel:TK);if(!form.place)form.place='street';clearDemo();
   const perf={};form.ex.forEach(x=>{const p=form.perf[x];if(!p)return;const sets=(Array.isArray(p.sets)?p.sets:[]).map(z=>({r:+z.r||0,kg:+z.kg||0,sec:+z.sec||0})).filter(z=>z.r||z.kg||z.sec);
@@ -755,7 +763,7 @@ function rangesHtml(R){return '<div class="trs">'+R.map((r,i)=>'<div class="trg"
 function pyHtml(){const c=S.tmc,R=normR(),st=pySteps(),tot=st.reduce((a,b)=>a+b,0),lv=[...new Set(st)].sort((a,b)=>a-b),P=S.presets.filter(p=>p.k==='pyr'),cur=c.pyId?P.find(p=>p.id===c.pyId):null;
   return '<div class="pyhd"><h5 class="h5">Mes pyramides</h5><button type="button" class="btn ghost sm" data-pynew="1">+ Nouvelle</button></div>'+(P.length?'<div class="pyl">'+P.map(pyCard).join('')+'</div>':'<p class="note">Enregistre tes pyramides pour les relancer en un geste.</p>')
    +'<h5 class="h5">'+(cur?'Réglage de « '+esc(cur.name)+' »':'Nouvelle pyramide')+'</h5>'
-   +'<div class="fld"><input id="pyEx" list="exDl" maxlength="40" autocomplete="off" placeholder="Exercice (ex. Tractions)" value="'+esc(c.pyEx||'')+'"></div><datalist id="exDl">'+allEx().map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'
+   +'<div class="fld"><input id="pyEx" list="exDl" maxlength="80" autocomplete="off" placeholder="Exercice (ex. Tractions)" value="'+esc(c.pyEx||'')+'"></div><datalist id="exDl">'+allEx().map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'
    +stepper('Départ','pyStart',c.pyStart,' rép.')+stepper('Sommet','pyTop',c.pyTop,' rép.')
    +'<h5 class="h5">Pas entre les marches</h5><div class="chips">'+[1,2].map(n=>'<button type="button" class="chip" data-pystep="'+n+'" aria-pressed="'+(+c.pyStep===n)+'">+'+n+' rép.</button>').join('')+'</div>'
    +'<h5 class="h5">Forme</h5><div class="chips">'+[['ud','Montée + descente'],['u','Montée'],['d','Descente']].map(o=>'<button type="button" class="chip" data-pys="'+o[0]+'" aria-pressed="'+(c.pyShape===o[0])+'">'+o[1]+'</button>').join('')+'</div>'
@@ -805,42 +813,20 @@ function advHtml(){const dl=deloadInfo();return [
  ].map(a=>'<div class="adv"><h3>'+a[0]+'</h3><p>'+a[1]+'</p>'+a[2]+'</div>').join('')}
 function renderAdv(){$('advBox').innerHTML=advHtml()}
 
-/* ---------- skills : étapes, XP, médailles ---------- */
-const SKILLS=[{k:'traction',n:'Traction',e:'💪',st:['Suspension active (omoplates)','Traction australienne','Traction négative de 5 s','1 traction stricte','5 tractions','10 tractions','15 tractions','Traction lestée +10 kg']},
- {k:'dips',n:'Dips',e:'🦾',st:['Dips sur banc','Dips négatifs','1 dips','10 dips','20 dips','Dips lestés +20 kg']},
- {k:'muscleup',n:'Muscle-up',e:'🚀',st:['10 tractions strictes','15 dips','Traction poitrine à la barre','Traction explosive (hanches à la barre)','Muscle-up négatif','Muscle-up avec élastique','1 muscle-up','5 muscle-ups']},
- {k:'lsit',n:'L-sit',e:'📐',st:['L-sit groupé 10 s','L-sit une jambe 10 s','L-sit 10 s','L-sit 30 s','V-sit']},
- {k:'poirier',n:'Poirier',e:'🤸',st:['Poirier ventre au mur 30 s','Pompes piquées (pike)','Poirier ventre au mur 60 s','Poirier libre 5 s','Poirier libre 30 s','Pompe en poirier au mur']},
- {k:'frontlever',n:'Front lever',e:'🦅',st:['Front lever groupé 10 s','Groupé avancé 10 s','Une jambe 10 s','Jambes écartées 5 s','Front lever complet']},
- {k:'backlever',n:'Back lever',e:'🦇',st:['Skin the cat','Back lever groupé 10 s','Groupé avancé 10 s','Jambes écartées 5 s','Back lever complet']},
- {k:'planche',n:'Planche',e:'✈️',st:['Planche lean 30 s','Tuck planche 10 s','Tuck planche avancée 10 s','Jambes écartées 5 s','Planche complète']},
- {k:'drapeau',n:'Drapeau',e:'🚩',st:['Gainage latéral 60 s','Drapeau groupé','Drapeau une jambe','Drapeau jambes écartées','Drapeau complet']},
- {k:'pistol',n:'Pistol squat',e:'🦵',st:['Squat sur une jambe vers une box','Pistol avec appui','Pistol négatif','1 pistol squat','5 pistols par jambe']}];
+/* ---------- skills : étapes (v8.1 : sans XP ni médailles) ---------- */
+const SKILLS=[{k:'traction',n:'Traction',st:['Suspension active (omoplates)','Traction australienne','Traction négative de 5 s','1 traction stricte','5 tractions','10 tractions','15 tractions','Traction lestée +10 kg']},
+ {k:'dips',n:'Dips',st:['Dips sur banc','Dips négatifs','1 dips','10 dips','20 dips','Dips lestés +20 kg']},
+ {k:'muscleup',n:'Muscle-up',st:['10 tractions strictes','15 dips','Traction poitrine à la barre','Traction explosive (hanches à la barre)','Muscle-up négatif','Muscle-up avec élastique','1 muscle-up','5 muscle-ups']},
+ {k:'lsit',n:'L-sit',st:['L-sit groupé 10 s','L-sit une jambe 10 s','L-sit 10 s','L-sit 30 s','V-sit']},
+ {k:'poirier',n:'Poirier',st:['Poirier ventre au mur 30 s','Pompes piquées (pike)','Poirier ventre au mur 60 s','Poirier libre 5 s','Poirier libre 30 s','Pompe en poirier au mur']},
+ {k:'frontlever',n:'Front lever',st:['Front lever groupé 10 s','Groupé avancé 10 s','Une jambe 10 s','Jambes écartées 5 s','Front lever complet']},
+ {k:'backlever',n:'Back lever',st:['Skin the cat','Back lever groupé 10 s','Groupé avancé 10 s','Jambes écartées 5 s','Back lever complet']},
+ {k:'planche',n:'Planche',st:['Planche lean 30 s','Tuck planche 10 s','Tuck planche avancée 10 s','Jambes écartées 5 s','Planche complète']},
+ {k:'drapeau',n:'Drapeau',st:['Gainage latéral 60 s','Drapeau groupé','Drapeau une jambe','Drapeau jambes écartées','Drapeau complet']},
+ {k:'pistol',n:'Pistol squat',st:['Squat sur une jambe vers une box','Pistol avec appui','Pistol négatif','1 pistol squat','5 pistols par jambe']}];
 const skDone=k=>obj(S.skills[k]);
-const skXp=i=>20+10*i;
-const LVL=[[0,'Débutant'],[100,'Initié'],[250,'Confirmé'],[500,'Avancé'],[900,'Expert'],[1400,'Élite'],[2000,'Maître'],[2600,'Légende']];
-const TIER=[['À commencer','#62626a'],['Bronze','#d08a4b'],['Argent','#c6ccd6'],['Or','#f5c542']];
-const tierOf=(n,t)=>n<=0?0:n>=t?3:n/t>=.5?2:1;
-const xpTot=()=>SKILLS.reduce((a,sk)=>a+Object.keys(skDone(sk.k)).reduce((b,i)=>b+skXp(+i),0),0);
-const lvlOf=x=>{let i=0;LVL.forEach((l,j)=>{if(x>=l[0])i=j});return i};
-function medal(sk,sz){const n=Object.keys(skDone(sk.k)).length,t=sk.st.length,tr=tierOf(n,t),C=2*Math.PI*21;return '<span class="medal t'+tr+'" style="--mc:'+TIER[tr][1]+(sz?';--ms:'+sz+'px':'')+'"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" class="mtr"/><circle cx="25" cy="25" r="21" class="mpr" stroke-dasharray="'+(C*n/t).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 25 25)"/></svg><em>'+sk.e+'</em>'+(tr===3?'<i class="mcr">👑</i>':'')+'</span>'}
-let skOpen=[],skArm='';
-function renderSkills5(){const x=xpTot(),li=lvlOf(x),cur=LVL[li],nx=LVL[li+1],cnt=[0,0,0,0];SKILLS.forEach(sk=>cnt[tierOf(Object.keys(skDone(sk.k)).length,sk.st.length)]++);
-  $('skLv').innerHTML='<div class="lvl"><span class="lvb"><small>niveau</small><b>'+(li+1)+'</b></span><div class="lvt"><p class="kick">Ton rang</p><h3>'+cur[1]+'</h3><span class="track big"><i style="width:'+(nx?(x-cur[0])/(nx[0]-cur[0])*100:100).toFixed(1)+'%"></i></span><small>'+x+' XP'+(nx?' · encore '+(nx[0]-x)+' XP pour « '+nx[1]+' »':' · rang maximum, respect ! 👑')+'</small></div></div>'
-   +'<div class="shelf">'+SKILLS.map(sk=>'<button type="button" class="shm" data-skgo="'+sk.k+'" aria-label="'+esc(sk.n)+'">'+medal(sk,46)+'<span>'+esc(sk.n)+'</span></button>').join('')+'</div><p class="mcount"><span>🥇 '+cnt[3]+'</span><span>🥈 '+cnt[2]+'</span><span>🥉 '+cnt[1]+'</span></p>';
-  $('skList').innerHTML=SKILLS.map(sk=>{const d=skDone(sk.k),n=Object.keys(d).length,t=sk.st.length,tr=tierOf(n,t),nx=sk.st.findIndex((s,i)=>!d[i]),op=skOpen.includes(sk.k),tut=S.links.filter(l=>l.c==='skill'&&l.k===sk.k);
-    return '<div class="skc t'+tr+(op?' op':'')+'" id="sk-'+sk.k+'"><button type="button" class="skh" data-skopen="'+sk.k+'" aria-expanded="'+op+'">'+medal(sk)+'<span class="skt"><b>'+esc(sk.n)+'</b><small>'+(tr?TIER[tr][0]+' · ':'')+n+'/'+t+' étapes</small><span class="skn">'+(nx<0?'Skill maîtrisé, bravo ! 🏆':'Prochaine : '+esc(sk.st[nx]))+'</span></span><span class="chev" aria-hidden="true">›</span></button>'
-     +(op?'<ol class="path">'+sk.st.map((s,i)=>{const dn=!!d[i],stt=dn?'done':i===nx?'next':'lock';return '<li class="'+stt+'"><button type="button" class="node" data-sk="'+sk.k+':'+i+'" aria-pressed="'+dn+'" aria-label="'+esc(s)+'">'+(dn?CHK:stt==='next'?(i+1):'🔒')+'</button><div class="pst"><b>'+esc(s)+'</b><small>'+(dn?'Validé le '+dLong(d[i])+' · +'+skXp(i)+' XP':stt==='next'?'À toi de jouer ! · +'+skXp(i)+' XP':'+'+skXp(i)+' XP')+'</small></div></li>'}).join('')+'</ol>'
-       +'<div class="sktu">'+tut.map(l=>linkHtml(l,1)).join('')+'<button type="button" class="chip addx sm" data-lknew="skill:'+sk.k+'">+ Tuto vidéo</button></div>':'')+'</div>'}).join('')}
-function skNext(){let best=null;SKILLS.forEach(sk=>{const d=skDone(sk.k),n=Object.keys(d).length,nx=sk.st.findIndex((s,i)=>!d[i]);if(n&&nx>=0&&(!best||n/sk.st.length>best.done/best.tot))best={n:sk.n,e:sk.e,next:sk.st[nx],done:n,tot:sk.st.length}});return best}
-function skTap(v){const [k,ii]=v.split(':'),i=+ii,sk=SKILLS.find(x=>x.k===k);if(!sk)return;const d=obj(S.skills[k]),tr0=tierOf(Object.keys(d).length,sk.st.length),l0=lvlOf(xpTot());
-  if(d[i]){const a=k+':'+i;if(skArm!==a){skArm=a;toast('Touche encore pour annuler cette étape (et les suivantes)');setTimeout(()=>{if(skArm===a)skArm=''},3500);return}skArm='';for(let j=i;j<sk.st.length;j++)delete d[j];S.skills[k]=d;save();renderSkills();toast('Étape annulée');return}
-  let add=0,xp=0;for(let j=0;j<=i;j++)if(!d[j]){d[j]=TK;add++;xp+=skXp(j)}S.skills[k]=d;save();renderSkills();
-  const tr1=tierOf(Object.keys(d).length,sk.st.length),l1=lvlOf(xpTot());audioOn();
-  if(tr1===3)reward('🏆','Skill maîtrisé !',sk.n+' · médaille d\'or · +'+xp+' XP');
-  else if(l1>l0)reward('⭐','Niveau '+(l1+1)+' !','Tu passes « '+LVL[l1][1]+' » · +'+xp+' XP');
-  else if(tr1>tr0)reward(tr1===2?'🥈':'🥉',tr1===2?'Médaille d\'argent !':'Médaille de bronze !',sk.n+' · +'+xp+' XP');
-  else reward('🎉',add>1?add+' étapes validées !':'Étape débloquée !',sk.st[i]+' · +'+xp+' XP')}
+/* v8.1 : plus d'XP, de niveaux ni de médailles (écran Skills : 72_skills.js) */
+function skNext(){let best=null;SKILLS.forEach(sk=>{const d=skDone(sk.k),n=sk.st.filter((s,i)=>d[i]).length,nx=sk.st.findIndex((s,i)=>!d[i]);if(n&&nx>=0&&(!best||n/sk.st.length>best.done/best.tot))best={k:sk.k,n:sk.n,next:sk.st[nx],done:n,tot:sk.st.length}});return best}
 
 /* ---------- récompenses : confettis ---------- */
 function confetti(){const c=document.createElement('div');c.className='cfw';c.setAttribute('aria-hidden','true');const a=typeof curAcc==='function'?curAcc():'#e4ff1a',cols=[a,'#ffffff',a,'#a9aeb8'];let h='';
@@ -975,8 +961,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.adv==='rest'){tmStart({k:'rest',sec:180});return}
   if(ds.adv==='deload'){const cur=key(monday(T));S.deloads=S.deloads.includes(cur)?S.deloads.filter(k=>k!==cur):S.deloads.concat(cur);save();renderAdv();toast(S.deloads.includes(cur)?'Semaine d\'allègement notée ✓':'Allègement retiré');return}
   if(ds.adv==='prog'){S.ptab='stats';location.hash='#stats';return}
-  if(ds.skopen){toggle(skOpen,ds.skopen);renderSkills();return}
-  if(ds.skgo){if(!skOpen.includes(ds.skgo))skOpen.push(ds.skgo);renderSkills();setTimeout(()=>{const el=$('sk-'+ds.skgo);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
   if(ds.sk){skTap(ds.sk);return}
   if(t.id==='tstSave'){saveTests();return}
   if(ds.tsel){tstSel=ds.tsel;renderTests();return}
@@ -1013,14 +997,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 });
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='fxQ'){if(form)drawForm();return}
-  if(form&&t.id==='fNote'){form.note=t.value;return}
-  if(form&&t.id==='fDur'){form.dur=t.value?+t.value:'';$('cMeta').querySelectorAll('[data-dur]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dur===+form.dur)));return}
+  if(form&&t.id==='fNote'){form.note=t.value;fDetSum();return}
+  if(form&&t.id==='fDur'){form.dur=t.value?+t.value:'';$('cMeta').querySelectorAll('[data-dur]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dur===+form.dur)));fDetSum();return}
   if(t.id==='gxQ'){renderGuideList();return}
   if(t.id==='gNote'&&guideFor){S.notes[guideFor]=t.value;return}
   if(t.id==='wuW'){S.wuW=parseFloat(t.value)||0;$('wuCalc').innerHTML=wuCalc();return}
   if(t.id==='lcBw'||t.id==='lcL'||t.id==='lcP'){renderLC();return}
   if(t.id==='emT'){S.tmc.emT=t.value;return}
-  if(t.id==='pyEx'){S.tmc.pyEx=t.value.slice(0,40);const pn=$('preName');if(pn&&!S.tmc.pyId)pn.value=S.tmc.pyEx;return}});
+  if(t.id==='pyEx'){S.tmc.pyEx=t.value.slice(0,80);const pn=$('preName');if(pn&&!S.tmc.pyId)pn.value=S.tmc.pyEx;return}});
 document.addEventListener('change',e=>{const t=e.target;
   if(form&&t.id==='fDate'&&t.value){form.date=t.value>TK?TK:t.value;drawForm();return}
   if(t.id==='prSel'){progSel=t.value;renderProg();return}

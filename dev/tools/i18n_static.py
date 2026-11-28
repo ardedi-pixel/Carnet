@@ -152,6 +152,15 @@ def scan(frag=False):
                 if found(tt,en,W) and found(tt,nl,wild_res(nl) if W else []):continue
                 line=src.count('\n',0,a)+1
                 miss.setdefault(tt,[]).append((f.name,line,'morceau' if isfrag else 'complet'))
+    # v8.1 : body.html aussi (textes entre balises et attributs), sauf les blocs <script> et <style>
+    hb=open(SRC/'body.html',encoding='utf-8').read()
+    hb2=re.sub(r'<(script|style)\b[\s\S]*?</\1>',lambda m:'\n'*m.group(0).count('\n'),hb)
+    for t,lo,ro in segments(hb2):
+        tt=t.strip()
+        if not is_ui(tt):continue
+        if found(tt,en,W) and found(tt,nl,wild_res(nl) if W else []):continue
+        k=hb2.find(t);line=hb2.count('\n',0,k)+1 if k>=0 else 0
+        miss.setdefault(tt,[]).append(('body.html',line,'complet'))
     return miss
 if __name__=='__main__':
     frag='--frag' in sys.argv

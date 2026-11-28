@@ -43,6 +43,7 @@ function cmpData(){const now=TK,a1=key(add(T,-29)),b0=key(add(T,-89)),a0=key(add
 function cmpHtml(D){return '<div class="cmp6">'+D.map(d=>{const df=Math.round((d.n-d.o)*10)/10,u=unitL(d.u);return '<div class="cmpr"><b>'+esc(d.x)+'</b><span class="co">'+fmtN(d.o)+'</span>'+ico('chev')+'<span class="cn">'+fmtN(d.n)+' <small>'+esc(u)+'</small></span><i class="'+(df>0?'up':df<0?'dn':'eq')+'">'+(df>0?'+':'')+fmtN(df)+'</i></div>'}).join('')+'</div>'}
 function cmpCard(){const D=cmpData();if(!D.length)return '';return '<div class="hc cmpc"><span class="hcic">'+ico('chart')+'</span><div><p class="kick">Toi il y a 3 mois → aujourd\'hui</p>'+cmpHtml(D)+'</div></div>'}
 function cmpPanel(){const v=$('vGr');if(!v)return;let p=$('cmp6p');if(!p){p=document.createElement('section');p.id='cmp6p';p.className='panel wide';const k=$('mK').closest('section');k.after(p)}const D=cmpData();
+  p.hidden=!D.length; /* v8.1 : pas de panneau vide (moins d'informations à la fois) */
   p.innerHTML='<h2 class="t">Toi il y a 3 mois → aujourd\'hui</h2>'+(D.length?'<p class="findsub">Ta meilleure perf sur 30 jours, il y a 3 mois et maintenant.</p>'+cmpHtml(D):emptyArt('Pas encore assez d\'historique','Note tes perfs quelques semaines : la comparaison apparaîtra ici.','idle'))}
 function statsExtras(){pr7Layout();car6();cmpPanel();typesDonut()} /* v7 : plus de mini-calendrier ici (doublon de l'onglet Calendrier) */
 /* ---- v6.1 : types de séance en anneau ---- */

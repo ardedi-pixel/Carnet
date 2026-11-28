@@ -1,5 +1,4 @@
 /* ===================== v6 : icône de l'appli, avatar, photo ===================== */
-const lvlNow=()=>lvlOf(xpTot());
 const spUnl=k=>!!CH_SP[k]&&(!CH_SP[k].lock||rwHas('char:'+k));
 /* D10 : le perso se muscle avec la série de semaines (4 puis 12, comme les badges) ; D1 : tenue selon le thème de saison */
 const musLvl=()=>{const w=wStreak();return w>=12?2:w>=4?1:0};

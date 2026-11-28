@@ -22,7 +22,9 @@ function lvStart(o){if(lvOn()){lvOpen();return}o=o||{};const ex=(o.ex||[]).filte
 function lvFromPlan(id){const i=PLN().it.find(x=>x.id===id);if(!i)return;closeSheet();lvStart({it:i.id,pl:i.sn&&i.sn.pl,ex:(i.sn&&i.sn.ex)||[]})}
 function lvFromForm(){if(!form)return;const ex=form.ex.map(x=>{const e=form.pl&&form.pl[x]||{};return {x,s:e.s,r:e.r,kg:e.kg,sec:e.sec,rest:e.rest,no:e.no}});const it=form.plan||'',pl=form.place;close();lvStart({it,pl,ex})}
 /* ---- écran ---- */
-let lvVal=null;
+let lvVal=null,lvAddO=false,lvAddV=''; /* v8.1 : « Ajouter un exercice » replié, texte gardé entre deux affichages */
+document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ses7addd')){lvAddO=e.target.open;if(lvAddO){const i=$('ses7nx');if(i)try{i.focus({preventScroll:true})}catch(er){}}}},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='ses7nx')lvAddV=e.target.value});
 function lvOpen(){if(!lvOn())return;let o=$('ses7');if(!o){o=document.createElement('div');o.id='ses7';o.className='ses7';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Séance en cours');document.body.appendChild(o)}
   o.hidden=false;document.body.classList.add('ses-on');lvDraw();clearInterval(lvIv);lvIv=setInterval(lvTick,500);try{wakeOn()}catch(e){}lvChip()}
 function lvHide(){const o=$('ses7');if(o)o.hidden=true;document.body.classList.remove('ses-on');clearInterval(lvIv);lvIv=null;lvChip()}
@@ -36,9 +38,10 @@ function lvDraw(){const o=$('ses7');if(!o||o.hidden||!lvOn())return;const r=S.ru
     +(rs>=0?'<div class="ses7rest"><small>Repos</small><b id="ses7rs">'+mmss(rs)+'</b><span>'+esc(TM.next||'')+'</span><div class="ses7ra"><button type="button" class="tbtn" data-lv="r-15">−15 s</button><button type="button" class="tbtn" data-lv="r+15">+15 s</button><button type="button" class="tbtn main" data-lv="rskip">Passer le repos</button></div></div>'
       :'<div class="ses7in2">'+(tm?step('sec',1,'Secondes'):step('r',1,'Répétitions'))+step('kg',2.5,'Kg')+'</div><button type="button" class="btn big ses7go" data-lv="done">'+ico('check')+' Série faite</button>')
     +(done?'<ol class="ses7done">'+e.sets.map((z,j)=>'<li><span>'+esc('Série '+(j+1))+'</span><b>'+esc((tm?z.sec+' s':z.r+' rép.')+(z.kg?' · '+fmtN(z.kg)+' kg':''))+'</b>'+(j===done-1?'<button type="button" class="ib sm2" data-lv="undo" aria-label="Retirer cette série">'+ico('close')+'</button>':'')+'</li>').join('')+'</ol>':'')
-    +'<div class="ses7acts"><button type="button" class="btn ghost sm" data-lv="addset">+ Série</button>'+(n>done&&n>1?'<button type="button" class="btn ghost sm" data-lv="rmset">− Série</button>':'')+(nxEx||r.i<r.ex.length-1?'<button type="button" class="btn ghost sm" data-lv="next">Exercice suivant</button>':'')+'<button type="button" class="btn ghost sm" data-lv="'+(r.pz?'resume':'pause')+'">'+(r.pz?'Reprendre':'Pause')+'</button></div>'
+    /* v8.1 : séries prévues en un seul réglage (− n +), moins de boutons */
+    +'<div class="ses7acts"><span class="ses7ns"><span>Séries</span><button type="button" class="ib sm2" data-lv="rmset" aria-label="Une série de moins"'+(n>done&&n>1?'':' disabled')+'>−</button><b>'+(n||done||0)+'</b><button type="button" class="ib sm2" data-lv="addset" aria-label="Une série de plus">+</button></span>'+(nxEx||r.i<r.ex.length-1?'<button type="button" class="btn ghost sm" data-lv="next">Exercice suivant</button>':'')+'<button type="button" class="btn ghost sm" data-lv="'+(r.pz?'resume':'pause')+'">'+(r.pz?'Reprendre':'Pause')+'</button></div>'
     +'<div class="ses7list"><h5 class="h5">Exercices</h5>'+r.ex.map((x,j)=>{const np=Math.max(lvPlanned(x),1),c=x.sets.length;return '<button type="button" class="ses7x'+(j===r.i?' on':'')+(c>=np?' ok':'')+'" data-lv="go:'+j+'"><span>'+esc(x.x)+'</span><small>'+c+(lvPlanned(x)?'/'+lvPlanned(x):'')+'</small></button>'}).join('')
-    +'<div class="ses7add"><input class="pl7in" id="ses7nx" list="ses7exl" placeholder="Ajouter un exercice…" maxlength="40"><button type="button" class="btn sm" data-lv="addx">Ajouter</button><datalist id="ses7exl">'+allEx().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></div></div>'
+    +'<details class="ses7addd"'+(lvAddO?' open':'')+'><summary>+ Ajouter un exercice</summary><div class="ses7add"><input class="pl7in" id="ses7nx" list="ses7exl" placeholder="Nom de l\'exercice" maxlength="80" value="'+esc(lvAddV)+'"><button type="button" class="btn sm" data-lv="addx">Ajouter</button><datalist id="ses7exl">'+allEx().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></div></details></div>'
     +'<button type="button" class="ses7quit" data-lv="quit">Abandonner la séance</button></div>'}
 function lvTick(){if(!lvOn()){lvHide();return}const c=$('ses7clk');if(c)c.textContent=lvClock(lvElapsed());const rs=lvRest(),b=$('ses7rs');
   if(rs>=0&&b)b.textContent=mmss(rs);else if((rs<0)!==!b)lvDraw();lvChip()}
@@ -52,8 +55,9 @@ function lvDone(){const r=S.run,e=lvEl(),tm=isTimed(e.x),v=lvVal||lvNextVals(e),
   const last=!more&&!nx;if(!last){tmStart({k:'rest',sec:rest,lab:'Repos',next:nx?'Ensuite : '+nx.x+' · série '+(nx.sets.length+1):''});TM.lv=1;tmShow(false);tmSave()}
   lvDraw();if(last)toast('Toutes les séries prévues sont faites ✓')}
 function lvFinish(){const r=S.run;if(!r)return;const ex=r.ex.filter(e=>e.sets.length);if(!ex.length){toast('Aucune série faite : rien à enregistrer');return}
-  const perf={};ex.forEach(e=>{const L=e.sets.map(z=>({r:z.r,kg:z.kg,sec:z.sec}));perf[e.x]={s:L.length,r:Math.max(...L.map(z=>z.r)),kg:Math.max(...L.map(z=>z.kg)),sec:Math.max(...L.map(z=>z.sec)),sets:L}});
-  const d=key(new Date(r.t0)),h=new Date(r.t0).getHours(),ss={id:'s'+Date.now().toString(36),date:d<=TK?d:TK,place:r.pl||'street',types:[],ex:ex.map(e=>e.x),perf,dur:Math.max(1,Math.round(lvElapsed()/60000)),tod:h<11?'matin':h<14?'midi':h<18?'aprem':'soir',u:Date.now()};
+  const perf={},xs=[];ex.forEach(e=>{const L=e.sets.map(z=>({r:+z.r||0,kg:+z.kg||0,sec:+z.sec||0}));if(perf[e.x])perf[e.x].sets=perf[e.x].sets.concat(L);else{perf[e.x]={sets:L};xs.push(e.x)}}); /* v8.1 : même exercice deux fois = séries réunies (rien de perdu) */
+  Object.values(perf).forEach(o=>{const L=o.sets;o.s=L.length;o.r=Math.max(...L.map(z=>z.r));o.kg=Math.max(...L.map(z=>z.kg));o.sec=Math.max(...L.map(z=>z.sec))});
+  const d=key(new Date(r.t0)),h=new Date(r.t0).getHours(),ss={id:'s'+Date.now().toString(36),date:d<=TK?d:TK,place:r.pl||'street',types:[],ex:xs,perf,dur:Math.max(1,Math.round(lvElapsed()/60000)),tod:h<11?'matin':h<14?'midi':h<18?'aprem':'soir',u:Date.now()};
   if(typeof todNow==='function'&&!TOD_OK(ss.tod))ss.tod=todNow();
   const c=ctxSnap();S.rest=S.rest.filter(k=>k!==ss.date);S.sessions.push(ss);if(typeof plOnSave==='function')plOnSave(ss,{plan:r.it});
   if(TM&&TM.lv)tmStop();S.run=null;lvHide();const beat=autoRecs(perf,ss.date);sel=ss.date;view=new Date(parse(ss.date).getFullYear(),parse(ss.date).getMonth(),1);render();save();try{wakeOff()}catch(e){}afterAdd(ss,beat,c)}
@@ -69,7 +73,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!
   if(a==='rmset'){ex.p.s=Math.max(ex.sets.length,lvPlanned(ex)-1);save();lvDraw();return}
   if(a==='next'){const j=r.ex.findIndex((x,k)=>k>r.i&&x.sets.length<Math.max(lvPlanned(x),1));r.i=j>=0?j:Math.min(r.ex.length-1,r.i+1);lvVal=null;save();lvDraw();return}
   if(a==='go'){r.i=+arg;lvVal=null;save();lvDraw();return}
-  if(a==='addx'){const inp=$('ses7nx'),v=(inp&&inp.value||'').trim().replace(/\s+/g,' ').slice(0,40);if(!v){inp&&inp.focus();return}r.ex.push({x:v,p:{s:0,r:'',kg:0,sec:0,rest:0,no:''},sets:[]});r.i=r.ex.length-1;lvVal=null;save();lvDraw();return}
+  if(a==='addx'){const inp=$('ses7nx'),v=(inp&&inp.value||'').trim().replace(/\s+/g,' ').slice(0,80);if(!v){inp&&inp.focus();return}lvAddV='';lvAddO=false;r.ex.push({x:v,p:{s:0,r:'',kg:0,sec:0,rest:0,no:''},sets:[]});r.i=r.ex.length-1;lvVal=null;save();lvDraw();return}
   if(a==='pause'){r.pz=Date.now();if(TM&&TM.lv)tmStop();save();lvDraw();return}
   if(a==='resume'){if(r.pz){r.pzT=(r.pzT||0)+Date.now()-r.pz;r.pz=0}save();lvDraw();return}
   if(a==='r-15'||a==='r+15'){if(TM&&TM.k==='rest'){if(a==='r+15'){TM.end+=15000;TM.total+=15}else TM.end=Math.max(Date.now()+1000,TM.end-15000);tmSave()}lvTick();return}

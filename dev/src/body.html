@@ -50,6 +50,7 @@
   <section class="panel wide"><h2 class="t">Progression par exercice</h2><select id="prSel" aria-label="Exercice"></select><p class="findsub" id="prSub" style="margin-top:10px"></p><div class="chart sm" id="cProg"><svg></svg></div><div id="pf7" class="pf7"></div></section>
   <section class="panel wide" id="an7"></section>
   <section class="panel wide" id="rc7"></section>
+  <section class="panel wide" id="wod8" hidden></section>
   <section class="panel"><h2 class="t">Lieux · 3 derniers mois</h2><div class="places" id="gPl"></div></section>
   <section class="panel"><h2 class="t">Types de séance · 3 derniers mois</h2><div class="bars" id="gTy"></div></section>
   <section class="panel wide"><h2 class="t">Poids du corps</h2><p class="findsub" id="bwSub"></p><div class="fld"><input id="bwIn" type="number" inputmode="decimal" min="20" max="400" step="0.1" placeholder="Ton poids en kg"><button type="button" class="btn" id="bwAdd">Ajouter</button></div><div class="chart sm" id="cBW" style="margin-top:12px"><svg></svg></div><div id="bwList"></div></section>
@@ -77,9 +78,9 @@
  <div class="gr" id="vWu" hidden><section class="panel wide" id="wuBox"></section></div>
  <div class="gr" id="vAdv" hidden><section class="panel wide"><h2 class="t">Progression et récupération</h2><div class="advs" id="advBox"></div></section></div>
  <div class="gr" id="vTuto" hidden>
+  <section class="panel wide"><h2 class="t">Bibliothèque d'exercices</h2><p class="findsub">Touche un exercice pour voir sa fiche : muscles, matériel, consignes, variantes, remplacements. Tu peux créer les tiens.</p><div class="xsearch"><input id="gxQ" type="search" placeholder="Rechercher ou ajouter un exercice…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher ou ajouter un exercice"></div><div class="glist" id="guideList"></div></section>
   <section class="panel wide"><h2 class="t">Mes tutos et liens</h2><p class="findsub">Garde ici tes vidéos YouTube, tes notes et tes liens utiles. Touche un lien pour l'ouvrir.</p><div id="linkList"></div>
    <h5 class="h5">Ajouter un lien</h5><div class="lform"><input id="lkU" type="url" inputmode="url" autocomplete="off" placeholder="Colle le lien (YouTube, note…)"><input id="lkT" maxlength="60" autocomplete="off" placeholder="Titre (facultatif)"><div class="lrow"><select id="lkC" aria-label="Catégorie"><option value="skill">Skill</option><option value="ex">Exercice</option><option value="note">Note</option><option value="autre">Autre</option></select><select id="lkK" aria-label="Lié à"></select></div><button type="button" class="btn" id="lkAdd">Ajouter le lien</button></div><p class="note" id="lkHelp"></p></section>
-  <section class="panel wide"><h2 class="t">Guide des exercices</h2><p class="findsub">Touche un exercice pour voir comment le faire et les conseils. Tu peux aussi ajouter les tiens.</p><div class="xsearch"><input id="gxQ" type="search" placeholder="Rechercher ou ajouter un exercice…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher ou ajouter un exercice"></div><div class="glist" id="guideList"></div></section>
  </div>
  <div class="gr" id="vSet" hidden>
   <section class="panel wide set6" data-sub="" id="setMain"></section>
@@ -125,6 +126,7 @@
     <details class="fdet" id="fDet"><summary><span class="fdt">Détails</span><small id="fDetS"></small></summary>
      <h5>Type de séance <small>plusieurs possibles</small></h5><div class="chips" id="cTy"></div>
      <div id="cMeta"></div>
+     <div id="cWod"></div>
      <div id="cFeel"></div>
     </details>
     <p class="err" id="err"></p>

@@ -69,6 +69,8 @@ function bkMerge(cur,inc){const R={add:{},upd:{},kept:{}},m=JSON.parse(JSON.stri
   if(b.notes&&typeof b.notes==='object'){m.notes=m.notes||{};for(const k in b.notes){if(!m.notes[k])m.notes[k]=b.notes[k];else if(m.notes[k]!==b.notes[k])R.kept.n=(R.kept.n||0)+1}}
   if(b.skills){m.skills=m.skills||{};for(const k in b.skills){m.skills[k]=m.skills[k]||{};for(const i in b.skills[k]){const a=m.skills[k][i],c=b.skills[k][i];if(!a||(c&&c<a))m.skills[k][i]=c}}}
   if(b.tests){m.tests=m.tests||{};for(const mk in b.tests){m.tests[mk]=m.tests[mk]||{};for(const x in b.tests[mk])if(m.tests[mk][x]===undefined)m.tests[mk][x]=b.tests[mk][x]}}
+  if(b.lib&&typeof b.lib==='object'){m.lib=m.lib&&typeof m.lib==='object'?m.lib:{};for(const k in b.lib){const a=m.lib[k],c=b.lib[k];if(!c||typeof c!=='object')continue;if(!a){m.lib[k]=c;R.add.l=(R.add.l||0)+1}else if((+c.u||0)>(+a.u||0)){m.lib[k]=c;R.upd.l=(R.upd.l||0)+1}}} /* v8.2 : fiches d'exercices, la plus récente gagne */
+  if(Array.isArray(b.eqOk)&&!(Array.isArray(m.eqOk)&&m.eqOk.length))m.eqOk=b.eqOk;
   if(b.cnt){m.cnt=m.cnt||{};for(const k in b.cnt)m.cnt[k]=Math.max(+m.cnt[k]||0,+b.cnt[k]||0)}
   /* nutrition : jours réunis, entrées du même moment réunies (même heure d'ajout = même entrée) */
   if(b.nut&&typeof b.nut==='object'){m.nut=m.nut&&typeof m.nut==='object'?m.nut:{};const A=m.nut.days=m.nut.days||{};for(const d in (b.nut.days||{})){const y=b.nut.days[d]||{};if(!A[d]){A[d]=y;R.add.j=(R.add.j||0)+1;continue}

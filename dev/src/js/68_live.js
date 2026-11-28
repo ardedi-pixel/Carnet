@@ -16,11 +16,12 @@ function lvElapsed(){const r=S.run,now=r.pz||Date.now();return Math.max(0,now-r.
 const lvClock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 function lvPlanned(e){return Math.max(+e.p.s||0,e.sets.length)}
 /* valeurs proposées pour la prochaine série : la dernière faite, sinon le prévu, sinon la dernière fois */
-function lvNextVals(e){const l=e.sets[e.sets.length-1],lp=lastPerfOf(e.x)||{};return {r:l?l.r:(parseInt(String(e.p.r||'').split('-').pop())||+lp.r||10),kg:l?l.kg:(+e.p.kg||+lp.kg||0),sec:l?l.sec:(+e.p.sec||+lp.sec||30)}}
-function lvStart(o){if(lvOn()){lvOpen();return}o=o||{};const ex=(o.ex||[]).filter(e=>e&&e.x).map(e=>({x:e.x,p:{s:+e.s||0,r:e.r||'',kg:+e.kg||0,sec:+e.sec||0,rest:+e.rest||0,no:e.no||''},sets:[]}));
+function lvNextVals(e){const l=e.sets[e.sets.length-1],lp=lastPerfOf(e.x)||{},la=lp.sets&&lp.sets.length?+lp.sets[lp.sets.length-1].as||0:0;return {r:l?l.r:(parseInt(String(e.p.r||'').split('-').pop())||+lp.r||10),kg:l?l.kg:(+e.p.kg||+lp.kg||0),sec:l?l.sec:(+e.p.sec||+lp.sec||30),as:l?(+l.as||0):la}} /* v8.2 : as = assistance (kg) */
+function lvAsOn(e){return !!(e&&(e.aOn||e.sets.some(z=>+z.as>0)))}
+function lvStart(o){if(lvOn()){lvOpen();return}o=o||{};const ex=(o.ex||[]).filter(e=>e&&e.x).map(e=>Object.assign({x:e.x,p:{s:+e.s||0,r:e.r||'',kg:+e.kg||0,sec:+e.sec||0,rest:+e.rest||0,no:e.no||''},sets:[]},e.rf?{rf:e.rf}:{}));
   S.run={id:'r'+Date.now().toString(36),t0:Date.now(),it:o.it||'',pl:o.pl||((lastSess()||{}).place)||'street',i:0,pz:0,pzT:0,ex};lvVal=null;save();lvOpen()}
 function lvFromPlan(id){const i=PLN().it.find(x=>x.id===id);if(!i)return;closeSheet();lvStart({it:i.id,pl:i.sn&&i.sn.pl,ex:(i.sn&&i.sn.ex)||[]})}
-function lvFromForm(){if(!form)return;const ex=form.ex.map(x=>{const e=form.pl&&form.pl[x]||{};return {x,s:e.s,r:e.r,kg:e.kg,sec:e.sec,rest:e.rest,no:e.no}});const it=form.plan||'',pl=form.place;close();lvStart({it,pl,ex})}
+function lvFromForm(){if(!form)return;const ex=form.ex.map(x=>{const e=form.pl&&form.pl[x]||{};return {x,s:e.s,r:e.r,kg:e.kg,sec:e.sec,rest:e.rest,no:e.no,rf:form.rp&&form.rp[x]||''}});const it=form.plan||'',pl=form.place;close();lvStart({it,pl,ex})}
 /* ---- écran ---- */
 let lvVal=null,lvAddO=false,lvAddV=''; /* v8.1 : « Ajouter un exercice » replié, texte gardé entre deux affichages */
 document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ses7addd')){lvAddO=e.target.open;if(lvAddO){const i=$('ses7nx');if(i)try{i.focus({preventScroll:true})}catch(er){}}}},true);
@@ -34,10 +35,10 @@ function lvDraw(){const o=$('ses7');if(!o||o.hidden||!lvOn())return;const r=S.ru
   const step=(k,d,lab)=>'<div class="ses7st"><small>'+lab+'</small><div><button type="button" class="ses7pm" data-lv="dec:'+k+'" aria-label="Moins">−</button><input type="number" inputmode="decimal" min="0" step="'+(k==='kg'?'0.5':'1')+'" value="'+(v[k]===''||v[k]===undefined?'':v[k])+'" data-lvv="'+k+'" aria-label="'+lab+'"><button type="button" class="ses7pm" data-lv="inc:'+k+'" aria-label="Plus">+</button></div></div>';
   o.innerHTML='<div class="ses7in"><div class="ses7top"><button type="button" class="tbtn ghost" data-lv="min">'+ico('down')+'<span class="notr" data-tri="Réduire l\'écran">Réduire</span></button><b class="ses7clk" id="ses7clk">'+lvClock(lvElapsed())+'</b><button type="button" class="tbtn" data-lv="end">Terminer</button></div>'
     +'<div class="ses7prog"><span>'+esc('Exercice '+(r.i+1)+' sur '+r.ex.length)+'</span><span class="ses7bar"><i style="width:'+(tot?Math.min(100,dn/tot*100):0).toFixed(1)+'%"></i></span></div>'
-    +'<div class="ses7cur"><h2>'+esc(e.x)+'</h2><p class="ses7set">'+esc(done>=n&&n?'Séries prévues faites':'Série '+(done+1)+(n?' sur '+n:''))+'</p>'+(e.p.s||e.p.r||e.p.kg||e.p.sec?'<p class="ses7pl">'+esc('Prévu : '+plRx(e.p))+'</p>':'')+(e.p.no?'<p class="ses7no notr">'+esc(e.p.no)+'</p>':'')+'</div>'
+    +'<div class="ses7cur"><h2>'+esc(e.x)+'</h2><p class="ses7set">'+esc(done>=n&&n?'Séries prévues faites':'Série '+(done+1)+(n?' sur '+n:''))+'</p>'+(e.p.s||e.p.r||e.p.kg||e.p.sec?'<p class="ses7pl">'+esc('Prévu : '+plRx(e.p))+'</p>':'')+(e.p.no?'<p class="ses7no notr">'+esc(e.p.no)+'</p>':'')+(e.rf?'<p class="ses7pl rp8"><span>à la place de</span> <span>'+esc(e.rf)+'</span></p>':'')+'<div class="ses7cx"><button type="button" class="tbtn ghost" data-lvrepl="1">'+ico('move')+'<span>Remplacer</span></button>'+(!tm&&!lvAsOn(e)&&(typeof lbTy!=='function'||lbTy(e.x)==='pdc')?'<button type="button" class="tbtn ghost" data-lv="ason">Assistance</button>':'')+'</div></div>'
     +(rs>=0?'<div class="ses7rest"><small>Repos</small><b id="ses7rs">'+mmss(rs)+'</b><span>'+esc(TM.next||'')+'</span><div class="ses7ra"><button type="button" class="tbtn" data-lv="r-15">−15 s</button><button type="button" class="tbtn" data-lv="r+15">+15 s</button><button type="button" class="tbtn main" data-lv="rskip">Passer le repos</button></div></div>'
-      :'<div class="ses7in2">'+(tm?step('sec',1,'Secondes'):step('r',1,'Répétitions'))+step('kg',2.5,'Kg')+'</div><button type="button" class="btn big ses7go" data-lv="done">'+ico('check')+' Série faite</button>')
-    +(done?'<ol class="ses7done">'+e.sets.map((z,j)=>'<li><span>'+esc('Série '+(j+1))+'</span><b>'+esc((tm?z.sec+' s':z.r+' rép.')+(z.kg?' · '+fmtN(z.kg)+' kg':''))+'</b>'+(j===done-1?'<button type="button" class="ib sm2" data-lv="undo" aria-label="Retirer cette série">'+ico('close')+'</button>':'')+'</li>').join('')+'</ol>':'')
+      :'<div class="ses7in2'+(lvAsOn(e)&&!tm?' as3':'')+'">'+(tm?step('sec',1,'Secondes'):step('r',1,'Répétitions'))+step('kg',2.5,typeof lbTy==='function'&&lbTy(e.x)==='pdc'?'Lest (kg)':'Kg')+(lvAsOn(e)&&!tm?step('as',2.5,'Assistance (kg)'):'')+'</div><button type="button" class="btn big ses7go" data-lv="done">'+ico('check')+' Série faite</button>')
+    +(done?'<ol class="ses7done">'+e.sets.map((z,j)=>'<li><span>'+esc('Série '+(j+1))+'</span><b>'+esc((tm?z.sec+' s':z.r+' rép.')+(z.kg?' · '+(typeof lbTy==='function'&&lbTy(e.x)==='pdc'?'+':'')+fmtN(z.kg)+' kg':'')+(z.as?' · '+trS('assistance')+' '+fmtN(z.as)+' kg':''))+'</b>'+(j===done-1?'<button type="button" class="ib sm2" data-lv="undo" aria-label="Retirer cette série">'+ico('close')+'</button>':'')+'</li>').join('')+'</ol>':'')
     /* v8.1 : séries prévues en un seul réglage (− n +), moins de boutons */
     +'<div class="ses7acts"><span class="ses7ns"><span>Séries</span><button type="button" class="ib sm2" data-lv="rmset" aria-label="Une série de moins"'+(n>done&&n>1?'':' disabled')+'>−</button><b>'+(n||done||0)+'</b><button type="button" class="ib sm2" data-lv="addset" aria-label="Une série de plus">+</button></span>'+(nxEx||r.i<r.ex.length-1?'<button type="button" class="btn ghost sm" data-lv="next">Exercice suivant</button>':'')+'<button type="button" class="btn ghost sm" data-lv="'+(r.pz?'resume':'pause')+'">'+(r.pz?'Reprendre':'Pause')+'</button></div>'
     +'<div class="ses7list"><h5 class="h5">Exercices</h5>'+r.ex.map((x,j)=>{const np=Math.max(lvPlanned(x),1),c=x.sets.length;return '<button type="button" class="ses7x'+(j===r.i?' on':'')+(c>=np?' ok':'')+'" data-lv="go:'+j+'"><span>'+esc(x.x)+'</span><small>'+c+(lvPlanned(x)?'/'+lvPlanned(x):'')+'</small></button>'}).join('')
@@ -46,7 +47,7 @@ function lvDraw(){const o=$('ses7');if(!o||o.hidden||!lvOn())return;const r=S.ru
 function lvTick(){if(!lvOn()){lvHide();return}const c=$('ses7clk');if(c)c.textContent=lvClock(lvElapsed());const rs=lvRest(),b=$('ses7rs');
   if(rs>=0&&b)b.textContent=mmss(rs);else if((rs<0)!==!b)lvDraw();lvChip()}
 /* ---- actions ---- */
-function lvDone(){const r=S.run,e=lvEl(),tm=isTimed(e.x),v=lvVal||lvNextVals(e),z={r:tm?0:Math.max(0,Math.round(+v.r||0)),kg:Math.max(0,+v.kg||0),sec:tm?Math.max(0,Math.round(+v.sec||0)):0,t:Date.now()};
+function lvDone(){const r=S.run,e=lvEl(),tm=isTimed(e.x),v=lvVal||lvNextVals(e),z={r:tm?0:Math.max(0,Math.round(+v.r||0)),kg:Math.max(0,+v.kg||0),sec:tm?Math.max(0,Math.round(+v.sec||0)):0,t:Date.now()};if(!tm&&lvAsOn(e)&&+v.as>0)z.as=Math.max(0,+v.as);
   if(!(z.r||z.sec)){toast(tm?'Indique les secondes':'Indique les répétitions');return}
   e.sets.push(z);lvVal=null;save();
   /* repos : celui prévu pour l'exercice, sinon 2 min ; annonce de la suite */
@@ -55,9 +56,9 @@ function lvDone(){const r=S.run,e=lvEl(),tm=isTimed(e.x),v=lvVal||lvNextVals(e),
   const last=!more&&!nx;if(!last){tmStart({k:'rest',sec:rest,lab:'Repos',next:nx?'Ensuite : '+nx.x+' · série '+(nx.sets.length+1):''});TM.lv=1;tmShow(false);tmSave()}
   lvDraw();if(last)toast('Toutes les séries prévues sont faites ✓')}
 function lvFinish(){const r=S.run;if(!r)return;const ex=r.ex.filter(e=>e.sets.length);if(!ex.length){toast('Aucune série faite : rien à enregistrer');return}
-  const perf={},xs=[];ex.forEach(e=>{const L=e.sets.map(z=>({r:+z.r||0,kg:+z.kg||0,sec:+z.sec||0}));if(perf[e.x])perf[e.x].sets=perf[e.x].sets.concat(L);else{perf[e.x]={sets:L};xs.push(e.x)}}); /* v8.1 : même exercice deux fois = séries réunies (rien de perdu) */
+  const perf={},xs=[];ex.forEach(e=>{const L=e.sets.map(z=>{const o={r:+z.r||0,kg:+z.kg||0,sec:+z.sec||0};if(+z.as>0)o.as=+z.as;return o});if(perf[e.x])perf[e.x].sets=perf[e.x].sets.concat(L);else{perf[e.x]={sets:L};xs.push(e.x)}}); /* v8.1 : même exercice deux fois = séries réunies (rien de perdu) */
   Object.values(perf).forEach(o=>{const L=o.sets;o.s=L.length;o.r=Math.max(...L.map(z=>z.r));o.kg=Math.max(...L.map(z=>z.kg));o.sec=Math.max(...L.map(z=>z.sec))});
-  const d=key(new Date(r.t0)),h=new Date(r.t0).getHours(),ss={id:'s'+Date.now().toString(36),date:d<=TK?d:TK,place:r.pl||'street',types:[],ex:xs,perf,dur:Math.max(1,Math.round(lvElapsed()/60000)),tod:h<11?'matin':h<14?'midi':h<18?'aprem':'soir',u:Date.now()};
+  const d=key(new Date(r.t0)),h=new Date(r.t0).getHours(),ss={id:'s'+Date.now().toString(36),date:d<=TK?d:TK,place:r.pl||'street',types:[],ex:xs,perf,rp:(()=>{const m={};ex.forEach(e=>{if(e.rf&&e.rf!==e.x&&xs.includes(e.x))m[e.x]=e.rf});return Object.keys(m).length?m:undefined})(),dur:Math.max(1,Math.round(lvElapsed()/60000)),tod:h<11?'matin':h<14?'midi':h<18?'aprem':'soir',u:Date.now()};
   if(typeof todNow==='function'&&!TOD_OK(ss.tod))ss.tod=todNow();
   const c=ctxSnap();S.rest=S.rest.filter(k=>k!==ss.date);S.sessions.push(ss);if(typeof plOnSave==='function')plOnSave(ss,{plan:r.it});
   if(TM&&TM.lv)tmStop();S.run=null;lvHide();const beat=autoRecs(perf,ss.date);sel=ss.date;view=new Date(parse(ss.date).getFullYear(),parse(ss.date).getMonth(),1);render();save();try{wakeOff()}catch(e){}afterAdd(ss,beat,c)}
@@ -66,7 +67,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!
   if(a==='min'){lvHide();return}if(a==='open'){lvOpen();return}
   if(a==='end'){const any=r.ex.some(x=>x.sets.length);if(!any){toast('Aucune série faite : rien à enregistrer');return}if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Enregistrer ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Terminer'}},3000);return}lvFinish();return}
   if(a==='quit'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Touche encore : la séance ne sera pas enregistrée';return}const bk=JSON.stringify(r);if(TM&&TM.lv)tmStop();S.run=null;save();lvHide();snack('Séance abandonnée','Annuler',()=>{S.run=JSON.parse(bk);save();lvOpen()});return}
-  if(a==='inc'||a==='dec'){lvVal=lvVal||lvNextVals(ex);const st=arg==='kg'?2.5:arg==='sec'?5:1;lvVal[arg]=Math.max(0,Math.round(((+lvVal[arg]||0)+(a==='inc'?st:-st))*10)/10);lvDraw();return}
+  if(a==='inc'||a==='dec'){lvVal=lvVal||lvNextVals(ex);const st=arg==='kg'||arg==='as'?2.5:arg==='sec'?5:1;lvVal[arg]=Math.max(0,Math.round(((+lvVal[arg]||0)+(a==='inc'?st:-st))*10)/10);lvDraw();return}
+  if(a==='ason'){ex.aOn=1;save();lvDraw();return}
   if(a==='done'){lvDone();return}
   if(a==='undo'){ex.sets.pop();lvVal=null;save();lvDraw();return}
   if(a==='addset'){ex.p.s=Math.max(lvPlanned(ex),ex.sets.length)+1;save();lvDraw();return}

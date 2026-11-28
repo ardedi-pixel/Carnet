@@ -1,0 +1,62 @@
+/* ===================== v8.2 : bibliothèque d'exercices, remplacements, assistance, EMOM / AMRAP / For Time ===================== */
+/* fiche */
+.gm.lb8m span.p{background:color-mix(in srgb,var(--lead) 22%,var(--card2));color:var(--ink);font-weight:800}
+.lb8par{display:inline-flex;align-items:center;gap:4px;margin-top:6px;border:0;background:transparent;color:var(--mute);font:600 calc(13px*var(--fs,1)) var(--ft);padding:0;cursor:pointer}
+.lb8par b{color:var(--lead);font-weight:800}
+.lb8info{margin:6px 0 2px;color:var(--mute);font-size:calc(13px*var(--fs,1));font-weight:600;line-height:1.4}
+.lb8d{margin:8px 0 0;font-size:calc(14.5px*var(--fs,1));line-height:1.5}
+.lb8er li::marker{color:var(--pl-miss,#ef4444)}
+.lb8kids{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.lb8h{margin:12px 0 6px;color:var(--mute);font-size:calc(13.5px*var(--fs,1));line-height:1.4}
+.lb8h i{font-style:normal;color:var(--ink);font-weight:700}
+#gbox .acts .ib{margin-right:auto}
+/* éditeur de fiche */
+.lb8ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.lb8ch .chip.on{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}
+.lb8hist{font-weight:600;font-size:calc(13.5px*var(--fs,1));align-items:flex-start}
+.lb8hist input{flex:none;margin-top:1px}
+/* liste : filtres */
+#lb8fb{margin:0 0 10px}
+.lb8f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.lb8f select{height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:calc(14px*var(--fs,1));font-weight:700;padding:0 8px;min-width:0;width:100%;text-overflow:ellipsis}
+.lb8f .btn{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px}
+.lb8f .btn .ico{width:16px;height:16px}
+/* remplacements */
+.lb8alts{display:grid;gap:8px;margin:4px 0 12px}
+.lb8alt{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
+.lb8alt b{font-weight:800;font-size:calc(15px*var(--fs,1));overflow-wrap:anywhere}
+.lb8alt small{color:var(--mute);font-size:calc(12.5px*var(--fs,1))}
+.rp8{color:var(--mute);font-size:calc(12px*var(--fs,1));font-style:italic}
+.exl .rp8{display:block;margin-top:1px}
+.pfrep{display:inline-block;margin-top:2px;border:0;background:transparent;color:var(--lead);font:700 calc(12.5px*var(--fs,1)) var(--ft);padding:2px 0;cursor:pointer}
+/* détail par série : assistance */
+.pfs:has(.pfas){grid-template-columns:auto 1fr 1fr 1fr}
+.pfas{border-style:dashed!important}
+.pfash{margin:0;color:var(--mute);font-size:calc(12px*var(--fs,1))}
+/* mode séance */
+.ses7cx{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.ses7cx .tbtn{display:inline-flex;align-items:center;gap:6px}
+.ses7cx .ico{width:16px;height:16px}
+.ses7in2.as3{grid-template-columns:1fr 1fr 1fr}
+.ses7in2.as3 .ses7st>div{grid-template-columns:34px 1fr 34px;gap:4px}
+.ses7in2.as3 .ses7st input{font-size:calc(22px*var(--fs,1))}
+.ses7in2.as3 .ses7pm{font-size:22px}
+/* EMOM / AMRAP / For Time */
+.wod8f{display:grid;gap:4px;margin-top:8px}
+.wod8f .pl7f{margin:0}
+.wod8l,.wod8h{margin:6px 0 0;font-size:calc(14px*var(--fs,1));line-height:1.4}
+.wod8l b,.wod8h b{font-weight:900}
+.wod8h{font-size:calc(15.5px*var(--fs,1));margin:0}
+.wod8p{margin:6px 0 0}
+#wod8{display:grid;gap:12px}
+#wod8[hidden]{display:none}
+.wod8g{padding:12px 14px;border-radius:16px;background:var(--card2);display:grid;gap:4px}
+.wod8m{margin:0;color:var(--mute);font-size:calc(13px*var(--fs,1))}
+.wod8m b.up{color:var(--pl-done,#22c55e)}.wod8m b.down{color:var(--pl-miss,#ef4444)}
+@media (max-width:360px){.ses7in2.as3{grid-template-columns:1fr 1fr}.lb8f{grid-template-columns:1fr}}
+/* mode séance ouvert : les feuilles (remplacer…) et les messages passent au-dessus */
+body.ses-on #gsheet{z-index:70}
+body.ses-on .snack,body.ses-on #toast{z-index:75}
+
+/* feuille secondaire (remplacer, fiche…) au-dessus du formulaire de séance */
+#gsheet{z-index:26}

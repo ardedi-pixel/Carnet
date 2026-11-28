@@ -297,3 +297,24 @@ Demande de Diego « Corrections des bugs, simplification de l'interface et refon
 - Traductions : l'outil `dev/tools/i18n_static.py` lit aussi `body.html` (il manquait « Détails », « + Nouvel objectif », « + Ajouter un record »).
 - Tests : **t16.py 543/543** ; section T (vérifiée en 375 x 667 et 390 x 844) : 23 exercices dans un programme, noms longs entiers, monter / descendre (premier et dernier désactivés, 22 places en touchant au même endroit), réglages enregistrés, exercice tapé sans « Ajouter », réouverture sans perte, erreur visible ; séance à 19 exercices (ordre, retrait annulable, récap défilable, enregistrement) ; modification avec détail par série ; exercice en double (prévu et mode séance) ; Skills sans XP (10 fiches complètes, statuts, annulation) ; menus « ⋯ », formulaires repliés, période en liste ; anglais.
 - Version 8.1.0 (APP_V, APP6, version.json, cache `carnet-v8-1-0`).
+
+## v8.2.0 (28/11/2026) : bibliothèque d'exercices, remplacements, lest et assistance, EMOM / AMRAP / For Time
+Étape du chantier « évolution majeure » (parties 3, 6 et 9.6). Modules `src/js/79_lib.js` (bibliothèque, remplacements) et `src/js/79_wod.js` (formats), styles `src/css/80_v82.css`. Données : `S.lib` (fiches), `S.eqOk` (matériel disponible), séance `rp` (remplaçant → exercice d'origine) et `wod` (format), série `as` (assistance en kg).
+- **Bibliothèque** (Outils > Exercices, ancien onglet « Tutos ») : filtres muscle et matériel, « + Nouvel exercice ».
+  - Fiche : muscles principaux et secondaires, catégorie, matériel, type, difficulté, description, consignes techniques, erreurs fréquentes, notes, variantes, remplacements possibles, tutos vidéo, dernière séance et « Voir l'analyse ».
+  - Éditeur de fiche : créer, modifier, dupliquer, retirer de la liste (historique gardé, annulable). Renommer peut aussi renommer dans l'historique (séances, records, objectifs, programmes, notes, liens), annulable.
+  - Variante = exercice à part avec son propre historique ; elle hérite des muscles, du matériel et du type de l'exercice d'origine tant qu'on ne les change pas.
+  - Les muscles de la fiche alimentent la répartition musculaire (`mgOf`).
+- **Remplacements** : suggestions selon le muscle principal, le mouvement, le matériel disponible (réglable), le type et la fréquence.
+  - Dans le formulaire, « Remplacer » sur un exercice prévu : même place, « à la place de… ».
+  - Dans le mode séance : les séries déjà faites restent à l'exercice d'origine et le remplaçant s'ajoute juste après.
+  - Le remplaçant a ses propres résultats ; la séance garde le lien `rp`, et il compte pour l'exercice prévu (prévu / réalisé).
+- **Poids du corps** : le lest s'affiche « +10 kg ». L'assistance (élastique, machine) se note par série, dans le détail par série (« Avec assistance ») et dans le mode séance (« Assistance »).
+  - Analyse : mesures « Lest », « Assistance » (plus bas = progrès) et « Charge totale » estimée (poids du corps de la dernière pesée + lest − assistance) ; record « Assistance la plus faible ». Le 1RM n'est plus calculé sur le seul lest.
+- **EMOM / AMRAP / For Time** (formulaire > Détails > Format) :
+  - EMOM : durée, tours, rép. par tour, total, rép. de chaque tour. AMRAP : durée, tours complets, rép. en plus, total. For Time : temps, tours, total. Nom facultatif pour retrouver les tentatives du même WOD.
+  - Le formulaire rappelle la dernière tentative ; la carte de séance affiche le résultat.
+  - Progrès > Stats : résultats par WOD, comparaison avec la fois d'avant (For Time : temps gagné ou perdu), nombre de tentatives, meilleur, régularité de l'EMOM (descriptive).
+  - Minuteur EMOM terminé : bouton « Noter le résultat » (formulaire prérempli).
+- Mode séance : les feuilles et les messages passent au-dessus de l'écran de séance ; une feuille secondaire passe au-dessus du formulaire.
+- Sauvegarde : fiches fusionnées (la plus récente gagne), matériel disponible.

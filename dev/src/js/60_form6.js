@@ -6,7 +6,7 @@ function egSet(f,v){const g=f&&f.querySelector('.eg');if(!g)return;g.className='
 function feel6(){const box=$('cFeel');if(!box||!form)return;const old=box.querySelector('.chips.feel');if(!old)return;const v=form.feel||0;
   const w=document.createElement('div');w.className='feel6'+(v?'':' unset');w.innerHTML='<div class="fface" aria-hidden="true">'+egHtml(v)+'</div><div class="fsl"><b class="flab">'+(v?FEEL[v-1][2]:'Comment c\'était ?')+'</b><input type="range" min="1" max="3" step="1" value="'+(v||2)+'" id="fFeel" aria-label="Ressenti"><div class="fticks"><span>Bof</span><span>Bien</span><span>Au top</span></div></div>'+(v?'<button type="button" class="ib fclr" data-fclr="1" aria-label="Effacer le ressenti">'+ico('close')+'</button>':'');
   old.replaceWith(w)}
-function drawMeta(){drawMeta5();feel6()}
+function drawMeta(){drawMeta5();feel6();if(typeof wodForm==='function')wodForm()}
 document.addEventListener('input',e=>{if(e.target.id!=='fFeel'||!form)return;const v=+e.target.value;form.feel=v;fDetSum();const w=e.target.closest('.feel6');w.classList.remove('unset');egSet(w.querySelector('.fface'),v);w.querySelector('.flab').textContent=FEEL[v-1][2];if(!w.querySelector('.fclr')){const b=document.createElement('button');b.type='button';b.className='ib fclr';b.dataset.fclr='1';b.setAttribute('aria-label','Effacer le ressenti');b.innerHTML=ico('close');w.appendChild(b)}});
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('#fFeel');if(r&&form&&!form.feel){form.feel=+r.value;setTimeout(()=>r.dispatchEvent(new Event('input',{bubbles:true})),0)}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fclr]')&&form){form.feel=0;feel6r();fDetSum()}});

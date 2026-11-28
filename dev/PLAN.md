@@ -298,7 +298,7 @@ Demande de Diego « Corrections des bugs, simplification de l'interface et refon
 - Tests : **t16.py 543/543** ; section T (vérifiée en 375 x 667 et 390 x 844) : 23 exercices dans un programme, noms longs entiers, monter / descendre (premier et dernier désactivés, 22 places en touchant au même endroit), réglages enregistrés, exercice tapé sans « Ajouter », réouverture sans perte, erreur visible ; séance à 19 exercices (ordre, retrait annulable, récap défilable, enregistrement) ; modification avec détail par série ; exercice en double (prévu et mode séance) ; Skills sans XP (10 fiches complètes, statuts, annulation) ; menus « ⋯ », formulaires repliés, période en liste ; anglais.
 - Version 8.1.0 (APP_V, APP6, version.json, cache `carnet-v8-1-0`).
 
-## v8.2.0 (28/11/2026) : bibliothèque d'exercices, remplacements, lest et assistance, EMOM / AMRAP / For Time
+## v8.2.0 (28/11/2026) : PUBLIÉE (bibliothèque d'exercices, remplacements, lest et assistance, EMOM / AMRAP / For Time)
 Étape du chantier « évolution majeure » (parties 3, 6 et 9.6). Modules `src/js/79_lib.js` (bibliothèque, remplacements) et `src/js/79_wod.js` (formats), styles `src/css/80_v82.css`. Données : `S.lib` (fiches), `S.eqOk` (matériel disponible), séance `rp` (remplaçant → exercice d'origine) et `wod` (format), série `as` (assistance en kg).
 - **Bibliothèque** (Outils > Exercices, ancien onglet « Tutos ») : filtres muscle et matériel, « + Nouvel exercice ».
   - Fiche : muscles principaux et secondaires, catégorie, matériel, type, difficulté, description, consignes techniques, erreurs fréquentes, notes, variantes, remplacements possibles, tutos vidéo, dernière séance et « Voir l'analyse ».
@@ -318,3 +318,6 @@ Demande de Diego « Corrections des bugs, simplification de l'interface et refon
   - Minuteur EMOM terminé : bouton « Noter le résultat » (formulaire prérempli).
 - Mode séance : les feuilles et les messages passent au-dessus de l'écran de séance ; une feuille secondaire passe au-dessus du formulaire.
 - Sauvegarde : fiches fusionnées (la plus récente gagne), matériel disponible.
+- Onglet Outils « Tutos » renommé « Exercices » (bibliothèque en premier, puis les tutos et liens).
+- Tests : **t16.py 580/580** ; section U (37 vérifications) : onglet et filtres, fiche complète, remplacements proposés, variante (création, héritage des muscles, liste dans la fiche d'origine), muscles modifiés pris par la répartition, renommage avec historique annulable, retrait et duplication ; remplacement dans le formulaire (prévu / réalisé), assistance par série, carte de séance ; mode séance (lest, assistance, remplacement après une série, fin) ; analyse (assistance, charge totale, record) ; For Time (enregistrement, dernière tentative, comparaison −0:30), EMOM (total, régularité) ; fusion des fiches ; anglais.
+- Version 8.2.0 (APP_V, APP6, version.json, cache `carnet-v8-2-0`).

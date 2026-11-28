@@ -33,7 +33,7 @@ function asBuild(){const G=(ASG.find(z=>z[0]===asO.g)||ASG[0])[2],T2=(AST.find(z
 function asSheet(){asBuild();asDraw()}
 function asDraw(){const E=Array.isArray(asO.eq)?asO.eq:(Array.isArray(S.eqOk)?S.eqOk:[]);
   openSheet('<h3>Préparer une séance</h3><p class="findsub">Une proposition à partir de ta bibliothèque, à modifier librement.</p>'
-    +'<h5 class="h5">Groupes</h5><div class="pl7pls">'+ASG.map(z=>'<button type="button" class="chip sm'+(asO.g===z[0]?' on':'')+'" data-asg="'+z[0]+'">'+esc(z[1])+'</button>').join('')+'</div>'
+    +'<h5 class="h5">Groupes</h5><div class="pl7pls">'+ASG.map(z=>'<button type="button" class="chip sm'+(asO.g===z[0]?' on':'')+'" data-asg="'+z[0]+'"><span class="notr" data-tri="'+esc('Groupe : '+z[1].toLowerCase())+'">'+esc(z[1])+'</span></button>').join('')+'</div>'
     +'<h5 class="h5">Durée</h5><div class="pl7pls">'+[30,45,60,90].map(m=>'<button type="button" class="chip sm'+(asO.min===m?' on':'')+'" data-asm="'+m+'">'+esc(fmtDur(m))+'</button>').join('')+'</div>'
     +'<h5 class="h5">Type</h5><div class="pl7pls">'+AST.map(z=>'<button type="button" class="chip sm'+(asO.t===z[0]?' on':'')+'" data-ast="'+z[0]+'">'+esc(z[1])+'</button>').join('')+'</div>'
     +'<details class="sk8x"'+(E.length?' open':'')+'><summary><span>Matériel</span><small>'+(E.length?E.length:esc(trS('Tout')))+'</small></summary>'+lbChips('aseq',LBEQ.filter(q=>q!=='Aucun'),E,1)+'</details>'

@@ -350,3 +350,5 @@ Dernière étape du chantier « évolution majeure » (parties 9.4, 9.7 et 9.9).
 - **Assistant de séance** (formulaire > « Préparer une séance », et Outils > Exercices) : groupes, durée, type (force, volume, endurance, technique), matériel.
   - Propose une structure à partir de la bibliothèque : exercices des muscles choisis, séries, répétitions et repos selon le type. Il évite ce qui a été fait la veille et tient compte du volume déjà prévu cette semaine dans le programme.
   - Chaque exercice peut être changé ou retiré ; « Noter » remplit le formulaire, « Commencer » lance le mode séance. Tout reste facultatif et modifiable.
+  - Les noms de groupes (« Haut du corps »…) passent par des clés de contexte (`Groupe : …`) pour ne pas traduire une séance que l'utilisateur aurait appelée pareil.
+- L'outil `i18n_static.py` ignore ces libellés traduits par clé de contexte.

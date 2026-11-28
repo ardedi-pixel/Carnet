@@ -1,0 +1,23 @@
+/* ===================== v7.9 : analyses (répartition musculaire, plateaux, surcharge progressive) ===================== */
+#an7{display:grid;gap:12px}
+.an7note{margin:0}
+.an7body{display:flex;justify-content:center;gap:18px}
+.an7body figure{margin:0;display:grid;justify-items:center;gap:4px}
+.an7body svg{width:96px;height:auto}
+.an7body figcaption{font-size:calc(12px*var(--fs,1));color:var(--mute);font-weight:700}
+.an7bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.an7bars li{display:grid;grid-template-columns:96px 1fr auto;gap:2px 10px;align-items:center}
+.an7g{font-weight:700;font-size:calc(13.5px*var(--fs,1))}
+.an7b{display:block;height:8px;border-radius:5px;background:var(--card2);overflow:hidden}
+.an7b i{display:block;height:100%;background:var(--lead);border-radius:5px}
+.an7bars b{font-weight:800;font-size:calc(13.5px*var(--fs,1));text-align:right;min-width:32px}
+.an7bars small{grid-column:2/-1;color:var(--mute);font-size:calc(12px*var(--fs,1))}
+.an7w{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:calc(13px*var(--fs,1));color:var(--mute);font-weight:700}
+.an7w span{width:100%}
+.an7w .chip[aria-pressed="true"],#an7 .pf7p .chip[aria-pressed="true"]{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}
+.an7obs{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.an7obs b{font-weight:800;font-size:calc(14.5px*var(--fs,1))}
+.an7obs small{color:var(--mute);font-size:calc(12.5px*var(--fs,1))}
+.an7obs p{margin:4px 0 0;font-size:calc(13.5px*var(--fs,1));color:var(--mute)}
+.an7obs.ov{border-color:color-mix(in srgb,var(--lead) 60%,transparent)}
+.an7ovb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

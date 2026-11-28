@@ -954,5 +954,44 @@ with sync_playwright() as p:
         pg.evaluate("tmStop()")
     step('Q4',Q4)
     ctx.close()
+    # ===== R : v7.9 : répartition musculaire, plateaux, surcharge progressive =====
+    d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999;st5=[{'r':5,'kg':60},{'r':5,'kg':60},{'r':5,'kg':60}] # rw : pas de fenêtre de récompense pendant le test
+    d['plan']={'progs':[{'id':'pR','n':'Force R','ds':'','d0':DD(-14),'wk':0,'act':True,'u':1,'ts':[{'id':'tR','n':'Haut R','dow':[1,2,3,4,5,6,7],'pl':'salle','no':'','ex':[{'x':'Bench press','s':3,'r':'5','kg':60,'rest':120,'no':''}]}]}],'it':[
+      {'id':'r1','pid':'pR','tid':'tR','d':DD(-7),'d0':DD(-7),'st':'plan','sid':'sR1','sn':{'n':'Haut R','ex':[{'x':'Bench press','s':3,'r':'5','kg':60}]},'u':1},
+      {'id':'r2','pid':'pR','tid':'tR','d':DD(-3),'d0':DD(-3),'st':'plan','sid':'sR2','sn':{'n':'Haut R','ex':[{'x':'Bench press','s':3,'r':'5','kg':60}]},'u':1}]}
+    d['sessions']=d['sessions']+[{'id':'sR1','date':DD(-7),'place':'salle','types':['force'],'ex':['Bench press','Squat'],'perf':{'Bench press':{'s':3,'r':5,'kg':60,'sets':st5},'Squat':{'s':4,'r':8,'kg':80}}},
+      {'id':'sR2','date':DD(-3),'place':'salle','types':['force'],'ex':['Bench press'],'perf':{'Bench press':{'s':3,'r':5,'kg':60,'sets':st5}}}]
+    for i,dd_ in enumerate([-60,-50,-40,-30,-20,-10]):d['sessions'].append({'id':'sP%d'%i,'date':DD(dd_),'place':'street','types':[],'ex':['Muscle-up'],'perf':{'Muscle-up':{'s':3,'r':[5,6,6,6,5,6][i]}}})
+    for i,dd_ in enumerate([-70,-63,-56,-49,-42,-12,-5]):d['sessions'].append({'id':'sD%d'%i,'date':DD(dd_),'place':'street','types':[],'ex':['Pompes diamant'],'perf':{'Pompes diamant':{'s':3,'r':[10,12,14,16,20,15,15][i]}}})
+    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2800);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def R1():
+        t=T(pg,'#an7');ok('Répartition musculaire' in t and pg.locator('#an7 .an7bars li').count()>=5 and pg.locator('#an7 .an7body svg').count()==2,'R répartition musculaire : barres par groupe et silhouette face / dos')
+        ok('Quadriceps' in t and 'Jambes' not in t,'R jambes détaillées (quadriceps, ischio-jambiers, fessiers, mollets)')
+        v1=pg.evaluate("anVol(28).Biceps.v");pg.click('#an7 [data-anw="0"]');pg.wait_for_timeout(300);v0=pg.evaluate("anVol(28).Biceps.v");pg.click('#an7 [data-anw="1"]');pg.wait_for_timeout(300);v2=pg.evaluate("anVol(28).Biceps.v")
+        ok(v0<v1<v2 and st(pg).get('anw')==1,'R pondération des muscles secondaires réglable (0 < ½ < 1)')
+        pg.click('#an7 [data-anw="0.5"]');pg.wait_for_timeout(200);pg.click('#an7 [data-anp="84"]');pg.wait_for_timeout(300);ok(st(pg).get('anp')=='84','R période de la répartition gardée (12 semaines)')
+        m=pg.evaluate("[anMap('Squat'),anMap('Soulevé de terre')]");ok('Quadriceps' in m[0] and 'Ischio-jambiers' in m[1],'R carte des muscles : squat = quadriceps, soulevé de terre = ischio-jambiers')
+    step('R1',R1)
+    def R2():
+        p=pg.evaluate("JSON.stringify(anPlateau('Muscle-up'))");ok('"flat"' in p,'R plateau : pas de nouveau meilleur depuis 4 semaines ou plus, sur 6 séances et 5 semaines '+p)
+        ok(pg.evaluate("anPlateau('Pompes diamant')") is None,'R plateau : jamais signalé après seulement deux mauvaises séances (meilleur il y a 6 semaines)')
+        pg.select_option('#prSel','Muscle-up');pg.wait_for_timeout(400);ok('Pas de nouveau meilleur' in T(pg,'#pf7') and 'Pistes de réflexion' in T(pg,'#pf7'),'R observation prudente avec pistes de réflexion (pas de diagnostic)')
+    step('R2',R2)
+    def R3():
+        pg.select_option('#prSel','Bench press');pg.wait_for_timeout(400)
+        ok(pg.locator('#pf7 .an7obs.ov').count()==1 and 'Objectif atteint deux fois' in T(pg,'#pf7'),'R surcharge progressive : objectif atteint deux fois, propositions')
+        ok(st(pg)['plan']['progs'][0]['ts'][0]['ex'][0]['kg']==60,'R rien ne change sans validation')
+        pg.click('#pf7 [data-anov$="~r"]');pg.wait_for_timeout(400);ok(st(pg)['plan']['progs'][0]['ts'][0]['ex'][0]['r']=='6' and 'Programme mis à jour' in T(pg,'#snackT'),'R « +1 répétition » appliqué au programme après validation')
+        pg.click('#undo');pg.wait_for_timeout(400);ok(st(pg)['plan']['progs'][0]['ts'][0]['ex'][0]['r']=='5','R annulable')
+        pg.evaluate("location.hash='#programmes'");pg.wait_for_timeout(500);ok(pg.locator('#calPl .an7obs.ov').count()==1,'R propositions aussi sur la page Programmes')
+        pg.click('#calPl [data-anov$="~keep"]');pg.wait_for_timeout(400);ok(pg.locator('#calPl .an7obs.ov').count()==0 and st(pg)['plan']['progs'][0]['ts'][0]['ex'][0]['kg']==60,'R « Garder » : la proposition disparaît, rien ne change')
+    step('R3',R3)
+    ctx.close()
+    d=dict(SEED);d['lang']='en';d['th']='nuit'
+    ctx,pg=mk(b,d,locale='en-GB');pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.mouse.click(5,5)
+    def R4():
+        t=T(pg,'#an7');ok('Muscle split' in t and 'Secondary muscles' in t and 'Répartition' not in t,'R répartition musculaire en anglais')
+    step('R4',R4)
+    ctx.close()
     ctx.close();b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

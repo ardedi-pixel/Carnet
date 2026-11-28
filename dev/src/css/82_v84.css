@@ -1,0 +1,24 @@
+/* ===================== v8.4 : recherche globale, assistant de séance, observations d'équilibre ===================== */
+.srch{margin-right:-8px}
+/* recherche */
+.fd8f{margin:8px 0 4px}
+.fd8f .chip.on{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}
+.fd8f .chip small{opacity:.7;font-weight:800;margin-left:2px}
+#fdR .h5{margin:12px 0 6px}
+#fdR .h5 small{color:var(--mute);font-weight:700}
+.fd8l{display:grid;gap:6px}
+.fd8r{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
+.fd8r b{font-weight:800;font-size:calc(15px*var(--fs,1));overflow-wrap:anywhere}
+.fd8r small{color:var(--mute);font-size:calc(12.5px*var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd8l .btn{justify-self:start}
+/* assistant de séance */
+.redos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.redos .redo{margin:0}
+.as8l{display:grid;gap:6px}
+.as8r{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--card2)}
+.as8r>div{flex:1;min-width:0;display:grid;gap:2px}
+.as8r b{font-weight:800;overflow-wrap:anywhere}
+.as8r small{color:var(--mute);font-size:calc(12.5px*var(--fs,1))}
+.as8r .ib{background:transparent;border-color:transparent}
+#gbox .pl7pls .chip.on{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}
+.h72q{right:calc(max(4vw,16px) + 52px)}

@@ -337,3 +337,16 @@ Demande de Diego « Corrections des bugs, simplification de l'interface et refon
 - Icône « précédent » (chevron retourné) disponible partout.
 - Tests : **t16.py 608/608** ; section V (28 vérifications) : bilans semaine et mois, pas de période future, période vide sans donnée inventée, PDF, comparaison (préréglages, dates choisies, retour), défis (exemple, enregistrement, valeur tirée des séances, réussite, valeur à la main, pause annulable, modification, fin, défis passés, suppression annulable, fusion), anglais.
 - Version 8.3.0 (APP_V, APP6, version.json, cache `carnet-v8-3-0`).
+
+## v8.4.0 (28/11/2026) : recherche globale, assistant de séance, observations d'équilibre
+Dernière étape du chantier « évolution majeure » (parties 9.4, 9.7 et 9.9). Modules `src/js/82_find.js` (recherche) et `src/js/82_obs.js` (observations, assistant), styles `src/css/82_v84.css`.
+- **Recherche globale** (loupe en haut de chaque page, et sur l'accueil à côté des Réglages).
+  - Trouve : exercices, séances (exercice, note, lieu, type), records, mensurations, objectifs et défis, compléments, notes du carnet et des exercices, programmes, dates (« 12/03 », « 12 mars », « mars 2026 », « 2026-03-12 »).
+  - Résultats groupés avec filtres et nombre de résultats ; un résultat ouvre la fiche, le jour du calendrier, les records, les mesures, le complément, la note ou les programmes.
+- **Observations d'équilibre** (Progrès > Stats > Répartition musculaire), seulement descriptives, jamais de diagnostic, avec au moins 6 séances sur 3 semaines :
+  - muscles opposés (poussée / tirage, biceps / triceps, quadriceps / ischio-jambiers, abdos / lombaires) ;
+  - groupes peu ou pas travaillés, fréquence par semaine ;
+  - gauche / droite (tours de bras, exercices notés « gauche » / « droite »).
+- **Assistant de séance** (formulaire > « Préparer une séance », et Outils > Exercices) : groupes, durée, type (force, volume, endurance, technique), matériel.
+  - Propose une structure à partir de la bibliothèque : exercices des muscles choisis, séries, répétitions et repos selon le type. Il évite ce qui a été fait la veille et tient compte du volume déjà prévu cette semaine dans le programme.
+  - Chaque exercice peut être changé ou retiré ; « Noter » remplit le formulaire, « Commencer » lance le mode séance. Tout reste facultatif et modifiable.

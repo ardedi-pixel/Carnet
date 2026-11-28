@@ -16,6 +16,7 @@
 <radialGradient id="gFace" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>
 <header class="top"><div class="top-in">
   <div class="hl"><span class="hlogo" id="hLogo" aria-hidden="true"></span><button type="button" class="hback" id="back" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="htx"><p class="kick" id="hKick">Carnet de séances</p><h1 id="hello">Salut !</h1></div></div>
+  <button type="button" class="gear srch" id="srch" data-fdopen="1" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
   <a href="#reglages" class="gear" id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
   <div class="figs" id="figs"></div>
 </div></header>
@@ -118,7 +119,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
     <h3 id="shT"></h3>
-    <button type="button" class="btn ghost sm redo" id="redo" hidden>Refaire ma dernière séance</button>
+    <div class="redos"><button type="button" class="btn ghost sm redo" id="redo" hidden>Refaire ma dernière séance</button><button type="button" class="btn ghost sm redo" data-asopen="1">Préparer une séance</button></div>
     <div class="chips dsel" id="cDate"></div>
     <h5>Où ?</h5><p class="err" id="plHint" hidden style="margin:-4px 0 8px">Touche un des trois lieux pour continuer.</p><div class="plcs" id="cPl"></div>
     <h5>Exercices</h5><div class="xsearch fx"><input id="fxQ" type="search" placeholder="Rechercher ou ajouter un exercice…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher ou ajouter un exercice"></div>

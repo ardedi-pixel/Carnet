@@ -2583,7 +2583,8 @@ body.ses-on .snack,body.ses-on #toast{z-index:75}
 /* chevron retourné (précédent) partout */
 .ico.flip{transform:rotate(180deg)}
 /* ===================== v8.4 : recherche globale, assistant de séance, observations d'équilibre ===================== */
-.srch{margin-right:-8px}
+.srch{width:40px;height:40px;margin-right:-10px}
+@media(max-width:430px){header.top h1{font-size:calc(clamp(22px,6.6vw,34px)*var(--fs,1))!important}} /* titre entier avec la loupe */
 /* recherche */
 .fd8f{margin:8px 0 4px}
 .fd8f .chip.on{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}

@@ -338,7 +338,7 @@ Demande de Diego « Corrections des bugs, simplification de l'interface et refon
 - Tests : **t16.py 608/608** ; section V (28 vérifications) : bilans semaine et mois, pas de période future, période vide sans donnée inventée, PDF, comparaison (préréglages, dates choisies, retour), défis (exemple, enregistrement, valeur tirée des séances, réussite, valeur à la main, pause annulable, modification, fin, défis passés, suppression annulable, fusion), anglais.
 - Version 8.3.0 (APP_V, APP6, version.json, cache `carnet-v8-3-0`).
 
-## v8.4.0 (28/11/2026) : recherche globale, assistant de séance, observations d'équilibre
+## v8.4.0 (28/11/2026) : PUBLIÉE (recherche globale, assistant de séance, observations d'équilibre)
 Dernière étape du chantier « évolution majeure » (parties 9.4, 9.7 et 9.9). Modules `src/js/82_find.js` (recherche) et `src/js/82_obs.js` (observations, assistant), styles `src/css/82_v84.css`.
 - **Recherche globale** (loupe en haut de chaque page, et sur l'accueil à côté des Réglages).
   - Trouve : exercices, séances (exercice, note, lieu, type), records, mensurations, objectifs et défis, compléments, notes du carnet et des exercices, programmes, dates (« 12/03 », « 12 mars », « mars 2026 », « 2026-03-12 »).
@@ -352,3 +352,6 @@ Dernière étape du chantier « évolution majeure » (parties 9.4, 9.7 et 9.9).
   - Chaque exercice peut être changé ou retiré ; « Noter » remplit le formulaire, « Commencer » lance le mode séance. Tout reste facultatif et modifiable.
   - Les noms de groupes (« Haut du corps »…) passent par des clés de contexte (`Groupe : …`) pour ne pas traduire une séance que l'utilisateur aurait appelée pareil.
 - L'outil `i18n_static.py` ignore ces libellés traduits par clé de contexte.
+- En-tête : loupe un peu plus petite et titre légèrement réduit sous 430 px, pour que « Tes performances » reste entier dans tous les thèmes (vérifié en 375 et 390 dans les 4 saisons, Nuit et Minimal).
+- Tests : **t16.py 633/633** ; section W (25 vérifications) : loupe sur l'accueil et les autres pages, « tractions » (exercices, séances, records, notes), filtres, résultat vers la fiche, recherche par date et vers le calendrier, formats de date, aucun résultat, pas de loupe dans les Réglages ; assistant (choix, durée, changer, retirer, « Noter », volume déjà prévu) ; observations (muscles opposés, peu travaillés, gauche / droite, tours de bras, sans diagnostic, pas assez de données) ; anglais.
+- Version 8.4.0 (APP_V, APP6, version.json, cache `carnet-v8-4-0`). Fin du chantier « évolution majeure » (parties 1 à 14), sauf ce que Diego a écarté (cloud, journal photo).

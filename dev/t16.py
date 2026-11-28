@@ -993,5 +993,34 @@ with sync_playwright() as p:
         t=T(pg,'#an7');ok('Muscle split' in t and 'Secondary muscles' in t and 'Répartition' not in t,'R répartition musculaire en anglais')
     step('R4',R4)
     ctx.close()
+    # ===== S : v8.0 : journal de récupération =====
+    d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
+    d['recov']={DD(-i):{'sq':3+(i%3==0),'sh':7,'en':3+(i%2),'fa':2+(i%3==1),'u':1} for i in range(1,12)}
+    ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def S1():
+        ok(pg.locator('#hStart .rc7home').count()==1 and 'Comment tu te sens' in T(pg,'#hStart .rc7home'),'S accueil : ligne « Récupération » (une touche pour noter)')
+        pg.click('#hStart .rc7home');pg.wait_for_timeout(400);t=T(pg,'#gbox')
+        ok(all(w in t for w in ['Qualité du sommeil','Énergie','Fatigue','Courbatures','Motivation','Stress','Récupération','Groupes musculaires fatigués']),'S feuille : sommeil, énergie, fatigue, courbatures, motivation, stress, récupération, muscles')
+        pg.fill('#rcSh','7.5');pg.click('[data-rcf="sq:4"]');pg.click('[data-rcf="en:5"]');pg.click('[data-rcf="fa:2"]');pg.click('[data-rcf="fa:2"]');pg.click('[data-rcm="Dos"]');pg.click('[data-rca="ok"]');pg.wait_for_timeout(400)
+        r=st(pg)['recov'][TK0];ok(r['sq']==4 and r['en']==5 and 'fa' not in r and r['sh']==7.5 and r['mu']==['Dos'],'S notes de 1 à 5 enregistrées (toucher deux fois = retirer), durée et muscles')
+        ok('Sommeil 4/5' in T(pg,'#hStart .rc7home') and 'Récupération notée' in T(pg,'#snackT'),'S résumé sur l\'accueil, message court')
+        pg.click('#undo');pg.wait_for_timeout(300);ok(TK0 not in st(pg)['recov'],'S annulable')
+    step('S1',S1)
+    def S2():
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(800);t=T(pg,'#rc7')
+        ok('Récupération' in t and pg.locator('#rc7 .rc7t div').count()>=3 and pg.locator('#rc7c svg').count()==1,'S Progrès : moyennes sur 4 semaines et courbe')
+        ok('pas une cause ni un diagnostic' in t,'S tendances seulement descriptives (jours de séance / autres jours), sans diagnostic')
+        pg.click('#rc7 [data-rcc="fa"]');pg.wait_for_timeout(300);ok(st(pg).get('rcc')=='fa','S courbe au choix (fatigue) gardée')
+        m=pg.evaluate("(()=>{const c=JSON.parse(JSON.stringify(packData())),x=JSON.parse(JSON.stringify(c));x.recov['2026-01-02']={sq:2,u:Date.now()};return bkMerge(c,x).data.recov['2026-01-02'].sq})()")
+        ok(m==2,'S sauvegarde : journal de récupération fusionné')
+    step('S2',S2)
+    ctx.close()
+    d=dict(SEED);d['lang']='en';d['th']='nuit'
+    ctx,pg=mk(b,d,locale='en-GB');pg.goto(U);pg.wait_for_timeout(2400);pg.mouse.click(5,5)
+    def S3():
+        pg.click('#hStart .rc7home');pg.wait_for_timeout(400);t=T(pg,'#gbox')
+        ok('Sleep quality' in t and 'Soreness' in t and 'Tired muscle groups' in t and 'Courbatures' not in t,'S journal de récupération en anglais')
+    step('S3',S3)
+    ctx.close()
     ctx.close();b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

@@ -315,7 +315,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='7.9.0';
+const APP_V='8.0.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -608,13 +608,13 @@ function progList(){const set=new Set();fS().forEach(s=>Object.keys(s.perf||{}).
 function progData(x){const r=S.recs.find(q=>q.name===x),L=fS(),anyKg=L.some(s=>s.perf&&s.perf[x]&&s.perf[x].kg>0),unit=r?r.unit:(isTimed(x)?'sec':anyKg?'kg':'reps'),m={};const put=(d,v)=>{if(v>0&&(!(d in m)||v>m[d]))m[d]=v};
   L.forEach(s=>{const p=s.perf&&s.perf[x];if(p)put(s.date,unit==='kg'?p.kg:unit==='sec'?p.sec:p.r)});if(r&&!S.fPl&&!S.fTy)r.hist.forEach(h=>put(h.d,h.v));return {unit,pts:Object.keys(m).sort().map(d=>({d,v:m[d],l:dShort(d)}))}}
 let progSel='';
-function renderProg(){const L=progList(),sl=$('prSel');if(!L.length){sl.hidden=true;$('cProg').hidden=true;$('prSub').textContent='Note tes performances (séries × rép. × kg) dans tes séances ou ajoute un record : ta courbe apparaîtra ici.';if(typeof anPanel==='function')anPanel();return}
+function renderProg(){const L=progList(),sl=$('prSel');if(!L.length){sl.hidden=true;$('cProg').hidden=true;$('prSub').textContent='Note tes performances (séries × rép. × kg) dans tes séances ou ajoute un record : ta courbe apparaîtra ici.';if(typeof anPanel==='function')anPanel();if(typeof rcPanel==='function')rcPanel();return}
   if(!L.includes(progSel))progSel=L[0];sl.hidden=false;sl.innerHTML=L.map(x=>'<option'+(x===progSel?' selected':'')+'>'+esc(x)+'</option>').join('');
   const D=progData(progSel),u=unitL(D.unit);$('cProg').hidden=!D.pts.length;
   if(!D.pts.length){$('prSub').textContent='Pas encore de données chiffrées pour cet exercice.';return}
   const f=D.pts[0].v,l=D.pts[D.pts.length-1].v,best=Math.max(...D.pts.map(p=>p.v));
   $('prSub').textContent=D.pts.length<2?'Un seul point pour l\'instant ('+fmtN(l)+' '+u+'). Continue à noter tes perfs !':('Meilleur : '+fmtN(best)+' '+u+' · '+(l-f>=0?'+':'−')+fmtN(Math.abs(l-f))+' '+u+' depuis le '+dLong(D.pts[0].d)+'.');
-  if(typeof pfPanel==='function'){$('cProg').hidden=true;pfPanel(progSel)}else vChart('cProg',D.pts,u,{fmt:v=>fmtN(v)});if(typeof anPanel==='function')anPanel()} /* v7.8 : la courbe vit dans le panneau d'analyse (mesure, période), plus de doublon */
+  if(typeof pfPanel==='function'){$('cProg').hidden=true;pfPanel(progSel)}else vChart('cProg',D.pts,u,{fmt:v=>fmtN(v)});if(typeof anPanel==='function')anPanel();if(typeof rcPanel==='function')rcPanel()} /* v7.8 : la courbe vit dans le panneau d'analyse (mesure, période), plus de doublon */
 function renderBW5(){const L=S.bw.slice().sort((a,b)=>a.d<b.d?-1:1),last=L[L.length-1];
   $('bwSub').textContent=last?'Dernière pesée : '+fmtN(last.v)+' kg le '+dLong(last.d)+(L.length>1?' · '+(last.v-L[0].v>=0?'+':'−')+fmtN(Math.abs(last.v-L[0].v))+' kg depuis le '+dLong(L[0].d):'')+'.':'Note ton poids de temps en temps pour suivre son évolution.';
   $('cBW').hidden=L.length<2;if(L.length>=2)vChart('cBW',L.map(x=>({v:x.v,l:dShort(x.d),d:x.d})),'kg');

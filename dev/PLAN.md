@@ -255,3 +255,12 @@ Demande de Diego (« évolution majeure », 14 parties) : travailler par étapes
 - Pas encore fait : journal de récupération, bilans hebdomadaires et mensuels (PDF), défis personnalisés, recherche globale, comparaison de périodes, déséquilibres gauche / droite, exercices de remplacement, assistant de séance, bibliothèque d'exercices personnalisable.
 - Tests : **t16.py 457/457** ; section R (15 vérifications : barres et silhouette, jambes détaillées, pondération réglable, période gardée, carte des muscles, plateau détecté, pas de plateau après deux mauvaises séances, observation prudente, propositions de surcharge, rien sans validation, application et annulation, page Programmes, « Garder », anglais).
 - Version 7.9.0 (APP_V, APP6, version.json, cache `carnet-v7-9-0`).
+
+## v8.0.0 (28/11/2026) : PUBLIÉE (journal de récupération)
+Étape 5 du chantier (priorité 3 de Diego, partie récupération). Module `src/js/78_recov.js`, styles `src/css/78_v80.css`, données `S.recov` (dans `EXTRA`, sauvegarde et fusion).
+- **Saisie rapide** (accueil, ligne « Récupération » sous « Noter une séance », ou Progrès > Stats) : qualité du sommeil, énergie, fatigue, courbatures, motivation, stress, récupération (1 à 5, toucher à nouveau pour retirer), durée du sommeil (h), groupes musculaires fatigués ; tout est facultatif ; effacer un jour ; message court annulable.
+- **Progrès > Stats > Récupération** : moyennes sur 4 semaines (sommeil, énergie, fatigue, récupération, durée du sommeil), courbe au choix (sommeil, énergie, fatigue, récupération), tendances **seulement descriptives** (énergie et fatigue moyennes les jours de séance et les autres jours, à partir de 5 jours notés), avec la mention « pas une cause ni un diagnostic ».
+- Sauvegarde : jours fusionnés (la note la plus récente gagne).
+- Pas encore fait : bilans hebdomadaires et mensuels (PDF), défis personnalisés, recherche globale, comparaison de périodes, déséquilibres gauche / droite, exercices de remplacement, assistant de séance, bibliothèque d'exercices personnalisable.
+- Tests : **t16.py 467/467** ; section S (10 vérifications : ligne d'accueil, feuille complète, notes, retrait, durée et muscles, résumé, annulation, moyennes et courbe, tendances descriptives, choix de la courbe gardé, fusion, anglais).
+- Version 8.0.0 (APP_V, APP6, version.json, cache `carnet-v8-0-0`).

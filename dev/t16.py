@@ -1294,7 +1294,7 @@ with sync_playwright() as p:
         c=st(pg)['chals'][0];ok(c['k']=='tot' and c['x']=='Tractions' and c['tgt']==100 and c['st']=='on','V défi enregistré (nom, description, type, exercice, objectif, dates)')
         cur=pg.evaluate("chCur(JSON.parse(localStorage.getItem('carnet-seances')).chals[0])");ok(cur>0 and str(int(cur)) in T(pg,'#ch8 .ch8m'),'V valeur actuelle tirée des séances ('+str(cur)+')')
         pg.click('#ch8 [data-chnew]');pg.wait_for_timeout(300);pg.fill('#chN','3 séances');pg.select_option('#chK','ses');pg.fill('#chT','3');pg.fill('#chD0',DD(-30));pg.click('#gbox [data-cha="save"]');pg.wait_for_timeout(900)
-        L=st(pg)['chals'];ok(any(x['n']=='3 séances' and x['st']=='done' for x in L) and 'Défi réussi' in T(pg,'#snackT'),'V défi réussi détecté, message sobre')
+        L=st(pg)['chals'];ok(any(x['n']=='3 séances' and x['st']=='done' for x in L) and 'Défi réussi' in T(pg,'#toast'),'V défi réussi détecté, message sobre')
         pg.click('#ch8 [data-chnew]');pg.wait_for_timeout(300);pg.fill('#chN','Km de vélo');pg.select_option('#chK','man');pg.fill('#chT','50');pg.fill('#chU','km');pg.click('#gbox [data-cha="save"]');pg.wait_for_timeout(400)
         cm=[x for x in st(pg)['chals'] if x['n']=='Km de vélo'][0];pg.fill('#ch8 [data-chcur="%s"]'%cm['id'],'20');pg.click('#ch8 [data-chset="%s"]'%cm['id']);pg.wait_for_timeout(300)
         ok([x for x in st(pg)['chals'] if x['n']=='Km de vélo'][0]['cur']==20 and '20' in T(pg,'#ch8'),'V défi noté à la main (valeur mise à jour)')

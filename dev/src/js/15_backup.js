@@ -63,7 +63,7 @@ function bkMerge(cur,inc){const R={add:{},upd:{},kept:{}},m=JSON.parse(JSON.stri
   m.recs=(m.recs||[]).slice();(b.recs||[]).forEach(r=>{const x=m.recs.find(q=>q.id===r.id)||m.recs.find(q=>q.name===r.name&&q.unit===r.unit);if(!x){m.recs.push(r);R.add.r=(R.add.r||0)+1;return}
     const H={};(x.hist||[]).forEach(h=>{H[h.d]=h.v});let ch=0;(r.hist||[]).forEach(h=>{if(H[h.d]===undefined||h.v>H[h.d]){H[h.d]=h.v;ch=1}});if(ch){x.hist=Object.keys(H).sort().map(d=>({d,v:H[d]}));R.upd.r=(R.upd.r||0)+1}});
   m.bw=bkByDate(m.bw,b.bw,R,'m');if(b.meas&&typeof b.meas==='object'){m.meas=m.meas&&typeof m.meas==='object'?m.meas:{};for(const k in b.meas)m.meas[k]=bkByDate(m.meas[k],b.meas[k],R,'m')}
-  m.carnet=bkById(m.carnet,b.carnet,R,'n');m.goals=bkUnion(m.goals,b.goals);m.deloads=bkUnion(m.deloads,b.deloads).sort();m.links=bkUnion(m.links,b.links);m.chalH=bkUnion(m.chalH,b.chalH);
+  m.carnet=bkById(m.carnet,b.carnet,R,'n');if(Array.isArray(b.chals))m.chals=bkById(m.chals||[],b.chals,R,'c'); /* v8.3 : défis */m.goals=bkUnion(m.goals,b.goals);m.deloads=bkUnion(m.deloads,b.deloads).sort();m.links=bkUnion(m.links,b.links);m.chalH=bkUnion(m.chalH,b.chalH);
   m.presets=bkById(m.presets,b.presets,R,'p');m.tpls=bkUnion(m.tpls,b.tpls);m.fav=bkUnion(m.fav,b.fav);
   if(Array.isArray(b.exg)){m.exg=Array.isArray(m.exg)?m.exg:[];b.exg.forEach(g=>{const x=m.exg.find(h=>h[0]===g[0]);if(!x)m.exg.push(g);else (g[1]||[]).forEach(e=>{if(!x[1].includes(e))x[1].push(e)})})}
   if(b.notes&&typeof b.notes==='object'){m.notes=m.notes||{};for(const k in b.notes){if(!m.notes[k])m.notes[k]=b.notes[k];else if(m.notes[k]!==b.notes[k])R.kept.n=(R.kept.n||0)+1}}

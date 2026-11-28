@@ -61,7 +61,7 @@ function lvFinish(){const r=S.run;if(!r)return;const ex=r.ex.filter(e=>e.sets.le
   const d=key(new Date(r.t0)),h=new Date(r.t0).getHours(),ss={id:'s'+Date.now().toString(36),date:d<=TK?d:TK,place:r.pl||'street',types:[],ex:xs,perf,rp:(()=>{const m={};ex.forEach(e=>{if(e.rf&&e.rf!==e.x&&xs.includes(e.x))m[e.x]=e.rf});return Object.keys(m).length?m:undefined})(),dur:Math.max(1,Math.round(lvElapsed()/60000)),tod:h<11?'matin':h<14?'midi':h<18?'aprem':'soir',u:Date.now()};
   if(typeof todNow==='function'&&!TOD_OK(ss.tod))ss.tod=todNow();
   const c=ctxSnap();S.rest=S.rest.filter(k=>k!==ss.date);S.sessions.push(ss);if(typeof plOnSave==='function')plOnSave(ss,{plan:r.it});
-  if(TM&&TM.lv)tmStop();S.run=null;lvHide();const beat=autoRecs(perf,ss.date);sel=ss.date;view=new Date(parse(ss.date).getFullYear(),parse(ss.date).getMonth(),1);render();save();try{wakeOff()}catch(e){}afterAdd(ss,beat,c)}
+  if(TM&&TM.lv)tmStop();S.run=null;lvHide();const beat=autoRecs(perf,ss.date);if(typeof chSync==='function')chSync(1);sel=ss.date;view=new Date(parse(ss.date).getFullYear(),parse(ss.date).getMonth(),1);render();save();try{wakeOff()}catch(e){}afterAdd(ss,beat,c)}
 const TOD_OK=t=>typeof todN==='object'&&t in todN;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b||!lvOn())return;const [a,arg]=b.dataset.lv.split(':'),r=S.run,ex=lvEl();
   if(a==='min'){lvHide();return}if(a==='open'){lvOpen();return}

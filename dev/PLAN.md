@@ -321,3 +321,16 @@ Demande de Diego « Corrections des bugs, simplification de l'interface et refon
 - Onglet Outils « Tutos » renommé « Exercices » (bibliothèque en premier, puis les tutos et liens).
 - Tests : **t16.py 580/580** ; section U (37 vérifications) : onglet et filtres, fiche complète, remplacements proposés, variante (création, héritage des muscles, liste dans la fiche d'origine), muscles modifiés pris par la répartition, renommage avec historique annulable, retrait et duplication ; remplacement dans le formulaire (prévu / réalisé), assistance par série, carte de séance ; mode séance (lest, assistance, remplacement après une série, fin) ; analyse (assistance, charge totale, record) ; For Time (enregistrement, dernière tentative, comparaison −0:30), EMOM (total, régularité) ; fusion des fiches ; anglais.
 - Version 8.2.0 (APP_V, APP6, version.json, cache `carnet-v8-2-0`).
+
+## v8.3.0 (28/11/2026) : bilans (semaine, mois, PDF), comparaison de périodes, défis personnalisés
+Étape du chantier « évolution majeure » (parties 7, 8 et 9.8). Modules `src/js/81_bilan.js` (bilans, PDF, comparaison) et `src/js/81_defi.js` (défis), styles `src/css/81_v83.css`. Données : `S.chals` (défis, dans `EXTRA`, fusionnés à la restauration).
+- **Bilans** (Progrès > Stats > « Bilans de la semaine et du mois », et depuis le bilan mensuel automatique) : semaine ou mois, flèches pour changer de période (jamais dans le futur).
+  - Contenu : séances, temps total, volume, records battus, jours actifs, jours de repos notés, semaines avec l'objectif atteint, séances par semaine (barres), exercices, performances (meilleur de la période comparé au meilleur d'avant : progrès, égal, en dessous, première fois), groupes musculaires (séries pondérées), récupération (moyennes des jours notés), mensurations (première et dernière mesure).
+  - Une donnée absente = la ligne n'apparaît pas (rien d'inventé).
+- **Rapport PDF** fait sur le téléphone : bandeau, chiffres clés, sections, barres de régularité et de muscles, pied de page « d'après tes données notées », pages numérotées ; partagé ou téléchargé.
+- **Comparer deux périodes** : ce mois et le mois d'avant, 4 semaines et les 4 d'avant, cette semaine et celle d'avant, ou des dates au choix.
+  - Tableau A / B / écart : séances, jours actifs, séances par semaine, temps, volume, records, jours de repos, récupération.
+  - Barres A / B par groupe musculaire, meilleures performances des exercices communs. Sans interprétation.
+- **Défis** (Progrès > Records > Mes défis) : nom, description, ce qui compte (total de répétitions en une séance, répétitions en une série, charge ou lest, tenue, nombre de séances, valeur notée à la main), exercice, objectif chiffré, début, fin facultative ; exemples en un geste.
+  - La valeur actuelle vient des séances notées ; un défi atteint est détecté après chaque séance, avec un message court.
+  - Actions : pause / reprise, modifier, terminer, supprimer (annulables) ; défis passés consultables.

@@ -75,7 +75,7 @@ function route5(){const h=location.hash.slice(1);
   if(v==='pr')$('progSeg').innerHTML=[['mz','Mesures'],['stats','Stats'],['records','Records'],['skills','Skills']].map(x=>'<button type="button" data-pt="'+x[0]+'" aria-pressed="'+(pt===x[0])+'">'+x[1]+'</button>').join('');
   if(v==='tools')$('plusSeg').innerHTML=[['tm','Minuteurs'],['wu','Échauffement'],['adv','Conseils'],['tuto','Exercices']].map(x=>'<button type="button" data-xt="'+x[0]+'" aria-pressed="'+(xt===x[0])+'">'+x[1]+'</button>').join('');
   if(v==='home')renderHome();if(v==='cal')render();
-  if(v==='pr'){if(pt==='mz')renderMz();else if(pt==='stats')renderStatsPage();else if(pt==='records'){renderTests();renderGoals();renderRecs();renderBadges()}else renderSkills()}
+  if(v==='pr'){if(pt==='mz')renderMz();else if(pt==='stats')renderStatsPage();else if(pt==='records'){if(typeof chPanel==='function')chPanel();renderTests();renderGoals();renderRecs();renderBadges()}else renderSkills()}
   if(v==='tools'){if(xt==='tm')renderTm();else if(xt==='wu')renderWU();else if(xt==='adv')renderAdv();else{renderLinks();renderGuideList()}}
   if(v==='nut')$('nutSeg').innerHTML=[['meal','Repas'],['supp','Compléments']].map(x=>'<button type="button" data-nt="'+x[0]+'" aria-pressed="'+((S.ntab==='supp'?'supp':'meal')===x[0])+'">'+x[1]+'</button>').join('');
   if(v==='nut'&&S.ntab!=='supp'&&typeof renderNut==='function')renderNut();
@@ -321,7 +321,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='8.2.0';
+const APP_V='8.3.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -535,7 +535,7 @@ function submitForm(){if(!form)return;const d=form.date&&form.date<=TK?form.date
   const c=ctxSnap(),wasEdit=!!form.editId;S.rest=S.rest.filter(k=>k!==d);
   if(wasEdit){const i=S.sessions.findIndex(s=>s.id===ss.id);if(i>=0)S.sessions[i]=ss;else S.sessions.push(ss)}else S.sessions.push(ss);
   if(typeof plOnSave==='function')plOnSave(ss,form); /* v7.7 : relie la séance à la séance prévue */
-  const beat=autoRecs(perf,d);sel=d;view=new Date(parse(d).getFullYear(),parse(d).getMonth(),1);close();render();save();
+  const beat=autoRecs(perf,d);sel=d;view=new Date(parse(d).getFullYear(),parse(d).getMonth(),1);close();render();if(typeof chSync==='function')chSync(1);save();
   if(wasEdit){const gh=checkGoals();if(beat)celebrate(beat.name,beat.v,beat.unit);else if(gh.length)boomMsg('Objectif atteint !',goalTxt(gh[0]));else toast('Séance modifiée ✓');return}
   afterAdd(ss,beat,c)}
 const goalTxt=g=>g.ex+' : '+fmtN(g.target)+' '+unitL(g.unit);
@@ -633,7 +633,7 @@ function prevMk(){const d=new Date(T.getFullYear(),T.getMonth()-1,1);return d.ge
 function showBilan5(mk){const [y,m]=mk.split('-').map(Number),D=bilanData(mk),pd=new Date(y,m-2,1),P=bilanData(pd.getFullYear()+'-'+pad(pd.getMonth()+1)),mn=mName(y,m-1,'long'),pn=mName(pd.getFullYear(),pd.getMonth(),'long'),d=D.n-P.n,de=/^[aeiouyh]/i.test(mn)?'d\'':'de ';
   let o=$('bil');if(!o){o=document.createElement('div');o.id='bil';o.className='onb bil';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
   const li=[D.ex?'<li>Exercice le plus fait : <b>'+esc(D.ex)+'</b> ('+D.exN+' fois)</li>':'',D.pl?'<li>Lieu favori : <b>'+esc(plN[D.pl]||D.pl)+'</b></li>':'',D.bw?'<li>Meilleure semaine : <b>'+D.bw+' séance'+(D.bw>1?'s':'')+'</b></li>':'',D.vol?'<li>Volume soulevé : <b>'+fmtKg(D.vol)+'</b></li>':'',(P.n||D.n)?'<li>'+(d>0?'<b>+'+d+' séance'+(d>1?'s':'')+'</b> par rapport à '+esc(pn):d<0?'<b>'+d+' séance'+(d<-1?'s':'')+'</b> par rapport à '+esc(pn):'Autant de séances qu\'en '+esc(pn))+'</li>':''].join('');
-  o.innerHTML='<div class="in"><p class="kick">Bilan du mois</p><h2>Ton mois '+de+esc(mn)+'</h2><div class="kp"><div><b data-n="'+D.n+'">'+D.n+'</b><span>séances</span></div><div><b data-n="'+D.days+'">'+D.days+'</b><span>jours actifs</span></div><div><b data-n="'+D.dur+'" data-f="dur">'+fmtDur(D.dur)+'</b><span>temps total</span></div><div><b data-n="'+D.recs+'">'+D.recs+'</b><span>record'+(D.recs>1?'s':'')+' battu'+(D.recs>1?'s':'')+'</span></div></div>'+(li?'<ul class="bl">'+li+'</ul>':'')+'<p>'+esc(D.n>=12?'Mois énorme. Continue sur cette lancée !':D.n>=6?'Belle régularité, continue comme ça !':D.n>0?'Chaque séance compte. On vise un peu plus ce mois-ci ?':'Nouveau mois, nouveau départ !')+'</p><button type="button" class="btn" id="bilOk">Continuer</button></div>';
+  o.innerHTML='<div class="in"><p class="kick">Bilan du mois</p><h2>Ton mois '+de+esc(mn)+'</h2><div class="kp"><div><b data-n="'+D.n+'">'+D.n+'</b><span>séances</span></div><div><b data-n="'+D.days+'">'+D.days+'</b><span>jours actifs</span></div><div><b data-n="'+D.dur+'" data-f="dur">'+fmtDur(D.dur)+'</b><span>temps total</span></div><div><b data-n="'+D.recs+'">'+D.recs+'</b><span>record'+(D.recs>1?'s':'')+' battu'+(D.recs>1?'s':'')+'</span></div></div>'+(li?'<ul class="bl">'+li+'</ul>':'')+'<p>'+esc(D.n>=12?'Mois énorme. Continue sur cette lancée !':D.n>=6?'Belle régularité, continue comme ça !':D.n>0?'Chaque séance compte. On vise un peu plus ce mois-ci ?':'Nouveau mois, nouveau départ !')+'</p><button type="button" class="btn ghost" data-bilopen="m" data-bilref="'+mk+'-01">Voir le bilan complet</button><button type="button" class="btn" id="bilOk">Continuer</button></div>';
   o.hidden=false;countUp(o)}
 function maybeBilan(){const mk=prevMk();if(S.bilanSeen===mk)return false;S.bilanSeen=mk;save();if(S.sessions.some(s=>s.date.startsWith(mk))){setTimeout(()=>showBilan(mk),1500);return true}return false}
 
@@ -943,7 +943,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.tgltimed){if(!guideFor)return;S.tset[guideFor]=!isTimed(guideFor);save();showGuide(guideFor);return}
   if(t.id==='gClose'){closeSheet();return}
   if(t.id==='bilOk'){$('bil')?.remove();return}
-  if(t.id==='bilBtn'){showBilan(prevMk());return}
+  if(t.id==='bilBtn'){bilSheet('w',TK);return} /* v8.3 : bilans semaine / mois, PDF, comparaison */
   if(t.id==='bwAdd'){const v=parseFloat(String($('bwIn').value).replace(',','.'));if(!(v>=20&&v<=400)){toast('Entre un poids entre 20 et 400 kg');return}S.bw=S.bw.filter(x=>x.d!==TK);S.bw.push({d:TK,v:Math.round(v*10)/10});$('bwIn').value='';save();renderBW();toast('Poids noté ✓');return}
   if(ds.bwdel){S.bw=S.bw.filter(x=>x.d!==ds.bwdel);save();renderBW();return}
   if(t.id==='gAdd'){const ex=$('gEx').value,v=parseFloat(String($('gVal').value).replace(',','.'));if(!ex){$('gMsg').textContent='Choisis un exercice.';return}if(!(v>0)){$('gMsg').textContent='Entre la valeur à atteindre.';return}

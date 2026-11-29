@@ -55,7 +55,7 @@ with sync_playwright() as p:
         if pg.locator(o).count():pg.evaluate("document.querySelector('%s').remove()"%o)
     def B1():
         s=st(pg);ok(s.get('v')==11 and s.get('th')=='nuit','B migration v6 → v8.6 (données v11), thème Nuit')
-        ok(pg.locator('#hStats svg.flame.f2').count()==1,'B flamme bleue (13 semaines)')
+        ok(pg.locator('#hStats svg.flame').count()==0 and 'séances ce mois' in T(pg,'#hStats') and 'affilée' not in T(pg,'#hStats'),'B v8.6 : plus de série « d\'affilée » sur l\'accueil (séances du mois à la place)')
         ok(pg.locator('#hStats svg.ring').count()==1,'B anneau de la semaine')
         ok(pg.locator('#hStart .w72mz').count()==1 and pg.locator('#hStart .w72nu').count()==1,'B v7.2 : widgets Mesures et Nutrition sur l\'accueil')
         ok(pg.locator('#hCards .qtb').count()==0 and 'Tes outils' not in T(pg,'#vHome'),'B v7 : « Tes outils » retiré de l\'accueil (doublon de l\'onglet Outils)')
@@ -1512,6 +1512,51 @@ with sync_playwright() as p:
         s=st(pg);ok('nut' in s['tabs']['off'] and s.get('suppOn') is False and s.get('cheer') is False and pg.locator('#tNut[hidden]').count()==1,'Y nouvel utilisateur : Nutrition et Compléments masqués (activables), pas d\'encouragement automatique')
         pg.evaluate("location.hash='#outils'");pg.wait_for_timeout(400);ok('Nutrition' in T(pg,'#hidT'),'Y Nutrition masquée reste trouvable dans Outils')
     step('Y5',Y5)
+    ctx.close()
+    # ===== Z : v8.7 (audit, phase 3) : modules isolés, identifiants d'exercices, robustesse, performance =====
+    d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
+    ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def Z1():
+        ok(pg.evaluate("[typeof dataFix,typeof vdClean,typeof glQ,typeof glSheet,typeof pvSheet,typeof pfReprise,typeof exIdSync]")==['function']*7,'Z modules isolés : les noms exportés restent disponibles')
+        ok(pg.evaluate("[typeof vdDate,typeof vdPerf,typeof wipeOk,typeof glHtml,typeof pvHtml,typeof newId]")==['undefined']*6,'Z modules isolés : leurs fonctions internes ne sont plus visibles ailleurs')
+        s=pg.evaluate("JSON.parse(JSON.stringify(packData()))");ex=s.get('exid',{})
+        ok(len(ex)>=10 and 'Tractions' in ex and len(set(ex.values()))==len(ex),'Z chaque exercice a un identifiant permanent unique ('+str(len(ex))+')')
+        idT=ex['Tractions'];other=json.loads(json.dumps(s));other['exid']={('Tractions pronation' if k=='Tractions' else k):v for k,v in other['exid'].items()}
+        for se in other['sessions']:
+            se['ex']=['Tractions pronation' if x=='Tractions' else x for x in se['ex']]
+            if 'Tractions' in (se.get('perf') or {}):se['perf']['Tractions pronation']=se['perf'].pop('Tractions')
+        other['sessions'].append({'id':'zNew','date':TK0,'place':'street','types':[],'ex':['Tractions pronation'],'perf':{'Tractions pronation':{'s':3,'r':9}},'u':1})
+        for g in other['exg']:g[1]=['Tractions pronation' if x=='Tractions' else x for x in g[1]]
+        pg.evaluate("(async t=>{const p=await bkParse(t);await bkApply('merge',bkNorm(p.data))})",json.dumps(other));pg.wait_for_timeout(900)
+        s2=pg.evaluate("JSON.parse(JSON.stringify(packData()))");names=set(x for se in s2['sessions'] for x in se['ex'])
+        ok('Tractions pronation' not in names and [se['ex'] for se in s2['sessions'] if se['id']=='zNew']==[['Tractions']] and s2['exid'].get('Tractions')==idT,'Z fusion : un exercice renommé sur un autre téléphone est reconnu (pas de doublon)')
+        pg.evaluate("lbRename('Tractions','Tractions strictes',1)");s3=pg.evaluate("JSON.parse(JSON.stringify(packData()))")
+        ok(s3['exid'].get('Tractions strictes')==idT and 'Tractions' not in s3['exid'] and any('Tractions strictes' in se['ex'] for se in s3['sessions']),'Z renommage : historique mis à jour d\'un coup, même identifiant')
+    step('Z1',Z1)
+    ctx.close()
+    # données abîmées clé par clé : rien ne casse
+    bad=[]
+    for k,v in [('sessions',[None,{},{'date':'x'}]),('plan','x'),('lib',[1]),('supp',7),('nut',[None]),('chals',{'a':None}),('recov',[1]),('meas','x'),('run',{'ex':None}),('tests',[None]),('exid',[1])]:
+        d=json.loads(json.dumps(SEED));d['rw']=999;d[k]=v if k!='sessions' else v+SEED['sessions'][:3]
+        ctx,pg=mk(b,d);E=[];pg.on('pageerror',lambda e:E.append(str(e)[:120]))
+        pg.goto(U);pg.wait_for_timeout(1300)
+        for h in ['accueil','calendrier','programmes','nutrition','complements','tutos','stats','records','skills','carnet']:pg.evaluate("location.hash='#"+h+"'");pg.wait_for_timeout(120)
+        if E:bad.append((k,E[:1]))
+        ctx.close()
+    ok(not bad,'Z données abîmées (séances, programmes, bibliothèque, compléments, nutrition, défis, récupération, mesures, séance en cours, tests, identifiants) : aucun écran ne casse '+str(bad[:2]))
+    # performance : 1000 séances
+    import random as _r
+    _r.seed(3);EXL=['Tractions','Dips','Pompes','Squat','Bench press','Rowing','Gainage','Fentes','Curl biceps']
+    big=[{'id':'q%d'%i,'date':(_dt.date.fromisoformat(TK0)-_dt.timedelta(days=int(i*1.6))).isoformat(),'place':'street','types':['force'],'ex':_r.sample(EXL,5),'perf':{},'dur':60,'u':1} for i in range(1000)]
+    for se in big:se['perf']={x:{'s':4,'r':_r.randint(5,12),'kg':_r.choice([0,10,20])} for x in se['ex']}
+    d=dict(SEED);d['rw']=999;d['sessions']=big
+    ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(500);pg.goto(U);pg.wait_for_timeout(2600);pg.evaluate(CLEAN)
+    def Z2():
+        boot=pg.evaluate("Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd)")
+        m=pg.evaluate("""()=>{const t=f=>{const a=performance.now();f();return Math.round(performance.now()-a)};const R={};R.save=t(()=>localStorage.setItem('carnet-perf',JSON.stringify(packData())));localStorage.removeItem('carnet-perf');
+          for(const h of ['calendrier','stats','records']){history.replaceState(null,'','#'+h);R[h]=t(()=>route())}R.search=t(()=>fdRun('tractions'));return R}""")
+        ok(boot<4000 and m['save']<150 and max(m['calendrier'],m['stats'],m['records'])<1500 and m['search']<300,'Z 1000 séances : ouverture '+str(boot)+' ms, enregistrement '+str(m['save'])+' ms, écrans '+str([m['calendrier'],m['stats'],m['records']])+' ms, recherche '+str(m['search'])+' ms')
+    step('Z2',Z2)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

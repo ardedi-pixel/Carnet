@@ -1,5 +1,7 @@
 /* ===================== v8.6 : glossaire des termes sportifs (Outils > Ressources, et « ? » en contexte) =====================
    Définitions courtes et neutres ; rien n'est prescrit. glSheet(k) ouvre le glossaire sur un terme ; [data-gl="k"] partout. */
+/* module isolé (v8.7) : seuls glSheet et glQ sont visibles ailleurs */
+import { esc, openSheet, $ } from './app'
 const GLOSS=[
  ['serie','Série','Un groupe de répétitions faites à la suite, sans pause.'],
  ['rep','Répétition (rép.)','Un mouvement complet, par exemple une traction de bras tendus à menton au-dessus de la barre.'],
@@ -21,7 +23,7 @@ const GLOSS=[
  ['skill','Skill','Une figure de street workout (front lever, planche, L-sit…) apprise par étapes.'],
  ['echauff','Échauffement','Une préparation progressive des articulations et des muscles avant l\'effort.']];
 function glHtml(k){return '<h3>Glossaire</h3><p class="findsub">Les termes de l\'appli, en une phrase.</p><dl class="gl8">'+GLOSS.map(g=>'<div class="gl8i'+(g[0]===k?' on':'')+'" id="gl8-'+g[0]+'"><dt>'+esc(g[1])+'</dt><dd>'+esc(g[2])+'</dd></div>').join('')+'</dl>'}
-function glSheet(k){openSheet(glHtml(k),1);if(k)setTimeout(()=>{const e=$('gl8-'+k);if(e)try{e.scrollIntoView({block:'center'})}catch(_){}},120)}
+export function glSheet(k){openSheet(glHtml(k),1);if(k)setTimeout(()=>{const e=$('gl8-'+k);if(e)try{e.scrollIntoView({block:'center'})}catch(_){}},120)}
 /* petit bouton « ? » à placer à côté d'un terme */
-function glQ(k,lab){return '<button type="button" class="glq" data-gl="'+k+'" aria-label="'+esc('Définition : '+(lab||(GLOSS.find(g=>g[0]===k)||[0,k])[1]))+'">?</button>'}
+export function glQ(k,lab){return '<button type="button" class="glq" data-gl="'+k+'" aria-label="'+esc('Définition : '+(lab||(GLOSS.find(g=>g[0]===k)||[0,k])[1]))+'">?</button>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b)return;e.preventDefault();e.stopPropagation();glSheet(b.dataset.gl)},true);

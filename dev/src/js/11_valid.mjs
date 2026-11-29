@@ -3,6 +3,8 @@
    en double renommés, les champs inconnus gardés. Une séance sans date valide (ou un record sans aucune valeur) n'est pas
    affichée : elle est mise de côté dans S.bad (gardée dans les sauvegardes et les exports), jamais supprimée.
    dataFix() est appelée par loadExtra() (app.js), avant les migrations, donc aussi pour les sauvegardes importées. */
+/* module isolé (v8.7) : seuls dataFix et vdClean sont visibles ailleurs */
+import { S, EXTRA, EXG0, clone, arr } from './app'
 if(!EXTRA.includes('bad'))EXTRA.push('bad');
 const VD_RE=/^\d{4}-\d{2}-\d{2}$/,VD_NUM=/^\s*\d+(?:[.,]\d+)?\s*$/;
 function vdDate(d){if(typeof d!=='string'||!VD_RE.test(d))return false;const t=new Date(d+'T12:00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===d}
@@ -19,7 +21,7 @@ function vdSess(L,bad){const out=[],ids=new Set();arr(L).forEach((s,i)=>{if(!vdO
     if(typeof s.id!=='string'||!s.id||ids.has(s.id)){let n=i,id;do{id='s'+s.date.replace(/-/g,'')+'v'+(n++).toString(36)}while(ids.has(id));s.id=id}ids.add(s.id);
     s.ex=vdStrs(s.ex);s.types=vdStrs(s.types);if(typeof s.place!=='string'||!s.place)s.place='street';s.perf=vdPerf(s.perf);
     if(s.note!==undefined&&s.note!==null&&typeof s.note!=='string')s.note=String(s.note);out.push(s)});return out}
-function dataFix(){const bad=[];
+export function dataFix(){const bad=[];
   S.sessions=vdSess(S.sessions,bad);
   S.rest=[...new Set(arr(S.rest).filter(vdDate))];
   S.recs=arr(S.recs).filter(r=>{if(vdObj(r)&&typeof r.name==='string'&&r.name.trim()){r.hist=vdDV(r.hist);if(r.hist.length){if(typeof r.id!=='string'||!r.id)r.id='r'+r.name.length+'x'+Math.random().toString(36).slice(2,8);if(typeof r.unit!=='string')r.unit='reps';return true}}
@@ -28,7 +30,11 @@ function dataFix(){const bad=[];
   S.bw=vdDV(S.bw);if(vdObj(S.meas))Object.keys(S.meas).forEach(k=>{if(Array.isArray(S.meas[k]))S.meas[k]=vdDV(S.meas[k])});
   S.goals=arr(S.goals).filter(vdObj);S.links=arr(S.links).filter(vdObj);
   if(vdObj(S.notes))Object.keys(S.notes).forEach(k=>{if(typeof S.notes[k]!=='string')delete S.notes[k]});
+  /* v8.7 : défis et journal de récupération (entrées vides ou abîmées écartées, sinon leurs panneaux restaient vides) */
+  if(S.chals!==undefined)S.chals=arr(S.chals).filter(vdObj);
+  if(S.recov!==undefined){if(!vdObj(S.recov))S.recov={};else Object.keys(S.recov).forEach(k=>{if(!vdDate(k)||!vdObj(S.recov[k]))delete S.recov[k]})}
+  if(S.carnet!==undefined)S.carnet=arr(S.carnet).filter(vdObj);
   S.bad=arr(S.bad).concat(bad);if(!S.bad.length)delete S.bad;return bad.length}
 /* import : clés dangereuses retirées (pas de « __proto__ » qui changerait le comportement des objets), profondeur limitée */
-function vdClean(o,dep){dep=dep||0;if(dep>40||o===null||typeof o!=='object')return o;if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=vdClean(o[i],dep+1);return o}
+export function vdClean(o,dep){dep=dep||0;if(dep>40||o===null||typeof o!=='object')return o;if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=vdClean(o[i],dep+1);return o}
   for(const k of Object.keys(o)){if(k==='__proto__'||k==='constructor'||k==='prototype'){delete o[k];continue}o[k]=vdClean(o[k],dep+1)}return o}

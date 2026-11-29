@@ -2,6 +2,8 @@
    Politique de confidentialité claire (Réglages > Mes données) : ce qui est enregistré, où, ce qui peut sortir du téléphone,
    les limites du stockage local. Suppression complète : tout ce que Carnet a mis sur ce téléphone (stockage, sauvegardes
    automatiques, agenda des compléments), après confirmation écrite. Rien n'est envoyé nulle part : il n'y a pas de serveur. */
+/* module isolé (v8.7) : seuls pvSheet, wipeSheet et wipeAll sont visibles ailleurs */
+import { S, $, esc, openSheet, closeSheet, bkExport, trS, norm, PLAT, TM, bkDbP } from './app'
 function pvHtml(){const li=L=>'<ul class="pv8l">'+L.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>',h=t=>'<h5 class="h5">'+esc(t)+'</h5>';
   return '<h3>Confidentialité</h3><p class="findsub">Ce que Carnet garde, où, et ce qui peut sortir de ton téléphone.</p>'
    +h('Ce que Carnet enregistre')+li(['Tes séances : dates, lieux, exercices, séries, répétitions, charges, durées et notes.','Tes records, objectifs, défis, programmes et skills.','Tes mesures et ton journal de récupération, si tu les remplis.','Nutrition et compléments, si tu les utilises.','Ton prénom, ton personnage, ta photo si tu en choisis une, et tes réglages.'])
@@ -10,14 +12,14 @@ function pvHtml(){const li=L=>'<ul class="pv8l">'+L.map(t=>'<li>'+esc(t)+'</li>'
    +h('Limites à connaître')+li(['Le stockage du téléphone n\'est pas un coffre-fort : quelqu\'un qui utilise ton téléphone déverrouillé peut voir tes données.','Un fichier de sauvegarde exporté n\'est pas chiffré : garde-le en lieu sûr.','Effacer les données du navigateur, désinstaller l\'appli ou changer de téléphone efface tout : exporte une sauvegarde de temps en temps.'].concat(PLAT.ios?['Sur iPhone, Safari peut effacer les données d\'un site non installé après 7 jours sans l\'ouvrir : installe l\'appli sur l\'écran d\'accueil.']:[]))
    +h('Tes choix')+li(['Exporter tes données : Réglages, Mes données, Sauvegarde.','Tout supprimer de ce téléphone : bouton ci-dessous, sauvegardes automatiques comprises.','Carnet est un carnet d\'entraînement, pas un outil médical : il ne remplace pas l\'avis d\'un professionnel de santé.'])
    +'<div class="acts pv8a"><button type="button" class="btn ghost" data-pvexp="1">Exporter une sauvegarde</button><button type="button" class="btn ghost pv8del" data-wipeopen="1">Supprimer toutes mes données</button></div>'}
-function pvSheet(){openSheet(pvHtml(),1)}
-function wipeSheet(){openSheet('<h3>Supprimer toutes mes données</h3><p class="findsub">Tout ce que Carnet a enregistré sur ce téléphone sera effacé : séances, mesures, notes, réglages et sauvegardes automatiques.</p>'
+export function pvSheet(){openSheet(pvHtml(),1)}
+export function wipeSheet(){openSheet('<h3>Supprimer toutes mes données</h3><p class="findsub">Tout ce que Carnet a enregistré sur ce téléphone sera effacé : séances, mesures, notes, réglages et sauvegardes automatiques.</p>'
    +'<p class="note">C\'est définitif. Exporte d\'abord une sauvegarde si tu veux pouvoir tout récupérer.</p><button type="button" class="btn ghost" data-pvexp="1">Exporter une sauvegarde</button>'
    +'<label class="fld pv8q"><span>Pour confirmer, écris SUPPRIMER</span><input id="wpQ" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></label>'
    +'<div class="acts"><button type="button" class="btn ghost" data-wipeno="1">Annuler</button><button type="button" class="btn pv8go" id="wpGo" disabled>Supprimer définitivement</button></div>')}
 function wipeOk(v){const n=norm(String(v||'')).trim().toUpperCase();return !!n&&(n===norm('SUPPRIMER').toUpperCase()||n===norm(trS('SUPPRIMER')).toUpperCase())}
 /* efface tout ce que Carnet a mis sur ce téléphone, puis relance l'appli (accueil d'un nouvel utilisateur) ; plus aucune écriture ensuite */
-function wipeAll(){window.CARNET_WIPED=1;try{if(typeof TM==='object'&&TM&&TM.int)clearInterval(TM.int)}catch(e){}
+export function wipeAll(){window.CARNET_WIPED=1;try{if(typeof TM==='object'&&TM&&TM.int)clearInterval(TM.int)}catch(e){}
   try{Object.keys(localStorage).filter(k=>/^carnet/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}try{sessionStorage.clear()}catch(e){}
   try{Storage.prototype.setItem=function(){}}catch(e){}
   const shut=new Promise(ok=>{try{if(!bkDbP){ok();return}bkDbP.then(db=>{try{db.close()}catch(e){}ok()},()=>ok())}catch(e){ok()}}); /* connexion fermée d'abord, sinon la suppression attend */

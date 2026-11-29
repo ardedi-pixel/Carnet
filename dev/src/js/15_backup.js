@@ -47,7 +47,9 @@ async function bkParseA(txt){txt=String(txt||'').trim();if(!txt)return null;let 
   try{if(txt.startsWith('CARNET6'))v=await unpackCode(txt);else{const j=JSON.parse(txt);if(j&&j.app==='carnet-de-seances'&&j.data){v=j.data;meta={at:j.exported,v:j.appV}}else v=j}}catch(e){return null}
   if(!v||typeof v!=='object'||!Array.isArray(v.sessions))return null;vdClean(v);return {data:v,meta}}
 /* même nettoyage qu'au démarrage (anciennes versions mises à jour), sans toucher aux données de ce téléphone */
-function bkNorm(v){const keep=S;let out=null;try{load(v,1);out=JSON.parse(JSON.stringify(packData()))}catch(e){out=null}finally{S=keep}return out}
+function bkNorm(v){return bkWith(v,()=>{})}
+/* v8.7 : travailler sur une sauvegarde (nettoyée comme au démarrage) sans toucher aux données de ce téléphone */
+function bkWith(v,fn){const keep=S;let out=null;try{load(v,1);fn();out=JSON.parse(JSON.stringify(packData()))}catch(e){out=null}finally{S=keep}return out}
 /* ---- fusion : rien n'est supprimé ; différence = le plus récent si connu (champ u ou t), sinon ce téléphone ---- */
 const bkJ=x=>JSON.stringify(x),bkTs=o=>+(o&&(o.u||o.t))||0;
 function bkById(A,B,R,lab){const out=(A||[]).map(x=>x),idx={};out.forEach((x,i)=>{if(x&&x.id!==undefined)idx[x.id]=i});
@@ -71,6 +73,8 @@ function bkMerge(cur,inc){const R={add:{},upd:{},kept:{}},m=JSON.parse(JSON.stri
   if(b.tests){m.tests=m.tests||{};for(const mk in b.tests){m.tests[mk]=m.tests[mk]||{};for(const x in b.tests[mk])if(m.tests[mk][x]===undefined)m.tests[mk][x]=b.tests[mk][x]}}
   if(b.lib&&typeof b.lib==='object'){m.lib=m.lib&&typeof m.lib==='object'?m.lib:{};for(const k in b.lib){const a=m.lib[k],c=b.lib[k];if(!c||typeof c!=='object')continue;if(!a){m.lib[k]=c;R.add.l=(R.add.l||0)+1}else if((+c.u||0)>(+a.u||0)){m.lib[k]=c;R.upd.l=(R.upd.l||0)+1}}} /* v8.2 : fiches d'exercices, la plus récente gagne */
   if(Array.isArray(b.eqOk)&&!(Array.isArray(m.eqOk)&&m.eqOk.length))m.eqOk=b.eqOk;
+  if(b.exid&&typeof b.exid==='object'){m.exid=m.exid&&typeof m.exid==='object'?m.exid:{};const used=new Set(Object.values(m.exid));for(const k in b.exid)if(!m.exid[k]&&!used.has(b.exid[k])){m.exid[k]=b.exid[k];used.add(b.exid[k])}} /* v8.7 : identifiants d'exercices réunis */
+  if(Array.isArray(b.bad))m.bad=bkUnion(m.bad,b.bad);
   if(b.cnt){m.cnt=m.cnt||{};for(const k in b.cnt)m.cnt[k]=Math.max(+m.cnt[k]||0,+b.cnt[k]||0)}
   /* nutrition : jours réunis, entrées du même moment réunies (même heure d'ajout = même entrée) */
   if(b.nut&&typeof b.nut==='object'){m.nut=m.nut&&typeof m.nut==='object'?m.nut:{};const A=m.nut.days=m.nut.days||{};for(const d in (b.nut.days||{})){const y=b.nut.days[d]||{};if(!A[d]){A[d]=y;R.add.j=(R.add.j||0)+1;continue}
@@ -94,7 +98,7 @@ function bkDiff(cur,inc){const o={nw:0,same:0,dif:0},ids={};(cur.sessions||[]).f
 /* ---- appliquer : fusionner ou remplacer (sauvegarde automatique avant, annulable) ---- */
 function bkApply(mode,inc){return bkApplyA(mode,inc)}
 async function bkApplyA(mode,inc){const cur=JSON.parse(JSON.stringify(packData())),lang=S.lang;await bkSnapA('safe',mode);
-  let data,rep=null;if(mode==='merge'){const r=bkMerge(cur,inc);data=r.data;rep=r.rep}else data=JSON.parse(JSON.stringify(inc));
+  let data,rep=null;if(mode==='merge'){inc=exIdAlign(inc);const r=bkMerge(cur,inc);data=r.data;rep=r.rep} /* v8.7 : un exercice renommé ailleurs est reconnu par son identifiant */else data=JSON.parse(JSON.stringify(inc));
   data.lang=lang;data.onb=true;load(data);S.lang=lang;await save();bkAfterLoad();
   const nS=rep?(rep.add.s||0):0,msg=mode==='merge'?(nS?'Fusion terminée : '+nS+' séance'+(nS>1?'s':'')+' ajoutée'+(nS>1?'s':''):'Fusion terminée'):'Données remplacées';
   snack(msg,'Annuler',()=>{load(cur);S.lang=lang;save();bkAfterLoad();toast('Données d\'avant remises')},6000);return rep}

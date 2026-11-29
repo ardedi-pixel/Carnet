@@ -400,3 +400,24 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - Données : version 11 (`S.v`), nouvelles clés `suppOn`, `cheer`.
 - Tests : **t16.py 678** (671 du premier coup ; les 7 tests qui vérifiaient l'ancien comportement voulu changé ont été adaptés puis relancés : 4 onglets pour un nouvel utilisateur, données v11, badges) ; section Y (22 vérifications) ; anciens tests adaptés (veste à 12 pin's, tons, plus de récompense surprise ni de perso musclé, ordre des outils, conseils en anglais).
 - Version 8.6.0 (APP_V, APP6, version.json, cache `carnet-v8-6-0`).
+
+## v8.7.0 (29/11/2026) : audit correctif, phase 3 (consolidation technique)
+- **Modules indépendants** (`dev/build.py`) : un fichier `src/js/*.mjs` s'écrit avec `import { … } from './app'` et `export function / const`. Il est enfermé dans sa propre fonction : seuls ses noms exportés sont visibles ailleurs (les fonctions exportées restent globales, donc testables). Les imports sont vérifiés à la construction : un nom importé qui n'existe nulle part arrête la construction avec un message clair.
+  - Premiers modules isolés : `11_valid.mjs` (validation), `13_exid.mjs` (identifiants d'exercices), `16_priv.mjs` (confidentialité), `84_gloss.mjs` (glossaire), `86_saisie.mjs` (saisie, notes liées). Les autres restent des `.js` dans le bloc commun, à convertir au fil des modifications (migration progressive, pas de framework).
+  - **Contrôle des collisions** : un même nom déclaré au niveau principal de deux fichiers (fonction, ou n'importe quel nom d'une déclaration `const a=…,b=…;let c=…`) arrête la construction (avant : la dernière fonction écrasait l'autre sans rien dire, ou la page restait blanche). Aucune collision trouvée dans le code actuel. Sans fichier `.mjs`, la construction produit exactement le même fichier qu'avant (vérifié octet par octet).
+  - `i18n_static.py` lit aussi les `.mjs`.
+- **Identifiant permanent de chaque exercice** (`13_exid.mjs`, `S.exid`) : donné à chaque exercice connu (groupes, séances, records, bibliothèque, programmes), au démarrage et à chaque enregistrement. Les données gardent le nom affiché (lisibles, compatibles avec les anciennes sauvegardes) ; un renommage déplace l'identifiant et met tout l'historique à jour d'un coup (`lbRename` couvre maintenant aussi les défis, les tests max du mois, les préréglages de pyramide et le minuteur). Fusion d'une sauvegarde : un exercice renommé sur un autre téléphone est reconnu par son identifiant (`exIdAlign`), sans doublon ; identifiants réunis.
+- **Validation** : défis, journal de récupération et notes du carnet abîmés écartés (leurs panneaux restaient vides). Test de robustesse : 32 types de données remplacés un à un par des valeurs abîmées (vide, texte, nombre, listes et objets cassés), chaque écran ouvert : **aucune erreur**.
+- **Performance** (mesurée, processeur ralenti 4× pour imiter un téléphone modeste) :
+
+  | Historique | Données | Ouverture | Enregistrement | Stats | Recherche |
+  |---|---|---|---|---|---|
+  | 300 séances | 162 Ko | 0,59 s | 6 ms | 0,19 s | 22 ms |
+  | 1000 séances | 543 Ko | 0,66 s | 15 ms | 0,24 s | ~40 ms |
+  | 3000 séances | 1,6 Mo | 1,1 s | 52 ms | 0,35 s | 64 ms (avant : 338 ms) |
+
+  - Optimisations justifiées par les mesures : recherche (texte de chaque séance mis en forme une seule fois, résultats mis en forme seulement pour ceux affichés), analyse par exercice mémorisée tant que les données ne changent pas, pesées triées une fois puis recherche dichotomique (avant : tri complet pour chaque séance, très lent avec des pesées quotidiennes), séances rangées par semaine une seule fois pour le graphique des 12 semaines, une seule mise en texte à l'enregistrement (v8.5).
+  - **IndexedDB comme stockage principal : pas nécessaire aujourd'hui.** 3000 séances (plus de 10 ans à 5 séances par semaine) tiennent dans 1,6 Mo (limite du stockage local : environ 5 Mo) et s'enregistrent en 52 ms. À revoir au-delà d'environ 8000 séances ou si des photos étaient ajoutées. Les sauvegardes automatiques, elles, sont déjà dans IndexedDB.
+- Oubli de la phase 2 corrigé : l'accueil n'affiche plus « N semaines d'affilée » (remplacé par « séances ce mois »).
+- Tests : **t16.py 686/686** du premier coup (puis sections B et J relancées après le changement de l'accueil) ; section Z (7 vérifications : modules isolés, identifiants, fusion d'un exercice renommé, renommage, données abîmées sur 11 types, performance avec 1000 séances).
+- Version 8.7.0 (APP_V, APP6, version.json, cache `carnet-v8-7-0`).

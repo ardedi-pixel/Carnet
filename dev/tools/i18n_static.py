@@ -8,7 +8,7 @@
 import re,json,sys
 from pathlib import Path
 DEV=Path(__file__).resolve().parents[1];SRC=DEV/'src'
-FILES=[SRC/'app.js']+sorted(p for p in (SRC/'js').glob('*.js') if p.name not in ('94_dict.js',))
+FILES=[SRC/'app.js']+sorted(p for p in list((SRC/'js').glob('*.js'))+list((SRC/'js').glob('*.mjs')) if p.name not in ('94_dict.js',))  # v8.7 : modules isolés .mjs compris
 def load_dict():
     s=open(SRC/'js'/'94_dict.js',encoding='utf-8').read();dec=json.JSONDecoder()
     i0=s.index('const DICT_EN=')+len('const DICT_EN=');en,_=dec.raw_decode(s,i0)

@@ -1,13 +1,97 @@
 # Construit ../index.html (l'appli en un seul fichier) depuis dev/src. Lancer : python3 dev/build.py
-import sys,os
+# v8.7 (audit, architecture) :
+#  - modules indépendants « .mjs » : `import { a, b } from './x'` et `export function / const`. Chaque module .mjs est
+#    enfermé dans sa propre fonction : seuls les noms exportés sont visibles des autres modules. Les imports sont vérifiés
+#    (le nom doit être déclaré au niveau principal d'un autre fichier) : une dépendance manquante arrête la construction.
+#  - contrôle des collisions : un même nom déclaré au niveau principal de deux fichiers arrête la construction
+#    (avant : la dernière fonction écrasait l'autre sans rien dire, ou la page restait blanche).
+#  - les anciens modules « .js » restent dans un seul bloc, dans l'ordre alphabétique (migration progressive).
+import sys,os,re
 H=os.path.dirname(os.path.abspath(__file__));D=H+'/src/'
 R=lambda f:open(D+f,encoding='utf-8').read()
-js=R('app.js')
-mods=[R('js/'+f) for f in sorted(os.listdir(D+'js')) if f.endswith('.js')]
-css=R('style.css')+''.join(R('css/'+f) for f in sorted(os.listdir(D+'css')) if f.endswith('.css'))
+ERR=[]
+ID=r'[A-Za-z_$][\w$]*'
+def decls(src):
+    """noms déclarés au niveau principal (lignes qui commencent en colonne 0) : function, class, et tous les noms
+    d'une déclaration const / let / var (« const a=1,b=2;let c=3 »), en sautant ce qui est entre parenthèses, crochets,
+    accolades et guillemets"""
+    out=re.findall(r'^(?:async\s+)?function\s*\*?\s*('+ID+')',src,re.M)+re.findall(r'^class\s+('+ID+')',src,re.M)
+    for m in re.finditer(r'^(?:const|let|var)\s',src,re.M):
+        i=m.start();n=len(src);dep=0;q='';exp_name=True
+        while i<n:
+            c=src[i]
+            if q:
+                if c=='\\':i+=2;continue
+                if c==q:q=''
+                i+=1;continue
+            if c in '\'"`':q=c;i+=1;continue
+            if c in '([{':dep+=1
+            elif c in ')]}':dep-=1
+            elif dep==0 and c=='\n':break
+            elif dep==0 and c==';':
+                k=re.match(r';\s*(?:const|let|var)\s',src[i:])
+                if not k:break
+                i+=k.end();exp_name=True;continue
+            elif dep==0 and c==',':exp_name=True;i+=1;continue
+            if exp_name:
+                k=re.match(r'(?:const|let|var)\s+',src[i:])
+                if k:i+=k.end();continue
+                k=re.match(ID,src[i:])
+                if k and dep==0:out.append(k.group(0));exp_name=False;i+=k.end();continue
+                exp_name=False
+            i+=1
+    return out
+def esm(name,src,known):
+    """module .mjs → fonction isolée ; renvoie (code, noms exportés, imports)"""
+    imp=[];exp=[]
+    def imp_rep(m):
+        for part in m.group(1).split(','):
+            n=part.strip().split(' as ')[0].strip()
+            if n:imp.append(n)
+        return ''
+    src=re.sub(r'^import\s*\{([^}]*)\}\s*from\s*[\'"][^\'"]+[\'"]\s*;?[ \t]*$',imp_rep,src,flags=re.M)
+    def exp_rep(m):
+        exp.append(m.group(2));return m.group(1)
+    src=re.sub(r'^export\s+((?:async\s+)?function\s*\*?\s*('+ID+r')|(?:const|let|class)\s+('+ID+r'))',lambda m:(exp.append(m.group(2) or m.group(3)),m.group(1))[1],src,flags=re.M)
+    if re.search(r'^\s*export\b',src,re.M):ERR.append(name+' : seul « export function / const / let / class » est pris en charge')
+    for n in imp:
+        if n not in known:ERR.append(name+' : « '+n+' » importé mais déclaré nulle part avant ce module')
+    v='__m_'+re.sub(r'\W','_',name.split('.')[0])
+    body='const '+v+'=(()=>{\n'+src+'\nreturn {'+','.join(exp)+'}})();\n'
+    # noms exportés visibles des autres modules (les fonctions restent globales, donc testables)
+    for n in exp:
+        isfn=re.search(r'^(?:async\s+)?function\s*\*?\s*'+re.escape(n)+r'\b',src,re.M)
+        body+=('function '+n+'(...a){return '+v+'.'+n+'(...a)}\n') if isfn else ('const '+n+'='+v+'.'+n+';\n')
+    return body,exp,imp
+app=R('app.js')
 MARK='/*@@MODS@@*/'
-assert MARK in js,'marker missing'
-js=js.replace(MARK,'\n'.join(mods))
+assert MARK in app,'marker missing'
+pre,post=app.split(MARK)
+files=sorted(f for f in os.listdir(D+'js') if f.endswith('.js') or f.endswith('.mjs'))
+FN_ALL=set(re.findall(r'^(?:async\s+)?function\s*\*?\s*('+ID+')',app,re.M))
+for f in files:FN_ALL|=set(re.findall(r'^(?:export\s+)?(?:async\s+)?function\s*\*?\s*('+ID+')',R('js/'+f),re.M))
+owner={}
+def own(names,where):
+    for n in names:
+        if n in owner and owner[n]!=where:ERR.append('« '+n+' » déclaré deux fois : '+owner[n]+' et '+where)
+        owner.setdefault(n,where)
+own(decls(pre),'app.js');later=decls(post)
+# noms qu'un module peut importer : tout ce qui est déclaré au niveau principal quelque part (utilisé à l'exécution, après le démarrage)
+ALL=set(decls(app))|FN_ALL
+for f in files:ALL|=set(decls(R('js/'+f)))|set(re.findall(r'^export\s+(?:async\s+)?(?:function\s*\*?|const|let|class)\s*('+ID+')',R('js/'+f),re.M))
+mods=[]
+for f in files:
+    src=R('js/'+f)
+    if f.endswith('.mjs'):
+        code,exp,imp=esm(f,src,ALL)
+        own(exp,f);mods.append('/* ---- module '+f+' ---- */\n'+code)
+    else:
+        own(decls(src),f);mods.append(src)
+own(later,'app.js (fin)')
+if ERR:
+    print('ERREUR de construction :');[print('  -',e) for e in ERR];sys.exit(1)
+js=pre+'\n'.join(mods)+post
+css=R('style.css')+''.join(R('css/'+f) for f in sorted(os.listdir(D+'css')) if f.endswith('.css'))
 out=R('head.html')+'<style>'+css+R('body.html')+js+R('tail.html')
 open(sys.argv[1] if len(sys.argv)>1 else os.path.join(H,'..','index.html'),'w',encoding='utf-8').write(out)
-print('built',len(out))
+print('built',len(out),'·',sum(1 for f in files if f.endswith('.mjs')),'modules isolés')

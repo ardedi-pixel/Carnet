@@ -91,12 +91,17 @@ const lbLines=id=>String(($(id)||{}).value||'').split('\n').map(s=>s.trim()).fil
 /* renommer un exercice partout (séances, records, objectifs, notes, liens, programmes, fiche, séance en cours) */
 function lbRename(a,b,hist){if(!a||!b||a===b)return;S.exg.forEach(g=>{const i=g[1].indexOf(a);if(i>=0){if(g[1].includes(b))g[1].splice(i,1);else g[1][i]=b}});
   if(LB()[a]){LB()[b]=Object.assign({},LB()[a],LB()[b]||{});delete LB()[a]}Object.values(LB()).forEach(o=>{if(o&&o.par===a)o.par=b});
+  if(S.exid&&S.exid[a]){if(!S.exid[b])S.exid[b]=S.exid[a];delete S.exid[a]} /* v8.7 : l'identifiant permanent suit le nouveau nom */
   if(S.notes&&S.notes[a]!==undefined&&S.notes[b]===undefined){S.notes[b]=S.notes[a];delete S.notes[a]}S.links.forEach(l=>{if(l.c==='ex'&&l.k===a)l.k=b});if(S.tset&&a in S.tset&&!(b in S.tset)){S.tset[b]=S.tset[a];delete S.tset[a]}
   if(!hist)return;
   S.sessions.forEach(s=>{const i=s.ex.indexOf(a);if(i<0)return;if(s.ex.includes(b))s.ex.splice(i,1);else s.ex[i]=b;if(s.perf&&s.perf[a]){if(!s.perf[b])s.perf[b]=s.perf[a];delete s.perf[a]}if(s.rp){if(s.rp[a]){s.rp[b]=s.rp[a];delete s.rp[a]}Object.keys(s.rp).forEach(k=>{if(s.rp[k]===a)s.rp[k]=b})}s.u=Date.now()});
   S.recs.forEach(r=>{if(r.name===a&&!S.recs.some(q=>q.name===b))r.name=b});S.goals.forEach(g=>{if(g.ex===a)g.ex=b});
   const P=typeof PLN==='function'?PLN():null;if(P){P.progs.forEach(p=>(p.ts||[]).forEach(t=>(t.ex||[]).forEach(e=>{if(e.x===a)e.x=b})));P.it.forEach(i=>{if(i.sn&&i.sn.ex)i.sn.ex.forEach(e=>{if(e.x===a)e.x=b})})}
-  if(S.run&&S.run.ex)S.run.ex.forEach(e=>{if(e.x===a)e.x=b})}
+  if(S.run&&S.run.ex)S.run.ex.forEach(e=>{if(e.x===a)e.x=b})
+  /* v8.7 : défis, tests max du mois, préréglages de pyramide et minuteur suivent aussi le nouveau nom */
+  (Array.isArray(S.chals)?S.chals:[]).forEach(c=>{if(c&&c.x===a){c.x=b;c.u=Date.now()}});
+  if(S.tests&&typeof S.tests==='object')Object.values(S.tests).forEach(m=>{if(m&&typeof m==='object'&&a in m&&!(b in m)){m[b]=m[a];delete m[a]}});
+  (Array.isArray(S.presets)?S.presets:[]).forEach(p=>{if(p&&p.c&&p.c.pyEx===a)p.c.pyEx=b});if(S.tmc&&S.tmc.pyEx===a)S.tmc.pyEx=b}
 function lbSave(){const x0=lbE&&lbE.x,n=String(($('lbN')||{}).value||'').trim().replace(/\s+/g,' ').slice(0,80),err=$('lbErr');
   if(!n){err.textContent='Donne un nom à l\'exercice.';$('lbN').focus();return}
   if(n!==x0&&allEx().some(y=>norm(y)===norm(n))){err.textContent='Cet exercice existe déjà dans ta liste.';$('lbN').focus();return}

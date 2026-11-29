@@ -210,7 +210,7 @@ function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}
 
 /* v8.5 : enregistrement sur ce téléphone uniquement (l'ancienne synchronisation « compte Claude » et la compétition, jamais disponibles dans l'appli installée, sont retirées) ;
    une seule mise en texte des données (plus rapide avec un long historique) */
-async function save(){if(window.CARNET_WIPED)return;S.upd=Date.now();
+async function save(){if(window.CARNET_WIPED)return;S.upd=Date.now();try{exIdSync()}catch(e){}
   try{localStorage.setItem('carnet-seances',JSON.stringify(packData()));bkSaveOk()}catch(e){bkSaveFail(e)} /* v7.6 : échec signalé, sauvegarde automatique (15_backup.js) */
   const sv=$('save');if(sv)sv.textContent='Enregistré sur ce téléphone.'}
 function load(v,q){try{v=v?JSON.parse(JSON.stringify(v)):null}catch(e){v=null} /* q : sans affichage (aperçu d'une sauvegarde) */const exg=v&&Array.isArray(v.exg)&&v.exg.length?v.exg:clone(EXG0);if(v&&Array.isArray(v.custom)&&v.custom.length)exg.push(['Mes exercices',v.custom]);const recs=v&&Array.isArray(v.recs)?v.recs:[];
@@ -250,7 +250,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='8.6.0';
+const APP_V='8.7.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -258,7 +258,7 @@ function packData(){const d={sessions:S.sessions,rest:S.rest,exg:S.exg,recs:S.re
 const PYR0=[{b:5,x:15,y:30},{b:8,x:45,y:60},{b:10,x:90,y:120}];
 const PYEX=[['Tractions',10,[{b:5,x:15,y:30},{b:8,x:45,y:60},{b:10,x:90,y:120}]],['Dips',11,[{b:5,x:15,y:30},{b:7,x:45,y:60},{b:10,x:90,y:120},{b:11,x:150,y:150}]],['Pompes',17,[{b:5,x:15,y:30},{b:9,x:45,y:60},{b:13,x:90,y:120},{b:17,x:150,y:150}]]];
 function loadExtra(v){EXTRA.filter(k=>k!=='name'&&k!=='fav'&&k!=='onb').forEach(k=>{S[k]=v&&v[k]!==undefined&&v[k]!==null?clone(v[k]):undefined});
-  dataFix(); /* v8.5 : données vérifiées et réparées avant les migrations (11_valid.js) */
+  dataFix(); /* v8.5 : données vérifiées et réparées avant les migrations (11_valid.mjs) */
   S.bw=arr(S.bw);S.goals=arr(S.goals);S.links=arr(S.links);S.icon=CH_SP[S.icon]?S.icon:'homme';S.xtab=['wu','adv','tuto'].includes(S.xtab)?S.xtab:'wu';S.lastSeen=+S.lastSeen||0;S.presets=arr(S.presets);S.tpls=arr(S.tpls);S.deloads=arr(S.deloads);S.tset=obj(S.tset);S.skills=obj(S.skills);S.tests=obj(S.tests);S.cnt=obj(S.cnt);S.notes=obj(S.notes);
   S.goal=Math.min(7,Math.max(1,Math.round(+S.goal||3)));S.acc=ACC[S.acc]?S.acc:'jaune';S.calMode=S.calMode==='w'?'w':'m';S.snd=SNDS[S.snd]?S.snd:'bip';S.voice=!!S.voice;S.theme=['dark','light','auto'].includes(S.theme)?S.theme:'dark';
   S.wuMode=S.wuMode==='street'?'street':'salle';S.wuNote=typeof S.wuNote==='string'?S.wuNote:'';S.wuW=+S.wuW||0;S.fPl=S.fPl||'';S.fTy=S.fTy||'';S.evo=['n','dur','vol'].includes(S.evo)?S.evo:'n';S.ptab=['mz','stats','records','skills'].includes(S.ptab)?S.ptab:'mz';
@@ -270,6 +270,7 @@ function loadExtra(v){EXTRA.filter(k=>k!=='name'&&k!=='fav'&&k!=='onb').forEach(
     S.presets.forEach(p=>{if(p.k==='pyr'&&p.c&&!p.c.pyR){const A=arr(p.c.pyAnch).slice().sort((a,b)=>a[0]-b[0]);p.c.pyR=A.length>1?A.slice(1).map((a,j)=>({b:a[0],x:A[j][1],y:a[1]})):clone(PYR0);delete p.c.pyAnch;p.c.pyEx=p.c.pyEx||p.name}});
     PYEX.forEach((e,i)=>{if(!S.presets.some(p=>p.k==='pyr'&&norm(p.name)===norm(e[0])))S.presets.push({id:'px'+i,k:'pyr',name:e[0],c:{pyEx:e[0],pyStart:1,pyTop:e[1],pyStep:1,pyShape:'ud',pyMode:'prog',pyFix:30,pyR:clone(e[2])}})});
     S.v=5}
+  exIdSync(); /* v8.7 : identifiant permanent de chaque exercice (13_exid.mjs) */
   v6Load()}
 
 /* ---------- petits outils ---------- */
@@ -532,7 +533,8 @@ function renderStatsPage5(){
   const tile=(v,lab,f,b)=>{const d=v-b;return '<div><b data-n="'+v+'"'+(f?' data-f="'+f+'"':'')+'>'+fm(v,f)+'</b><span>'+lab+'</span><em class="'+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'▲ +'+fm(d,f):d<0?'▼ −'+fm(-d,f):'= pareil')+'</em></div>'};
   $('mK').innerHTML=tile(A.n,'séances','',B.n)+tile(A.dur,'d\'entraînement','dur',B.dur)+tile(A.days,'jours actifs','',B.days)+tile(A.vol,'soulevés','k',B.vol);
   $('evoSeg').innerHTML=[['n','Séances'],['dur','Temps'],['vol','Volume']].map(x=>'<button type="button" data-evo="'+x[0]+'" aria-pressed="'+(S.evo===x[0])+'">'+x[1]+'</button>').join('');
-  const wm=monday(T),pts=[];for(let i=11;i>=0;i--){const k=key(add(wm,-7*i)),ss=L.filter(s=>wkOf(s.date)===k);pts.push({l:dShort(k),v:S.evo==='n'?ss.length:S.evo==='dur'?ss.reduce((a,s)=>a+sDur(s),0):ss.reduce((a,s)=>a+sVol(s),0)})}
+  const wm=monday(T),pts=[],since=key(add(wm,-77)),WK={};L.forEach(s=>{if(s.date>=since){const k=wkOf(s.date);(WK[k]=WK[k]||[]).push(s)}}); /* v8.7 (performance) : séances rangées par semaine une seule fois */
+  for(let i=11;i>=0;i--){const k=key(add(wm,-7*i)),ss=WK[k]||[];pts.push({l:dShort(k),v:S.evo==='n'?ss.length:S.evo==='dur'?ss.reduce((a,s)=>a+sDur(s),0):ss.reduce((a,s)=>a+sVol(s),0)})}
   const tot=pts.reduce((a,p)=>a+p.v,0),avg4=pts.slice(-4).reduce((a,p)=>a+p.v,0)/4,F=S.evo==='n'?(v=>fmtN(v)):S.evo==='dur'?(v=>fmtDur(v)):(v=>v>=1000?fmtN(v/1000)+' t':Math.round(v)+' kg');
   $('evoS').textContent=!tot?(S.evo==='dur'?'Indique la durée de tes séances pour voir ton temps d\'entraînement.':S.evo==='vol'?'Note séries × répétitions × kg dans tes séances pour voir le volume.':'Pas encore de séances sur ces 12 semaines.'):(S.evo==='n'?'Séances par semaine':S.evo==='dur'?'Temps d\'entraînement par semaine':'Volume soulevé par semaine')+' · moyenne sur 4 semaines : '+F(avg4)+'.';
   bChart('cEvo',pts,{fmt:F,all:S.evo==='n'});

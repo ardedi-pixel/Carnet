@@ -9,8 +9,11 @@ const PFP={'7':7,'30':30,'90':91,'180':182,'365':365,'all':0},PFPL={'7':'7 j','3
 const pf1rm=(kg,r)=>kg>0&&r>=1&&r<=12?kg*(1+r/30):0;
 /* toutes les séries d'un exercice, séance par séance (détail par série, sinon le résumé séries × rép. × kg) */
 /* v8.2 : poids du corps le jour de la séance (dernière pesée connue avant), pour la charge totale estimée */
-function pfBW(d){const L=arr(S.bw).filter(b=>b.d<=d&&+b.v>0).sort((a,b)=>a.d<b.d?1:-1);return L.length?+L[0].v:0}
-function pfRows(x){const pdc=typeof lbTy==='function'&&lbTy(x)==='pdc';const out=[];fS().forEach(s=>{const p=s.perf&&s.perf[x];if(!perfHas(p))return;const L=typeof plSets==='function'?plSets(p):[];const sets=L.length?L:[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}];
+/* v8.7 (performance) : pesées triées une seule fois tant que les données ne changent pas, puis recherche dichotomique (avant : tri complet à chaque séance) */
+function pfBW(d){const c=pfBW.c;let L;if(c&&c.u===S.upd&&c.n===arr(S.bw).length)L=c.L;else{L=arr(S.bw).filter(b=>b&&+b.v>0&&typeof b.d==='string').slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);pfBW.c={u:S.upd,n:arr(S.bw).length,L}}
+  let lo=0,hi=L.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].d<=d){r=m;lo=m+1}else hi=m-1}return r<0?0:+L[r].v}
+function pfRows(x){const k=S.upd+'|'+(S.fPl||'')+'|'+(S.fTy||'')+'|'+S.sessions.length,c=pfRows.c&&pfRows.c.k===k?pfRows.c:(pfRows.c={k,m:new Map()});if(c.m.has(x))return c.m.get(x);const r=pfRows0(x);c.m.set(x,r);return r} /* v8.7 (performance) */
+function pfRows0(x){const pdc=typeof lbTy==='function'&&lbTy(x)==='pdc';const out=[];fS().forEach(s=>{const p=s.perf&&s.perf[x];if(!perfHas(p))return;const L=typeof plSets==='function'?plSets(p):[];const sets=L.length?L:[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}];
     const best=k=>Math.max(0,...sets.map(z=>+z[k]||0));const asL=sets.map(z=>+z.as||0).filter(v=>v>0),bw=pdc?pfBW(s.date):0;
     out.push({real:Array.isArray(p.sets)&&p.sets.length>0,p,d:s.date,sid:s.id,kg:best('kg'),r:best('r'),sec:best('sec'),vol:sets.reduce((a,z)=>a+((+z.r||0)*(+z.kg||0)),0),rm:Math.max(0,...sets.map(z=>pf1rm(+z.kg||0,+z.r||0))),n:sets.length,sets,
       as:asL.length?Math.min(...asL):0,eff:bw?Math.max(0,...sets.map(z=>bw+(+z.kg||0)-(+z.as||0))):0})});

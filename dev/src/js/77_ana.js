@@ -19,6 +19,8 @@ function anMap(x){const m=Object.assign({},mgOf(x)||{}),n=norm(x);if(m.Jambes!==
     else if(/extension/.test(n))m.Quadriceps=Math.max(m.Quadriceps||0,j);
     else{m.Quadriceps=Math.max(m.Quadriceps||0,j);m.Fessiers=Math.max(m.Fessiers||0,j*.6);m['Ischio-jambiers']=Math.max(m['Ischio-jambiers']||0,j*.3);if(/saut|jump|sprint|course|corde/.test(n))m.Mollets=Math.max(m.Mollets||0,j*.5)}}
   return m}
+/* v8.5 : au moins un exercice de la période noté sans nombre de séries (compté pour 1) */
+function anEst(days){const f=key(add(T,-days+1));return fS().some(s=>s.date>=f&&s.date<=TK&&s.ex.some(x=>{const p=s.perf&&s.perf[x];return !p||!((typeof plSets==='function'?plSets(p).length:0)||+p.s)}))}
 function anSets(s,x){const p=s.perf&&s.perf[x];if(!p)return 1;const L=typeof plSets==='function'?plSets(p):[];return L.length||(+p.s||1)}
 /* séries pondérées et jours de travail par groupe, sur une période (jours) */
 function anVol(days,end){const e=end||TK,f=key(add(parse(e),-days+1)),w=anWsec(),V={},D={};ANG.forEach(g=>{V[g]=0;D[g]=new Set()});
@@ -37,7 +39,7 @@ const ANP={'7':7,'28':28,'84':84},ANPL={'7':'7 j','28':'4 semaines','84':'12 sem
 function anPanel(){const box=$('an7');if(!box)return;const pk=ANP[S.anp]?S.anp:'28',days=ANP[pk],R=anVol(days),P=anVol(days,key(add(T,-days))),tot=ANG.reduce((a,g)=>a+R[g].v,0),wk=days/7;
   if(!tot){box.innerHTML='<h2 class="t">Répartition musculaire</h2><p class="note">Note des séances avec leurs exercices : la répartition de ton travail par groupe musculaire apparaîtra ici.</p>';return}
   const L=ANG.filter(g=>R[g].v>0||P[g].v>0).sort((a,b)=>R[b].v-R[a].v),mx=Math.max(...L.map(g=>R[g].v),1),low=ANG.filter(g=>R[g].v===0);
-  box.innerHTML='<h2 class="t">Répartition musculaire</h2><p class="note an7note">Séries par groupe musculaire, d\'après les exercices notés : un muscle principal compte pour une série, un muscle secondaire selon ton réglage. C\'est une répartition, pas un diagnostic.</p>'
+  box.innerHTML='<h2 class="t">Répartition musculaire</h2><p class="note an7note">Séries par groupe musculaire, d\'après les exercices notés : un muscle principal compte pour une série, un muscle secondaire selon ton réglage. C\'est une répartition, pas un diagnostic.'+(anEst(days)?' <span>Exercice noté sans nombre de séries : compté pour 1 série.</span>':'')+'</p>'
     +'<div class="pf7p">'+Object.keys(ANP).map(k=>'<button type="button" class="chip sm" data-anp="'+k+'" aria-pressed="'+(k===pk)+'">'+ANPL[k]+'</button>').join('')+'</div>'
     +anBody(R)
     +'<ul class="an7bars">'+L.map(g=>{const dv=Math.round((R[g].v-P[g].v)*10)/10;return '<li><span class="an7g">'+esc(g)+'</span><span class="an7b"><i style="width:'+(R[g].v/mx*100).toFixed(1)+'%"></i></span><b>'+fmtN(R[g].v)+'</b><small>'+esc(spJn([fmtN(Math.round(R[g].v/wk*10)/10)+' / sem.',R[g].d+' j',dv?((dv>0?'+':'−')+fmtN(Math.abs(dv))+' vs avant'):'']))+'</small></li>'}).join('')+'</ul>'

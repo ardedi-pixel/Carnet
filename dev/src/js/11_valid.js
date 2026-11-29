@@ -1,0 +1,34 @@
+/* ===================== v8.5 : validation des données (démarrage, import, anciennes versions) =====================
+   Répare sans rien inventer et sans rien perdre : les listes et nombres abîmés sont remis au bon format, les identifiants
+   en double renommés, les champs inconnus gardés. Une séance sans date valide (ou un record sans aucune valeur) n'est pas
+   affichée : elle est mise de côté dans S.bad (gardée dans les sauvegardes et les exports), jamais supprimée.
+   dataFix() est appelée par loadExtra() (app.js), avant les migrations, donc aussi pour les sauvegardes importées. */
+if(!EXTRA.includes('bad'))EXTRA.push('bad');
+const VD_RE=/^\d{4}-\d{2}-\d{2}$/,VD_NUM=/^\s*\d+(?:[.,]\d+)?\s*$/;
+function vdDate(d){if(typeof d!=='string'||!VD_RE.test(d))return false;const t=new Date(d+'T12:00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===d}
+/* nombre propre (une chaîne comme « 8 » ou « 7,5 » devient 8 / 7.5 ; « 8-12 » reste du texte) */
+function vdNum(v){if(typeof v==='number')return isFinite(v)?v:NaN;if(typeof v==='string'&&VD_NUM.test(v))return parseFloat(v.replace(',','.'));return NaN}
+function vdStrs(a){return Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string').map(x=>x.trim()).filter(Boolean))]:[]}
+function vdObj(o){return o&&typeof o==='object'&&!Array.isArray(o)}
+function vdPerf(p){if(!vdObj(p))return {};Object.keys(p).forEach(x=>{const v=p[x];if(!vdObj(v)){delete p[x];return}
+    ['s','r','kg','sec','as'].forEach(k=>{if(typeof v[k]==='string'){const n=vdNum(v[k]);if(!isNaN(n))v[k]=n}else if(typeof v[k]==='number'&&!isFinite(v[k]))delete v[k]});
+    if(v.sets!==undefined)v.sets=Array.isArray(v.sets)?v.sets.filter(vdObj):[]});return p}
+/* liste de mesures {d, v} : dates valides, valeurs numériques */
+function vdDV(L){return arr(L).filter(m=>vdObj(m)&&vdDate(m.d)&&!isNaN(vdNum(m.v))).map(m=>{m.v=vdNum(m.v);return m})}
+function vdSess(L,bad){const out=[],ids=new Set();arr(L).forEach((s,i)=>{if(!vdObj(s)||!vdDate(s.date)){if(s!==null&&s!==undefined)bad.push({k:'session',x:s});return}
+    if(typeof s.id!=='string'||!s.id||ids.has(s.id)){let n=i,id;do{id='s'+s.date.replace(/-/g,'')+'v'+(n++).toString(36)}while(ids.has(id));s.id=id}ids.add(s.id);
+    s.ex=vdStrs(s.ex);s.types=vdStrs(s.types);if(typeof s.place!=='string'||!s.place)s.place='street';s.perf=vdPerf(s.perf);
+    if(s.note!==undefined&&s.note!==null&&typeof s.note!=='string')s.note=String(s.note);out.push(s)});return out}
+function dataFix(){const bad=[];
+  S.sessions=vdSess(S.sessions,bad);
+  S.rest=[...new Set(arr(S.rest).filter(vdDate))];
+  S.recs=arr(S.recs).filter(r=>{if(vdObj(r)&&typeof r.name==='string'&&r.name.trim()){r.hist=vdDV(r.hist);if(r.hist.length){if(typeof r.id!=='string'||!r.id)r.id='r'+r.name.length+'x'+Math.random().toString(36).slice(2,8);if(typeof r.unit!=='string')r.unit='reps';return true}}
+    if(r!==null&&r!==undefined)bad.push({k:'record',x:r});return false});
+  S.exg=arr(S.exg).filter(g=>Array.isArray(g)&&typeof g[0]==='string').map(g=>[g[0],vdStrs(g[1])]);if(!S.exg.length)S.exg=clone(EXG0);
+  S.bw=vdDV(S.bw);if(vdObj(S.meas))Object.keys(S.meas).forEach(k=>{if(Array.isArray(S.meas[k]))S.meas[k]=vdDV(S.meas[k])});
+  S.goals=arr(S.goals).filter(vdObj);S.links=arr(S.links).filter(vdObj);
+  if(vdObj(S.notes))Object.keys(S.notes).forEach(k=>{if(typeof S.notes[k]!=='string')delete S.notes[k]});
+  S.bad=arr(S.bad).concat(bad);if(!S.bad.length)delete S.bad;return bad.length}
+/* import : clés dangereuses retirées (pas de « __proto__ » qui changerait le comportement des objets), profondeur limitée */
+function vdClean(o,dep){dep=dep||0;if(dep>40||o===null||typeof o!=='object')return o;if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=vdClean(o[i],dep+1);return o}
+  for(const k of Object.keys(o)){if(k==='__proto__'||k==='constructor'||k==='prototype'){delete o[k];continue}o[k]=vdClean(o[k],dep+1)}return o}

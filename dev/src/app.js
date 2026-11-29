@@ -42,7 +42,7 @@ const rot=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return
 const f1=v=>v.toFixed(1).replace('.',DEC());
 const T=new Date(),TK=key(T),TW=wkOf(TK);
 const clone=x=>JSON.parse(JSON.stringify(x));
-let S={sessions:[],rest:[],exg:clone(EXG0),comps:[],recs:[],demo:false},view=new Date(T.getFullYear(),T.getMonth(),1),sel=TK,form=null,edit=false,store=null,DB=null,USER=null,MYID=null,others=[];
+let S={sessions:[],rest:[],exg:clone(EXG0),recs:[],demo:false},view=new Date(T.getFullYear(),T.getMonth(),1),sel=TK,form=null,edit=false;
 const $=id=>document.getElementById(id);
 const okT=t=>tyC[t]!==undefined;
 
@@ -68,14 +68,14 @@ function route5(){const h=location.hash.slice(1);
   if(v==='tools')S.xtab={echauffement:'wu',conseils:'adv',tutos:'tuto',plus:S.xtab&&S.xtab!=='tm'?S.xtab:'wu'}[h]||'tm';
   if(v==='nut'){if(h==='complements')S.ntab='supp';else if(h==='repas')S.ntab='meal';if(S.ntab!=='supp')S.ntab='meal'} /* v7.5 : Nutrition = Repas | Compléments */
   if(v!=='set')lastH='#'+(h||'accueil');curV=v;const pt=S.ptab,xt=S.xtab;
-  const show={vHome:v==='home',vCal:v==='cal',progBar:v==='pr',vMz:v==='pr'&&pt==='mz',vGr:v==='pr'&&pt==='stats',vRe:v==='pr'&&pt==='records',vSk:v==='pr'&&pt==='skills',vTools:v==='tools'&&xt==='tm',plusBar:v==='tools',vWu:v==='tools'&&xt==='wu',vAdv:v==='tools'&&xt==='adv',vTuto:v==='tools'&&xt==='tuto',nutBar:v==='nut',vNut:v==='nut'&&S.ntab!=='supp',vSupp:v==='nut'&&S.ntab==='supp',vNotes:v==='notes',vSet:v==='set',vCo:false};
+  const show={vHome:v==='home',vCal:v==='cal',progBar:v==='pr',vMz:v==='pr'&&pt==='mz',vGr:v==='pr'&&pt==='stats',vRe:v==='pr'&&pt==='records',vSk:v==='pr'&&pt==='skills',vTools:v==='tools'&&xt==='tm',plusBar:v==='tools',vWu:v==='tools'&&xt==='wu',vAdv:v==='tools'&&xt==='adv',vTuto:v==='tools'&&xt==='tuto',nutBar:v==='nut',vNut:v==='nut'&&S.ntab!=='supp',vSupp:v==='nut'&&S.ntab==='supp',vNotes:v==='notes',vSet:v==='set'};
   Object.keys(show).forEach(id=>{$(id).hidden=!show[id]});$('fab').hidden=v!=='cal';
   [['tHome','home'],['tCal','cal'],['tNut','nut'],['tTools','tools'],['tPr','pr'],['tNotes','notes']].forEach(([id,x])=>{const e=$(id);if(e)e.setAttribute('aria-current',v===x?'page':'false')});
   setHead();
   if(v==='pr')$('progSeg').innerHTML=[['mz','Mesures'],['stats','Stats'],['records','Records'],['skills','Skills']].map(x=>'<button type="button" data-pt="'+x[0]+'" aria-pressed="'+(pt===x[0])+'">'+x[1]+'</button>').join('');
   if(v==='tools')$('plusSeg').innerHTML=[['tm','Minuteurs'],['wu','Échauffement'],['adv','Conseils'],['tuto','Exercices']].map(x=>'<button type="button" data-xt="'+x[0]+'" aria-pressed="'+(xt===x[0])+'">'+x[1]+'</button>').join('');
   if(v==='home')renderHome();if(v==='cal')render();
-  if(v==='pr'){if(pt==='mz')renderMz();else if(pt==='stats')renderStatsPage();else if(pt==='records'){if(typeof chPanel==='function')chPanel();renderTests();renderGoals();renderRecs();renderBadges()}else renderSkills()}
+  if(v==='pr'){if(pt==='mz')renderMz();else if(pt==='stats')renderStatsPage();else if(pt==='records'){statSafe(typeof chPanel==='function'?chPanel:null);statSafe(renderTests);statSafe(renderGoals);statSafe(renderRecs);statSafe(renderBadges)}else renderSkills()}
   if(v==='tools'){if(xt==='tm')renderTm();else if(xt==='wu')renderWU();else if(xt==='adv')renderAdv();else{renderLinks();renderGuideList()}}
   if(v==='nut')$('nutSeg').innerHTML=[['meal','Repas'],['supp','Compléments']].map(x=>'<button type="button" data-nt="'+x[0]+'" aria-pressed="'+((S.ntab==='supp'?'supp':'meal')===x[0])+'">'+x[1]+'</button>').join('');
   if(v==='nut'&&S.ntab!=='supp'&&typeof renderNut==='function')renderNut();
@@ -147,71 +147,6 @@ function lineChart(id,pts,avg,every){const box=$(id),s=box.querySelector('svg');
     s.innerHTML=g;chart6(s,c)};
   if(!box._ro){box._ro=new ResizeObserver(()=>draw());box._ro.observe(s)}draw()}
 function renderGraphs(){renderStatsPage()}
-/* ---------- compétition ---------- */
-const genCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(12);crypto.getRandomValues(b);return Array.from(b,x=>a[x%a.length]).join('')};
-const rhex=()=>{const b=new Uint8Array(10);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')};
-const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
-async function hsh(c){try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('carnet:'+c));return Array.from(new Uint8Array(d).slice(0,10),x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const ch of c)h=(h*131+ch.charCodeAt(0))>>>0;return ('00000000000000000000'+h.toString(16)).slice(-20)}}
-const rowsOf=res=>{const a=Array.isArray(res)?res:(res?.docs||res?.items||res?.rows||[]);return a.map(d=>({id:d.id??d.key,data:typeof d.data==='function'?d.data():(d.data??d)}))};
-const hashesOf=d=>(Array.isArray(d?.c)?d.c:[]).map(x=>typeof x==='string'?x:x&&x.h);
-const MC=['#e4ff1a','#ffffff','#f2b705','#0ea5c6','#8a5cf6','#0f9d8a'];
-const TROPHY='<svg viewBox="0 0 64 64"><path d="M20 12h-7a8 8 0 0 0 8 11M44 12h7a8 8 0 0 1-8 11" fill="none" stroke="#c8930f" stroke-width="4" stroke-linecap="round"/><path d="M19 8h26v13a13 13 0 0 1-26 0z" fill="url(#gGold)"/><path d="M24 12v9a8 8 0 0 0 3 6" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M32 12.5l2 4.2 4.6.6-3.3 3.2.8 4.6-4.1-2.2-4.1 2.2.8-4.6-3.3-3.2 4.6-.6z" fill="#fff8d6"/><path d="M28 33h8l1 8h-10z" fill="#d9a514"/><rect x="21" y="41" width="22" height="5" rx="2" fill="#c8930f"/><rect x="17" y="46" width="30" height="9" rx="3" fill="#3a2a10"/><rect x="24" y="49" width="16" height="3" rx="1.5" fill="#f5c542"/></svg>';
-const POOP='<svg viewBox="0 0 64 64"><path d="M13 52c-6 0-6-11 3-11h32c9 0 9 11 3 11z" fill="#6e4220"/><path d="M17 42c-5 0-5-10 3-10h24c8 0 8 10 3 10z" fill="#85542a"/><path d="M22 33c-4 0-4-9 3-9h14c7 0 7 9 3 9z" fill="#9c6a35"/><path d="M27 25c-3-7 5-10 9-14 1 5 5 7 2 14z" fill="#9c6a35"/><path d="M20 37c3 1 6 1 9 0" stroke="#b07a40" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="25.5" cy="38" r="3.6" fill="#fff"/><circle cx="38.5" cy="38" r="3.6" fill="#fff"/><circle cx="26.2" cy="38.7" r="1.7" fill="#1a1010"/><circle cx="39.2" cy="38.7" r="1.7" fill="#1a1010"/><path d="M26 46q6 4 12 0" stroke="#3a2010" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
-const sk=(svg,c)=>'<span class="sk'+(c?' '+c:'')+'">'+svg+'</span>';
-async function publish(){if(!DB||!MYID)return;try{
-  if(!Array.isArray(S.decoys)||S.decoys.length<8){S.decoys=Array.from({length:8},rhex)}
-  const real=[];for(const c of S.comps)real.push(c.h||(c.h=await hsh(c.code)));
-  const slots=real.concat(S.decoys.slice(0,Math.max(0,8-real.length))).sort();
-  const wc=S.demo?{}:weekCounts(),w={},mo={};let m=monday(T);for(let i=0;i<26;i++){const k=key(m);if(wc[k])w[k]=wc[k];m=add(m,-7)}
-  for(let i=0;i<13;i++){const d=new Date(T.getFullYear(),T.getMonth()-i,1),k=d.getFullYear()+'-'+pad(d.getMonth()+1),n=S.demo?0:S.sessions.filter(s=>s.date.startsWith(k)).length;if(n)mo[k]=n}
-  await DB.collection('sc').doc(MYID).set(real.length?{w,mo,c:slots,t:new Date().toISOString()}:{w:{},mo:{},c:slots,t:new Date().toISOString()})}catch(e){const el=$('cMsg');if(el)el.textContent='Impossible de partager tes scores : vérifie que tu as un accès qui permet d\'utiliser l\'appli (pas seulement la consulter).'}}
-async function fetchOthers(){if(!DB)return;try{others=rowsOf(await DB.collection('sc').get())}catch(e){others=[]}}
-let names={};
-async function loadNames(ids){if(!USER||!ids.length)return;try{const ps=await USER.profiles(ids);ids.forEach(id=>{names[id]=(ps&&ps[id]&&ps[id].name)||names[id]||''})}catch(e){}}
-const nameOf=id=>id===MYID?'Toi':(names[id]||'Membre');
-function membersOf(c){const mem=others.filter(o=>o.id!==MYID&&hashesOf(o.data).includes(c.h));const mo={};S.sessions.forEach(s=>{const k=s.date.slice(0,7);mo[k]=(mo[k]||0)+1});mem.unshift({id:MYID,data:{w:weekCounts(),mo}});return mem}
-function monthResult(mem,y,m){const last=new Date(y,m+1,0),weeks=[];for(let d=monday(new Date(y,m,1));d<=last;d=add(d,7)){const th=add(d,3);if(th.getMonth()===m&&th.getFullYear()===y)weeks.push(key(d))}
-  const pts={};mem.forEach(x=>pts[x.id]=0);let winner=null,decided=false;
-  for(const k of weeks){if(k>=TW)break;const vals=mem.map(x=>({id:x.id,v:(x.data.w||{})[k]||0})),mx=Math.max(...vals.map(v=>v.v));if(mx>0){const top=vals.filter(v=>v.v===mx);top.forEach(t=>pts[t.id]+=top.length>1?1:3)}
-    if(!decided){const reach=mem.filter(x=>pts[x.id]>=5).sort((a,b)=>pts[b.id]-pts[a.id]);if(reach.length&&(reach.length===1||pts[reach[0].id]>pts[reach[1].id])){winner=reach[0].id;decided=true}}}
-  const ended=weeks.length&&weeks[weeks.length-1]<TW;
-  if(!decided&&ended){const sorted=mem.slice().sort((a,b)=>pts[b.id]-pts[a.id]);if(sorted.length>1&&pts[sorted[0].id]>0&&pts[sorted[0].id]>pts[sorted[1].id])winner=sorted[0].id}
-  return{weeks,pts,winner,done:decided||ended}}
-function mlChart(box,labels,series){const s=box.querySelector('svg');box._d={labels,series};
-  const draw=()=>{const{labels:lb,series:se}=box._d,W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const n=lb.length,L=30,R=14,Tp=18,B=26,max=Math.max(4,...se.flatMap(x=>x.vals));
-    const X=i=>L+i*(W-L-R)/Math.max(1,n-1),Y=v=>Tp+(H-Tp-B)*(1-v/max);let g='';const step=max<=8?2:max<=20?5:10;
-    for(let v=0;v<=max;v+=step)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2f2427"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';
-    se.forEach(x=>{g+='<path d="'+x.vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')+'" fill="none" stroke="'+x.color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';x.vals.forEach((v,i)=>{g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+x.color+'"/>'})});
-    const ev=W<520?3:2;lb.forEach((l,i)=>{if(i%ev===(n-1)%ev)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+esc(l)+'</text>'});s.innerHTML=g};
-  if(!box._ro){box._ro=new ResizeObserver(()=>draw());box._ro.observe(s)}draw()}
-const THUMB='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10.5h3.5V21H2zM7 21V10.2l4.2-7.4a2.2 2.2 0 0 1 3.9 1.7L14.3 9H20a2 2 0 0 1 2 2.4l-1.6 8A2 2 0 0 1 18.4 21z"/></svg>';
-const CROWN='<svg class="crown" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
-function race(wk,mx,lead){const top=wk.filter(x=>x.v===mx).length,lanes=wk.map(x=>{const st=mx===0?'tie':x.v===mx?(top===1?'win':'tie'):'lose',h=mx?18+82*x.v/mx:18;
-    return '<div class="lane '+st+'"><span class="thumb">'+THUMB+'</span><div class="tower" style="height:'+h+'%"><b>'+x.v+'</b></div><span class="nm">'+(st==='win'?CROWN:'')+esc(nameOf(x.id))+'</span></div>'});
-  const html=lanes.length===2?lanes[0]+'<span class="vs">VS</span>'+lanes[1]:lanes.join('');
-  const msg=mx===0?'Personne n\'a encore de séance cette semaine.':top>1?'Égalité pour l\'instant.':(wk[0].id===MYID?'Tu mènes ! Garde le rythme.':esc(nameOf(wk[0].id))+' mène. À toi de jouer.');
-  return '<div class="race">'+html+'</div><p class="racenote">'+msg+' Séances cette semaine.</p>'}
-async function renderComp(refresh){
-  const head=$('coHead');
-  if(!DB||!MYID){head.innerHTML='<h2 class="t">Compétition</h2><p class="findsub">La compétition marche quand l\'appli est ouverte sur claude.ai, connecté à ton compte Claude. Les personnes invitées doivent aussi avoir un compte et un accès qui leur permet d\'utiliser l\'appli.</p>';$('coList').innerHTML='';return}
-  if(refresh){await publish();await fetchOthers()}
-  const mems=S.comps.map(c=>membersOf(c)),ids=new Set();mems.forEach(m=>m.forEach(x=>{if(x.id!==MYID)ids.add(x.id)}));await loadNames([...ids]);
-  let tro=0,poo=0;const res=S.comps.map((c,ci)=>{const mem=mems[ci],sm=(c.since||TK).slice(0,7),hist=[];let d=new Date(Number(sm.slice(0,4)),Number(sm.slice(5,7))-1,1);
-    while(d<=T){const r=monthResult(mem,d.getFullYear(),d.getMonth());r.y=d.getFullYear();r.m=d.getMonth();hist.push(r);if(r.done&&r.winner){r.winner===MYID?tro++:poo++}d=new Date(d.getFullYear(),d.getMonth()+1,1)}return hist});
-  head.innerHTML='<div class="ch"><div><h3>Tes compétitions</h3><p>Une compétition se joue sur un mois. Chaque semaine, celui qui a fait le plus de séances gagne 3 points (égalité : 1 point chacun). Premier à 5 points, ou meilleur score à la fin du mois : trophée. Les autres : caca.</p></div><div class="row"><div class="tally"><span>'+sk(TROPHY,'sm')+tro+'</span><span>'+sk(POOP,'sm')+poo+'</span></div><button type="button" class="btn ghost sm" id="cRef">Actualiser</button></div></div>';
-  $('coList').innerHTML=S.comps.length?S.comps.map((c,ci)=>{const mem=mems[ci],hist=res[ci],cur=hist[hist.length-1],col=id=>MC[mem.findIndex(x=>x.id===id)%MC.length];
-    const wk=mem.map(x=>({id:x.id,v:(x.data.w||{})[TW]||0})).sort((a,b)=>b.v-a.v),mx=wk[0]?.v||0,lead=wk.filter(x=>x.v===mx).length===1&&mx>0;
-    const prog=mem.map(x=>({id:x.id,p:cur.pts[x.id]||0})).sort((a,b)=>b.p-a.p);
-    const past=hist.filter(h=>h.done).slice().reverse();
-    return '<section class="panel comp"><div class="ch"><div style="display:flex;gap:12px;align-items:center">'+sk(TROPHY,'lg')+'<div><h3>'+esc(c.name)+'</h3><p>Code : '+esc(fmtCode(c.code))+' · '+mem.length+' membre'+(mem.length>1?'s':'')+'</p></div></div><div class="row"><button type="button" class="btn ghost sm" data-copy="'+ci+'">Copier le code</button><button type="button" class="btn ghost sm" data-leave="'+ci+'">Quitter</button></div></div>'
-    +(mem.length<2?'<p class="note" style="margin-top:0">Personne n\'a encore rejoint. Envoie le code '+esc(fmtCode(c.code))+' à ton adversaire.</p>':'')
-    +'<h2 class="t" style="font-size:18px;margin-top:6px">'+esc(mName(cur.y,cur.m,'long').replace(/^./,x=>x.toUpperCase()))+' <span class="status">'+(cur.done&&cur.winner?'Gagné par '+esc(nameOf(cur.winner)):'Premier à 5 points')+'</span></h2><div class="prog">'+prog.map(x=>'<div class="pr"><span class="nm">'+esc(nameOf(x.id))+'</span><span class="tr"><span class="fl" style="width:'+Math.min(100,x.p*20)+'%;background:'+col(x.id)+'"></span></span><span class="v">'+x.p+'/5</span></div>').join('')+'</div>'
-    +'<h2 class="t" style="font-size:18px;margin-top:18px">Cette semaine</h2>'+race(wk,mx,lead)+'<h2 class="t" style="font-size:18px;margin-top:18px">Historique</h2>'+(past.length?'<div class="hist">'+past.map(h=>'<div class="hr"><span class="mo">'+esc(mName(h.y,h.m,'long')+' '+h.y)+'</span>'+mem.map(x=>'<span class="who">'+(h.winner?sk(x.id===h.winner?TROPHY:POOP,'sm'):'')+esc(nameOf(x.id))+' · '+(h.pts[x.id]||0)+' pts</span>').join('')+(h.winner?'':'<span class="status">Égalité</span>')+'</div>').join('')+'</div>':'<p class="note" style="margin-top:0">Le premier mois n\'est pas encore terminé.</p>')
-    +'<h2 class="t" style="font-size:18px;margin-top:18px">Sur l\'année · séances par mois</h2><div class="chart sm" id="yc'+ci+'"><svg></svg></div><div class="leg">'+mem.map(x=>'<span><i style="background:'+col(x.id)+'"></i>'+esc(nameOf(x.id))+'</span>').join('')+'</div></section>'}).join('')
-  :'<section class="panel"><div class="empty" style="margin:0">'+sk(TROPHY,'lg')+'<span><b>Aucune compétition</b>Crée-en une ou rejoins celle d\'un ami avec son code.</span></div></section>';
-  S.comps.forEach((c,ci)=>{const mem=mems[ci],lb=[],ks=[];for(let i=11;i>=0;i--){const d=new Date(T.getFullYear(),T.getMonth()-i,1);ks.push(d.getFullYear()+'-'+pad(d.getMonth()+1));lb.push(mName(d.getFullYear(),d.getMonth()))}
-    const box=$('yc'+ci);if(box)mlChart(box,lb,mem.map((x,i)=>({color:MC[i%MC.length],vals:ks.map(k=>(x.data.mo||{})[k]||0)})))});
-}
 /* ---------- records ---------- */
 const CHEERS=['Bien joué ! 💪','Continue comme ça ! 🔥','T\'es fort ! 🦾','Nouveau record ! 🏆','Énorme ! 🚀','Rien ne t\'arrête ! ⚡'];
 const isLoad=n=>S.exg.some(g=>/halt|charge/i.test(g[0])&&g[1].includes(n));
@@ -271,19 +206,14 @@ function needPlace(){const b=document.querySelector('.box');b.scrollTo({top:0,be
 function toast(m){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=m;el.className='on';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',1900)} /* v7.6 : 1,9 s au lieu de 2,6 s */
 function close(){$('sheet').classList.remove('open');form=null;edit=false}
 function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}
-let pending=false;
-function warnLocal(m){if(!navigator.onLine)return;try{if(localStorage.getItem('carnet-info')===m)return}catch(e){}let b=$('warn');if(!b){b=document.createElement('div');b.id='warn';b.setAttribute('role','alert');b.innerHTML='<span></span><button type="button" class="ib" aria-label="Fermer">✕</button>';b.querySelector('button').addEventListener('click',()=>{try{localStorage.setItem('carnet-info',b.firstChild.textContent)}catch(e){}b.remove()});document.body.prepend(b)}b.firstChild.textContent=m}
 
-async function save(){S.upd=Date.now();const data=JSON.parse(JSON.stringify(packData()));
-  try{localStorage.setItem('carnet-seances',JSON.stringify(data));bkSaveOk()}catch(e){bkSaveFail(e)} /* v7.6 : échec signalé, sauvegarde automatique (15_backup.js) */
-  if(!store){$('save').textContent='Enregistré sur ce téléphone.';return}
-  if(!navigator.onLine){pending=true;$('save').textContent='Hors ligne : enregistré sur ce téléphone, synchronisé au retour du réseau.';return}
-  try{await store.set(data);pending=false;$('save').textContent='Enregistré sur ton compte Claude : retrouvé sur tous tes appareils.'}catch(e){pending=true;$('save').textContent='Enregistré sur ce téléphone, synchronisation dès que possible.';warnLocal('Tes séances sont enregistrées sur ce téléphone. Pour plus de sécurité, copie ta sauvegarde de temps en temps (Réglages ⚙️).')}
-  if(S.comps.length)try{publish()}catch(e){}}
-window.addEventListener('online',()=>{if(pending)save()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pending&&navigator.onLine)save()});
-function load(v,q){try{v=v?JSON.parse(JSON.stringify(v)):null}catch(e){v=null} /* q : sans affichage (aperçu d'une sauvegarde) */const exg=v&&Array.isArray(v.exg)&&v.exg.length?v.exg:clone(EXG0);if(v&&Array.isArray(v.custom)&&v.custom.length)exg.push(['Mes exercices',v.custom]);const comps=v&&Array.isArray(v.comps)?v.comps:[],recs=v&&Array.isArray(v.recs)?v.recs:[];
-  if(v&&Array.isArray(v.sessions)&&!v.demo&&v.sessions.length+((v.rest||[]).length)+((v.recs||[]).length)>=0){S={sessions:v.sessions,rest:Array.isArray(v.rest)?v.rest:[],exg,comps,decoys:Array.isArray(v.decoys)?v.decoys:[],recs,demo:false}}else{S={sessions:[],rest:[],exg,comps,decoys:[],recs,demo:false}}S.upd=v&&v.upd||0;S.name=v&&v.name||'';S.fav=v&&Array.isArray(v.fav)?v.fav:[];S.onb=!!(v&&v.onb);loadExtra(v);if(!q)render()}
+/* v8.5 : enregistrement sur ce téléphone uniquement (l'ancienne synchronisation « compte Claude » et la compétition, jamais disponibles dans l'appli installée, sont retirées) ;
+   une seule mise en texte des données (plus rapide avec un long historique) */
+async function save(){if(window.CARNET_WIPED)return;S.upd=Date.now();
+  try{localStorage.setItem('carnet-seances',JSON.stringify(packData()));bkSaveOk()}catch(e){bkSaveFail(e)} /* v7.6 : échec signalé, sauvegarde automatique (15_backup.js) */
+  const sv=$('save');if(sv)sv.textContent='Enregistré sur ce téléphone.'}
+function load(v,q){try{v=v?JSON.parse(JSON.stringify(v)):null}catch(e){v=null} /* q : sans affichage (aperçu d'une sauvegarde) */const exg=v&&Array.isArray(v.exg)&&v.exg.length?v.exg:clone(EXG0);if(v&&Array.isArray(v.custom)&&v.custom.length)exg.push(['Mes exercices',v.custom]);const recs=v&&Array.isArray(v.recs)?v.recs:[];
+  if(v&&Array.isArray(v.sessions)&&!v.demo&&v.sessions.length+((v.rest||[]).length)+((v.recs||[]).length)>=0){S={sessions:v.sessions,rest:Array.isArray(v.rest)?v.rest:[],exg,recs,demo:false}}else{S={sessions:[],rest:[],exg,recs,demo:false}}S.upd=v&&v.upd||0;S.name=v&&v.name||'';S.fav=v&&Array.isArray(v.fav)?v.fav:[];S.onb=!!(v&&v.onb);loadExtra(v);if(!q)render()}
 const BED='<svg viewBox="0 0 80 56" aria-hidden="true"><rect x="4" y="12" width="7" height="40" rx="2" fill="#a59c90"/><rect x="69" y="30" width="6" height="22" rx="2" fill="#a59c90"/><rect x="4" y="40" width="71" height="6" rx="2" fill="#a59c90"/><rect x="11" y="32" width="58" height="9" rx="3" fill="#f4f1ea"/><rect x="12" y="24" width="19" height="10" rx="5" fill="#fff"/><circle cx="21" cy="24" r="7" fill="#f2c29b"/><path d="M14 23a7 7 0 0 1 14-2q-5-3-10 0z" fill="#2b1d14"/><path d="M18 26q2 1.6 4 0" stroke="#2b1d14" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M27 34q2-12 18-11q16 1 24 6v5z" fill="#e4ff1a"/><path d="M30 30q14-5 38 1" stroke="#9fb300" stroke-width="1.6" fill="none"/><text x="31" y="17" font-family="Archivo,sans-serif" font-weight="900" font-size="9" fill="#fff">z</text><text x="38" y="10" font-family="Archivo,sans-serif" font-weight="900" font-size="11" fill="#fff">Z</text></svg>';
 
 const lastSess=()=>S.sessions.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:1).pop();
@@ -315,7 +245,7 @@ function renderSet(){$('setName').value=S.name||'';const n=$('setNick');if(n)n.v
 let onbStep=0;
 function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('div');o.id='onb';o.className='onb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
   const dots='<div class="dots">'+[0,1,2].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</div>',inst=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  if(n===0)o.innerHTML='<div class="in">'+dots+'<p class="kick">Bienvenue</p><h2>Ton carnet d\'entraînement</h2><p>Note tes séances en quelques secondes, suis tes stats et bats tes records. Comment tu t\'appelles ?</p><input id="onbName" placeholder="Ton prénom" maxlength="24" autocomplete="given-name" value="'+esc(S.name||'')+'"><button type="button" class="btn" data-onb="1">Suivant</button><button type="button" class="btn ghost sm onbc" data-onbcode="1">'+ico('copy')+' J\'ai un code de transfert</button><div class="lgs">'+LANGS.map(l=>'<button type="button" class="chip" data-c6="lang:'+l[0]+'" aria-pressed="'+(S.lang===l[0])+'">'+l[1]+'</button>').join('')+'</div></div>';
+  if(n===0)o.innerHTML='<div class="in">'+dots+'<p class="kick">Bienvenue</p><h2>Ton carnet d\'entraînement</h2><p>Note tes séances en quelques secondes, suis tes stats et bats tes records. Comment tu t\'appelles ?</p><input id="onbName" placeholder="Ton prénom" maxlength="24" autocomplete="given-name" value="'+esc(S.name||'')+'"><button type="button" class="btn" data-onb="1">Suivant</button><button type="button" class="btn ghost sm onbc" data-onbcode="1">'+ico('copy')+' J\'ai un code de transfert</button><div class="lgs">'+LANGS.map(l=>'<button type="button" class="chip" data-c6="lang:'+l[0]+'" aria-pressed="'+(S.lang===l[0])+'">'+l[1]+'</button>').join('')+'</div><p class="onbpv"><span>Tes données restent sur ce téléphone.</span> <button type="button" class="lnk" data-pvopen="1">Confidentialité</button></p></div>';
   else if(n===1)o.innerHTML='<div class="in">'+dots+'<h2>Choisis ton personnage</h2><p>Il devient ton icône et ta mascotte. Tu pourras le personnaliser dans les réglages.</p><div class="icg">'+iconTiles()+'</div><button type="button" class="btn" data-onb="2">Suivant</button></div>';
   else o.innerHTML='<div class="in">'+dots+'<h2>C\'est parti !</h2><p>Touche « Noter une séance » sur l\'accueil après chaque entraînement. Tes séances restent sur ce téléphone.</p><button type="button" class="btn" data-onb="done">Commencer</button>'+(inst?'':'<button type="button" class="btn ghost sm onbc" data-inst="open">'+ico('phone')+' Installer l\'appli sur l\'écran d\'accueil</button>')+'</div>';
   o.querySelector('input')?.focus()}
@@ -325,10 +255,11 @@ const APP_V='8.4.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
-function packData(){const d={sessions:S.sessions,rest:S.rest,exg:S.exg,comps:S.comps,decoys:S.decoys||[],recs:S.recs||[],demo:S.demo,upd:S.upd};EXTRA.forEach(k=>{if(S[k]!==undefined)d[k]=S[k]});return d}
+function packData(){const d={sessions:S.sessions,rest:S.rest,exg:S.exg,recs:S.recs||[],demo:S.demo,upd:S.upd};EXTRA.forEach(k=>{if(S[k]!==undefined)d[k]=S[k]});return d}
 const PYR0=[{b:5,x:15,y:30},{b:8,x:45,y:60},{b:10,x:90,y:120}];
 const PYEX=[['Tractions',10,[{b:5,x:15,y:30},{b:8,x:45,y:60},{b:10,x:90,y:120}]],['Dips',11,[{b:5,x:15,y:30},{b:7,x:45,y:60},{b:10,x:90,y:120},{b:11,x:150,y:150}]],['Pompes',17,[{b:5,x:15,y:30},{b:9,x:45,y:60},{b:13,x:90,y:120},{b:17,x:150,y:150}]]];
 function loadExtra(v){EXTRA.filter(k=>k!=='name'&&k!=='fav'&&k!=='onb').forEach(k=>{S[k]=v&&v[k]!==undefined&&v[k]!==null?clone(v[k]):undefined});
+  dataFix(); /* v8.5 : données vérifiées et réparées avant les migrations (11_valid.js) */
   S.bw=arr(S.bw);S.goals=arr(S.goals);S.links=arr(S.links);S.icon=CH_SP[S.icon]?S.icon:'homme';S.xtab=['wu','adv','tuto'].includes(S.xtab)?S.xtab:'wu';S.lastSeen=+S.lastSeen||0;S.presets=arr(S.presets);S.tpls=arr(S.tpls);S.deloads=arr(S.deloads);S.tset=obj(S.tset);S.skills=obj(S.skills);S.tests=obj(S.tests);S.cnt=obj(S.cnt);S.notes=obj(S.notes);
   S.goal=Math.min(7,Math.max(1,Math.round(+S.goal||3)));S.acc=ACC[S.acc]?S.acc:'jaune';S.calMode=S.calMode==='w'?'w':'m';S.snd=SNDS[S.snd]?S.snd:'bip';S.voice=!!S.voice;S.theme=['dark','light','auto'].includes(S.theme)?S.theme:'dark';
   S.wuMode=S.wuMode==='street'?'street':'salle';S.wuNote=typeof S.wuNote==='string'?S.wuNote:'';S.wuW=+S.wuW||0;S.fPl=S.fPl||'';S.fTy=S.fTy||'';S.evo=['n','dur','vol'].includes(S.evo)?S.evo:'n';S.ptab=['mz','stats','records','skills'].includes(S.ptab)?S.ptab:'mz';
@@ -510,8 +441,8 @@ const pxFor=x=>PX[x]||(()=>{const d=dbOf(x);return d&&PX[d[3]]?PX[d[3]]:PX._})()
 const picto=(x,c)=>'<svg class="px'+(c?' '+c:'')+'" viewBox="0 0 100 80" aria-hidden="true">'+pxFor(x)+'</svg>';
 let guideFor='';
 function showGuide(x){guideFor=x; /* v8.2 : fiche complète de la bibliothèque (79_lib.js) */
-  $('gbox').innerHTML=lbCard(x);$('gsheet').classList.add('open')}
-function openSheet(html){guideFor='';$('gbox').innerHTML=html;$('gsheet').classList.add('open')}
+  $('gbox').innerHTML=lbCard(x);$('gbox').classList.add('rdx');$('gsheet').classList.add('open')}
+function openSheet(html,rd){guideFor='';const g=$('gbox');g.innerHTML=html;g.classList.toggle('rdx',!!rd);$('gsheet').classList.add('open')} /* v8.5 : rd = texte à lire (sélection possible) */
 const closeSheet=()=>$('gsheet').classList.remove('open');
 /* ---------- formulaire : date, moment, durée, ressenti, note ---------- */
 function drawMeta5(){if(!form)return;const d=form.date||sel,yest=key(add(T,-1)),other=d!==TK&&d!==yest;
@@ -604,22 +535,28 @@ function renderStatsPage5(){
   const tot=pts.reduce((a,p)=>a+p.v,0),avg4=pts.slice(-4).reduce((a,p)=>a+p.v,0)/4,F=S.evo==='n'?(v=>fmtN(v)):S.evo==='dur'?(v=>fmtDur(v)):(v=>v>=1000?fmtN(v/1000)+' t':Math.round(v)+' kg');
   $('evoS').textContent=!tot?(S.evo==='dur'?'Indique la durée de tes séances pour voir ton temps d\'entraînement.':S.evo==='vol'?'Note séries × répétitions × kg dans tes séances pour voir le volume.':'Pas encore de séances sur ces 12 semaines.'):(S.evo==='n'?'Séances par semaine':S.evo==='dur'?'Temps d\'entraînement par semaine':'Volume soulevé par semaine')+' · moyenne sur 4 semaines : '+F(avg4)+'.';
   bChart('cEvo',pts,{fmt:F,all:S.evo==='n'});
-  renderProg();
+  statSafe(renderProg);
   const from=key(new Date(y,m-2,1)),R3=stats(L.filter(s=>s.date>=from));plTiles($('gPl'),R3.p);
   const used=TY.filter(t=>R3.t[t[0]]),mx=Math.max(1,...used.map(t=>R3.t[t[0]]));
   $('gTy').innerHTML=used.length?used.map(t=>'<div class="bar"><span class="lb">'+stk(t[0],'')+esc(t[1])+'</span><span class="tr"><span class="fl" style="width:'+(R3.t[t[0]]/mx*100).toFixed(1)+'%;background:'+t[3]+'"></span></span><span class="v">'+R3.t[t[0]]+'</span></div>').join(''):'<p class="note">Aucun type de séance noté sur cette période.</p>';
-  renderBW()}
-function progList(){const set=new Set();fS().forEach(s=>Object.keys(s.perf||{}).forEach(x=>set.add(x)));if(!S.fPl&&!S.fTy)S.recs.forEach(r=>set.add(r.name));return [...set]}
-function progData(x){const r=S.recs.find(q=>q.name===x),L=fS(),anyKg=L.some(s=>s.perf&&s.perf[x]&&s.perf[x].kg>0),unit=r?r.unit:(isTimed(x)?'sec':anyKg?'kg':'reps'),m={};const put=(d,v)=>{if(v>0&&(!(d in m)||v>m[d]))m[d]=v};
-  L.forEach(s=>{const p=s.perf&&s.perf[x];if(p)put(s.date,unit==='kg'?p.kg:unit==='sec'?p.sec:p.r)});if(r&&!S.fPl&&!S.fTy)r.hist.forEach(h=>put(h.d,h.v));return {unit,pts:Object.keys(m).sort().map(d=>({d,v:m[d],l:dShort(d)}))}}
+  statSafe(renderBW)}
+/* v8.5 : seulement les exercices avec au moins un chiffre (rép., charge, durée), détail par série compris ; un exercice noté sans chiffres n'apparaît plus */
+function perfHas(p){if(!p||typeof p!=='object')return false;const L=Array.isArray(p.sets)&&p.sets.length?p.sets:[p];return L.some(z=>z&&((+z.r||0)>0||(+z.kg||0)>0||(+z.sec||0)>0))}
+function perfMax(p,k){const L=Array.isArray(p.sets)&&p.sets.length?p.sets:[p];return Math.max(0,...L.map(z=>z?+z[k]||0:0))}
+function progList(){const set=new Set();fS().forEach(s=>Object.keys(s.perf||{}).forEach(x=>{if(perfHas(s.perf[x]))set.add(x)}));if(!S.fPl&&!S.fTy)S.recs.forEach(r=>{if(arr(r.hist).some(h=>+h.v>0))set.add(r.name)});return [...set]}
+function progData(x){const r=S.recs.find(q=>q.name===x),L=fS(),anyKg=L.some(s=>s.perf&&s.perf[x]&&perfMax(s.perf[x],'kg')>0),unit=r?r.unit:(isTimed(x)?'sec':anyKg?'kg':'reps'),m={};const put=(d,v)=>{if(v>0&&(!(d in m)||v>m[d]))m[d]=v};
+  L.forEach(s=>{const p=s.perf&&s.perf[x];if(p&&typeof p==='object')put(s.date,perfMax(p,unit==='kg'?'kg':unit==='sec'?'sec':'r'))});if(r&&!S.fPl&&!S.fTy)arr(r.hist).forEach(h=>put(h.d,+h.v));return {unit,pts:Object.keys(m).sort().map(d=>({d,v:m[d],l:dShort(d)}))}}
 let progSel='';
-function renderProg(){const L=progList(),sl=$('prSel');if(!L.length){sl.hidden=true;$('cProg').hidden=true;$('prSub').textContent='Note tes performances (séries × rép. × kg) dans tes séances ou ajoute un record : ta courbe apparaîtra ici.';if(typeof anPanel==='function')anPanel();if(typeof rcPanel==='function')rcPanel();if(typeof wodPanel==='function')wodPanel();return}
+/* v8.5 : un panneau en erreur ne vide plus les autres (Stats, Records…) */
+function statSafe(f,a){try{if(typeof f==='function')f(a)}catch(e){try{console.error(e)}catch(_){}}}
+function renderProg(){const L=progList(),sl=$('prSel'),pf=$('pf7'),rest=()=>{statSafe(anPanel);statSafe(rcPanel);statSafe(wodPanel)};$('cProg').hidden=true;
+  if(!L.length){sl.hidden=true;if(pf)pf.innerHTML='';$('prSub').textContent='Note tes performances (séries × rép. × kg) dans tes séances ou ajoute un record : ta courbe apparaîtra ici.';rest();return}
   if(!L.includes(progSel))progSel=L[0];sl.hidden=false;sl.innerHTML=L.map(x=>'<option'+(x===progSel?' selected':'')+'>'+esc(x)+'</option>').join('');
-  const D=progData(progSel),u=unitL(D.unit);$('cProg').hidden=!D.pts.length;
-  if(!D.pts.length){$('prSub').textContent='Pas encore de données chiffrées pour cet exercice.';return}
+  const D=progData(progSel),u=unitL(D.unit);
+  if(!D.pts.length){$('prSub').textContent='Pas encore de données chiffrées pour cet exercice.';if(pf)pf.innerHTML='';rest();return}
   const f=D.pts[0].v,l=D.pts[D.pts.length-1].v,best=Math.max(...D.pts.map(p=>p.v));
   $('prSub').textContent=D.pts.length<2?'Un seul point pour l\'instant ('+fmtN(l)+' '+u+'). Continue à noter tes perfs !':('Meilleur : '+fmtN(best)+' '+u+' · '+(l-f>=0?'+':'−')+fmtN(Math.abs(l-f))+' '+u+' depuis le '+dLong(D.pts[0].d)+'.');
-  if(typeof pfPanel==='function'){$('cProg').hidden=true;pfPanel(progSel)}else vChart('cProg',D.pts,u,{fmt:v=>fmtN(v)});if(typeof anPanel==='function')anPanel();if(typeof rcPanel==='function')rcPanel();if(typeof wodPanel==='function')wodPanel()} /* v7.8 : la courbe vit dans le panneau d'analyse (mesure, période), plus de doublon */
+  statSafe(pfPanel,progSel);rest()} /* v7.8 : la courbe vit dans le panneau d'analyse (mesure, période), plus de doublon */
 function renderBW5(){const L=S.bw.slice().sort((a,b)=>a.d<b.d?-1:1),last=L[L.length-1];
   $('bwSub').textContent=last?'Dernière pesée : '+fmtN(last.v)+' kg le '+dLong(last.d)+(L.length>1?' · '+(last.v-L[0].v>=0?'+':'−')+fmtN(Math.abs(last.v-L[0].v))+' kg depuis le '+dLong(L[0].d):'')+'.':'Note ton poids de temps en temps pour suivre son évolution.';
   $('cBW').hidden=L.length<2;if(L.length>=2)vChart('cBW',L.map(x=>({v:x.v,l:dShort(x.d),d:x.d})),'kg');
@@ -1039,20 +976,11 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.rm){const[g,x]=t.dataset.rm.split('-').map(Number),nm=S.exg[g][1][x];S.exg[g][1].splice(x,1);form.ex=form.ex.filter(v=>v!==nm);drawForm();save()}
   else if(t.dataset.addx!==undefined){const g=Number(t.dataset.addx),inp=$('new'+g),v=inp.value.trim();if(v&&!S.exg.some(gr=>gr[1].includes(v))){S.exg[g][1].push(v);save()}drawForm();$('new'+g)?.focus()}
   else if(t.id==='ok'){try{submitForm()}catch(err){toast('Erreur : '+(err&&err.message||err))}}
-  else if(t.id==='cCreate'){const nm=$('cName').value.trim();if(!nm){$('cMsg').textContent='Donne un nom à la compétition.';return}if(!DB){$('cMsg').textContent='Ouvre l\'appli sur claude.ai, connecté, pour créer une compétition.';return}
-    if(S.comps.length>=8){$('cMsg').textContent='8 compétitions maximum.';return}const code=genCode();clearDemo();S.comps.push({code,name:nm,since:TK.slice(0,7),h:await hsh(code)});render();$('cName').value='';await save();await renderComp(true);$('cMsg').textContent='Créée ! Envoie ce code : '+fmtCode(code)}
-  else if(t.id==='cJoin'){const code=$('jCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),nm=$('jName').value.trim()||'Compétition';if(code.length!==12){$('jMsg').textContent='Le code fait 12 caractères (XXXX-XXXX-XXXX).';return}if(!DB){$('jMsg').textContent='Ouvre l\'appli sur claude.ai, connecté, pour rejoindre.';return}
-    if(S.comps.some(c=>c.code===code)){$('jMsg').textContent='Tu fais déjà partie de cette compétition.';return}
-    if(S.comps.length>=8){$('jMsg').textContent='8 compétitions maximum.';return}const h=await hsh(code);await fetchOthers();const ex=others.find(o=>o.id!==MYID&&hashesOf(o.data).includes(h));
-    clearDemo();S.comps.push({code,name:nm,since:TK.slice(0,7),h});render();$('jCode').value='';$('jName').value='';await save();await renderComp(true);$('jMsg').textContent=ex?'C\'est bon, tu as rejoint la compétition.':'Rejoint. Le créateur n\'apparaît pas encore : vérifie le code avec lui.'}
-  else if(t.id==='cRef')renderComp(true);
   else if(t.id==='rAdd'){let n=$('rEx').value;if(n==='__autre')n=addExercise($('rOther').value);const v=parseFloat(String($('rVal').value).replace(',','.'));if(!n){$('rMsg').textContent='Choisis un exercice.';return}if(isNaN(v)){$('rMsg').textContent='Entre ta valeur actuelle.';return}if(S.recs.some(r=>r.name===n)){$('rMsg').textContent='Ce record existe déjà.';return}
     S.recs.push({id:'r'+Date.now().toString(36),name:n,unit:$('rUnit').value,hist:[{d:TK,v}]});$('rUnit').value='reps';$('rVal').value='';$('rOther').value='';$('rOther').hidden=true;$('rMsg').textContent='';save();renderRecs()}
   else if(t.dataset.rplus!==undefined){const r=S.recs[Number(t.dataset.rplus)];setRec(r,r.hist[r.hist.length-1].v+1)}
   else if(t.dataset.rminus!==undefined){const r=S.recs[Number(t.dataset.rminus)];setRec(r,r.hist[r.hist.length-1].v-1)}
   else if(t.dataset.rdel!==undefined){const i=Number(t.dataset.rdel);if(t.dataset.sure){S.recs.splice(i,1);save();renderRecs()}else{t.dataset.sure='1';t.style.borderColor='#e4ff1a';t.setAttribute('aria-label','Confirmer la suppression')}}
-  else if(t.dataset.copy!==undefined){const c=S.comps[Number(t.dataset.copy)];try{await navigator.clipboard.writeText(fmtCode(c.code));t.textContent='Copié !'}catch(err){t.textContent=fmtCode(c.code)}}
-  else if(t.dataset.leave!==undefined){const i=Number(t.dataset.leave);if(t.dataset.sure){S.comps.splice(i,1);await save();await publish();renderComp(true)}else{t.dataset.sure='1';t.textContent='Confirmer ?'}}
 });
 document.addEventListener('input',e=>{const t=e.target;if(form&&t.dataset&&t.dataset.pf!==undefined){const x=t.dataset.pf;form.perf[x]=form.perf[x]||{};form.perf[x][t.dataset.pk]=t.value}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='setName'){S.name=t.value.trim();save();setHead();return}

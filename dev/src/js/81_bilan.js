@@ -51,7 +51,7 @@ function bilSheet(k,ref){bilK=k||bilK||'w';bilRef=ref||bilRef||TK;bilCmp=null;bi
 function bilDraw(){const R=bilRange(bilK,bilRef),D=bilData(R.from,R.to),cur=bilRange(bilK,TK);
   openSheet('<h3>Bilan</h3><div class="seg bil8s" role="group" aria-label="Période">'+['w','m'].map(k=>'<button type="button" data-bilk="'+k+'" aria-pressed="'+(bilK===k)+'">'+BILK[k]+'</button>').join('')+'</div>'
     +'<div class="bil8n"><button type="button" class="ib" data-bilnav="-1" aria-label="Période précédente">'+ico('chev','flip')+'</button><b>'+esc(bilLab(R))+'</b><button type="button" class="ib" data-bilnav="1" aria-label="Période suivante"'+(R.from>=cur.from?' disabled':'')+'>'+ico('chev')+'</button></div>'
-    +'<div class="bil8b">'+bilHtml(D,R)+'</div>'
+    +'<div class="bil8b rdx">'+bilHtml(D,R)+'</div>'
     +'<div class="acts"><button type="button" class="btn ghost" data-bilcmp="1">Comparer</button><button type="button" class="btn" data-bilpdf="1">'+ico('share')+' PDF</button></div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bilk],[data-bilnav],[data-bilpdf],[data-bilcmp],[data-bilopen],[data-cmpgo]');if(!b)return;const d=b.dataset;
   if(d.bilopen!==undefined){const o=$('bil');if(o&&b.closest('#bil'))o.remove();bilSheet(d.bilopen||'w',d.bilref||(d.bilopen===bilK&&bilRef?bilRef:TK));return}

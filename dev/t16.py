@@ -1319,7 +1319,7 @@ with sync_playwright() as p:
         ok('Report' in t and 'Consistency' in t and 'Régularité' not in t,'V bilan en anglais')
     step('V3',V3)
     ctx.close()
-    # ===== W : v8.4 : recherche globale, observations d'équilibre, assistant de séance =====
+    # ===== W : v8.4 : recherche globale, observations d'équilibre (assistant de séance retiré en 8.5) =====
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
     d['carnet']=[{'id':'nW1','c':'train','t':'Prise des tractions','b':'Pouces au-dessus de la barre','pin':False,'d':1,'u':1}]
     ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
@@ -1339,16 +1339,9 @@ with sync_playwright() as p:
         pg.evaluate("location.hash='#reglages'");pg.wait_for_timeout(400);ok(pg.locator('#srch[hidden]').count()==1,'W pas de loupe dans les Réglages');pg.evaluate("location.hash='#accueil'");pg.wait_for_timeout(300)
     step('W1',W1)
     def W2():
-        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(300);pg.click('#fab');pg.wait_for_timeout(400);pg.click('#sheet [data-asopen]');pg.wait_for_timeout(500);t=T(pg,'#gbox')
-        ok(all(w in t for w in ['Préparer une séance','Groupes','Durée','Type','Proposition']) and pg.locator('#gbox .as8r').count()>=2,'W assistant : groupes, durée, type, matériel, proposition')
-        n45=pg.locator('#gbox .as8r').count();pg.click('#gbox [data-asm="90"]');pg.wait_for_timeout(300);n90=pg.locator('#gbox .as8r').count();ok(n90>=n45,'W durée plus longue = au moins autant d\'exercices ('+str(n45)+' → '+str(n90)+')')
-        x0=T(pg,'#gbox .as8r b');pg.click('#gbox [data-asrep="0"]');pg.wait_for_timeout(300);ok(T(pg,'#gbox .as8r b')!=x0,'W changer un exercice de la proposition')
-        k=pg.locator('#gbox .as8r').count();pg.click('#gbox [data-asrm="0"]');pg.wait_for_timeout(300);ok(pg.locator('#gbox .as8r').count()==k-1,'W retirer un exercice')
-        L=pg.evaluate("[...document.querySelectorAll('#gbox .as8r b')].map(b=>b.textContent)");pg.click('#gbox [data-asgo="form"]');pg.wait_for_timeout(500)
-        ok(pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)")==L and 'Prévu' in T(pg,'#cPerf'),'W « Noter » : la proposition remplit le formulaire (modifiable)')
+        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(300);pg.click('#fab');pg.wait_for_timeout(400)
+        ok(pg.locator('[data-asopen]').count()==0 and pg.evaluate("typeof asSheet")=='undefined','W assistant de séance retiré (formulaire et bibliothèque)')
         pg.evaluate("close()");pg.wait_for_timeout(200)
-        v=pg.evaluate("(()=>{const P=PLN();const it={id:'iWx',pid:'',tid:'',d:'"+DD(1)+"',d0:'"+DD(1)+"',st:'plan',sn:{n:'X',ex:[{x:'Tractions',s:10}]},u:1};P.it.push(it);const r=asPlannedWeek().Dos;P.it=P.it.filter(i=>i.id!=='iWx');return r})()")
-        ok(v>=10 or DD(1)[:10]>pg.evaluate("key(add(monday(parse(TK)),6))"),'W volume déjà prévu dans le programme pris en compte ('+str(v)+' séries de dos)')
     step('W2',W2)
     ctx.close()
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999;d['meas']={'brasG':[{'d':DD(-3),'v':36}],'brasD':[{'d':DD(-3),'v':38}]}
@@ -1370,8 +1363,6 @@ with sync_playwright() as p:
     def W4():
         pg.click('#vHome .h72q');pg.wait_for_timeout(300);pg.fill('#fdQ','tractions');pg.wait_for_timeout(400);t=T(pg,'#gbox')
         ok('Search' in t and 'Exercises' in t and 'Rechercher' not in t,'W recherche en anglais')
-        pg.evaluate("document.getElementById('gsheet').classList.remove('open')");pg.evaluate("asSheet()");pg.wait_for_timeout(400);t=T(pg,'#gbox')
-        ok('Plan a session' in t and 'Préparer' not in t,'W assistant en anglais')
     step('W4',W4)
     ctx.close()
     ctx.close();b.close()

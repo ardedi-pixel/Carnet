@@ -125,7 +125,7 @@ let lbFm='',lbFe='';
 function lbFilterHtml(){const mus=ANG.filter(g=>allEx().some(x=>lbMus(x).mp.includes(g)));
   return '<div class="lb8f"><select id="lbFm" aria-label="Muscle"><option value="">Muscles : tous</option>'+mus.map(g=>'<option value="'+esc(g)+'"'+(g===lbFm?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'
     +'<select id="lbFe" aria-label="Matériel"><option value="">Matériel : tout</option>'+LBEQ.map(q=>'<option value="'+esc(q)+'"'+(q===lbFe?' selected':'')+'>'+esc(q==='Aucun'?'Sans matériel':q)+'</option>').join('')+'</select>'
-    +'<button type="button" class="btn sm" data-lbadd="1">'+ico('plus')+' Nouvel exercice</button><button type="button" class="btn ghost sm" data-asopen="1">Préparer une séance</button></div>'}
+    +'<button type="button" class="btn sm" data-lbadd="1">'+ico('plus')+' Nouvel exercice</button></div>'}
 function lbPass(x){if(lbFm&&!lbMus(x).mp.includes(lbFm))return false;if(lbFe){const E=lbEq(x);if(lbFe==='Aucun'?!(E.length===1&&E[0]==='Aucun'):!E.includes(lbFe))return false}return true}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='lbFm'){lbFm=t.value;renderGuideList()}else if(t.id==='lbFe'){lbFe=t.value;renderGuideList()}});
 /* ---- remplacer un exercice (mode séance, formulaire) : suggestions + recherche + matériel disponible ---- */

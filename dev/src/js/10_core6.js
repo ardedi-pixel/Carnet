@@ -115,12 +115,13 @@ const shownName=()=>S.nick||S.name||'';
 /* ---- appliquer le thème, l'accent, la typo, la taille, la densité ---- */
 let dynF=1;
 function measureDyn(){try{if(!(window.CSS&&CSS.supports&&CSS.supports('font','-apple-system-body'))){dynF=1;return}const e=document.createElement('span');e.style.cssText='font:-apple-system-body;position:absolute;visibility:hidden';e.textContent='x';document.body.appendChild(e);const px=parseFloat(getComputedStyle(e).fontSize)||17;e.remove();dynF=Math.max(.85,Math.min(1.45,px/17))}catch(e){dynF=1}}
-function fontsLink(q){let l=document.getElementById('f6');if(!q){if(l)l.remove();return}const href='https://fonts.googleapis.com/css2?'+q+'&display=swap';if(!l){l=document.createElement('link');l.id='f6';l.rel='stylesheet';document.head.appendChild(l)}if(l.href!==href)l.href=href}
+/* v8.5 : polices hébergées avec l'appli (dossier fonts/, déclarées dans 83_v85.css, chargées seulement si utilisées) : plus aucune requête vers Google */
+function fontsLink(){const l=document.getElementById('f6');if(l)l.remove()}
 function applyAcc(){const th=curTh(),a=curAcc(),d=document.documentElement,r=d.style,L=!!th.light,dk=chDk(a,.45),lum=chLum(a);
   d.dataset.theme=L?'light':'dark';d.dataset.th=thKey();if(th.season)d.dataset.season=th.season;else delete d.dataset.season; /* pas d'attribut vide : les règles v7 testent sa présence */d.classList.toggle('glow',!!th.glow);d.classList.toggle('chalk',!!th.chalk);d.classList.toggle('compact',S.dens==='comp');
   const vars={'--bg':th.v.bg,'--card':th.v.card,'--card2':th.v.card2,'--ink':th.v.ink,'--mute':th.v.mute,'--line':th.v.line,'--lead':a,'--hi':L?(lum>.55?chDk(a,.5):a):a,'--deep':dk,'--acct':L?(lum>.55?chDk(a,.55):a):(lum<.3?chLt(a,.45):a),'--on-lead':lum>.55?'#111114':'#ffffff','--lead-dk':lum<.3?chLt(a,.6):a,'--top-bg':th.top,'--top-ink':th.ti==='auto'?(lum>.55?'#101010':'#ffffff'):th.ti,'--bgi':th.bgi||'none','--glass':'color-mix(in srgb,'+th.v.card+' '+(L?'86%':'74%')+',transparent)'};
   const fk=S.font==='auto'?th.f:S.font,F=FONTS[fk]||FONTS.classique;vars['--fd']=F[1];vars['--ft']=F[2];vars['--fs']=String(Math.round(S.fsz*(S.fdyn?dynF:1)*100)/100);
-  Object.entries(vars).forEach(([k,v])=>r.setProperty(k,v));fontsLink(F[3]);
+  Object.entries(vars).forEach(([k,v])=>r.setProperty(k,v));fontsLink();d.classList.toggle('fs-s',+vars['--fs']<1);
   const top=th.ti==='auto'?a:(th.light?'#ffffff':th.v.bg),m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',L?'#ffffff':th.v.bg);
   try{localStorage.setItem('carnet-vars',JSON.stringify(vars));localStorage.setItem('carnet-dt',L?'light':'dark');localStorage.setItem('carnet-acc','x');localStorage.setItem('carnet-theme',L?'light':'dark')}catch(e){}
   todTick();seasonSync();if(typeof sea7Sync==='function')sea7Sync()}

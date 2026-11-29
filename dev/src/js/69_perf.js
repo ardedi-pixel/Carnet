@@ -10,7 +10,7 @@ const pf1rm=(kg,r)=>kg>0&&r>=1&&r<=12?kg*(1+r/30):0;
 /* toutes les séries d'un exercice, séance par séance (détail par série, sinon le résumé séries × rép. × kg) */
 /* v8.2 : poids du corps le jour de la séance (dernière pesée connue avant), pour la charge totale estimée */
 function pfBW(d){const L=arr(S.bw).filter(b=>b.d<=d&&+b.v>0).sort((a,b)=>a.d<b.d?1:-1);return L.length?+L[0].v:0}
-function pfRows(x){const pdc=typeof lbTy==='function'&&lbTy(x)==='pdc';const out=[];fS().forEach(s=>{const p=s.perf&&s.perf[x];if(!p)return;const L=typeof plSets==='function'?plSets(p):[];const sets=L.length?L:[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}];
+function pfRows(x){const pdc=typeof lbTy==='function'&&lbTy(x)==='pdc';const out=[];fS().forEach(s=>{const p=s.perf&&s.perf[x];if(!perfHas(p))return;const L=typeof plSets==='function'?plSets(p):[];const sets=L.length?L:[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}];
     const best=k=>Math.max(0,...sets.map(z=>+z[k]||0));const asL=sets.map(z=>+z.as||0).filter(v=>v>0),bw=pdc?pfBW(s.date):0;
     out.push({real:Array.isArray(p.sets)&&p.sets.length>0,p,d:s.date,sid:s.id,kg:best('kg'),r:best('r'),sec:best('sec'),vol:sets.reduce((a,z)=>a+((+z.r||0)*(+z.kg||0)),0),rm:Math.max(0,...sets.map(z=>pf1rm(+z.kg||0,+z.r||0))),n:sets.length,sets,
       as:asL.length?Math.min(...asL):0,eff:bw?Math.max(0,...sets.map(z=>bw+(+z.kg||0)-(+z.as||0))):0})});

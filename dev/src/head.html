@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0b0c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,5 +40,5 @@
 <script>try{var d=document.documentElement,r=d.style,v=JSON.parse(localStorage.getItem("carnet-vars")||"null"),k=localStorage.getItem("carnet-icon")||"homme",u=localStorage.getItem("carnet-ati");if(v){for(var x in v)r.setProperty(x,v[x]);d.setAttribute("data-theme",localStorage.getItem("carnet-dt")||"dark")}else{var A={jaune:["#e4ff1a","#7d8c00","#5c6800"],vert:["#3dff8b","#0c8a45","#08773a"],orange:["#ff9f1c","#a35a00","#9a4f00"],bleu:["#38c8ff","#0a6f99","#0a6a92"],rose:["#ff5fa8","#a3245f","#a3245f"],violet:["#b18cff","#5b3fb0","#5b3fb0"]},a=A[localStorage.getItem("carnet-acc")]||A.jaune,l=localStorage.getItem("carnet-theme")==="light";d.setAttribute("data-theme",l?"light":"dark");r.setProperty("--lead",a[0]);r.setProperty("--hi",l?a[2]:a[0]);r.setProperty("--deep",a[1]);r.setProperty("--acct",l?a[2]:a[0])}if(/^(homme|femme|chat|loup|ours|gorille|panda)$/.test(k)){document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function(e){e.setAttribute("href",u||("icon-"+k+"-180.png"))});var ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute("href","manifest-"+k+".webmanifest")}if(localStorage.getItem("carnet-splash")==="off")d.classList.add("nosplash");if(localStorage.getItem("carnet-anim")==="os"&&matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("rm")}catch(e){}</script>
 
 <title>Carnet de séances</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>

@@ -1,0 +1,34 @@
+/* ===================== v8.5 : accessibilité, polices locales, données ===================== */
+/* polices hébergées avec l'appli (licence OFL, fonts/LICENSE-OFL.txt) : rien n'est demandé à un service externe, et elles marchent hors ligne */
+@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Bebas Neue";src:url(fonts/bebas-neue.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-800.woff2) format("woff2");font-weight:800 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"Patrick Hand";src:url(fonts/patrick-hand.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+/* champs de saisie : 16 px minimum, sinon l'iPhone zoome tout seul quand on touche un champ (le zoom à deux doigts reste libre) */
+.nq7f input,.nb8s input,.pl7er2 input,.pl7er2 select{font-size:max(16px,calc(15px*var(--fs,1)))}
+.lb8f select,.s8row select{font-size:max(16px,calc(14px*var(--fs,1)))}
+.pf7p select,.bk textarea{font-size:16px}
+html.fs-s :is(input,select,textarea){--fs:1}
+/* textes à lire (fiches, conseils, skills, bilans, confidentialité) : sélection et copie possibles ; boutons et menus restent comme une appli */
+.rdx,.rdx :not(button):not(button *):not(.btn):not(.chip):not(summary):not(summary *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* confidentialité et suppression des données */
+.pv8l{margin:0 0 4px;padding-left:20px;display:grid;gap:6px}
+.pv8l li{line-height:1.45;color:var(--ink)}
+.pv8a{flex-wrap:wrap}
+.pv8del{color:#e5484d;border-color:color-mix(in srgb,#e5484d 45%,var(--line));margin-top:10px}
+[data-theme=light] .pv8del{color:#c4262b}
+.pv8q{display:grid;gap:6px;margin:14px 0 6px}
+.pv8q span{font-weight:700;color:var(--mute);font-size:calc(14px*var(--fs,1))}
+.pv8q input{height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:700 16px var(--ft);padding:0 12px;letter-spacing:.06em;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+.pv8go{background:#e5484d;border-color:#e5484d;color:#fff}
+.pv8go:disabled{opacity:.45}
+/* accueil des nouveaux : une ligne sur la confidentialité ; la fiche s'ouvre au-dessus de l'accueil */
+.onbpv{margin:14px 0 0;font-size:calc(13px*var(--fs,1));color:var(--mute);text-align:center}
+.onbpv .lnk{background:none;border:0;padding:4px 2px;color:var(--hi);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+body:has(> #onb) #gsheet{z-index:45}

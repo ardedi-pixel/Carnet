@@ -44,7 +44,7 @@ function bkExport(){shareFile(bkFile(),'carnet-sauvegarde-'+TK+'.json');bkLs('ca
 /* lire un fichier, un code de transfert (CARNET6…) ou un ancien code JSON ; renvoie {data, src} ou null */
 function bkParse(txt){return bkParseA(txt)}
 async function bkParseA(txt){txt=String(txt||'').trim();if(!txt)return null;let v=null,meta={};
-  try{if(txt.startsWith('CARNET6'))v=await unpackCode(txt);else{const j=JSON.parse(txt);if(j&&j.app==='carnet-de-seances'&&j.data){v=j.data;meta={at:j.exported,v:j.appV}}else v=j}}catch(e){return null}
+  try{if(txt.startsWith('CARNET6'))v=await unpackCode(txt);else{const j=JSON.parse(txt);if(ckIsEnc(j))return {enc:j}; /* v8.8 : sauvegarde chiffrée, mot de passe demandé (89_crypt.mjs) */if(j&&j.app==='carnet-de-seances'&&j.data){v=j.data;meta={at:j.exported,v:j.appV}}else v=j}}catch(e){return null}
   if(!v||typeof v!=='object'||!Array.isArray(v.sessions))return null;vdClean(v);return {data:v,meta}}
 /* même nettoyage qu'au démarrage (anciennes versions mises à jour), sans toucher aux données de ce téléphone */
 function bkNorm(v){return bkWith(v,()=>{})}
@@ -112,7 +112,7 @@ function bkRender(){const el=$('bk7');if(!el)return;const x=+bkLs('carnet-bkx')|
     +'<small>'+(lt?'Sauvegarde automatique : '+bkWhen(lt):'Sauvegarde automatique : bientôt')+'</small>'
     +'<small class="'+(cnt.s>=5&&(days<0||days>=30)?'bk7old':'')+'">'+(x?'Dernier fichier exporté : '+(days===0?'aujourd\'hui':days===1?'hier':'il y a '+days+' jours'):'Aucun fichier exporté pour l\'instant')+'</small></div></div>'
     +'<p class="note bk7tip">Un fichier de sauvegarde garde tout (séances, records, mesures, notes, nutrition, compléments, réglages). Range-le dans Fichiers, iCloud Drive ou Google Drive pour le retrouver sur un autre appareil.</p>'
-    +'<div class="row bk7acts"><button type="button" class="btn" data-bk="exp">'+ico('dl')+' Exporter</button><button type="button" class="btn ghost" data-bk="imp">'+ico('ul')+' Importer</button></div>'
+    +'<div class="row bk7acts"><button type="button" class="btn" data-bk="exp">'+ico('dl')+' Exporter</button><button type="button" class="btn ghost" data-bk="imp">'+ico('ul')+' Importer</button></div><button type="button" class="btn ghost sm bk7enc" data-ckexp="1">Exporter avec un mot de passe</button>'
     +'<details class="bk7h" id="bk7h"'+(el._open?' open':'')+'><summary>Historique des sauvegardes</summary><div id="bk7l"><p class="note">Chargement…</p></div><button type="button" class="btn ghost sm" data-bk="now">Créer une sauvegarde maintenant</button></details>';
   if(el._open)bkHist()}
 function bkHist(){const box=$('bk7l');if(!box)return;bkList().then(L=>{if(!L.length){box.innerHTML='<p class="note">Aucune sauvegarde automatique pour l\'instant : la première sera faite après ta prochaine modification.</p>';return}
@@ -131,8 +131,8 @@ function bkPreview(p,srcLab){const inc=bkNorm(p.data);if(!inc){toast('Sauvegarde
 function bkImport(){openSheet('<h3>Importer une sauvegarde</h3><p class="findsub">Choisis un fichier de sauvegarde (.json) ou colle un code de transfert. Tu verras ce qu\'il contient avant que quoi que ce soit change.</p>'
   +'<button type="button" class="btn big" data-bk="file">'+ico('ul')+' Choisir un fichier</button><p class="bk7or"><span>ou</span></p><textarea id="bk7c" rows="3" spellcheck="false" placeholder="Colle ici un code de transfert" aria-label="Code de transfert"></textarea>'
   +'<div class="acts"><button type="button" class="btn ghost" data-bk="paste">Coller</button><button type="button" class="btn" data-bk="code">Continuer</button></div>')}
-function bkPick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(f.size>40e6){toast('Fichier trop volumineux pour une sauvegarde de Carnet');return} /* v8.5 */const r=new FileReader();r.onload=async()=>{const p=await bkParseA(r.result);if(!p){toast('Ce fichier n\'est pas une sauvegarde de Carnet');return}bkPreview(p)};r.readAsText(f)};i.click()}
-async function bkFromText(t,srcLab){const p=await bkParseA(t);if(!p){toast('Code de transfert invalide');return false}bkPreview(p,srcLab);return true}
+function bkPick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(f.size>40e6){toast('Fichier trop volumineux pour une sauvegarde de Carnet');return} /* v8.5 */const r=new FileReader();r.onload=async()=>{const p=await bkParseA(r.result);if(!p){toast('Ce fichier n\'est pas une sauvegarde de Carnet');return}if(p.enc){ckAsk(p.enc);return}bkPreview(p)};r.readAsText(f)};i.click()}
+async function bkFromText(t,srcLab){const p=await bkParseA(t);if(!p){toast('Code de transfert invalide');return false}if(p.enc){ckAsk(p.enc);return true}bkPreview(p,srcLab);return true}
 async function bkRestore(id){const d=await bkGet(id);if(!d){toast('Sauvegarde illisible');return}bkPreview({data:d,meta:{}},'Restaurer une sauvegarde');const m=document.querySelector('[data-bkm="replace"]');if(m)m.click()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk],[data-bkm],[data-bkr],[data-bkx]');if(!b)return;const a=b.dataset.bk;
   if(b.dataset.bkm){document.querySelectorAll('.bk7opt').forEach(x=>x.classList.toggle('on',x===b));const g=$('bkGo');if(g){g.dataset.mode=b.dataset.bkm;g.textContent=b.dataset.bkm==='merge'?'Fusionner':'Remplacer';delete g.dataset.sure}return}

@@ -14,7 +14,7 @@ function vdStrs(a){return Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='s
 function vdObj(o){return o&&typeof o==='object'&&!Array.isArray(o)}
 function vdPerf(p){if(!vdObj(p))return {};Object.keys(p).forEach(x=>{const v=p[x];if(!vdObj(v)){delete p[x];return}
     ['s','r','kg','sec','as'].forEach(k=>{if(typeof v[k]==='string'){const n=vdNum(v[k]);if(!isNaN(n))v[k]=n}else if(typeof v[k]==='number'&&!isFinite(v[k]))delete v[k]});
-    if(v.sets!==undefined)v.sets=Array.isArray(v.sets)?v.sets.filter(vdObj):[]});return p}
+    if(v.sets!==undefined)v.sets=Array.isArray(v.sets)?v.sets.filter(vdObj).map(z=>{['r','kg','sec','as','rpe','rir'].forEach(k=>{if(typeof z[k]==='string'&&z[k]!==''){const n=vdNum(z[k]);if(!isNaN(n))z[k]=n}});return z}):[]});return p} /* v8.8 : effort (RPE / RIR) des séries en nombre */
 /* liste de mesures {d, v} : dates valides, valeurs numériques */
 function vdDV(L){return arr(L).filter(m=>vdObj(m)&&vdDate(m.d)&&!isNaN(vdNum(m.v))).map(m=>{m.v=vdNum(m.v);return m})}
 function vdSess(L,bad){const out=[],ids=new Set();arr(L).forEach((s,i)=>{if(!vdObj(s)||!vdDate(s.date)){if(s!==null&&s!==undefined)bad.push({k:'session',x:s});return}

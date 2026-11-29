@@ -124,7 +124,7 @@ with sync_playwright() as p:
     step('B6',B6)
     def B7():
         pg.evaluate('location.hash="#reglages"');pg.wait_for_timeout(600)
-        ok(pg.locator('#setMain a.srow').count()==8 and pg.locator('#setMain .srow7 [data-share7]').count()==1,'B réglages : 8 rubriques (+ Installer et Partager l\'appli)')
+        ok(pg.locator('#setMain a.srow').count()==9 and pg.locator('#setMain .srow7 [data-share7]').count()==1,'B réglages : 9 rubriques, dont Séance (v8.8) (+ Installer et Partager l\'appli)')
         pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(500)
         pg.locator('[data-th6="hiver"]').scroll_into_view_if_needed();pg.click('[data-th6="hiver"]');pg.wait_for_timeout(300);ok(pg.evaluate("document.documentElement.dataset.season")=='winter','B v6.1 : thème Hiver')
         pg.locator('[data-th6="saison"]').scroll_into_view_if_needed();pg.click('[data-th6="saison"]');pg.wait_for_timeout(300);ok(pg.evaluate("document.documentElement.dataset.th")=='automne','B v6.1 : saison automatique (automne en novembre)')
@@ -1499,7 +1499,7 @@ with sync_playwright() as p:
         pg.evaluate("lvStart({ex:[{x:'Tractions',s:4,r:'8'},{x:'Dips',s:3}]})");pg.wait_for_timeout(500)
         t=T(pg,'#ses7 .ses7ref');ok('Dernière fois' in t and 'Meilleure série' in t,'Y mode séance : dernière fois et meilleure série visibles ('+t[:60]+')')
         ok(pg.locator('#ses7 .ses7nx li').count()==3,'Y mode séance : séries suivantes (sans la série en cours)')
-        ok(pg.evaluate("getComputedStyle(document.querySelector('.ses7go')).position")=='sticky','Y mode séance : « Série faite » toujours à portée du pouce')
+        ok(pg.evaluate("getComputedStyle(document.querySelector('.ses7ctl')).position")=='sticky' and pg.locator('.ses7ctl .ses7go').count()==1,'Y mode séance : réglages et « Série faite » toujours à portée du pouce')
         pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(500)
         ok(pg.locator('#ses7 .ses7ref').count()==1 and pg.locator('#ses7 .ses7rest').count()==1,'Y pendant le repos : les repères restent affichés')
         pg.evaluate("S0=1") if False else None
@@ -1557,6 +1557,53 @@ with sync_playwright() as p:
           for(const h of ['calendrier','stats','records']){history.replaceState(null,'','#'+h);R[h]=t(()=>route())}R.search=t(()=>fdRun('tractions'));return R}""")
         ok(boot<4000 and m['save']<150 and max(m['calendrier'],m['stats'],m['records'])<1500 and m['search']<300,'Z 1000 séances : ouverture '+str(boot)+' ms, enregistrement '+str(m['save'])+' ms, écrans '+str([m['calendrier'],m['stats'],m['records']])+' ms, recherche '+str(m['search'])+' ms')
     step('Z2',Z2)
+    ctx.close()
+    # ===== AA : v8.8 (audit, phase 4) : effort (RPE / RIR), propositions expliquées, « Ce qui a changé », rapport pour un coach, sauvegarde chiffrée =====
+    d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
+    d['sessions']=d['sessions']+[{'id':'aa%d'%i,'date':DD(-2-6*i),'place':'street','types':[],'ex':['Dips'],'perf':{'Dips':{'sets':[{'r':10,'kg':10},{'r':10,'kg':10},{'r':10,'kg':10}]}},'u':1} for i in range(6)]
+    ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def AA1():
+        pg.evaluate("location.hash='#reglages-seance'");pg.wait_for_timeout(500)
+        ok(pg.locator('#seEd [data-effm]').count()==3 and pg.locator('#seEd [data-t6="sugg"]').count()==1,'AA Réglages > Séance : effort (rien, RPE, RIR) et propositions')
+        pg.click('#seEd [data-effm="rpe"]');pg.wait_for_timeout(200)
+        pg.evaluate("lvStart({ex:[{x:'Dips',s:3,r:'8-10'}]})");pg.wait_for_timeout(500);t=T(pg,'#ses7 .ses7sug')
+        ok('Proposition' in t and '12,5 kg' in t and 'la dernière fois' in t,'AA proposition expliquée pour la première série ('+t[:70]+')')
+        pg.click('#ses7 [data-lvsug]');pg.wait_for_timeout(300)
+        ok(pg.input_value('#ses7 [data-lvv="r"]')=='8' and pg.input_value('#ses7 [data-lvv="kg"]')=='12.5','AA « Utiliser » remplit les réglages (rien n\'est appliqué tout seul)')
+        pg.click('#ses7 [data-lv="inc:rpe"]');pg.wait_for_timeout(200);pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(400)
+        ok('RPE 7' in T(pg,'#ses7 .ses7done') and pg.locator('#ses7 .ses7sug').count()==0,'AA effort de la série enregistré (RPE 7) ; plus de proposition après la première série')
+        pg.click('#ses7 [data-lv="min"]');pg.wait_for_timeout(300) # mode séance réduit (mini-barre), la page reste utilisable
+    step('AA1',AA1)
+    def AA2():
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(500);pg.select_option('#prSel','Dips');pg.wait_for_timeout(500)
+        t=T(pg,'#pf7 .pf7why');ok('Ce qui a changé' in t and 'Avant' in t and 'pas une cause' in t,'AA Stats : « Ce qui a changé » (4 semaines / 4 d\'avant), faits observés seulement')
+        pg.click('#vGr [data-coach]');pg.wait_for_timeout(400);t=T(pg,'#gbox')
+        ok('Rapport pour un coach' in t and pg.locator('#gbox [data-coachp]').count()==4 and pg.locator('#gbox [data-coachk]').count()==4,'AA rapport pour un coach : période et contenu au choix')
+        r=pg.evaluate("(async()=>{const b=coachPdf(coachRange(),{ses:true,mz:true,rc:true,no:true});const t=await b.text();return [b.size>2000,t.startsWith('%PDF'),t.includes('Rapport')]})()")
+        ok(r==[True,True,True],'AA rapport PDF créé sur le téléphone')
+        pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
+    step('AA2',AA2)
+    def AA3():
+        r=pg.evaluate("(async()=>{const t=await ckEnc(JSON.stringify({app:'carnet-de-seances',format:1,data:JSON.parse(JSON.stringify(packData()))}),'motdepasse1');const j=JSON.parse(t);return [ckIsEnc(j),t.includes('Tractions'),t.includes('motdepasse1'),t]})()")
+        ok(r[0] and not r[1] and not r[2],'AA sauvegarde chiffrée : rien de lisible dans le fichier (ni données ni mot de passe)')
+        pg.evaluate("t=>ckAsk(JSON.parse(t))",r[3]);pg.wait_for_timeout(300);pg.fill('#ckP','faux');pg.click('[data-ckopen]');pg.wait_for_timeout(2500)
+        ok('Mot de passe incorrect' in T(pg,'#ckE'),'AA mauvais mot de passe : refusé')
+        pg.fill('#ckP','motdepasse1');pg.click('[data-ckopen]');pg.wait_for_timeout(3000)
+        ok(pg.locator('#gbox [data-bkm],#gbox [data-bkap],#gbox .bk7pv,#gbox [data-bka]').count()>0 or 'Fusionner' in T(pg,'#gbox') or 'Remplacer' in T(pg,'#gbox'),'AA bon mot de passe : aperçu de la sauvegarde (fusionner ou remplacer)')
+        pg.evaluate("document.getElementById('gsheet').classList.remove('open')");pg.evaluate("location.hash='#reglages-donnees'");pg.wait_for_timeout(500)
+        ok(pg.locator('#bk7 [data-ckexp]').count()==1 and pg.locator('[data-sub="donnees"] [data-coach]').count()==1,'AA Réglages > Mes données : « Exporter avec un mot de passe » et « Rapport pour un coach »')
+        pg.click('#bk7 [data-ckexp]');pg.wait_for_timeout(300);pg.fill('#ckP1','court');pg.fill('#ckP2','court');pg.click('[data-ckgo]');pg.wait_for_timeout(300)
+        ok('8 caractères' in T(pg,'#ckE'),'AA mot de passe trop court refusé')
+        pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
+    step('AA3',AA3)
+    ctx.close()
+    d=dict(SEED);d['lang']='en';d['th']='nuit';d['rw']=999
+    d['sessions']=d['sessions']+[{'id':'ab%d'%i,'date':DD(-2-6*i),'place':'street','types':[],'ex':['Dips'],'perf':{'Dips':{'sets':[{'r':10,'kg':10},{'r':10,'kg':10},{'r':10,'kg':10}]}},'u':1} for i in range(3)]
+    ctx,pg=mk(b,d,locale='en-GB');pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def AA4():
+        pg.evaluate("lvStart({ex:[{x:'Dips',s:3,r:'8-10'}]})");pg.wait_for_timeout(600);t=T(pg,'#ses7 .ses7sug')
+        ok('Suggestion' in t and 'last time' in t and 'dernière' not in t,'AA proposition en anglais ('+t[:60]+')')
+    step('AA4',AA4)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

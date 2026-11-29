@@ -7,7 +7,7 @@
 .rc7mu{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #gbox .rc7mu .chip.on,#gbox .rc7mu .chip.on:hover{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}
 .rc7home{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-top:10px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
-.rc7home .rc7hi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--lead) 20%,transparent);color:var(--lead)}
+.rc7home .rc7hi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--lead) 20%,transparent);color:var(--hi)}
 .rc7home .rc7hi .ico{width:18px;height:18px}
 .rc7home>span:not(.chev):not(.rc7hi){flex:1;min-width:0;display:grid;gap:2px}
 .rc7home b{font-weight:800;font-size:calc(14.5px*var(--fs,1))}

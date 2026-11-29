@@ -12,7 +12,7 @@ body.ses-on{overflow:hidden}
 .ses7bar i{display:block;height:100%;background:var(--lead);border-radius:4px;transition:width .3s}
 .ses7cur{padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:center}
 .ses7cur h2{margin:0;font:900 calc(30px*var(--fs,1))/1.05 var(--fd)}
-.ses7set{margin:8px 0 0;font-weight:800;color:var(--lead);font-size:calc(16px*var(--fs,1))}
+.ses7set{margin:8px 0 0;font-weight:800;color:var(--hi);font-size:calc(16px*var(--fs,1))}
 .ses7pl,.ses7no{margin:4px 0 0;color:var(--mute);font-size:calc(14px*var(--fs,1))}
 .ses7in2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ses7st{display:grid;gap:6px;text-align:center}

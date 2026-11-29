@@ -723,7 +723,7 @@ with sync_playwright() as p:
     step('N7',N7)
     def N8():
         pg.evaluate("location.hash='#accueil'");pg.wait_for_timeout(700);ok(pg.locator('#hStart .h72sp').count()==1 and 'Compléments' in T(pg,'#hStart .h72sp'),'N accueil : bloc « Compléments » du jour')
-        c=pg.locator('#hStart .h72sp [data-spk]');n=c.count()
+        c=pg.locator('#hStart .h72sp [data-spk][aria-pressed="false"]');n=c.count() # v8.5 : une prise pas encore cochée (le test ne dépend plus de l'heure)
         if n:c.first.click();pg.wait_for_timeout(300)
         ok(n==0 or 'Prise notée' in T(pg,'#snackT'),'N accueil : cocher sans ouvrir la fiche')
         dd=st(pg);ok('supp' in dd and len(dd['supp']['list'])>=8 and 'ntab' in dd,'N sauvegarde : compléments, cycles, horaires et historique dans les données')
@@ -1365,5 +1365,90 @@ with sync_playwright() as p:
         ok('Search' in t and 'Exercises' in t and 'Rechercher' not in t,'W recherche en anglais')
     step('W4',W4)
     ctx.close()
-    ctx.close();b.close()
+    # ===== X : v8.5 (audit, phase 1) : Stats robuste, accessibilité, polices locales, compétition retirée, données, confidentialité =====
+    d=dict(SEED);d['lang']='fr';d['th']='hiver';d['rw']=999;d['recs']=[];d['recov']={}
+    d['sessions']=[{'id':'x%d'%i,'date':DD(-1-2*i),'place':'street','types':[],'ex':['Tractions','Dips','Pompes'],'perf':{'Tractions':{},'Dips':{'s':4},'Pompes':{}},'u':1} for i in range(4)]
+    REQ=[]
+    ctx,pg=mk(b,d);pg.on('request',lambda r:REQ.append(r.url));pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def X1():
+        ok(pg.evaluate("document.getElementById('prSel').hidden") and 'Note tes performances' in T(pg,'#prSub'),'X Stats : exercices notés sans chiffres = message, pas de courbe vide')
+        t=T(pg,'#an7');ok('Répartition musculaire' in t and 'Équilibre' in t,'X Stats : répartition et observations d\'équilibre affichées malgré l\'absence de chiffres')
+        ok('compté pour 1 série' in t,'X répartition : série comptée par défaut signalée')
+        ok('Récupération' in T(pg,'#rc7'),'X Stats : panneau Récupération affiché')
+        dd=st(pg);dd['sessions'].append({'id':'xs','date':DD(0),'place':'street','types':[],'ex':['Tractions'],'perf':{'Tractions':{'sets':[{'r':10},{'r':8}]}},'u':1})
+        pg.evaluate("d=>localStorage.setItem('carnet-seances',JSON.stringify(d))",dd);pg.reload();pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+        ok(not pg.evaluate("document.getElementById('prSel').hidden") and '10' in T(pg,'#prSub') and len(T(pg,'#pf7'))>20,'X Stats : détail par série seul = courbe et analyse (meilleur 10)')
+        ok(pg.evaluate("[...document.querySelectorAll('#cEvo svg[role=img]')].every(s=>(s.getAttribute('aria-label')||'').startsWith('Graphique'))") and pg.locator('#cEvo svg[role=img]').count()==1,'X graphique décrit pour VoiceOver / TalkBack')
+    step('X1',X1)
+    def X2():
+        vp=pg.get_attribute('meta[name=viewport]','content') or ''
+        ok('user-scalable' not in vp and 'maximum-scale' not in vp,'X zoom autorisé (plus de maximum-scale ni user-scalable=no)')
+        ok(not any('googleapis' in u or 'gstatic' in u for u in REQ),'X aucune requête vers Google Fonts (polices hébergées avec l\'appli)')
+        ok(pg.evaluate("document.fonts.check('800 16px Archivo')&&document.fonts.check('600 16px Inter')"),'X polices Archivo et Inter chargées depuis l\'appli')
+        small=[]
+        for h in ['nutrition','tutos','stats','carnet']:
+            pg.evaluate("location.hash='#"+h+"'");pg.wait_for_timeout(450)
+            small+=pg.evaluate("[...document.querySelectorAll('input,select,textarea')].filter(e=>!['checkbox','radio','range','hidden','file','color'].includes(e.type)&&e.getBoundingClientRect().width&&parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.id||e.className)")
+        ok(not small,'X champs de saisie à 16 px minimum (pas de zoom automatique sur iPhone) '+str(small[:4]))
+        pg.evaluate("showGuide('Tractions')");pg.wait_for_timeout(400)
+        ok(pg.evaluate("getComputedStyle(document.querySelector('#gbox p')).userSelect")=='text' and pg.evaluate("getComputedStyle(document.querySelector('#gbox button')).userSelect")=='none','X fiche d\'exercice : texte sélectionnable, boutons comme une appli')
+        pg.evaluate("document.getElementById('gsheet').classList.remove('open')");pg.evaluate("location.hash='#accueil'");pg.wait_for_timeout(300)
+        ok(pg.evaluate("getComputedStyle(document.querySelector('#vHome')).userSelect")=='none','X ailleurs : pas de sélection (aspect appli)')
+        ok(pg.evaluate("typeof renderComp")=='undefined' and pg.locator('#vCo').count()==0 and 'comps' not in pg.evaluate("Object.keys(packData())"),'X compétition (claude.ai) retirée')
+        ok(pg.evaluate("typeof asSheet")=='undefined','X assistant de séance retiré')
+    step('X2',X2)
+    ctx.close()
+    # données abîmées et import piégé
+    d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
+    XS='<img src=x onerror="window.__xss=1">'
+    d['sessions']=d['sessions'][:5]+[None,{'date':'2026-02-30','ex':['A']},{'id':'dup','date':DD(-1),'ex':'Tractions','perf':[],'types':None},{'id':'dup','date':DD(-2),'ex':['Dips',XS],'perf':{'Dips':{'s':'4','r':'10','kg':'7,5'},XS:{'r':5}},'note':XS},{'date':DD(-3),'ex':['Pompes'],'perf':{'Pompes':'x'}}]
+    d['recs']=d['recs']+[{'id':'rx','name':'Vide','unit':'reps','hist':[]},{'name':XS,'unit':'reps','hist':[{'d':DD(-1),'v':'12'}]}]
+    d['bw']=[{'d':DD(-1),'v':'80,5'},{'d':'bad','v':3},None];d['notes']={'Tractions':XS,'Dips':5};d['carnet']=[{'id':'n1','c':'misc','t':XS,'b':XS,'pin':False,'d':1,'u':1}]
+    ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def X3():
+        s=st(pg);ids=[x['id'] for x in s['sessions']]
+        ok(len(s['sessions'])==8 and len(s.get('bad',[]))==2 and len(set(ids))==len(ids),'X validation : 8 séances lisibles, 2 abîmées mises de côté (pas supprimées), identifiants uniques')
+        dd=[x for x in s['sessions'] if x.get('note')==XS]
+        ok(bool(dd) and dd[0]['perf']['Dips']=={'s':4,'r':10,'kg':7.5},'X validation : nombres écrits en texte réparés (« 7,5 » → 7.5)')
+        ok(any(x['id']!='dup' for x in s['sessions'] if x['date'] in (DD(-1),DD(-2))) and s['bw']==[{'d':DD(-1),'v':80.5}],'X validation : doublon renommé, mesures abîmées écartées')
+        ok(not any(r['name']=='Vide' for r in s['recs']) and any(x.get('k')=='record' for x in s.get('bad',[])),'X validation : record sans valeur mis de côté')
+        for h in ['accueil','calendrier','stats','records','mesures','carnet','tutos','skills','nutrition']:
+            pg.evaluate("location.hash='#"+h+"'");pg.wait_for_timeout(350)
+        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(300);pg.evaluate("sel='"+DD(-2)+"';render()");pg.wait_for_timeout(300)
+        pg.evaluate("fdOpen()");pg.fill('#fdQ','img');pg.wait_for_timeout(400);pg.evaluate("showGuide('Dips')");pg.wait_for_timeout(300)
+        ok(pg.evaluate("window.__xss||0")==0,'X import piégé : aucun code exécuté (noms et notes affichés comme du texte)')
+        r=pg.evaluate("(async()=>{const p=await bkParse('{\"sessions\":[],\"__proto__\":{\"polluted\":1},\"a\":{\"constructor\":{\"prototype\":{\"x\":1}}}}');return [!!p,p&&Object.keys(p.data).includes('__proto__'),({}).polluted===undefined]})()")
+        ok(r==[True,False,True],'X import : clés dangereuses retirées')
+    step('X3',X3)
+    def X4():
+        pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
+        old={'sessions':[{'id':'o1','date':'2025-03-02','place':'garage','types':['force'],'ex':['Tractions'],'perf':{'Tractions':{'s':3,'r':6}},'feel':4},{'id':'o2','date':'2025-03-04','place':'street','types':[],'ex':['Mon exo'],'perf':{}}],'rest':['2025-03-03'],'comps':[{'code':'ABCD','name':'X'}],'decoys':['a'],'custom':['Mon exo'],'theme':'light','recs':[],'demo':False,'onb':True}
+        r=pg.evaluate("(async d=>{const p=await bkParse(JSON.stringify(d));const n=bkNorm(p.data);return {s:n.sessions.length,f:n.sessions[0].feel,ex:n.exg.some(g=>g[1].includes('Mon exo')),th:n.th,v:n.v,comps:'comps' in n,rest:n.rest}})",old)
+        ok(r['s']==2 and r['f']==3 and r['ex'] and r['th']=='minimal' and r['v']>=10 and not r['comps'] and r['rest']==['2025-03-03'],'X sauvegarde d\'une ancienne version (v6) : séances, exercices perso et thème repris, mise à niveau ('+str(r)+')')
+        n0=len(st(pg)['sessions']);txt=pg.evaluate("bkFile().text()")
+        dd=st(pg);dd['sessions']=dd['sessions'][:2];pg.evaluate("d=>localStorage.setItem('carnet-seances',JSON.stringify(d))",dd);pg.reload();pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+        ok(len(st(pg)['sessions'])==2,'X (préparation : données réduites à 2 séances)')
+        pg.evaluate("(async t=>{const p=await bkParse(t);await bkApply('replace',bkNorm(p.data))})",txt);pg.wait_for_timeout(800)
+        ok(len(st(pg)['sessions'])==n0,'X export puis restauration : toutes les séances retrouvées ('+str(n0)+')')
+    step('X4',X4)
+    ctx.close()
+    # confidentialité et suppression complète (sans données injectées au démarrage, pour voir l'effacement)
+    ctx,pg=mk(b);pg.goto(U);pg.wait_for_timeout(1500)
+    def X5():
+        ok('Tes données restent sur ce téléphone' in T(pg,'#onb'),'X accueil des nouveaux : une ligne sur la confidentialité')
+        pg.click('#onb [data-pvopen]');pg.wait_for_timeout(400)
+        ok(pg.evaluate("document.getElementById('gsheet').classList.contains('open')&&+getComputedStyle(document.getElementById('gsheet')).zIndex>+getComputedStyle(document.getElementById('onb')).zIndex"),'X confidentialité lisible depuis l\'accueil des nouveaux (au-dessus)')
+        t=T(pg,'#gbox');ok(all(w in t for w in ['Ce que Carnet enregistre','Où c\'est enregistré','Ce qui sort du téléphone','Limites à connaître','GitHub Pages','pas un outil médical']),'X politique de confidentialité complète')
+        d=dict(SEED);d['rw']=999
+        pg.evaluate("d=>{localStorage.setItem('carnet-seances',JSON.stringify(d));localStorage.setItem('carnet-info','x');localStorage.setItem('carnet-inst','1')}",d);pg.goto(U+'#reglages-donnees');pg.wait_for_timeout(4500);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+        pg.evaluate("for(const s of ['#onb']){const e=document.querySelector(s);if(e)e.remove()}")
+        ok(pg.locator('[data-sub="donnees"] [data-wipeopen]').count()==1,'X Réglages > Mes données : « Supprimer toutes mes données »')
+        pg.click('[data-sub="donnees"] [data-wipeopen]');pg.wait_for_timeout(300);pg.fill('#wpQ','supprime')
+        ok(pg.evaluate("document.getElementById('wpGo').disabled"),'X suppression : bloquée tant que SUPPRIMER n\'est pas écrit')
+        pg.fill('#wpQ','supprimer');pg.click('#wpGo');pg.wait_for_timeout(4500)
+        ok(pg.locator('#onb').count()==1 and pg.evaluate("localStorage.getItem('carnet-seances')") is None,'X suppression complète : plus aucune séance, retour à l\'accueil des nouveaux')
+        pg.wait_for_timeout(4500);ok(pg.evaluate("bkList().then(L=>L.length)")==0,'X suppression complète : sauvegardes automatiques effacées')
+    step('X5',X5)
+    ctx.close()
+    b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

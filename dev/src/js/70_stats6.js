@@ -77,7 +77,7 @@ document.addEventListener('pointerup',cdEnd);document.addEventListener('touchend
 let bdAll=false;
 /* ---- D9 : la collection de badges en pin's sur une veste (v7.3 : une veste par saison, 71_jacket7.js) ---- */
 const PIN_C={'1':'s','10':'s','25':'s','50':'s','100':'s','200':'s','4s':'w','12s':'w','26s':'w','52s':'w','4×':'w','R':'r','10R':'r','MAX':'r','DF':'r','3L':'p','KG':'p','EM':'t','E5':'t','PY':'t','P5':'t','10↑':'t','2h':'m','24h':'m','AM':'m','PM':'m','WE':'m','🔥':'m','S1':'k','S10':'k','★':'k'};
-const PIN_COL={s:'#b4474c',w:'#bb7438',r:'#d3b05a',p:'#3c8a63',t:'#3d69ad',m:'#6b58a3',k:'#ad5a83'}; /* v6.3 : émaux plus sourds */
+const PIN_COL={s:'#b4474c',w:'#a5622c',r:'#d3b05a',p:'#337a56',t:'#3d69ad',m:'#6b58a3',k:'#ad5a83'}; /* v8.5 : émaux un peu plus foncés (texte blanc lisible) */ /* v6.3 : émaux plus sourds */
 function renderJacket(b){let j=$('bdJkt');if(!j){j=document.createElement('div');j.id='bdJkt';$('badges').before(j)}const seen=Array.isArray(S.bdSeen)?S.bdSeen:null,sea=seaNow();let ni=0;
   j.innerHTML='<div class="jkt" data-jk="'+sea+'">'+jacketSvg(sea)+b.map((x,i)=>{const p=JK_XY[i%JK_XY.length],cat=PIN_C[x.k]||'m',nw=x.on&&(!seen||!seen.includes(x.k)),r=((i*37)%21)-10;return '<button type="button" class="pin'+(x.on?' on':'')+(cat==='r'?' lt':'')+(x.k==='4sa'?' sea4':'')+(nw?' new':'')+'" data-pin="'+i+'" style="left:'+(p[0]/3.2).toFixed(2)+'%;top:'+(p[1]/3).toFixed(2)+'%;--r:'+r+'deg;--pc:'+PIN_COL[cat]+(nw?';--i:'+(ni++):'')+'" aria-label="'+esc(x.t)+'"><b>'+esc(x.l)+'</b></button>'}).join('')+'</div><p class="jinfo" id="bdInfo">Touche un pin\'s pour voir le badge.</p>';
   const on=b.filter(x=>x.on).map(x=>x.k);if(!seen||on.some(k=>!seen.includes(k))){S.bdSeen=on;save()}

@@ -2,7 +2,7 @@
 /* fiche */
 .gm.lb8m span.p{background:color-mix(in srgb,var(--lead) 22%,var(--card2));color:var(--ink);font-weight:800}
 .lb8par{display:inline-flex;align-items:center;gap:4px;margin-top:6px;border:0;background:transparent;color:var(--mute);font:600 calc(13px*var(--fs,1)) var(--ft);padding:0;cursor:pointer}
-.lb8par b{color:var(--lead);font-weight:800}
+.lb8par b{color:var(--hi);font-weight:800}
 .lb8info{margin:6px 0 2px;color:var(--mute);font-size:calc(13px*var(--fs,1));font-weight:600;line-height:1.4}
 .lb8d{margin:8px 0 0;font-size:calc(14.5px*var(--fs,1));line-height:1.5}
 .lb8er li::marker{color:var(--pl-miss,#ef4444)}
@@ -28,7 +28,7 @@
 .lb8alt small{color:var(--mute);font-size:calc(12.5px*var(--fs,1))}
 .rp8{color:var(--mute);font-size:calc(12px*var(--fs,1));font-style:italic}
 .exl .rp8{display:block;margin-top:1px}
-.pfrep{display:inline-block;margin-top:2px;border:0;background:transparent;color:var(--lead);font:700 calc(12.5px*var(--fs,1)) var(--ft);padding:2px 0;cursor:pointer}
+.pfrep{display:inline-block;margin-top:2px;border:0;background:transparent;color:var(--hi);font:700 calc(12.5px*var(--fs,1)) var(--ft);padding:2px 0;cursor:pointer}
 /* détail par série : assistance */
 .pfs:has(.pfas){grid-template-columns:auto 1fr 1fr 1fr}
 .pfas{border-style:dashed!important}

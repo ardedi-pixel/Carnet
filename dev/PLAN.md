@@ -355,3 +355,35 @@ Dernière étape du chantier « évolution majeure » (parties 9.4, 9.7 et 9.9).
 - En-tête : loupe un peu plus petite et titre légèrement réduit sous 430 px, pour que « Tes performances » reste entier dans tous les thèmes (vérifié en 375 et 390 dans les 4 saisons, Nuit et Minimal).
 - Tests : **t16.py 633/633** ; section W (25 vérifications) : loupe sur l'accueil et les autres pages, « tractions » (exercices, séances, records, notes), filtres, résultat vers la fiche, recherche par date et vers le calendrier, formats de date, aucun résultat, pas de loupe dans les Réglages ; assistant (choix, durée, changer, retirer, « Noter », volume déjà prévu) ; observations (muscles opposés, peu travaillés, gauche / droite, tours de bras, sans diagnostic, pas assez de données) ; anglais.
 - Version 8.4.0 (APP_V, APP6, version.json, cache `carnet-v8-4-0`). Fin du chantier « évolution majeure » (parties 1 à 14), sauf ce que Diego a écarté (cloud, journal photo).
+
+## v8.5.0 (29/11/2026) : audit correctif, phase 1 (corrections urgentes)
+Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctions à repenser, statistiques, design, accessibilité, éthique) avec une feuille de route en 4 phases. Ses choix : publier chaque phase testée ; badges = garder seulement la progression réelle (phase 2) ; Nutrition et Compléments masqués pour les nouveaux, activables (phase 2) ; sélection de texte seulement dans les textes à lire.
+- **Bug de Stats corrigé** (capture de Diego : deux cadres vides) : un exercice noté sans chiffres (ex. « Tractions » sans répétitions) arrêtait l'affichage avant la répartition musculaire et la récupération.
+  - `progList()` ne garde que les exercices avec au moins un chiffre ; `progData()` lit aussi le détail par série (`perfHas()`, `perfMax()`).
+  - Chaque panneau de Stats et de Records est isolé (`statSafe()`) : une erreur dans l'un ne vide plus les autres.
+  - Les **observations d'équilibre** sont donc de nouveau visibles. La répartition dit quand un exercice sans nombre de séries est compté pour 1 série.
+- **Assistant de séance retiré** (demande de Diego) : code, boutons (formulaire, bibliothèque), styles, tests.
+- **Accessibilité**
+  - Zoom autorisé (plus de `maximum-scale=1, user-scalable=no`) ; champs de saisie à 16 px minimum, sinon l'iPhone zoome tout seul en touchant un champ.
+  - Sélection et copie possibles dans les textes à lire (fiches d'exercices, conseils, skills, bilans, confidentialité : classe `.rdx`) ; boutons et menus restent comme une appli.
+  - Contrastes : audit axe-core (WCAG 2.2 AA) sur 26 écrans dans les 6 thèmes. Calcul automatique (`chFit()`, `chCR()` dans `10_core6.js`) : texte d'accent, texte discret et texte des boutons toujours à 4,5:1 au moins, quel que soit le thème ou la couleur choisie ; `color:var(--lead)` remplacé par `var(--hi)` pour le texte ; couleurs d'état plus foncées en thème clair. Résultat : plus aucune erreur de contraste détectée.
+  - Points du carrousel de Stats : zone de toucher de 24 px.
+  - Graphiques décrits pour VoiceOver / TalkBack (`chartAria()` : nombre de valeurs, période, plus haute, dernière ; mensurations).
+  - Grand texte : taille « Maximal » (150 %) dans Réglages ; « Suivre la taille de l'iPhone » monte jusqu'à 160 % ; à partir de 130 % (`html.fs-l`) les onglets, boutons segmentés, chiffres et boutons longs s'adaptent sans se chevaucher (vérifié à 150 % et 200 %).
+- **Polices hébergées avec l'appli** (dossier `fonts/`, licence OFL dans `fonts/LICENSE-OFL.txt`) : plus aucune requête vers Google Fonts (l'adresse IP partait chez Google à chaque ouverture) ; elles marchent hors ligne (Archivo et Inter en cache du service worker, les autres au premier usage).
+- **Compétition retirée** : elle dépendait de claude.ai et n'était jamais accessible dans l'appli installée (code, vue, gestionnaires, données `comps` / `decoys` plus réécrites). L'ancienne synchronisation « compte Claude » de `save()` aussi : l'enregistrement se fait sur ce téléphone seulement, en une seule mise en texte.
+- **Données**
+  - Validation au démarrage et à l'import (`src/js/11_valid.js`, `dataFix()` appelée par `loadExtra()` avant les migrations) : listes et nombres réparés (« 7,5 » → 7.5), identifiants en double renommés, mesures abîmées écartées ; une séance sans date valide ou un record sans valeur est mis de côté dans `S.bad` (gardé dans les exports, jamais supprimé). L'appli ne plante plus sur des données abîmées.
+  - Import plus sûr : clés dangereuses retirées (`vdClean()`), fichier de plus de 40 Mo refusé ; noms et notes piégés affichés comme du texte (testé).
+  - Sauvegardes d'anciennes versions (format v6 : `custom`, `comps`, thème clair, ressenti sur 4) : reprises et mises à niveau (testé), ainsi que l'aller-retour export → restauration.
+- **Confidentialité** (`src/js/16_priv.js`, Réglages > Mes données, et une ligne dans l'accueil des nouveaux) : ce qui est enregistré, où, ce qui peut sortir du téléphone (hébergeur GitHub Pages, exports et partages choisis, aperçus YouTube), limites du stockage local (pas un coffre-fort, sauvegarde non chiffrée, effacement des données du navigateur, Safari et les 7 jours sur iPhone), pas un outil médical.
+  - **Supprimer toutes mes données** : confirmation écrite (« SUPPRIMER », traduit), export proposé avant ; efface le stockage, les sauvegardes automatiques et l'agenda des compléments, puis relance l'accueil des nouveaux ; plus aucune écriture après (testé : plus de séance ni de sauvegarde).
+- **Tests sur téléphone** : je ne peux pas utiliser de vrai iPhone ou Android ; les tests tournent dans Chrome avec écran tactile. À vérifier par Diego (navigateur puis appli installée, sur iPhone et Android) :
+  1. Zoom à deux doigts sur une page, puis toucher un champ (pas de zoom automatique).
+  2. Appui long sur un texte de fiche d'exercice (copier possible) et sur un bouton (rien).
+  3. Mode séance : fermer l'appli en plein repos, la rouvrir (séance et minuteur repris).
+  4. Hors ligne (mode avion) : ouvrir l'appli, noter une séance, changer de thème (polices présentes).
+  5. Réglages > Mes données : exporter, supprimer toutes les données, réimporter le fichier.
+  6. Langue anglaise puis néerlandaise sur chaque onglet.
+- Tests : section X (30 vérifications) : Stats sans chiffres et avec détail par série, graphiques décrits, zoom, aucune requête Google, polices locales, champs à 16 px, sélection des textes à lire, compétition et assistant retirés, validation des données abîmées, import piégé, clés dangereuses, ancienne sauvegarde v6, export puis restauration, confidentialité depuis l'accueil, suppression complète.
+- Version 8.5.0 (APP_V, APP6, version.json, cache `carnet-v8-5-0`).

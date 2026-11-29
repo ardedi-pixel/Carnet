@@ -16,13 +16,15 @@
 .pf7p select,.bk textarea{font-size:16px}
 html.fs-s :is(input,select,textarea){--fs:1}
 /* textes à lire (fiches, conseils, skills, bilans, confidentialité) : sélection et copie possibles ; boutons et menus restent comme une appli */
-.rdx,.rdx :not(button):not(button *):not(.btn):not(.chip):not(summary):not(summary *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.rdx{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.rdx :is(button,.btn,.chip,summary,a.btn,[role=button]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* confidentialité et suppression des données */
 .pv8l{margin:0 0 4px;padding-left:20px;display:grid;gap:6px}
 .pv8l li{line-height:1.45;color:var(--ink)}
 .pv8a{flex-wrap:wrap}
-.pv8del{color:#e5484d;border-color:color-mix(in srgb,#e5484d 45%,var(--line));margin-top:10px}
-[data-theme=light] .pv8del{color:#c4262b}
+.btn.pv8del,#gbox .acts .btn.pv8del{color:#ff6b6b;border-color:color-mix(in srgb,#e5484d 50%,var(--line));background:color-mix(in srgb,#e5484d 10%,transparent)}
+.btn.pv8del{margin-top:10px}.acts .btn.pv8del{margin-top:0}
+[data-theme=light] .btn.pv8del,[data-theme=light] #gbox .acts .btn.pv8del{color:#b42328}
 .pv8q{display:grid;gap:6px;margin:14px 0 6px}
 .pv8q span{font-weight:700;color:var(--mute);font-size:calc(14px*var(--fs,1))}
 .pv8q input{height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:700 16px var(--ft);padding:0 12px;letter-spacing:.06em;text-transform:uppercase;-webkit-user-select:text;user-select:text}
@@ -32,3 +34,27 @@ html.fs-s :is(input,select,textarea){--fs:1}
 .onbpv{margin:14px 0 0;font-size:calc(13px*var(--fs,1));color:var(--mute);text-align:center}
 .onbpv .lnk{background:none;border:0;padding:4px 2px;color:var(--hi);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 body:has(> #onb) #gsheet{z-index:45}
+/* contrastes (audit axe-core) : plus d'opacité sur les petits textes discrets, couleurs d'état lisibles en thème clair */
+.wn{opacity:1}
+.ses7set{color:var(--hi)}
+.cmpr em.up{color:var(--hi)}
+[data-theme=light] .cmpr i.up{color:#17703f}
+[data-theme=light] .cmpr i.dn{color:#b42323}
+[data-theme=light] .bk7st small.bk7old{color:#7f5900}
+#vSupp .btn span{color:inherit}
+.sk8c small{color:var(--ink);opacity:.86}
+/* points du carrousel de Stats : zone de toucher de 24 px autour du point */
+.cdots{gap:2px}.cdots button{position:relative;width:24px;height:24px;background:transparent!important;border-radius:12px}
+.cdots button::before{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:9px;background:color-mix(in srgb,var(--ink) 25%,transparent);transition:width .25s,margin .25s}
+.cdots button[aria-current=true]{width:30px}.cdots button[aria-current=true]::before{width:22px;margin-left:-11px;background:var(--lead)}
+/* couleurs d'état (fait, partiel, manqué) plus foncées en thème clair : texte lisible sur fond blanc */
+html[data-theme=light]{--pl-done:#126b32;--pl-part:#944a00;--pl-miss:#b82227}
+/* grand texte (taille du texte de l'appli ou du téléphone, 130 % et plus) : rien ne se chevauche */
+html.fs-l .tabs a{font-size:min(calc(11px*var(--fs,1)),14px)}
+html.fs-l .tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.fs-l .seg{flex-wrap:wrap;height:auto}
+html.fs-l .seg button{flex:1 1 auto;min-width:0}
+html.fs-l .kp{grid-template-columns:minmax(0,1fr)}
+html.fs-l .chips,html.fs-l .lgs{flex-wrap:wrap}
+html.fs-l .btn{white-space:normal;height:auto;min-height:44px;line-height:1.2;padding-top:8px;padding-bottom:8px;max-width:100%}
+html.fs-l .calhead h2{min-width:0;overflow-wrap:anywhere;font-size:min(calc(22px*var(--fs,1)),30px)}

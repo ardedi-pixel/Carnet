@@ -101,12 +101,12 @@ r-c{display:inline-block;line-height:1.05em;white-space:pre}
 .rec6.on{opacity:1}
 .recin{width:min(420px,100%);text-align:center;display:grid;gap:8px;justify-items:center;transform:scale(.85) translateY(20px);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
 .rec6.on .recin{transform:none}
-.rec6 .kick{color:var(--lead);font-size:calc(15px*var(--fs,1))}
+.rec6 .kick{color:var(--hi);font-size:calc(15px*var(--fs,1))}
 .rec6 h2{margin:0;color:#fff;font:900 calc(34px*var(--fs,1))/1.05 var(--fd)}
 .rba{display:flex;align-items:baseline;justify-content:center;gap:12px;color:#fff;margin:6px 0 0}
 .rba .rb{font:800 calc(40px*var(--fs,1))/1 var(--fd);opacity:.45;text-decoration:line-through;text-decoration-thickness:3px}
-.rba .rarr .ico{width:28px;height:28px;color:var(--lead)}
-.rba .ra{font:900 calc(84px*var(--fs,1))/1 var(--fd);color:var(--lead);text-shadow:0 0 30px color-mix(in srgb,var(--lead) 60%,transparent)}
+.rba .rarr .ico{width:28px;height:28px;color:var(--hi)}
+.rba .ra{font:900 calc(84px*var(--fs,1))/1 var(--fd);color:var(--hi);text-shadow:0 0 30px color-mix(in srgb,var(--lead) 60%,transparent)}
 .rba small{font:800 calc(20px*var(--fs,1)) var(--fd);opacity:.8}
 .rws{margin:0;color:rgba(255,255,255,.75);font-size:calc(15px*var(--fs,1))}
 .recch{width:min(240px,62vw);aspect-ratio:1;border-radius:28px;overflow:hidden;margin:8px 0 6px;animation:bounce 1.5s .3s cubic-bezier(.33,.9,.45,1) 2;transform-origin:50% 96%}

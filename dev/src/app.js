@@ -251,7 +251,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='8.4.0';
+const APP_V='8.5.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -493,8 +493,10 @@ function renderGoals(){$('goalList').innerHTML=S.goals.length?S.goals.map((g,i)=
   const cur=$('gEx').value;$('gEx').innerHTML='<option value="">Exercice…</option>'+allEx().map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('')}
 
 /* ---------- graphiques ---------- */
+/* v8.5 : chaque graphique a une description lisible par VoiceOver / TalkBack (traduite comme le reste) */
+function chartAria(s,p,f,u){try{if(!s||!p.length)return;const n=p.length,mx=Math.max(...p.map(x=>+x.v||0)),U=v=>f(v)+(u?' '+u:'');s.setAttribute('role','img');s.setAttribute('aria-label','Graphique : '+n+' valeurs, de '+(p[0].l||'')+' à '+(p[n-1].l||'')+'. Plus haute : '+U(mx)+'. Dernière : '+U(+p[n-1].v||0)+'.')}catch(e){}}
 function vChart(id,pts,unit,o){o=o||{};const box=$(id),s=box.querySelector('svg');box._v={pts,o};
-  const draw=()=>{const c=box._v,W=s.clientWidth,H=s.clientHeight;if(!W||!H||!c.pts.length)return;const p=c.pts,n=p.length,f=c.o.fmt||fmtN;let mn=Math.min(...p.map(x=>x.v)),mx=Math.max(...p.map(x=>x.v));
+  const draw=()=>{const c=box._v,W=s.clientWidth,H=s.clientHeight;if(!W||!H||!c.pts.length)return;const p=c.pts,n=p.length,f=c.o.fmt||fmtN;chartAria(s,p,f,c.o.fmt?'':unit);let mn=Math.min(...p.map(x=>x.v)),mx=Math.max(...p.map(x=>x.v));
     if(c.o.zero){mn=0;mx=Math.max(mx,1)*1.22}else{if(mx===mn){mx+=1;mn=Math.max(0,mn-1)}const pd=(mx-mn)*.18;mn=Math.max(0,mn-pd);mx+=pd}
     const L=c.o.zero?12:38,R=18,Tp=26,B=26,X=i=>L+(n<2?(W-L-R)/2:i*(W-L-R)/(n-1)),Y=v=>Tp+(H-Tp-B)*(1-(v-mn)/((mx-mn)||1));let g='';
     (c.o.zero?[0]:[0,1,2,3]).forEach(k=>{const v=mn+(mx-mn)*k/3;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" style="stroke:var(--line)"/>'+(c.o.zero?'':'<text x="'+(L-6)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end">'+fmtN(v)+'</text>')});
@@ -507,7 +509,7 @@ function vChart(id,pts,unit,o){o=o||{};const box=$(id),s=box.querySelector('svg'
   if(!box._ro){box._ro=new ResizeObserver(()=>draw());box._ro.observe(s)}draw()}
 /* barres : pour des totaux par semaine (séances, temps, volume) */
 function bChart(id,pts,o){o=o||{};const box=$(id),s=box.querySelector('svg');box._v={pts,o};
-  const draw=()=>{const c=box._v,W=s.clientWidth,H=s.clientHeight;if(!W||!H||!c.pts.length)return;const p=c.pts,n=p.length,f=c.o.fmt||fmtN,mx=Math.max(1,...p.map(x=>x.v))*1.2,L=6,R=6,Tp=24,B=26,bw=(W-L-R)/n,Y=v=>Tp+(H-Tp-B)*(1-v/mx),mi=p.reduce((b,x,i)=>x.v>p[b].v?i:b,0);
+  const draw=()=>{const c=box._v,W=s.clientWidth,H=s.clientHeight;if(!W||!H||!c.pts.length)return;const p=c.pts,n=p.length,f=c.o.fmt||fmtN;chartAria(s,p,f,'');const mx=Math.max(1,...p.map(x=>x.v))*1.2,L=6,R=6,Tp=24,B=26,bw=(W-L-R)/n,Y=v=>Tp+(H-Tp-B)*(1-v/mx),mi=p.reduce((b,x,i)=>x.v>p[b].v?i:b,0);
     let g='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" style="stroke:var(--line)"/>';const every=Math.max(1,Math.ceil(n/(W<500?6:12)));
     p.forEach((x,i)=>{const w=Math.min(34,bw*.64),bx=L+i*bw+(bw-w)/2,y=Y(x.v),last=i===n-1;
       if(x.v>0)g+='<rect x="'+bx.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(2,Y(0)-y).toFixed(1)+'" rx="'+Math.min(6,w/2).toFixed(1)+'" style="fill:'+(last?'var(--acct)':'color-mix(in srgb,var(--acct) 50%,var(--card2))')+'"/>';

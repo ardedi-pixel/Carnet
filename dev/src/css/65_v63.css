@@ -39,7 +39,7 @@ html.rm #hStart .hmsg.say{animation:none}
 @keyframes pop6{from{transform:scale(.92);opacity:0}}
 .boom .bt{font-weight:800;font-size:calc(28px*var(--fs,1))}
 .boom .bs{font-weight:700;font-size:calc(16px*var(--fs,1))}
-.bxok{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:#111114;color:var(--lead)}
+.bxok{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:#111114;color:var(--hi)}
 .bxok .ico{width:32px;height:32px;stroke-width:2.6}
 .rwe .bxok{width:72px;height:72px}.rwe .bxok .ico{width:36px;height:36px}
 .bx.rw .rwe:has(.bxok){animation:bounce 1s .15s cubic-bezier(.33,.9,.45,1) both}
@@ -58,7 +58,7 @@ html.rm .hey .rcpop .hem svg{animation:none}
 .boom .bxch.wd{width:200px}
 /* Texte et coche lisibles quelle que soit la couleur de l'appli (thème Minimal : accent sombre) */
 .boom .bt,.boom .bs{color:var(--on-lead,#101010)}
-.bxok{background:var(--on-lead,#111114);color:var(--lead)}
+.bxok{background:var(--on-lead,#111114);color:var(--hi)}
 /* Écrans sur fond sombre (record, récompenses) : accent lisible même si la couleur de l'appli est sombre (thème Minimal) */
 .rec6 .kick,.rba .rarr .ico,.rba .ra{color:var(--lead-dk,var(--lead))}
 .rba .ra{text-shadow:0 0 30px color-mix(in srgb,var(--lead-dk,var(--lead)) 45%,transparent)}

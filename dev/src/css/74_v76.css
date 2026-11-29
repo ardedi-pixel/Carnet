@@ -11,7 +11,7 @@ html.rm .snack.on,html.rm .snack.off{animation:none}
 /* ---- Réglages > Données : sauvegarde ---- */
 .bk7{display:grid;gap:12px;margin-top:4px}
 .bk7st{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
-.bk7st .bk7ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--lead) 22%,transparent);color:var(--lead)}
+.bk7st .bk7ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--lead) 22%,transparent);color:var(--hi)}
 .bk7st .bk7ic .ico{width:20px;height:20px}
 .bk7st.err .bk7ic{background:color-mix(in srgb,#e5484d 22%,transparent);color:#e5484d}
 .bk7st b{display:block;font-weight:800;font-size:calc(15px*var(--fs,1));line-height:1.25}
@@ -33,7 +33,7 @@ html.rm .snack.on,html.rm .snack.off{animation:none}
 .bk7row small{display:block;color:var(--mute);font-size:calc(12.5px*var(--fs,1));line-height:1.35}
 .bk7ra{display:flex;align-items:center;gap:6px;flex:none}.bk7ra .ib .ico{width:18px;height:18px}
 .bk7warn{display:flex;gap:10px;align-items:center;background:var(--lead);color:var(--on-lead,#101010);font-weight:700;font-size:calc(14px*var(--fs,1));line-height:1.35;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;position:relative;z-index:40}
-.bk7warn span{flex:1}.bk7warn .btn{background:#101010;color:var(--lead);flex:none}.bk7warn .ib{flex:none;width:34px;height:34px;color:inherit;background:transparent;border:0}
+.bk7warn span{flex:1}.bk7warn .btn{background:#101010;color:var(--hi);flex:none}.bk7warn .ib{flex:none;width:34px;height:34px;color:inherit;background:transparent;border:0}
 .bk7warn.soft{background:var(--card2);color:var(--ink);border-bottom:1px solid var(--line)}
 .bk7warn.soft .btn{background:var(--lead);color:var(--on-lead,#101010)}
 /* aperçu avant import */

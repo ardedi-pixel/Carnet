@@ -1,5 +1,5 @@
 /* ===================== v6 : base (état, thèmes, typo, ambiance) ===================== */
-const APP6='8.4.0';
+const APP6='8.5.0';
 ['th','accX','todBg','seas','font','fsz','fdyn','dens','masc','splash','cards','tabs','tone','emo','pops','vol','voiceN','lang','char','photo','useP','nick','goalT','meas','chal','chalH','rw','lvSeen','recapW','popLast','musSeen','bdSeen','anim','nut','carnet','voiceU','hscn'].forEach(k=>{if(!EXTRA.includes(k))EXTRA.push(k)});
 /* v6.3 : animations « Toujours » (par défaut, même si l'iPhone réduit les animations) ou « Selon l'iPhone » */
 const RM_Q='(prefers-reduced-motion: reduce)';
@@ -95,7 +95,7 @@ const FONTS={classique:['Classique','"Archivo","Arial Black",system-ui,sans-seri
 const curTh=()=>THEMES[thKey()];
 function curAcc(){return /^#[0-9a-f]{6}$/i.test(S.accX||'')?S.accX:curTh().acc}
 function v6Load(){S.th=THEMES[S.th]?S.th:(S.theme==='light'?'minimal':'nuit');if(S.accX===undefined){S.accX=S.acc&&S.acc!=='jaune'&&ACC[S.acc]?ACC[S.acc][0]:''}
-  S.todBg=S.todBg!==false;S.seas=S.seas!==false;S.font=FONTS[S.font]||S.font==='auto'?S.font:'auto';if(S.font==='craie')S.font='auto';S.fsz=[.9,1,1.12,1.25].includes(+S.fsz)?+S.fsz:1;S.fdyn=S.fdyn!==false;S.dens=S.dens==='comp'?'comp':'conf';
+  S.todBg=S.todBg!==false;S.seas=S.seas!==false;S.font=FONTS[S.font]||S.font==='auto'?S.font:'auto';if(S.font==='craie')S.font='auto';S.fsz=[.9,1,1.12,1.25,1.5].includes(+S.fsz)?+S.fsz:1;S.fdyn=S.fdyn!==false;S.dens=S.dens==='comp'?'comp':'conf';
   S.masc=['on','mini','off'].includes(S.masc)?S.masc:'on';S.splash=['anim','logo','off'].includes(S.splash)?S.splash:'anim';S.anim=S.anim==='os'?'os':'always';S.tone=['sobre','motiv','cool','coach','fun'].includes(S.tone)?S.tone:'sobre';S.emo=S.emo===true;if((+S.v||0)<7){if(S.tone==='motiv')S.tone='sobre';S.emo=false}S.pops=['often','some','never'].includes(S.pops)?S.pops:'often';
   S.vol=typeof S.vol==='number'?Math.max(0,Math.min(1,S.vol)):1;S.voiceN=typeof S.voiceN==='string'?S.voiceN:'';S.voiceU=typeof S.voiceU==='string'?S.voiceU:'';S.hscn=['auto','street','garage','salle'].includes(S.hscn)?S.hscn:'auto';if(!['fr','en','nl'].includes(S.lang)){const n=String(navigator.language||'fr').slice(0,2).toLowerCase();S.lang=['en','nl'].includes(n)&&!S.sessions.length?n:'fr'}
   if(!CH_SP[S.icon])S.icon='homme';S.char=obj(S.char);S.photo=typeof S.photo==='string'&&S.photo.startsWith('data:image')?S.photo:'';S.useP=!!(S.useP&&S.photo);S.nick=typeof S.nick==='string'?S.nick:'';S.goalT=typeof S.goalT==='string'?S.goalT:'';
@@ -114,14 +114,21 @@ function v6Load(){S.th=THEMES[S.th]?S.th:(S.theme==='light'?'minimal':'nuit');if
 const shownName=()=>S.nick||S.name||'';
 /* ---- appliquer le thème, l'accent, la typo, la taille, la densité ---- */
 let dynF=1;
-function measureDyn(){try{if(!(window.CSS&&CSS.supports&&CSS.supports('font','-apple-system-body'))){dynF=1;return}const e=document.createElement('span');e.style.cssText='font:-apple-system-body;position:absolute;visibility:hidden';e.textContent='x';document.body.appendChild(e);const px=parseFloat(getComputedStyle(e).fontSize)||17;e.remove();dynF=Math.max(.85,Math.min(1.45,px/17))}catch(e){dynF=1}}
+function measureDyn(){try{if(!(window.CSS&&CSS.supports&&CSS.supports('font','-apple-system-body'))){dynF=1;return}const e=document.createElement('span');e.style.cssText='font:-apple-system-body;position:absolute;visibility:hidden';e.textContent='x';document.body.appendChild(e);const px=parseFloat(getComputedStyle(e).fontSize)||17;e.remove();dynF=Math.max(.85,Math.min(1.6,px/17))}catch(e){dynF=1}}
 /* v8.5 : polices hébergées avec l'appli (dossier fonts/, déclarées dans 83_v85.css, chargées seulement si utilisées) : plus aucune requête vers Google */
 function fontsLink(){const l=document.getElementById('f6');if(l)l.remove()}
+/* v8.5 : luminance relative et rapport de contraste (WCAG) ; chFit fonce (thème clair) ou éclaircit (sombre) une couleur jusqu'au rapport voulu */
+function chRL(c){return chHex(c).map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function chCR(a,b){const x=chRL(a),y=chRL(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function chFit(fg,bgs,dark,r){r=r||4.5;if(!/^#[0-9a-f]{6}$/i.test(fg||''))return fg;let c=fg;for(let i=1;i<=20&&bgs.some(b=>/^#[0-9a-f]{6}$/i.test(b||'')&&chCR(c,b)<r);i++)c=dark?chLt(fg,i*.04):chDk(fg,i*.04);return c}
 function applyAcc(){const th=curTh(),a=curAcc(),d=document.documentElement,r=d.style,L=!!th.light,dk=chDk(a,.45),lum=chLum(a);
   d.dataset.theme=L?'light':'dark';d.dataset.th=thKey();if(th.season)d.dataset.season=th.season;else delete d.dataset.season; /* pas d'attribut vide : les règles v7 testent sa présence */d.classList.toggle('glow',!!th.glow);d.classList.toggle('chalk',!!th.chalk);d.classList.toggle('compact',S.dens==='comp');
   const vars={'--bg':th.v.bg,'--card':th.v.card,'--card2':th.v.card2,'--ink':th.v.ink,'--mute':th.v.mute,'--line':th.v.line,'--lead':a,'--hi':L?(lum>.55?chDk(a,.5):a):a,'--deep':dk,'--acct':L?(lum>.55?chDk(a,.55):a):(lum<.3?chLt(a,.45):a),'--on-lead':lum>.55?'#111114':'#ffffff','--lead-dk':lum<.3?chLt(a,.6):a,'--top-bg':th.top,'--top-ink':th.ti==='auto'?(lum>.55?'#101010':'#ffffff'):th.ti,'--bgi':th.bgi||'none','--glass':'color-mix(in srgb,'+th.v.card+' '+(L?'86%':'74%')+',transparent)'};
+  /* v8.5 : contrastes lisibles garantis (WCAG 4,5:1) pour le texte d'accent, le texte discret et le texte sur les boutons, quel que soit le thème ou la couleur choisie */
+  {const bgs=[th.v.card,th.v.card2,th.v.bg,chMix(th.v.card2,a,.18),chMix(th.v.bg,a,.18)]; /* fonds teintés par l'accent compris */vars['--hi']=chFit(vars['--hi'],bgs,!L);vars['--acct']=chFit(vars['--acct'],bgs,!L);vars['--mute']=chFit(vars['--mute'],bgs,!L);
+   const ol=vars['--on-lead'],alt=ol==='#ffffff'?'#111114':'#ffffff';if(chCR(ol,vars['--lead'])<4.5){if(chCR(alt,vars['--lead'])>=4.5)vars['--on-lead']=alt;else{let ld=vars['--lead'];for(let i=1;i<=12&&chCR(ol,ld)<4.5;i++)ld=ol==='#ffffff'?chDk(vars['--lead'],i*.04):chLt(vars['--lead'],i*.04);vars['--lead']=ld}}}
   const fk=S.font==='auto'?th.f:S.font,F=FONTS[fk]||FONTS.classique;vars['--fd']=F[1];vars['--ft']=F[2];vars['--fs']=String(Math.round(S.fsz*(S.fdyn?dynF:1)*100)/100);
-  Object.entries(vars).forEach(([k,v])=>r.setProperty(k,v));fontsLink();d.classList.toggle('fs-s',+vars['--fs']<1);
+  Object.entries(vars).forEach(([k,v])=>r.setProperty(k,v));fontsLink();d.classList.toggle('fs-s',+vars['--fs']<1);d.classList.toggle('fs-l',+vars['--fs']>=1.3);
   const top=th.ti==='auto'?a:(th.light?'#ffffff':th.v.bg),m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',L?'#ffffff':th.v.bg);
   try{localStorage.setItem('carnet-vars',JSON.stringify(vars));localStorage.setItem('carnet-dt',L?'light':'dark');localStorage.setItem('carnet-acc','x');localStorage.setItem('carnet-theme',L?'light':'dark')}catch(e){}
   todTick();seasonSync();if(typeof sea7Sync==='function')sea7Sync()}

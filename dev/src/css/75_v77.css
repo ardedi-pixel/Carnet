@@ -2,7 +2,7 @@
 :root{--pl-plan:var(--lead);--pl-done:#22c55e;--pl-part:#f59e0b;--pl-miss:#e5484d;--pl-skip:var(--mute)}
 /* bandeau du programme au-dessus du calendrier */
 .pl7strip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:0 0 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.pl7strip>.ico{flex:none;width:22px;height:22px;color:var(--lead)}
+.pl7strip>.ico{flex:none;width:22px;height:22px;color:var(--hi)}
 .pl7strip span:not(.chev){flex:1;min-width:0;display:grid;gap:2px}
 .pl7strip b{font-weight:800;font-size:calc(15px*var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl7strip small{color:var(--mute);font-size:calc(12.5px*var(--fs,1));line-height:1.35}
@@ -109,7 +109,7 @@
 .pfs>span{font-size:calc(12px*var(--fs,1));color:var(--mute);font-weight:700;min-width:58px}
 .pfs input{min-width:0}
 .pfdb{display:flex;gap:6px;flex-wrap:wrap}
-.pftg{grid-column:1/-1;justify-self:start;border:0;background:transparent;color:var(--lead);font:700 calc(13px*var(--fs,1)) var(--ft);padding:2px 0;cursor:pointer}
+.pftg{grid-column:1/-1;justify-self:start;border:0;background:transparent;color:var(--hi);font:700 calc(13px*var(--fs,1)) var(--ft);padding:2px 0;cursor:pointer}
 .pfpl{grid-column:1/-1;font-size:calc(12px*var(--fs,1));color:var(--mute);margin:-2px 0 2px}
 /* accueil : séance prévue */
 .pl7home{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:calc(13.5px*var(--fs,1));font-weight:700}

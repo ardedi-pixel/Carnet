@@ -19,7 +19,7 @@ function spDueNow(k,now){const s=SP(),nt=arr(s.nt[k]);return spDay(k).filter(it=
   return at<=now&&now-at<20*60000&&!nt.includes(it.key+'@'+at)}).map(it=>{const e=spLog(k,it.key);return Object.assign({at:e&&e.s==='snz'?+e.u:spAt(k,it.t)},it)})}
 /* reprise ce jour-là (premier jour d'une période ON après une période OFF) */
 function spIsRes(x,k){if(x.mode!=='cyc')return false;const p=spPh(x,k),q=spPh(x,spAdd(k,-1));return p.k==='on'&&q.k==='off'}
-function spTick(){if(!S.supp)return;const s=SP();if(!s.list.length)return;const k=spToday(),now=Date.now();
+function spTick(){if(!S.supp||S.suppOn===false)return;const s=SP();if(!s.list.length)return;const k=spToday(),now=Date.now();
   Object.keys(s.nt).forEach(d=>{if(d<spAdd(k,-3))delete s.nt[d]});const nt=s.nt[k]=arr(s.nt[k]);let ch=false;
   const due=spDueNow(k,now);if(due.length){due.forEach(it=>nt.push(it.key+'@'+it.at));ch=true;spRemind(k,due)}
   /* stock faible : une fois par jour et par complément */

@@ -1,0 +1,30 @@
+/* ===================== v8.6 : audit, phase 2 (outils, glossaire, mode séance, saisie) ===================== */
+/* glossaire */
+.gl8{margin:6px 0 0;display:grid;gap:8px}
+.gl8i{padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid transparent}
+.gl8i.on{border-color:var(--hi)}
+.gl8i dt{font-weight:800;margin:0 0 3px}
+.gl8i dd{margin:0;line-height:1.45;color:var(--ink)}
+.glq{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:6px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--mute);font:800 12px/1 var(--ft);cursor:pointer;vertical-align:middle;padding:0;position:relative}
+.glq::after{content:'';position:absolute;inset:-11px}
+/* mode séance : repères (dernière fois, meilleure série), séries suivantes, bouton principal à portée du pouce */
+.ses7ref{display:grid;gap:4px;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:var(--card2)}
+.ses7ref p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:calc(14px*var(--fs,1))}
+.ses7ref span{color:var(--mute);font-weight:700;min-width:7.5em}
+.ses7ref b{font-weight:800;font-variant-numeric:tabular-nums}
+.ses7ref small{color:var(--mute);margin-left:auto}
+.ses7nx{margin-top:12px}
+.ses7nx ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ses7nx li{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--mute)}
+.ses7nx li b{color:var(--ink);font-weight:700}
+.ses7go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+/* formulaire : reprendre la dernière fois */
+.pfre{display:block;margin:4px 0 0;padding:4px 0;background:none;border:0;color:var(--hi);font:700 calc(13px*var(--fs,1)) var(--ft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+/* fiche d'exercice : notes du carnet liées */
+.lb8nb{display:grid;gap:6px;margin-top:8px}
+.lb8nbi{display:grid;gap:2px;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
+.lb8nbi b{font-weight:800}.lb8nbi small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb8nb .btn{justify-self:start;display:inline-flex;align-items:center;gap:6px}
+/* Outils : quatre onglets lisibles même en 360 px */
+#plusSeg{gap:2px}#plusSeg button{padding:8px 4px;min-width:0;letter-spacing:-.01em;font-size:min(calc(14px*var(--fs,1)),15px)}
+@media (max-width:380px){#plusSeg button{font-size:min(calc(13px*var(--fs,1)),14px)}}

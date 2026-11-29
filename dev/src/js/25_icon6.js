@@ -1,7 +1,7 @@
 /* ===================== v6 : icône de l'appli, avatar, photo ===================== */
 const spUnl=k=>!!CH_SP[k]&&(!CH_SP[k].lock||rwHas('char:'+k));
 /* D10 : le perso se muscle avec la série de semaines (4 puis 12, comme les badges) ; D1 : tenue selon le thème de saison */
-const musLvl=()=>{const w=wStreak();return w>=12?2:w>=4?1:0};
+const musLvl=()=>0; /* v8.6 (audit) : l'apparence du perso ne dépend plus de la fréquence d'entraînement */
 const seaOf=()=>{const s=seaNow();return s==='winter'?'hiver':s==='summer'?'ete':''}; /* tenue de saison : suit la saison active (56_ill7.js) */
 function charOf(sp,extra){sp=CH_SP[sp]?sp:'homme';const d=CH_SP[sp].def,c=obj(S.char),col=obj(c.col),pal=CH_SP[sp].pal,np=pal==='skin'?6:pal.length,ci=col[sp];
   const hp=obj(c.hsp),hsOk=h=>CH_HS.some(x=>x[0]===h); /* v7.3 : coupe enregistrée par perso (homme, femme) */

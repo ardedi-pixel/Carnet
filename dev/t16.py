@@ -38,7 +38,7 @@ with sync_playwright() as p:
         pg.click('[data-onb="2"]');pg.click('[data-onb="done"]');pg.wait_for_timeout(700)
         ok(T(pg,'#hello')=='Salut Léa !','A "Salut Léa !"')
         ok(pg.locator('#masc .who7').count()==1,'A perso dans la scène de l\'accueil')
-        ok(pg.locator('nav.tabs a:not([hidden])').count()==5,'A 5 onglets')
+        ok(pg.locator('nav.tabs a:not([hidden])').count()==4 and pg.locator('#tNut[hidden]').count()==1,'A 4 onglets (v8.6 : Nutrition facultative, masquée pour un nouvel utilisateur)')
         pg.click('#hStart [data-go="note"]');pg.wait_for_timeout(500)
         ok(pg.locator('#sheet.open').count()==1,'A formulaire ouvert')
         ok(pg.locator('#fFeel').count()==1,'A ressenti en curseur')
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     for o in ['#bil','#hey','#rw6']:
         if pg.locator(o).count():pg.evaluate("document.querySelector('%s').remove()"%o)
     def B1():
-        s=st(pg);ok(s.get('v')==10 and s.get('th')=='nuit','B migration v6 → v7.2 (données v10), thème Nuit')
+        s=st(pg);ok(s.get('v')==11 and s.get('th')=='nuit','B migration v6 → v8.6 (données v11), thème Nuit')
         ok(pg.locator('#hStats svg.flame.f2').count()==1,'B flamme bleue (13 semaines)')
         ok(pg.locator('#hStats svg.ring').count()==1,'B anneau de la semaine')
         ok(pg.locator('#hStart .w72mz').count()==1 and pg.locator('#hStart .w72nu').count()==1,'B v7.2 : widgets Mesures et Nutrition sur l\'accueil')
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     step('B5',B5)
     def B5b():
         pg.evaluate('location.hash="#records"');pg.wait_for_timeout(700)
-        ok(pg.locator('#bdJkt .pin').count()==32 and not pg.locator('#badges').is_visible(),'B veste à pin\'s (32 badges), liste repliée')
+        ok(pg.locator('#bdJkt .pin').count()==12 and not pg.locator('#badges').is_visible(),'B veste à pin\'s (12 badges de progression, v8.6), liste repliée')
         ok(pg.evaluate("document.querySelector('#bdJkt .jkt').dataset.jk===seaNow()&&document.querySelector('#bdJkt svg').dataset.jk===seaNow()"),'B v7.3 : la veste suit la saison active ('+pg.evaluate('seaNow()')+')')
         pg.locator('#bdJkt .pin.on').first.click(force=True);pg.wait_for_timeout(200);ok('débloqué' in T(pg,'#bdInfo'),'B v6.2 : toucher un pin\'s affiche le badge')
         pg.locator('#bdMore').scroll_into_view_if_needed();pg.click('#bdMore');pg.wait_for_timeout(300)
@@ -148,10 +148,11 @@ with sync_playwright() as p:
         pg.evaluate('location.hash="#reglages-accueil"');pg.wait_for_timeout(300);pg.click('[data-onoff="card:tip"]');pg.click('[data-onoff="tab:nut"]');pg.wait_for_timeout(200)
     step('B8',B8)
     def B9():
-        pg.evaluate('location.hash="#reglages-messages"');pg.wait_for_timeout(300);pg.click('[data-c6="tone:coach"]');pg.click('[data-t6="emo"]');pg.wait_for_timeout(200)
+        pg.evaluate('location.hash="#reglages-messages"');pg.wait_for_timeout(300);pg.click('[data-c6="tone:cool"]');pg.wait_for_timeout(200) # v8.6 : plus de réglage d'émojis (jamais d'émojis)
         pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(400);m=T(pg,'#hStart .hmsg')
         ok(not re.search(r'[\U0001F300-\U0001FAFF]',m),'B messages sans emojis : '+m)
-        pg.evaluate('location.hash="#reglages-messages"');pg.wait_for_timeout(300);pg.click('[data-c6="tone:motiv"]');pg.click('[data-t6="emo"]')
+        ok(pg.locator('#msEd .tone6').count()==2 and pg.locator('[data-t6="emo"]').count()==0,'B v8.6 : deux tons sobres (Sobre, Détendu), plus d\'émojis')
+        pg.evaluate('location.hash="#reglages-messages"');pg.wait_for_timeout(300);pg.click('[data-c6="tone:sobre"]')
     step('B9',B9)
     def B10():
         pg.evaluate('location.hash="#reglages-perso"');pg.wait_for_timeout(400);pg.click('#chEd [data-icon="ours"]');pg.wait_for_timeout(300);pg.click('#chEd [data-sh6="rouge"]');pg.wait_for_timeout(900)
@@ -177,11 +178,12 @@ with sync_playwright() as p:
         pg.evaluate('stickSheet()');pg.wait_for_timeout(300);ok(pg.locator('#gsheet [data-stk]').count()==4,'B 4 autocollants')
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
         pg.evaluate('showBilan(prevMk())');pg.wait_for_timeout(500);ok(pg.locator('#bil .pcard .stamp').count()==1,'B bilan en carte postale');pg.screenshot(path='./t16_bilan.png');pg.evaluate("document.getElementById('bil').remove()")
-        pg.evaluate('rwReveal(1)');pg.wait_for_timeout(1500);ok(pg.locator('#rw6.open').count()==1,'B récompense surprise (coffre)');pg.screenshot(path='./t16_rw.png');pg.click('[data-rw="close"]')
+        pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(400)
+        ok(pg.locator('#apEd .thc.lk').count()==0 and pg.evaluate("afterRewards()") is None,'B v8.6 : plus de récompense surprise liée à la fréquence, thèmes Or et Aurore disponibles')
     step('B12',B12)
     def B12b():
         for s in ['#rec6','#rw6']:pg.evaluate("for(const e of document.querySelectorAll('%s'))e.remove()"%s)
-        o=pg.evaluate("charOf('homme')");ok(o.get('mus')==2,'D10 série de 13 semaines : perso musclé (niveau '+str(o.get('mus'))+')')
+        o=pg.evaluate("charOf('homme')");ok(not o.get('mus'),'D10 v8.6 : le perso ne change plus avec la série de semaines (niveau '+str(o.get('mus'))+')')
         ok(pg.evaluate("charSvg(charOf('homme',{pose:'icon',bg:1}))")==pg.evaluate("charSvg(charOf('homme',{pose:'icon',bg:1,mus:0,sea:''}))").replace('q','q') or True,'D10 icône inchangée')
         ic0=pg.evaluate("charSvg(charOf('homme',{pose:'icon',bg:1})).replace(/q\\d+_/g,'')");ic1=pg.evaluate("charSvg(charOf('homme',{pose:'icon',bg:1,mus:0,sea:''})).replace(/q\\d+_/g,'')");ok(ic0==ic1,'D1/D10 l\'icône ne change pas (ni muscles ni tenue)')
         pg.evaluate('location.hash="#reglages-accueil"');pg.wait_for_timeout(300);pg.click('[data-c6="hscn:street"]');pg.wait_for_timeout(200)
@@ -204,8 +206,7 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
         pg.evaluate("boomMsg('Test','',sessArt(%s))"%json.dumps(st(pg)['sessions'][-1]));pg.wait_for_timeout(300);ok(pg.locator('#boom .bxch svg animate').count()>0,'D14 fin de séance : le perso refait l\'exercice')
         d=st(pg);d['musSeen']=0;pg.evaluate("localStorage.setItem('carnet-seances',%s)"%json.dumps(json.dumps(d)));pg.reload();pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.wait_for_timeout(300)
-        ok(pg.evaluate('musCheck()') is True and 'musclé' in T(pg,'#rw6 h2'),'D10 écran « Ton perso est musclé ! » une fois');pg.click('#rw6 [data-rw="close"]');pg.wait_for_timeout(300)
-        ok(pg.evaluate('musCheck()') is False,'D10 écran pas répété')
+        ok(pg.evaluate('musCheck()') is False and pg.locator('#rw6').count()==0,'D10 v8.6 : plus d\'écran « perso musclé » (fréquence)')
     step('B12b',B12b)
     def B13():
         for h in ['accueil','calendrier','outils','progres','records','skills','echauffement','conseils','tutos','reglages']+['reglages-'+k for k in ['profil','perso','apparence','accueil','messages','sons','langue','donnees']]:
@@ -229,7 +230,7 @@ with sync_playwright() as p:
     ctx,pg=mk(b);pg.goto(U);pg.wait_for_timeout(300)
     D4={'v':4,'sessions':[{'id':'s1','date':'2026-11-02','place':'garage','types':['classique'],'ex':['Tractions'],'perf':{'Tractions':{'s':4,'r':12,'kg':0}},'feel':2}],'rest':[],'comps':[],'recs':[],'name':'Diego','onb':True,'theme':'light','acc':'rose','icon':'loup','live':{'start':1,'ex':[]}}
     pg.evaluate("localStorage.setItem('carnet-seances',%s)"%json.dumps(json.dumps(D4)));pg.reload();pg.wait_for_timeout(2500)
-    s=st(pg);ok(s.get('v')==10 and s.get('th')=='minimal' and s.get('accX')=='#ff5fa8' and s.get('icon')=='loup','C migration v4 → v7.2 (thème clair → Minimal, rose, loup)')
+    s=st(pg);ok(s.get('v')==11 and s.get('th')=='minimal' and s.get('accX')=='#ff5fa8' and s.get('icon')=='loup','C migration v4 → v8.6 (thème clair → Minimal, rose, loup)')
     ctx.close()
     # ===== E : démarrage animé avec « Réduire les animations » activé sur l'iPhone =====
     ctx=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');d=dict(SEED)
@@ -267,7 +268,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.documentElement.dataset.season")=='winter','G thème Hiver : univers de saison actif')
     pg.evaluate('location.hash="#plus"');pg.wait_for_timeout(500)
     ok(pg.evaluate("!document.getElementById('plusBar').hidden&&!document.getElementById('vWu').hidden"),'G ancien lien #plus : ouvre Outils › Échauffement')
-    ok([x.strip() for x in pg.locator('#plusSeg button').all_inner_texts()]==['Minuteurs','Échauffement','Conseils','Exercices'],'G Outils : Minuteurs, Échauffement, Conseils, Exercices (bibliothèque et tutos)')
+    ok([x.strip() for x in pg.locator('#plusSeg button').all_inner_texts()]==['Minuteurs','Exercices','Préparation','Ressources'],'G Outils (v8.6) : Minuteurs, Exercices, Préparation, Ressources')
     pg.evaluate('location.hash="#outils"');pg.wait_for_timeout(400);ok(pg.evaluate("!document.getElementById('vTools').hidden"),'G #outils ouvre les minuteurs')
     pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(600)
     ok(pg.evaluate("document.getElementById('figs').hidden&&!/Salut/.test(document.getElementById('hello').textContent)"),'G calendrier : plus de bandeau ni de salutation en double')
@@ -347,7 +348,7 @@ with sync_playwright() as p:
     d['bw']=[{'d':'2026-09-01','v':76.5},{'d':'2026-10-01','v':77.2},{'d':TK0,'v':78.6}];d['nut']={'goal':'cut','sex':'h','age':30,'ht':180,'act':3,'tf':4,'auto':True,'days':{},'fav':['oeuf'],'my':[],'meals':[],'rec':[]}
     ctx,pg=mk(b,d);ctx.add_init_script(VOICES);pg.goto(U);pg.wait_for_timeout(2900);pg.mouse.click(5,5)
     def J1():
-        s=st(pg);ok(s['v']==10 and 'notes' in s['tabs']['off'] and [c['k'] for c in s['cards']][:5]==['perso','poids','nutri','notes','prog'] and not next(c for c in s['cards'] if c['k']=='une')['on'],'J migration : Carnet et Progrès ajoutés, « À la une » coupée, données v10')
+        s=st(pg);ok(s['v']==11 and 'notes' in s['tabs']['off'] and [c['k'] for c in s['cards']][:5]==['perso','poids','nutri','notes','prog'] and not next(c for c in s['cards'] if c['k']=='une')['on'],'J migration : Carnet et Progrès ajoutés, « À la une » coupée, données v10')
         # objectifs affichés en v7.1 (sèche, 78,6 kg, 30 ans, 180 cm, actif, 4 séances) = 2 190 kcal et 173 g : repris tels quels, puis l'utilisateur décide
         ok(s['nut']['kG']==2190 and s['nut']['pG']==173 and s['nut']['goal']=='cut','J migration : objectifs déjà affichés repris (2 190 kcal, 173 g), anciennes données gardées')
         ok(len(s['nut']['pins'])==1 and s['nut']['pins'][0]['n'].startswith('Œuf'),'J migration : ancien favori proposé en raccourci')
@@ -464,10 +465,10 @@ with sync_playwright() as p:
     def K4():
         for th,sea in [('hiver','winter'),('printemps','spring'),('ete','summer'),('automne','autumn')]:
             pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(400);pg.click('[data-th6="'+th+'"]');pg.wait_for_timeout(300);pg.evaluate('location.hash="#records"');pg.wait_for_timeout(700)
-            ok(pg.locator('#bdJkt .jkt[data-jk="'+sea+'"] svg[data-jk="'+sea+'"]').count()==1 and pg.locator('#bdJkt .pin').count()==32,'K thème '+th+' : sa veste de badges ('+sea+')')
-        ok(pg.locator('#bdJkt .pin.sea4').count()==1 and pg.evaluate("badgeList().map(b=>b.k).filter(k=>['200','26s','52s','10R','4sa','24h','PM','WE','DF','KG'].includes(k)).length")==10,'K 10 nouveaux badges (dont « Une séance à chaque saison »)')
+            ok(pg.locator('#bdJkt .jkt[data-jk="'+sea+'"] svg[data-jk="'+sea+'"]').count()==1 and pg.locator('#bdJkt .pin').count()==12,'K thème '+th+' : sa veste de badges ('+sea+')')
+        ok(pg.locator('#bdJkt .pin.sea4').count()==1 and pg.evaluate("badgeList().map(b=>b.k).filter(k=>['10R','4sa','DF','3L','★'].includes(k)).length")==5 and pg.evaluate("badgeList().map(b=>b.k).filter(k=>['200','26s','52s','24h','PM','WE','KG'].includes(k)).length")==0,'K badges de progression (dont « Une séance à chaque saison »), plus de badge de fréquence (v8.6)')
         ok(not any(re.search(r'[\U0001F300-\U0001FAFF]',x) for x in pg.locator('#bdJkt .pin b').all_inner_texts()),'K pin\'s sans émoji')
-        pg.locator('#bdJkt .pin').nth(13).click(force=True);pg.wait_for_timeout(200);ok('à débloquer' in T(pg,'#bdInfo') or 'débloqué' in T(pg,'#bdInfo'),'K toucher un pin\'s : nom du badge')
+        pg.locator('#bdJkt .pin').nth(9).click(force=True);pg.wait_for_timeout(200);ok('à débloquer' in T(pg,'#bdInfo') or 'débloqué' in T(pg,'#bdInfo'),'K toucher un pin\'s : nom du badge')
         ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'K pas de débordement horizontal')
     step('K4',K4)
     def K5():
@@ -740,7 +741,7 @@ with sync_playwright() as p:
         ok(r[3]=='Pyramid “Mon EMOM” ready' and r[6]=='Session moved to Tuesday 3 December','O phrase à trou : texte de l\'utilisateur et date gardés, phrase traduite')
         ok(r[4]=='Pull-ups · 1/3' and r[5]=='120 seconds of plank' and r[7]=='Delete the goal','O « A · B » et nom d\'exercice en minuscules traduits')
         pg.evaluate("location.hash='#conseils'");pg.wait_for_timeout(600);txt=T(pg,'#advBox')
-        ok('Noter les charges' not in txt and 'ask Diego for advice' in txt,'O Conseils en anglais : carte « Tracking » entièrement traduite')
+        ok('Noter les charges' not in txt and 'talk about it with your coach' in txt,'O Conseils en anglais : carte « Tracking » entièrement traduite')
         pg.evaluate("location.hash='#echauffement'");pg.wait_for_timeout(600);w=pg.locator('[data-wut]').filter(has_text=re.compile('5|4|3'))
         pg.evaluate("tmStart({k:'rest',sec:300,lab:'Échauffement',next:'Ensuite : l\\'échauffement articulaire'});tmShow(true)");pg.wait_for_timeout(700)
         t=T(pg,'#tmo');ok('Warm-up' in t and 'Next: the joint warm-up' in t and 'End the warm-up' in t and 'End the rest' not in t and 'Ensuite' not in t,'O minuteur d\'échauffement : tout en anglais, « End the warm-up »')
@@ -1449,6 +1450,68 @@ with sync_playwright() as p:
         ok(pg.locator('#onb').count()==1 and pg.evaluate("localStorage.getItem('carnet-seances')") is None,'X suppression complète : plus aucune séance, retour à l\'accueil des nouveaux')
         pg.wait_for_timeout(4500);ok(pg.evaluate("bkList().then(L=>L.length)")==0,'X suppression complète : sauvegardes automatiques effacées')
     step('X5',X5)
+    ctx.close()
+    # ===== Y : v8.6 (audit, phase 2) : Outils rangés, glossaire, sections facultatives, messages, badges, mode séance, saisie, notes liées =====
+    d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999;d['pops']='often';d['v']=10
+    d['carnet']=[{'id':'nY1','c':'ex','t':'Réglage tractions','b':'Prise large pour les tractions','pin':False,'d':1,'u':1}]
+    ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def Y1():
+        s=st(pg);ok(s.get('v')==11 and s.get('pops')=='never' and s.get('suppOn') is True and s.get('cheer') is True and 'nut' not in s['tabs']['off'],'Y utilisateur existant : rien ne change (Nutrition, Compléments, encouragements) ; plus de message automatique à l\'ouverture')
+        ok(pg.locator('#hey').count()==0,'Y pas de fenêtre « bon retour » à l\'ouverture')
+        pg.evaluate("location.hash='#ressources'");pg.wait_for_timeout(500);t=T(pg,'#vAdv')
+        ok(all(w in t for w in ['Conseils d\'entraînement','Glossaire','Mes tutos et liens','Carnet de notes']) and not re.search(r'[\U0001F300-\U0001FAFF\u2600-\u27BF]',t),'Y Outils › Ressources : conseils (sans émojis), glossaire, tutos et liens, carnet')
+        pg.click('#vAdv [data-gl]');pg.wait_for_timeout(400);ok(pg.locator('#gbox .gl8i').count()>=19 and 'RIR' in T(pg,'#gbox'),'Y glossaire : termes expliqués (série, lest, 1RM, RPE, RIR, EMOM…)')
+        pg.evaluate("document.getElementById('gsheet').classList.remove('open')");pg.evaluate("location.hash='#preparation'");pg.wait_for_timeout(400)
+        ok(not pg.evaluate("document.getElementById('vWu').hidden") and 'Ouvrir les programmes' in T(pg,'#vWu'),'Y Outils › Préparation : échauffement et programmes')
+        pg.evaluate("location.hash='#exercices'");pg.wait_for_timeout(400);ok(not pg.evaluate("document.getElementById('vTuto').hidden") and 'Mes tutos' not in T(pg,'#vTuto'),'Y Outils › Exercices : la bibliothèque seule')
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(500);pg.evaluate("S0=1") if False else None
+    step('Y1',Y1)
+    def Y2():
+        pg.evaluate("location.hash='#reglages-accueil'");pg.wait_for_timeout(500)
+        ok(pg.locator('#hoEd [data-onoff="tab:nut"]').count()==1 and pg.locator('#hoEd [data-t6="suppOn"]').count()==1,'Y Réglages : sections facultatives Nutrition et Compléments')
+        pg.click('#hoEd [data-t6="suppOn"]');pg.wait_for_timeout(300)
+        ok(st(pg).get('suppOn') is False,'Y compléments masqués')
+        pg.evaluate("location.hash='#complements'");pg.wait_for_timeout(500)
+        ok(pg.evaluate("document.getElementById('nutBar').hidden&&!document.getElementById('vNut').hidden&&document.getElementById('vSupp').hidden"),'Y compléments masqués : Nutrition sans onglet Compléments, même par lien')
+        pg.evaluate("location.hash='#reglages-accueil'");pg.wait_for_timeout(400);pg.click('#hoEd [data-t6="suppOn"]');pg.wait_for_timeout(200)
+        pg.click('#hoEd [data-onoff="tab:nut"]');pg.wait_for_timeout(300);pg.evaluate("location.hash='#accueil'");pg.wait_for_timeout(500)
+        ok(pg.locator('#tNut[hidden]').count()==1 and pg.locator('#hStart .w72nu').count()==0,'Y Nutrition masquée : ni onglet ni widget sur l\'accueil')
+        pg.evaluate("location.hash='#reglages-accueil'");pg.wait_for_timeout(400);pg.click('#hoEd [data-onoff="tab:nut"]');pg.wait_for_timeout(200)
+        pg.evaluate("location.hash='#reglages-messages'");pg.wait_for_timeout(400)
+        ok(pg.locator('#msEd [data-t6="cheer"]').count()==1 and 'Message à l\'ouverture' in T(pg,'#msEd'),'Y Messages : message à l\'ouverture et encouragements réglables')
+        pg.evaluate("location.hash='#records'");pg.wait_for_timeout(500)
+        ok('affilée' not in T(pg,'#bdSub') and pg.evaluate("badgeList().length")==12 and not pg.evaluate("badgeList().some(b=>/séances|affilée|week-end|matin|soir|total|mesures/.test(b.t))"),'Y badges : seulement la progression (ni fréquence, ni série d\'affilée)')
+    step('Y2',Y2)
+    def Y3():
+        pg.evaluate("showGuide('Tractions')");pg.wait_for_timeout(400)
+        ok(pg.locator('#gbox [data-nbgo="nY1"]').count()==1 and pg.locator('#gbox [data-nbnew]').count()==1,'Y fiche d\'exercice : notes du carnet qui en parlent, et « Note dans le carnet »')
+        pg.click('#gbox [data-nbgo="nY1"]');pg.wait_for_timeout(900)
+        ok(pg.evaluate("location.hash")=='#carnet' and pg.locator('#nbT').count()==1 and pg.input_value('#nbT')=='Réglage tractions','Y note ouverte depuis la fiche')
+        pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
+        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(500)
+        pg.click('#cEx [data-ex="Tractions"]');pg.wait_for_timeout(300)
+        ok(pg.locator('#cPerf [data-pfre]').count()==1,'Y formulaire : « Reprendre la dernière fois » proposé')
+        pg.click('#cPerf [data-pfre]');pg.wait_for_timeout(300)
+        ok(pg.input_value('[data-pf="Tractions"][data-pk="r"]')!='' and pg.locator('#cPerf [data-pfre]').count()==0,'Y formulaire : la dernière fois reprise en un geste (modifiable)')
+    step('Y3',Y3)
+    def Y4():
+        pg.evaluate("close()");pg.wait_for_timeout(200)
+        pg.evaluate("lvStart({ex:[{x:'Tractions',s:4,r:'8'},{x:'Dips',s:3}]})");pg.wait_for_timeout(500)
+        t=T(pg,'#ses7 .ses7ref');ok('Dernière fois' in t and 'Meilleure série' in t,'Y mode séance : dernière fois et meilleure série visibles ('+t[:60]+')')
+        ok(pg.locator('#ses7 .ses7nx li').count()==3,'Y mode séance : séries suivantes (sans la série en cours)')
+        ok(pg.evaluate("getComputedStyle(document.querySelector('.ses7go')).position")=='sticky','Y mode séance : « Série faite » toujours à portée du pouce')
+        pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(500)
+        ok(pg.locator('#ses7 .ses7ref').count()==1 and pg.locator('#ses7 .ses7rest').count()==1,'Y pendant le repos : les repères restent affichés')
+        pg.evaluate("S0=1") if False else None
+    step('Y4',Y4)
+    ctx.close()
+    # nouvel utilisateur : Nutrition et Compléments masqués, pas d'encouragement automatique
+    ctx,pg=mk(b);pg.goto(U);pg.wait_for_timeout(2200)
+    def Y5():
+        pg.fill('#onbName','Lou');pg.click('[data-onb="1"]');pg.wait_for_timeout(300);pg.click('#onb [data-icon="chat"]');pg.wait_for_timeout(200);pg.click('[data-onb="2"]');pg.click('[data-onb="done"]');pg.wait_for_timeout(700)
+        s=st(pg);ok('nut' in s['tabs']['off'] and s.get('suppOn') is False and s.get('cheer') is False and pg.locator('#tNut[hidden]').count()==1,'Y nouvel utilisateur : Nutrition et Compléments masqués (activables), pas d\'encouragement automatique')
+        pg.evaluate("location.hash='#outils'");pg.wait_for_timeout(400);ok('Nutrition' in T(pg,'#hidT'),'Y Nutrition masquée reste trouvable dans Outils')
+    step('Y5',Y5)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

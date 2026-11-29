@@ -1,6 +1,6 @@
 /* ===================== v6 : base (état, thèmes, typo, ambiance) ===================== */
-const APP6='8.5.0';
-['th','accX','todBg','seas','font','fsz','fdyn','dens','masc','splash','cards','tabs','tone','emo','pops','vol','voiceN','lang','char','photo','useP','nick','goalT','meas','chal','chalH','rw','lvSeen','recapW','popLast','musSeen','bdSeen','anim','nut','carnet','voiceU','hscn'].forEach(k=>{if(!EXTRA.includes(k))EXTRA.push(k)});
+const APP6='8.6.0';
+['th','accX','todBg','seas','font','fsz','fdyn','dens','masc','splash','cards','tabs','tone','emo','pops','vol','voiceN','lang','char','photo','useP','nick','goalT','meas','chal','chalH','rw','lvSeen','recapW','popLast','musSeen','bdSeen','anim','nut','carnet','voiceU','hscn','suppOn','cheer'].forEach(k=>{if(!EXTRA.includes(k))EXTRA.push(k)});
 /* v6.3 : animations « Toujours » (par défaut, même si l'iPhone réduit les animations) ou « Selon l'iPhone » */
 const RM_Q='(prefers-reduced-motion: reduce)';
 function rmOn(){try{return S.anim==='os'&&matchMedia(RM_Q).matches}catch(e){return false}}
@@ -96,7 +96,7 @@ const curTh=()=>THEMES[thKey()];
 function curAcc(){return /^#[0-9a-f]{6}$/i.test(S.accX||'')?S.accX:curTh().acc}
 function v6Load(){S.th=THEMES[S.th]?S.th:(S.theme==='light'?'minimal':'nuit');if(S.accX===undefined){S.accX=S.acc&&S.acc!=='jaune'&&ACC[S.acc]?ACC[S.acc][0]:''}
   S.todBg=S.todBg!==false;S.seas=S.seas!==false;S.font=FONTS[S.font]||S.font==='auto'?S.font:'auto';if(S.font==='craie')S.font='auto';S.fsz=[.9,1,1.12,1.25,1.5].includes(+S.fsz)?+S.fsz:1;S.fdyn=S.fdyn!==false;S.dens=S.dens==='comp'?'comp':'conf';
-  S.masc=['on','mini','off'].includes(S.masc)?S.masc:'on';S.splash=['anim','logo','off'].includes(S.splash)?S.splash:'anim';S.anim=S.anim==='os'?'os':'always';S.tone=['sobre','motiv','cool','coach','fun'].includes(S.tone)?S.tone:'sobre';S.emo=S.emo===true;if((+S.v||0)<7){if(S.tone==='motiv')S.tone='sobre';S.emo=false}S.pops=['often','some','never'].includes(S.pops)?S.pops:'often';
+  S.masc=['on','mini','off'].includes(S.masc)?S.masc:'on';S.splash=['anim','logo','off'].includes(S.splash)?S.splash:'anim';S.anim=S.anim==='os'?'os':'always';S.tone=S.tone==='cool'?'cool':'sobre';S.emo=false;S.pops=['often','some','never'].includes(S.pops)?S.pops:'never';
   S.vol=typeof S.vol==='number'?Math.max(0,Math.min(1,S.vol)):1;S.voiceN=typeof S.voiceN==='string'?S.voiceN:'';S.voiceU=typeof S.voiceU==='string'?S.voiceU:'';S.hscn=['auto','street','garage','salle'].includes(S.hscn)?S.hscn:'auto';if(!['fr','en','nl'].includes(S.lang)){const n=String(navigator.language||'fr').slice(0,2).toLowerCase();S.lang=['en','nl'].includes(n)&&!S.sessions.length?n:'fr'}
   if(!CH_SP[S.icon])S.icon='homme';S.char=obj(S.char);S.photo=typeof S.photo==='string'&&S.photo.startsWith('data:image')?S.photo:'';S.useP=!!(S.useP&&S.photo);S.nick=typeof S.nick==='string'?S.nick:'';S.goalT=typeof S.goalT==='string'?S.goalT:'';
   S.meas=obj(S.meas);['bras','taille','brasG','brasD','clav','haut'].forEach(k=>{S.meas[k]=arr(S.meas[k])}); /* v7.4 : bras gauche et droit, clavicule, taille (m) */S.chal=S.chal&&typeof S.chal==='object'?S.chal:null;S.chalH=arr(S.chalH);S.rw=+S.rw||0;S.lvSeen=S.lvSeen===undefined?-1:+S.lvSeen;S.recapW=S.recapW||'';S.popLast=+S.popLast||0;
@@ -110,7 +110,10 @@ function v6Load(){S.th=THEMES[S.th]?S.th:(S.theme==='light'?'minimal':'nuit');if
   if(S.v<9){ /* v7.2 : Carnet de notes (onglet masqué par défaut, carte sur l'accueil après Nutrition) */
     if(!S.tabs.off.includes('notes'))S.tabs.off.push('notes');S.ptab='mz';const i=S.cards.findIndex(c=>c.k==='notes'),c=i>=0?S.cards.splice(i,1)[0]:{k:'notes',on:true};c.on=true;const j=S.cards.findIndex(x=>x.k==='nutri');S.cards.splice(j>=0?j+1:S.cards.length,0,c);S.v=9}
   if(S.v<10){ /* v7.2 : nouvel accueil (scène + widgets) : widget Progrès après le Carnet, « À la une » coupée (réactivable dans Réglages) */
-    const i=S.cards.findIndex(c=>c.k==='prog'),c=i>=0?S.cards.splice(i,1)[0]:{k:'prog',on:true};c.on=true;const j=S.cards.findIndex(x=>x.k==='notes');S.cards.splice(j>=0?j+1:S.cards.length,0,c);const u=S.cards.find(x=>x.k==='une');if(u)u.on=false;S.v=10}}
+    const i=S.cards.findIndex(c=>c.k==='prog'),c=i>=0?S.cards.splice(i,1)[0]:{k:'prog',on:true};c.on=true;const j=S.cards.findIndex(x=>x.k==='notes');S.cards.splice(j>=0?j+1:S.cards.length,0,c);const u=S.cards.find(x=>x.k==='une');if(u)u.on=false;S.v=10}
+  if(S.v<11){ /* v8.6 (audit) : plus de message automatique à l'ouverture (réactivable dans Réglages > Messages) ; pour un nouvel utilisateur, Nutrition et Compléments masqués (activables) et pas de message d'encouragement après une séance */
+    const fresh=!S.onb&&!S.sessions.length;S.pops='never';if(fresh){if(!S.tabs.off.includes('nut'))S.tabs.off.push('nut');S.suppOn=false;S.cheer=false}S.v=11}
+  S.suppOn=S.suppOn!==false;S.cheer=S.cheer!==false}
 const shownName=()=>S.nick||S.name||'';
 /* ---- appliquer le thème, l'accent, la typo, la taille, la densité ---- */
 let dynF=1;

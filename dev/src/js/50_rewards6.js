@@ -6,7 +6,7 @@ function goalBlocks(){const w=weekCounts(),g=S.goal||3,ks=Object.keys(w).filter(
   return blocks}
 const rwEarned=()=>Math.min(REWARDS.length,goalBlocks());
 const rwHas=it=>{const i=REWARDS.findIndex(r=>r[0]===it);return i>=0&&i<rwEarned()};
-const thOk=k=>!!THEMES[k]&&(!THEMES[k].lock||rwHas('theme:'+k));
+const thOk=k=>!!THEMES[k]; /* v8.6 (audit) : plus de récompense surprise liée à la fréquence : tous les thèmes sont disponibles */
 function rwReveal(i){const r=REWARDS[i];if(!r)return;const isCh=r[0].startsWith('char:'),k=r[0].split(':')[1];let o=$('rw6');if(o)o.remove();o=document.createElement('div');o.id='rw6';o.className='rec6 rwv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   const prev=isCh?charSvg(charOf(k,{pose:'cheer',bg:0})):'<span class="thprev" style="--a:'+THEMES[k].acc+';--b:'+THEMES[k].v.bg+'"><i style="background:'+THEMES[k].top+'"></i><b></b><b></b></span>';
   o.innerHTML='<div class="recin"><div class="gbox"><span class="lid"></span><span class="bxb"></span></div><div class="rwgot">'+prev+'</div><p class="kick">Récompense surprise</p><h2>'+esc(r[1])+'</h2><p class="rws">4 semaines d\'objectif d\'affilée : c\'est débloqué.</p><div class="acts"><button type="button" class="btn ghost" data-rw="close">Plus tard</button><button type="button" class="btn" data-rw="'+esc(r[0])+'">L\'utiliser</button></div></div>';
@@ -18,7 +18,7 @@ function musCheck(){const L=musLvl();if(typeof S.musSeen!=='number')S.musSeen=0;
   let o=$('rw6');if(o)o.remove();o=document.createElement('div');o.id='rw6';o.className='rec6 on';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   o.innerHTML='<div class="recin"><div class="recch">'+charSvg(myChar({pose:'flex',ex:'grin'}))+'</div><p class="kick">'+wStreak()+' semaines d\'affilée</p><h2>'+(L>1?'Ton perso est encore plus musclé':'Ton perso prend du muscle')+'</h2><p class="rws">'+(L>1?'Ta régularité paie. Garde ta série pour le rester.':'Ta régularité se voit. Continue : à 12 semaines, il sera encore plus costaud.')+'</p><div class="acts"><button type="button" class="btn" data-rw="close">Continuer</button></div></div>';
   document.body.appendChild(o);setTimeout(()=>{if(!rmOn())confetti();sWin()},300);return true}
-function afterRewards(){setTimeout(()=>{if($('rec6')||$('rw6')||$('hey')){setTimeout(afterRewards,2500);return}if(musCheck())return;const e=rwEarned();if(e>S.rw){const i=S.rw;S.rw=i+1;save();rwReveal(i)}},3400)}
+function afterRewards(){} /* v8.6 (audit) : plus de récompense surprise ni de « perso plus musclé » selon la série de semaines */
 function reward(em,title,sub){reward5(em,title,sub);afterRewards()}
 /* ---- R1 : écran « Nouveau record » ---- */
 function celebrate(name,v,unit,prev){const u=unitL(unit),hasP=prev!==undefined&&prev>0&&prev<v;let o=$('rec6');if(o)o.remove();o=document.createElement('div');o.id='rec6';o.className='rec6';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Nouveau record');

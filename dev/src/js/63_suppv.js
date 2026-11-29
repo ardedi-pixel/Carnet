@@ -2,7 +2,7 @@
    Calendrier « Compléments alimentaires » (jour, semaine, mois), distinct du calendrier des séances : dans Nutrition > Compléments
    et dans l'onglet Calendrier (3e choix « Compléments », masquable dans Rappels et horaires). Pas d'identifiant (id) dans ce HTML :
    il peut être affiché à deux endroits. */
-function spCalOn(){return !!S.supp&&SP().list.length>0&&SP().cal!==false}
+function spCalOn(){return !!S.supp&&S.suppOn!==false&&SP().list.length>0&&SP().cal!==false}
 function spCalHtml(){const s=SP(),k=spToday();if(!spIsD(s.cd))s.cd=k;const cv=['d','w','m'].includes(s.cv)?s.cv:'m',d=s.cd,F=s.list.filter(x=>x.mode!=='def'&&(!s.cf||x.id===s.cf));
   const pd=parse(d),cap=t=>t.charAt(0).toUpperCase()+t.slice(1),title=cv==='m'?cap(pd.toLocaleDateString(LOC(),{month:'long',year:'numeric'})):cv==='w'?spP([spS('Semaine du'),spS(spDl(spMon(d)))]):esc(cap(spDL(d)));
   let h='<div class="sp7ch"><div class="seg sm" role="group" aria-label="Affichage">'+[['d','Jour'],['w','Semaine'],['m','Mois']].map(v=>'<button type="button" data-spcv="'+v[0]+'" aria-pressed="'+(cv===v[0])+'">'+v[1]+'</button>').join('')+'</div>'

@@ -21,7 +21,7 @@ function fdRun(q){const n=norm(q).trim(),R={ex:[],ses:[],rec:[],mz:[],goal:[],sp
     else if(dt)L.filter(m=>dt.d?m.d===dt.d:m.d.startsWith(dt.m)).forEach(m=>R.mz.push({t:z[0],s:fmtN(m.v)+' '+z[2]+' · '+dLong(m.d),a:'mz',v:''}))});
   S.goals.filter(g=>has(g.ex)).forEach(g=>R.goal.push({t:g.ex+' : '+fmtN(g.target)+' '+unitL(g.unit),s:'Objectif',a:'rec',v:''}));
   (typeof CH==='function'?CH():[]).filter(c=>has(c.n)||has(c.d)||has(c.x)).forEach(c=>R.goal.push({t:c.n,s:'Défi'+(c.st==='done'?' réussi':c.st==='pause'?' en pause':''),a:'rec',v:''}));
-  const sp=typeof SP==='function'?SP():null;if(sp&&Array.isArray(sp.list))sp.list.filter(x=>has(x.n)).forEach(x=>R.sp.push({t:x.n,s:'Complément',a:'sp',v:x.id}));
+  const sp=typeof SP==='function'&&S.suppOn!==false?SP():null;if(sp&&Array.isArray(sp.list))sp.list.filter(x=>has(x.n)).forEach(x=>R.sp.push({t:x.n,s:'Complément',a:'sp',v:x.id}));
   arr(S.carnet).filter(c=>has(c.t)||has(c.b)).forEach(c=>R.note.push({t:c.t||String(c.b||'').slice(0,40),s:String(c.b||'').replace(/\s+/g,' ').slice(0,70),a:'note',v:c.id}));
   Object.keys(obj(S.notes)).filter(x=>S.notes[x]&&(has(x)||has(S.notes[x]))).forEach(x=>R.note.push({t:x,s:String(S.notes[x]).replace(/\s+/g,' ').slice(0,70),a:'guide',v:x}));
   if(typeof PLN==='function')PLN().progs.filter(p=>!p.arch&&(has(p.n)||(p.ts||[]).some(t=>has(t.n)||(t.ex||[]).some(e=>has(e.x))))).forEach(p=>R.prog.push({t:p.n,s:[p.act?trS('Actif'):'',(p.ts||[]).map(t=>t.n).join(', ')].filter(Boolean).join(' · '),a:'prog',v:p.id}));

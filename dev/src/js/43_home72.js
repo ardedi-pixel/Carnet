@@ -36,6 +36,6 @@ function home72(extra){const hs=$('hStart'),hc=$('hCards');if(!hs)return;hs.clas
   h+='<section class="h72w"><div class="h72wh"><b>Ta semaine</b><a href="#calendrier">Calendrier</a></div><div class="h72d">'+days.map((k,i)=>{const ns=sOf(k).length,r=!ns&&isRest(k);return '<button type="button" class="h72dd'+(ns?' on':'')+(r?' rest':'')+(k===TK?' td':'')+(k>TK?' fut':'')+'" data-goday="'+k+'" aria-label="'+esc(fmtDay(parse(k)))+(ns?', séance':r?', repos':'')+'"><span class="h72dp">'+(ns||r?illDay(k):illDeco(k))+'<i>'+parse(k).getDate()+'</i></span><b>'+DOWI()[i]+'</b></button>'}).join('')+'</div>'
    +'<button type="button" class="btn big'+(td.length?' ghost':'')+'" data-go="note"><span class="pl6">'+ico('check','okic')+'<b class="plus">+</b></span>'+(td.length?'Noter une autre séance':'Noter une séance')+'</button>'+(typeof plHomeLine==='function'?plHomeLine():'')+(typeof rcHome==='function'?rcHome():'')+'</section>';
   if(typeof spHome==='function')h+=spHome(); /* v7.5 : compléments du jour (seulement si la personne en a) */
-  const W=S.cards.filter(c=>c.on&&W72.includes(c.k)).map(c=>w72(c.k)).filter(Boolean);
+  const W=S.cards.filter(c=>c.on&&W72.includes(c.k)&&!(c.k==='nutri'&&S.tabs.off.includes('nut'))).map(c=>w72(c.k)).filter(Boolean); /* v8.6 : Nutrition masquée = pas de widget */
   if(W.length)h+='<div class="h72x'+(W.length%2?' odd':'')+'">'+W.join('')+'</div>';
   hs.innerHTML=h;hc.innerHTML=extra||'';animRings();plxTick();if(typeof seasonSync==='function')seasonSync()}

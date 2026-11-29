@@ -83,7 +83,7 @@ function renderJacket(b){let j=$('bdJkt');if(!j){j=document.createElement('div')
   const on=b.filter(x=>x.on).map(x=>x.k);if(!seen||on.some(k=>!seen.includes(k))){S.bdSeen=on;save()}
   j.onclick=e=>{const p=e.target.closest('[data-pin]');if(!p)return;const x=b[+p.dataset.pin];j.querySelectorAll('.pin.sel').forEach(q=>q.classList.remove('sel'));p.classList.add('sel');$('bdInfo').innerHTML='<b>'+esc(x.t)+'</b> · <span>'+(x.on?'débloqué':'à débloquer')+'</span>'}}
 function renderBadges(){const b=badgeList(),on=b.filter(x=>x.on),off=b.filter(x=>!x.on),ord=on.slice().reverse().concat(off),shown=bdAll?ord:ord.slice(0,6);
-  $('bdSub').textContent=on.length+' badge'+(on.length>1?'s':'')+' sur '+b.length+' · série actuelle : '+wStreak()+' semaine'+(wStreak()>1?'s':'')+' d\'affilée';
+  $('bdSub').textContent=on.length+' badge'+(on.length>1?'s':'')+' sur '+b.length;
   const box=$('badges');box.classList.add('bd6','jk');box.classList.toggle('all',bdAll);renderJacket(b);
   box.innerHTML=shown.map((x,i)=>'<div class="bd'+(x.on?' on':'')+(x.k==='4sa'?' sea4':'')+'" style="--i:'+i+'"><span class="bdm"><b>'+esc(x.l)+'</b></span><span class="bdt">'+esc(x.t)+'</span></div>').join('');
   let more=$('bdMore');if(!more){more=document.createElement('button');more.type='button';more.id='bdMore';more.className='btn ghost sm bdmore';box.after(more)}

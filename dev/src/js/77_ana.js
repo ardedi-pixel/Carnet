@@ -52,7 +52,7 @@ function anPlateau(x){const R=typeof pfRows==='function'?pfRows(x):[];if(R.lengt
   const since=Math.floor((parse(TK)-parse(bestD))/864e5),last=R.slice(-4),drops=last.length===4&&v(last[1])<v(last[0])&&v(last[2])<v(last[1])&&v(last[3])<v(last[2]);
   const recent=R.filter(r=>r.d>bestD).length;if(drops)return {k:'down',d:bestD,n:recent};if(since>=28&&recent>=3)return {k:'flat',d:bestD,n:recent,w:Math.floor(since/7)};return null}
 function anPlateauHtml(x){const p=anPlateau(x);if(!p)return '';
-  return '<div class="an7obs"><b>'+(p.k==='down'?'Baisse sur les dernières séances':'Pas de nouveau meilleur depuis '+p.w+' semaines')+'</b><small>'+esc('Meilleur le '+dLong(p.d)+' · '+p.n+' séance'+(p.n>1?'s':'')+' depuis')+'</small>'
+  return '<div class="an7obs"><b><span>'+(p.k==='down'?'Baisse sur les dernières séances':'Pas de nouveau meilleur depuis '+p.w+' semaines')+'</span>'+glQ('plateau')+'</b><small>'+esc('Meilleur le '+dLong(p.d)+' · '+p.n+' séance'+(p.n>1?'s':'')+' depuis')+'</small>'
     +'<p>Pistes de réflexion, à toi de juger : récupération (sommeil, fatigue), volume de la semaine, progression des charges, régularité des séances, ou une variante de l\'exercice.</p></div>'}
 /* ---- surcharge progressive : objectif prévu atteint deux fois de suite ---- */
 function anOver(){const P=PLN(),out=[];P.progs.filter(p=>p.act).forEach(p=>(p.ts||[]).forEach(t=>(t.ex||[]).forEach((e,j)=>{if(!e.s||isTimed(e.x))return;const top=parseInt(String(e.r||'').split('-').pop())||0;if(!top)return;
@@ -60,7 +60,7 @@ function anOver(){const P=PLN(),out=[];P.progs.filter(p=>p.act).forEach(p=>(p.ts
     const hit=done.every(s=>{const L=typeof plSets==='function'?plSets(s.perf&&s.perf[e.x]):[];return L.length>=e.s&&L.slice(0,e.s).every(z=>(+z.r||0)>=top&&(+z.kg||0)>=(+e.kg||0))});
     if(hit&&!(p.ov||[]).includes(t.id+'|'+j+'|'+(e.kg||0)+'|'+e.r))out.push({p,t,e,j})})));return out}
 function anOverHtml(x){const L=anOver().filter(o=>!x||o.e.x===x);if(!L.length)return '';return L.map(o=>{const k=o.p.id+'~'+o.t.id+'~'+o.j,e=o.e;
-  return '<div class="an7obs ov"><b>'+esc('Objectif atteint deux fois : '+o.e.x)+'</b><small>'+esc(o.t.n+' · '+plRx(e))+'</small><p>Si tu te sens prêt, tu pourrais essayer :</p><div class="an7ovb">'
+  return '<div class="an7obs ov"><b><span>'+esc('Objectif atteint deux fois : '+o.e.x)+'</span>'+glQ('surch')+'</b><small>'+esc(o.t.n+' · '+plRx(e))+'</small><p>Si tu te sens prêt, tu pourrais essayer :</p><div class="an7ovb">'
     +(e.kg?'<button type="button" class="btn sm" data-anov="'+k+'~kg">'+esc('+2,5 kg')+'</button>':'')+'<button type="button" class="btn ghost sm" data-anov="'+k+'~r">+1 répétition</button><button type="button" class="btn ghost sm" data-anov="'+k+'~s">+1 série</button><button type="button" class="btn ghost sm" data-anov="'+k+'~keep">Garder</button></div></div>'}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anov]');if(!b)return;const [pid,tid,j,a]=b.dataset.anov.split('~'),p=plProg(pid),t=p&&(p.ts||[]).find(x=>x.id===tid),ex=t&&t.ex[+j];if(!ex)return;
   const bk=JSON.stringify(ex);if(a==='kg')ex.kg=Math.round(((+ex.kg||0)+2.5)*10)/10;else if(a==='r'){const r=String(ex.r||'');ex.r=r.includes('-')?r.split('-').map(v=>String((parseInt(v)||0)+1)).join('-'):String((parseInt(r)||0)+1)}else if(a==='s')ex.s=(+ex.s||0)+1;

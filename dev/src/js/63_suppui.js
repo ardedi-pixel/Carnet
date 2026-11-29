@@ -130,7 +130,7 @@ function spProg7(x,k){const p=spPh(x,k),c=spCol(x),hd='<div class="sp7ph"><i cla
     if(x.d1){const t=spDn(x.d1)-spDn(x.d0)+1,d=spDn(k)-spDn(x.d0)+1;m.push(bar(d/t))}}
   return '<button type="button" class="sp7pc" data-spe="'+x.id+'">'+hd+b+'</div>'+m.join('')+'</button>'}
 /* ---- accueil : la prochaine routine, cochable ---- */
-function spHome(){if(!S.supp)return '';const s=SP();if(!s.list.length||!S.cards.some(c=>c.k==='supp'&&c.on))return '';const k=spToday(),R=spDay(k),now=Date.now();
+function spHome(){if(!S.supp||S.suppOn===false)return '';const s=SP();if(!s.list.length||!S.cards.some(c=>c.k==='supp'&&c.on))return '';const k=spToday(),R=spDay(k),now=Date.now();
   const tk=R.filter(it=>spTaken(spLog(k,it.key))).length,G=spGroups(R),g=G.find(z=>z.L.some(it=>!spDone(spLog(k,it.key))));
   let b='';if(!R.length){const N=[];s.list.forEach(x=>spNext(x,spAdd(k,1),30).forEach(e=>N.push(Object.assign({x},e))));N.sort((a,b2)=>a.d<b2.d?-1:1);
     b='<p class="h72spm">'+spS('Rien à prendre aujourd\'hui')+'</p>'+(N[0]?'<p class="h72sps">'+spJ([spS(spDl(N[0].d)),'<span class="notr">'+esc(N[0].x.n)+'</span>',spEvL(N[0])])+'</p>':'')}

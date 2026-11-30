@@ -16,6 +16,9 @@
 ### D-2026-11-30-watch Plugin watch-video proposé à l'installation [décision]
 - Diego (2026-11-30) : oui à watch-video (yt-dlp, transcription Whisper, images clés). Carte d'installation affichée ; l'installation se fait de son côté [demande : installation à confirmer].
 
+### D-2026-11-30-publication Publier la 8.8.1 et fusionner dans main [décision]
+- Diego (2026-11-30) : « fais toutes ces étapes à ma place » après la proposition de publier B-001 en 8.8.1.
+
 ### D-2026-11-30-commit Commit autorisé sur la branche de travail [décision]
 - Diego (2026-11-30) : commit et push sur `claude/determined-hawking-qaqngc` ; `main` et le site ne bougent pas.
 

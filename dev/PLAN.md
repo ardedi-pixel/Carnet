@@ -446,3 +446,9 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - Caveman installé = consignes de style (plugin 1.3.2) : pas de moteur, de proxy, de statistiques ni de récupération des originaux.
 - Mesures réelles (sessions neuves) : contexte de départ 21 179 → 6 430 tokens ; 3 questions types 446 454 → 324 586 tokens d'entrée (1,08 $ → 0,60 $) ; test de continuité dans une session indépendante réussi ; scénarios 10/10.
 - B-001 corrigé (`plMoveTo` : une séance manquée ne s'échange plus avec une séance prévue ; message traduit) ; `needPlace` retirée (code mort) ; B-003 (`effLab`) était un faux défaut ; tests des bilans rendus indépendants du jour (B-004). Test AB ajouté à `t16.py`.
+
+## v8.8.1 (30/11/2026) : correctif B-001, publiée avec l'accord de Diego
+- B-001 : reporter ou glisser une séance prévue **manquée** sur un jour qui a déjà une séance prévue ne renvoie plus l'autre dans le passé (elle devenait « Manquée ») ; l'échange est refusé avec un message traduit (EN / NL). Pas de déplacement automatique (D-v7.7).
+- `needPlace` retirée (jamais appelée).
+- Tests rendus indépendants du jour de la semaine (T2, bilans) ; test AB ajouté. Deuxième cerveau du projet inclus (`dev/brain/`, `graphify-out/`, `.claude/`), voir la section précédente.
+- Version 8.8.1 (APP_V, APP6, version.json, cache `carnet-v8-8-1`).

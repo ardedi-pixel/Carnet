@@ -21,7 +21,7 @@ _Aucun bug de l'appli ouvert connu au 2026-11-30._
 - Preuve : même résultat avec le code d'origine 9080e96 et avec le code actuel (`bilData`, données de la section V) : défaut du test, pas de l'appli.
 - Correction : si la semaine en cours est vide, le test vérifie qu'aucun chiffre n'est inventé puis passe à la semaine précédente (`[data-bilnav="-1"]`).
 
-### B-001 Reporter une séance manquée renvoie l'autre séance dans le passé [corrigé, non publié] [test]
+### B-001 Reporter une séance manquée renvoie l'autre séance dans le passé [corrigé v8.8.1] [test]
 - Où : `plMoveTo` (`67_plan.js`, ligne 168), appelée par `plDgEnd` (glisser une séance prévue) et par l'action `mvd` de la feuille `plMoveSheet` (« Choisir un jour »).
 - Effet : déplacer une séance prévue **manquée** (date passée) vers un jour qui a déjà une séance prévue échange les deux : l'autre part à la date passée et devient « Manquée » (`plSt` renvoie `miss`).
 - Preuve : reproduit le 2026-11-29 dans l'appli (Playwright) : séance B prévue le 2026-12-01 renvoyée au 2026-11-26, statut `miss`.

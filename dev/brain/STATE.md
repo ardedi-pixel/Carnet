@@ -4,7 +4,8 @@
 
 ## Reprise rapide
 
-- Version publiée : **8.8.0** sur `main` (commit 9080e96), https://ardedi-pixel.github.io/Carnet/ [code]
+- Version publiée : **8.8.1** sur `main` (correctif B-001 + deuxième cerveau du projet), https://ardedi-pixel.github.io/Carnet/ [code]
+- Version précédente : 8.8.0 (commit 9080e96) [obsolète depuis 8.8.1]
 - Branche de travail de Claude : `claude/determined-hawking-qaqngc`. `main` n'a pas bougé depuis 8.8.0 [code]
 - Chantier « audit correctif » (phases 8.5 à 8.8) : **terminé** [fait v8.8.0]
 - Travail sur la branche de travail (commit autorisé le 2026-11-30) : deuxième cerveau, graphe curé « Séances », correction de B-001, retrait de « needPlace », tests réparés [fait, non publié sur `main`]
@@ -15,30 +16,32 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
-1. **2026-11-30 : cerveau central personnel et ajout multimodal** [fait, non publié]
+1. **2026-11-30 : v8.8.1 publiée** (accord de Diego : « fais toutes ces étapes ») : B-001, branche de travail fusionnée dans `main` [fait v8.8.1]
+   - Cerveau central : sauvegarde vérifiée (47 fichiers) envoyée à Diego ; dépôt privé et watch-video : impossibles depuis le cloud (pas d'accès à son ordinateur, pas de droit de création de dépôt).
+2. **2026-11-30 : cerveau central personnel et ajout multimodal** [fait, non publié]
    - Demande de Diego (voir REQUIREMENTS.md, R-cerveau-central) : mémoire globale indépendante des projets, ajout de vidéos, liens, images, documents ; Watch, Graphify, Caveman ensemble.
    - Fait : dépôt séparé `cerveau` (fiches Markdown + sources originales + index + graphe), outil `cerveau.py` (add, note, finish, find, show, related, remove, check, build, backup, restore, test : 15/15), consignes `AGENTS.md` pour tout assistant, commandes `/ajoute` et `/cherche`, hook `cerveau_intent.py` dans Carnet.
    - Ressources réelles ajoutées : conférence TED de Tim Urban (transcription datée), documentation Claude Code sur la mémoire, matrice urgent / important (schéma), étiquette nutritionnelle FDA (image avec texte) ; doublon et lien Instagram correctement refusés.
    - Limites vérifiées : YouTube refuse les serveurs cloud (contournement interdit) ; Instagram exige une connexion ; Wikimedia limite le débit (nouvel essai automatique).
    - Tests réels en session neuve (`claude -p`) : autre projet (« salle de sport ») qui retrouve les connaissances du cerveau central avec horodatages et zones d'image, 5 tours, 0,24 $ ; continuité de Carnet sur le commit 4ff1ca5, 6 tours, 0,25 $ [test].
    - Page de démonstration : https://claude.ai/artifact/6ij3gH8BWapoYjZEspEeHc (privée).
-2. **2026-11-30 : tests réparés, 701/701** [fait, non publié] [test] : T2 (B-005) et bilans (B-004) dépendaient du jour de la semaine ; vérifié aussi sur le code d'origine.
-3. **2026-11-30 : B-001 corrigé avec le deuxième cerveau** [fait, non publié] [test]
+3. **2026-11-30 : tests réparés, 701/701** [fait, non publié] [test] : T2 (B-005) et bilans (B-004) dépendaient du jour de la semaine ; vérifié aussi sur le code d'origine.
+4. **2026-11-30 : B-001 corrigé avec le deuxième cerveau** [fait, non publié] [test]
    - `plMoveTo` refuse d'échanger une séance manquée avec une séance prévue (message traduit EN / NL) ; option « prochain jour libre » écartée car contraire à D-v7.7, trouvée par `brain.py find` / `graphify section`.
    - « needPlace » retirée (B-002, aucun appelant confirmé par le graphe) ; B-003 (`effLab`) était un faux défaut : rétablie, et `brain.py check` détecte désormais un « code mort » qui a des appelants.
    - Test AB ajouté à `dev/t16.py` ; graphe curé `dev/graph/` mis à jour (142 nœuds).
-4. **2026-11-29 : deuxième cerveau** [fait, non publié]
+5. **2026-11-29 : deuxième cerveau** [fait, non publié]
    - Demande de Diego : mémoire à 4 niveaux, Graphify, Caveman, hooks, mise à jour automatique, test de continuité dans une deuxième conversation (voir REQUIREMENTS.md, R-cerveau).
    - Fait : `CLAUDE.md` allégé (39,7 Ko → index court), mémoire détaillée `dev/brain/` (contenu d'origine conservé mot pour mot, contrôlé), graphe Graphify `graphify-out/`, outil `dev/brain/tools/brain.py`, hooks `.claude/settings.json` (démarrage, fin de tour, Graphify), commandes `/cerveau`, `/cerveau-maj`, `/reprise`.
    - Constat : le Caveman installé (plugin 1.3.2) est une consigne de style seulement : pas de moteur, pas de proxy, pas de statistiques, pas de récupération des originaux [code].
    - Mesures réelles (sessions neuves, Opus 5.5) : contexte de départ 21 179 → 6 430 tokens ; 3 questions types 446 454 → 324 586 tokens d'entrée, 1,08 $ → 0,60 $ ; Caveman : sortie 4 594 → 2 799 tokens sur une question ouverte ; une `/cerveau-maj` à froid dans une session neuve : 1,06 $ (47 tours), puis 0,86 $ (40 tours) une fois ciblée par `brain.py changes` [test].
    - Test de continuité dans une session indépendante (`claude -p`, copie neuve, message de Diego) : réussi [test]. Scénarios `brain.py test` : 10/10 [test].
-5. **2026-11-29 : graphe curé « Séances »** (`dev/graph/index.html`) [fait, non publié]
+6. **2026-11-29 : graphe curé « Séances »** (`dev/graph/index.html`) [fait, non publié]
    - 143 nœuds décrits à la lecture du code (formulaire, planificateur, mode séance, analyse, effort, saisie rapide), 301 liens.
    - 3 défauts signalés : B-001 (bug confirmé par un test), B-002 (code mort), B-003 (faux défaut, voir BUGS.md).
-6. **2026-11-29 : plugins** : Caveman, context-keep et code-graph installés par Diego depuis les cartes ; « ponytail », « omniroute » et un plugin « graphify » absents du catalogue ; le paquet Python Graphify (`graphifyy` 0.9.123) est utilisé directement [fait].
-7. **2026-11-29 : v8.8.0 publiée** : effort RPE / RIR, propositions expliquées, « Ce qui a changé », rapport pour un coach, sauvegarde chiffrée, étude de synchronisation ; t16.py 699/699 [fait v8.8.0] [test]
-8. **2026-11-29 : v8.7.0, v8.6.0, v8.5.0 publiées** (audit correctif, phases 1 à 3) [fait v8.7.0] : détail dans `dev/PLAN.md`.
+7. **2026-11-29 : plugins** : Caveman, context-keep et code-graph installés par Diego depuis les cartes ; « ponytail », « omniroute » et un plugin « graphify » absents du catalogue ; le paquet Python Graphify (`graphifyy` 0.9.123) est utilisé directement [fait].
+8. **2026-11-29 : v8.8.0 publiée** : effort RPE / RIR, propositions expliquées, « Ce qui a changé », rapport pour un coach, sauvegarde chiffrée, étude de synchronisation ; t16.py 699/699 [fait v8.8.0] [test]
+9. **2026-11-29 : v8.7.0, v8.6.0, v8.5.0 publiées** (audit correctif, phases 1 à 3) [fait v8.7.0] : détail dans `dev/PLAN.md`.
 
 ## En attente de Diego
 

@@ -438,3 +438,11 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - Outils : ordre des transitions aligné sur les onglets.
 - Tests : **t16.py 699/699** ; section AA (13 vérifications : réglages Séance, proposition expliquée et « Utiliser », effort enregistré, « Ce qui a changé », rapport pour un coach et PDF, sauvegarde chiffrée illisible sans mot de passe, mauvais et bon mot de passe, mot de passe trop court, proposition en anglais).
 - Version 8.8.0 (APP_V, APP6, version.json, cache `carnet-v8-8-0`). Fin du chantier « audit correctif » (4 phases).
+
+## Deuxième cerveau et correctif B-001 (30/11/2026) : non publié, non commité (attend l'accord de Diego)
+- Demande de Diego : « deuxième cerveau permanent » (Caveman, Graphify, mémoire à niveaux, intégration automatique, tests, économie de tokens mesurée). Détail : `dev/brain/REQUIREMENTS.md` (R-cerveau).
+- `CLAUDE.md` réduit à un point d'entrée (39,7 Ko → 5,3 Ko) ; texte d'origine conservé mot pour mot dans `dev/brain/` (STATE, REQUIREMENTS, DECISIONS, FEATURES, ARCHITECTURE, BUGS), contrôlé par `python3 dev/brain/tools/brain.py check`.
+- Graphe Graphify (`graphify-out/`, AST sans IA + appels entre fichiers retrouvés par nom + liens texte → code) ; outil `dev/brain/tools/brain.py` (status, find, build, check, changes, sync, test) ; hooks `.claude/settings.json` (démarrage : état + graphe à jour ; fin de tour : rappel de mise à jour ; Graphify avant Grep / Read) ; commandes `/cerveau`, `/cerveau-maj`, `/reprise`.
+- Caveman installé = consignes de style (plugin 1.3.2) : pas de moteur, de proxy, de statistiques ni de récupération des originaux.
+- Mesures réelles (sessions neuves) : contexte de départ 21 179 → 6 430 tokens ; 3 questions types 446 454 → 324 586 tokens d'entrée (1,08 $ → 0,60 $) ; test de continuité dans une session indépendante réussi ; scénarios 10/10.
+- B-001 corrigé (`plMoveTo` : une séance manquée ne s'échange plus avec une séance prévue ; message traduit) ; `needPlace` retirée (code mort) ; B-003 (`effLab`) était un faux défaut ; tests des bilans rendus indépendants du jour (B-004). Test AB ajouté à `t16.py`.

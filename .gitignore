@@ -1,2 +1,9 @@
 dev/t16_*.png
 dev/t16_bk.json
+# Graphify : fichiers internes reconstruits (le graphe lui-même, graph.json / graph.html / GRAPH_REPORT.md, est suivi)
+graphify-out/cache/
+graphify-out/manifest.json
+graphify-out/.graphify_*
+graphify-out/memory/
+graphify-out/20*/
+__pycache__/

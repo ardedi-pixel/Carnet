@@ -1,0 +1,80 @@
+# Bugs
+
+> Ouverts d'abord, puis corrigés (plus récents en haut). Chaque bug : où (code entre accents graves), preuve, cause, correction. Étiquettes : voir `dev/brain/README.md`.
+
+## Ouverts
+
+_Aucun bug de l'appli ouvert connu au 2026-11-30._
+
+
+## Corrigés
+
+### B-005 Test T2 (séance à 19 exercices) qui échouait le lundi et le jeudi [corrigé, non publié] [test]
+- Où : `dev/t16.py`, section T (`T2`).
+- Effet : « Locator.click: Timeout » le lundi 2026-11-30, aussi avec le code d'origine 9080e96 (vérifié : même échec), donc défaut du test, pas de l'appli.
+- Cause : `T1` crée « Gros programme » (jours lundi et jeudi) ; ces jours-là, le formulaire ouvert par `T2` est prérempli par la séance prévue (`plFormOpen`), l'ordre attendu des exercices change.
+- Correction : `T2` clique « Ne pas l'utiliser » (`[data-plclr]`, `plFormClear`) quand le formulaire est prérempli.
+
+### B-004 Tests des bilans qui échouaient le lundi [corrigé, non publié] [test]
+- Où : `dev/t16.py`, section V (`V1` « bilan de la semaine : chiffres clés », `V3` « bilan en anglais »).
+- Effet : 2 échecs le lundi 2026-11-30 ; l'appli était juste (semaine en cours vide : « Rien de noté sur cette période », aucun chiffre inventé, comme D-v8.3 le demande).
+- Preuve : même résultat avec le code d'origine 9080e96 et avec le code actuel (`bilData`, données de la section V) : défaut du test, pas de l'appli.
+- Correction : si la semaine en cours est vide, le test vérifie qu'aucun chiffre n'est inventé puis passe à la semaine précédente (`[data-bilnav="-1"]`).
+
+### B-001 Reporter une séance manquée renvoie l'autre séance dans le passé [corrigé, non publié] [test]
+- Où : `plMoveTo` (`67_plan.js`, ligne 168), appelée par `plDgEnd` (glisser une séance prévue) et par l'action `mvd` de la feuille `plMoveSheet` (« Choisir un jour »).
+- Effet : déplacer une séance prévue **manquée** (date passée) vers un jour qui a déjà une séance prévue échange les deux : l'autre part à la date passée et devient « Manquée » (`plSt` renvoie `miss`).
+- Preuve : reproduit le 2026-11-29 dans l'appli (Playwright) : séance B prévue le 2026-12-01 renvoyée au 2026-11-26, statut `miss`.
+- Cause : `other.d=from` sans vérifier que `from` est avant aujourd'hui (`TK`).
+- Correction proposée au départ : placer l'autre au prochain jour libre (`plNextFree`) ou refuser [obsolète depuis le 2026-11-30 : voir ci-dessous].
+- Correction faite le 2026-11-30 : si la séance déplacée est passée (`from < TK`) et que le jour choisi a déjà une séance prévue, l'échange est refusé avec le message « Ce jour a déjà une séance prévue : choisis un autre jour » (traduit EN / NL) ; rien ne bouge. Le placement automatique au prochain jour libre a été écarté : il déplacerait une séance sans validation, contraire à DECISIONS.md, D-v7.7 (trouvé en consultant le deuxième cerveau).
+- Test de non-régression : section AB de `dev/t16.py` (refus sur jour occupé, l'autre reste prévue ; jour libre : déplacée).
+- Trouvé par : graphe curé « Séances » (`dev/graph/`).
+
+### B-002 « needPlace » (retirée) n'est jamais appelée (code mort) [corrigé, non publié] [code]
+- Où : « needPlace » (retirée) dans `app.js` (formulaire de séance).
+- Constat : aucun appel dans `dev/src` ni dans les tests ; `submitForm` met « street » quand aucun lieu n'est choisi, donc le message « Touche un des trois lieux » ne s'affiche jamais par elle.
+- Correction faite le 2026-11-30 : fonction retirée de `app.js` (aucun appelant, confirmé par le graphe) ; `#plHint` reste utilisé par le choix du lieu.
+
+### B-003 `effLab` signalée à tort comme code mort [corrigé : faux défaut, 2026-11-30] [test]
+- Où : `effLab` exportée par `87_effort.mjs`.
+- Constat du 2026-11-29 [obsolète depuis le 2026-11-30] : « aucun appel dans le code ni dans les tests ; les libellés « RPE » / « RIR » sont écrits ailleurs ».
+- Vérification du 2026-11-30 : faux. `effLab` est appelée par `plSetRows` (`67_plan.js`, détail par série avec l'effort activé). Le constat venait d'une sortie de recherche tronquée à 120 caractères ; le graphe du deuxième cerveau, lui, montre l'appel (`graphify affected "effLab()"`). Une suppression a été tentée puis annulée avant tout test : elle aurait cassé le détail par série en mode RPE / RIR.
+- Leçon : `brain.py check` vérifie maintenant qu'un « code mort » signalé n'a aucun appelant dans le graphe.
+
+
+### B-v8.8-1 Mode séance : le bouton fixé en bas cachait le réglage d'effort [corrigé v8.8.0] [test]
+- Correction : proposition, réglages (répétitions, charge, effort) et « Série faite » regroupés en bas (`.ses7ctl`, `lvDraw`) ; vérifié en 390 × 844 et 375 × 667.
+
+### B-v8.7-1 Panneaux vides avec des défis, un journal de récupération ou des notes abîmés [corrigé v8.7.0] [test]
+- Correction : validation étendue (`dataFix`) ; test de robustesse : 32 types de données abîmées, chaque écran ouvert, aucune erreur.
+
+### B-v8.7-2 L'accueil affichait encore « N semaines d'affilée » (oubli de la phase 2) [corrigé v8.7.0]
+- Correction : remplacé par « séances ce mois ».
+
+### B-v8.5-1 Stats : deux cadres vides (capture de Diego) [corrigé v8.5.0] [test]
+- Cause : un exercice noté sans chiffres (ex. « Tractions » sans répétitions) arrêtait l'affichage avant la répartition musculaire et la récupération.
+- Correction : `progList` garde seulement les exercices avec au moins un chiffre ; `progData` lit aussi le détail par série (`perfHas`, `perfMax`) ; chaque panneau isolé (`statSafe`). Test : section X de `t16.py`.
+
+### B-v8.5-2 L'appli pouvait planter sur des données abîmées ou un import piégé [corrigé v8.5.0] [test]
+- Correction : `dataFix` (au démarrage et à l'import, avant les migrations), `vdClean` (clés dangereuses), fichier de plus de 40 Mo refusé ; séances sans date valide gardées dans `S.bad`.
+
+### B-v8.1-A Enregistrement avec beaucoup d'exercices [corrigé v8.1.0] [test]
+- Récap qui dépassait l'écran sans défiler ; exercice tapé sans « Ajouter » perdu dans l'éditeur de programme (`plSave`) ; erreur de l'éditeur hors de vue ; nom d'exercice vidé qui supprimait l'exercice (`plRead` garde l'ancien) ; noms coupés à 40 caractères (80 maintenant) ; résumé ignoré quand un détail par série existait (`plSum`) ; mode séance : même exercice deux fois = séries perdues (`lvFinish` les réunit) ; exercice en double dans une séance prévue (`plMerge`). Test : section T de `t16.py` (23 exercices).
+
+### B-v8.1-B Noms longs coupés, ordre des exercices peu fiable [corrigé v8.1.0] [test]
+- Correction : nom entier sur plusieurs lignes, monter / descendre fiables, la ligne déplacée reste sous le doigt (`plKeep`).
+
+### B-v7.3-1 Le choix de la coupe ne changeait rien [corrigé v7.3.0]
+- Cause : les puces écrivaient `S.hs` (jamais lu). Correction : coupe enregistrée par perso (`S.char.hsp`, `data-hs6`).
+
+### B-v7.2-1 Voix allemandes sur iPhone [corrigé v7.2.0]
+- Cause : la voix était retrouvée par son nom ; sur iPhone les mêmes noms existent dans plusieurs langues. Correction : `pickVoice` (langue de l'appli, identifiant `S.voiceU`).
+
+### B-v6.2-1 Démarrage animé qui ignorait le réglage avec « Réduire les animations » [corrigé v6.2.1] [test]
+- Correction : le démarrage suit le réglage de l'appli ; section E de `t16.py`.
+
+### B-v6.2-2 Minuteur illisible en thème clair [corrigé v6.2.0]
+- Correction : couleurs sombres forcées pendant les phases du minuteur.
+
+Autres corrections plus anciennes ou mineures : voir `dev/PLAN.md` (rechercher « Correctif », « corrigé », « bug »).

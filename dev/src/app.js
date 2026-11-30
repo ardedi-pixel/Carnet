@@ -203,7 +203,6 @@ function openForm(eid){const es=eid?S.sessions.find(s=>s.id===eid):null,lastP=(l
   {const fd=$('fDet');if(fd)fd.open=!!(es&&(es.types.length||es.feel||(es.note||'').trim()||es.wod))}
   if(es){form.det={};Object.keys(form.perf).forEach(x=>{const p=form.perf[x];if(p&&Array.isArray(p.sets)&&p.sets.some(z=>+z.r||+z.kg||+z.sec))form.det[x]=true})} /* v8.1 : détail par série affiché (c'est lui qui compte) */
   if(typeof plFormOpen==='function')plFormOpen(es);$('redo').hidden=!!es||!S.sessions.length;edit=false;$('ok').textContent=es?'Enregistrer':'Coller la séance';$('err').textContent='';$('plHint').hidden=true;$('cPl').classList.remove('need');$('fxQ').value='';drawForm();$('sheet').classList.add('open');$('sheet').querySelector('.box').scrollTop=0}
-function needPlace(){const b=document.querySelector('.box');b.scrollTo({top:0,behavior:'smooth'});const c=$('cPl');c.classList.remove('need');void c.offsetWidth;c.classList.add('need');$('plHint').hidden=false}
 function toast(m){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=m;el.className='on';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',1900)} /* v7.6 : 1,9 s au lieu de 2,6 s */
 function close(){$('sheet').classList.remove('open');form=null;edit=false}
 function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}

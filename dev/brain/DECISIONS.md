@@ -1,0 +1,116 @@
+# Décisions de Diego
+
+> Décisions confirmées, à respecter. Texte d'origine du CLAUDE.md (v8.8.0) conservé mot pour mot, une décision par version (titre = nœud du graphe), avec le code concerné (vérifié par `brain.py check`). Nouvelles décisions : en haut, avec la date et la raison. Étiquettes : voir `dev/brain/README.md`.
+
+## Décisions depuis la v8.8.0
+
+### D-2026-11-30-cerveau-central Cerveau central dans un dépôt GitHub privé séparé [décision]
+- Diego (2026-11-30, réponse à la question « Où héberger le cerveau central ? ») : dépôt privé `ardedi-pixel/cerveau`, distinct de Carnet (public, publié sur GitHub Pages).
+- Raison : connaissances personnelles portables (Markdown, sources originales, index), indépendantes de Claude Code et de tout projet ; séparation stricte avec la mémoire de chaque projet.
+- Code concerné : `cerveau_intent.py` (hook de Carnet) ; outil du cerveau : `cerveau.py` (dépôt séparé).
+
+### D-2026-11-30-reseau Accès réseau complet pour l'environnement cloud [décision]
+- Diego (2026-11-30) : accès réseau complet (au lieu de seulement YouTube) pour pouvoir ajouter vidéos et articles. Fait le 2026-11-30 (environnement « Default »).
+- Constat : même avec ce réseau, YouTube refuse les serveurs cloud (contrôle anti-robots) ; le contourner a été refusé par la sécurité de Claude Code et ne doit pas être tenté.
+
+### D-2026-11-30-watch Plugin watch-video proposé à l'installation [décision]
+- Diego (2026-11-30) : oui à watch-video (yt-dlp, transcription Whisper, images clés). Carte d'installation affichée ; l'installation se fait de son côté [demande : installation à confirmer].
+
+### D-2026-11-30-commit Commit autorisé sur la branche de travail [décision]
+- Diego (2026-11-30) : commit et push sur `claude/determined-hawking-qaqngc` ; `main` et le site ne bougent pas.
+
+### D-2026-11-29-cerveau Mémoire du projet à niveaux, sans résumé destructif [décision]
+- Diego (2026-11-29) : deuxième cerveau permanent : `CLAUDE.md` court + mémoire détaillée `dev/brain/` + graphe Graphify + historique ; les résumés sont des index, jamais des remplacements ; provenance de chaque information (voir REQUIREMENTS.md, R-cerveau).
+- Raison : reprendre le développement dans une nouvelle conversation sans tout réexpliquer, en dépensant moins de tokens.
+- Code concerné : `brain.py`, `session_start.sh`, `.graphifyignore`
+
+### D-2026-11-29-hook-git Le hook Stop « commit and push » de l'environnement ne vaut pas accord [décision]
+- L'environnement cloud ajoute un hook Stop (`~/.claude/stop-hook-git-check.sh`, non modifiable) qui demande de commiter et pousser les fichiers non suivis. La règle de Diego prime : jamais de commit ni de push sans son accord explicite. Répondre au hook en le signalant, sans commiter.
+
+## Décisions de Diego (à respecter)
+
+Texte d'origine, décisions jusqu'à la v8.8.0.
+
+### D-v8.8 effort facultatif, propositions expliquées, rapport coach, sauvegarde chiffrée, synchronisation étudiée [décision]
+- v8.8 : effort facultatif (RPE ou RIR) ; propositions toujours expliquées et jamais appliquées seules ; analyse = faits observés, jamais de cause ; rapport coach choisi par la personne, créé sur le téléphone ; sauvegarde chiffrée par mot de passe (non conservé) ; synchronisation seulement étudiée (rester sur le téléphone d'abord, étude RGPD avant toute commercialisation).
+- Code concerné : `87_effort.mjs` (`effMode`, `lvSugg`, `pfWhy`), `88_coach.mjs` (`coachSheet`), `89_crypt.mjs` (`ckEnc`, `ckDec`)
+
+### D-v8.7 modules isolés, identifiants d'exercices, pas d'IndexedDB principal [décision]
+- v8.7 : migration progressive vers des modules isolés (pas de framework) ; identifiants permanents d'exercices sans changer le format lisible des séances ; IndexedDB comme stockage principal écarté tant que les mesures ne le justifient pas.
+- Code concerné : `build.py` (modules `.mjs`), `13_exid.mjs` (`exIdSync`, `exIdAlign`), `15_backup.js`
+
+### D-v8.6 Outils, glossaire, sections facultatives, messages, badges [décision]
+- v8.6 : Outils = Minuteurs, Exercices, Préparation, Ressources ; glossaire ; Nutrition et Compléments facultatifs (masqués pour les nouveaux) ; deux tons de messages (Sobre, Détendu), jamais d'émojis ni de série « d'affilée », pas de message automatique à l'ouverture, encouragements réglables ; 12 badges de progression seulement, plus de récompense surprise ni de perso musclé ; animations « Toujours » par défaut gardées (v6.3).
+- Code concerné : `84_gloss.mjs` (`glSheet`), `86_saisie.mjs` (`pfReprise`, `exNotesHtml`), `TABS6`, `S.suppOn`, `lvRef`, `badgeList`
+
+### D-v8.5 audit en 4 phases, retraits, accessibilité, aucune ressource externe [décision]
+- v8.5 (audit correctif en 4 phases) : publier chaque phase testée ; assistant de séance retiré ; compétition retirée (dépendait de claude.ai) ; badges : garder seulement la progression réelle (records, skills, défis, lieux, saisons), retirer fréquence, séries d'affilée et récompenses surprises (phase 2) ; Nutrition et Compléments masqués par défaut pour les nouveaux, activables (phase 2) ; sélection de texte seulement dans les textes à lire ; zoom autorisé ; aucune ressource externe ; contrastes WCAG AA dans tous les thèmes.
+- Code concerné : `statSafe`, `11_valid.mjs` (`dataFix`, `vdClean`), `16_priv.mjs` (`pvSheet`, `wipeAll`), `83_v85.css`
+
+### D-v8.4 recherche, observations, assistant [décision]
+- v8.4 (demande d'origine, parties 9.4, 9.7, 9.9) : recherche globale rapide avec filtres ; observations d'équilibre sans prétendre diagnostiquer ; assistant de séance qui propose une structure à partir de la bibliothèque, facultative et modifiable, sans reproduire le volume déjà prévu.
+- Code concerné : `82_find.js` (`fdOpen`, `fdRun`), `82_obs.js` (`obsList`)
+
+### D-v8.3 bilans, comparaison, défis [décision]
+- v8.3 (demande d'origine, parties 7, 8, 9.8) : bilans de la semaine et du mois avec rapport PDF soigné ; jamais de statistique quand les données manquent ; comparaison de deux périodes sans interprétation ; défis chiffrés qui avancent tout seuls avec les séances, avec pause, modification, fin et historique.
+- Code concerné : `81_bilan.js` (`bilData`, `bilPdfDoc`, `cmpSheet`), `81_defi.js` (`chSync`, `chPanel`)
+
+### D-v8.2 fiches, remplacements, poids du corps, formats [décision]
+- v8.2 (demande d'origine, parties 3, 6, 9.6) : fiches d'exercices complètes et variantes avec leur propre historique ; remplacement temporaire qui garde les résultats de l'exercice d'origine et enregistre ceux du remplaçant à part ; poids du corps : poids corporel, lest et assistance distingués ; résultats EMOM, AMRAP et For Time comparés aux tentatives précédentes.
+- Code concerné : `79_lib.js` (`lbCard`, `lbReplSheet`, `lbDoRepl`), `79_wod.js` (`wodForm`, `wodPanel`)
+
+### D-v8.1 exercices illimités, ordre fiable, Skills sans jeu, simplification [décision]
+- v8.1 : nombre d'exercices illimité, rien perdu en modifiant ; monter / descendre toujours disponibles et fiables (la ligne déplacée reste sous le doigt), noms longs affichés en entier (jusqu'à 80 caractères) ; Skills sans aucune gamification (ni XP, ni points, ni niveaux, ni médailles, ni carte de jeu) : nom, description, étapes et leur statut, prérequis, points techniques, exercices utiles, progression = étapes validées / restantes, ton sportif et pédagogique ; simplification : moins de boutons visibles, actions secondaires dans « ⋯ » ou des sections repliables, toute la précision gardée (séries, répétitions, charges, repos, consignes, jours, lieu, ordre).
+- Code concerné : `72_skills.js` (`skDetail`, `skTap`), `plKeep`, `plMerge`, `plRead`
+
+### D-v8.0 journal de récupération [décision]
+- v8.0 : journal de récupération noté de 1 à 5, tout facultatif ; tendances seulement descriptives, jamais de cause ni de diagnostic.
+- Code concerné : `78_recov.js` (`rcSheet`, `rcPanel`)
+
+### D-v7.9 répartition, plateaux, surcharge [décision]
+- v7.9 : répartition musculaire pondérée (secondaires réglables) avec silhouette ; plateaux seulement sur assez de données (jamais après deux mauvaises séances), sans diagnostic ; surcharge progressive = propositions, jamais appliquées sans validation.
+- Code concerné : `77_ana.js` (`anVol`, `anPlateau`, `anOver`)
+
+### D-v7.8 mode séance, analyse par exercice [décision]
+- v7.8 : mode séance plein écran avec repos automatique sur le minuteur indépendant, reprise après fermeture ; analyse par exercice dans Progrès > Stats (pas de nouvel onglet) ; 1RM toujours présenté comme une estimation.
+- Code concerné : `68_live.js` (`lvStart`, `lvDone`), `69_perf.js` (`pfPanel`, `pf1rm`)
+
+### D-v7.7 planificateur [décision]
+- v7.7 : planificateur dans le Calendrier (pas de nouvel onglet) ; le prévu n'est jamais remplacé par le réalisé ; reporter = propositions à valider, jamais automatique ; détail par série facultatif (la saisie rapide reste).
+- Code concerné : `67_plan.js` (`plProps`, `plSt`, `plSetRows`)
+
+### D-v7.6 évolution majeure par étapes, pas de cloud [décision]
+- v7.6 (« évolution majeure » en 14 parties) : avancer **par étapes**, fondations d'abord ; **publier chaque étape testée** (accord donné pour ce chantier) ; **pas de cloud pour l'instant** (sauvegardes sur le téléphone + fichier, fusion sans écraser) ; **pas de journal photo** ; messages de confirmation courts avec annulation ; animation d'entrée = une traction et demie ; l'appli analyse et propose, ne modifie jamais un programme ou une charge sans validation.
+- Code concerné : `15_backup.js` (`bkSnap`, `bkMerge`), `trS`
+
+### D-v7.5 compléments alimentaires [décision]
+- v7.5 : module compléments alimentaires complet (fiches, cycles ON/OFF automatiques, calendrier dédié, rappels, routine du jour cochable, historique et statistiques, stock, frise, oublis, conflits d'horaires, décalage de routine) ; intégré au design existant ; aucune supposition médicale.
+- Code concerné : `63_supp.js` (`spPh`), `63_suppn.js` (`spTick`, `spIcs`)
+
+### D-v7.4 mensurations, minuteur, aspect appli, iPhone et Android, installation, traductions [décision]
+- v7.4 : nouvelles mensurations (bras gauche et droit, distance claviculaire, taille) ; minuteur EMOM utilisable en naviguant partout, avec un mini-lecteur permanent et une reprise exacte ; pas de sélection de texte (aspect appli) ; iPhone et Android à égalité ; partage par simple lien ; tutoriel d'installation à la première ouverture, adapté à l'appareil, passable, une seule fois (à retrouver dans Réglages) ; tout traduit en FR et EN (NL gardé).
+- Code concerné : `66_mesures.js`, `80_timers6.js` (`tmShow`, `tmRestore`), `74_install.js` (`instShow`), `12_plat.js` (`PLAT`)
+
+### D-v7.3 répétition au toucher, hip thrust, veste de saison [décision]
+- v7.3 : toucher le perso = une répétition (développé couché, traction…) ; perso « Femme » = hip thrust à la place du développé couché ; plus d'accessoires à débloquer ; plus de badges ; veste des badges différente par saison (suit le thème, saison réelle avec un thème sans saison).
+- Code concerné : `mascRep`, `i7hip`, `71_jacket7.js` (`jacketSvg`)
+
+### D-v7.2 accueil immersif, pas de coach, carnet, mesures [décision]
+- v7.2 : accueil = piste C « Immersif » (scène de saison avec le perso, au lieu où la personne s'entraîne le plus : street, garage ou salle, réglable) + widgets de la piste B (Mesures, Nutrition, puis Carnet, Progrès) ; printemps personnalisé (arbres en fleurs, verts, pommiers, buissons) ; appli personnelle, pas de coach : objectifs nutrition saisis par l'utilisateur (Kcal et Prot seulement) ; carnet de notes ; Mesures en 1er sous-onglet de Progrès avec la consigne de pesée ; Outils et Réglages gardés tels quels ; été plus « mer et soleil », hiver inchangé ; nouvel accueil seulement après validation d'une des maquettes.
+- Code concerné : `43_home72.js` (`home72`), `62_nutri.js`, `64_notes.js`, `66_mesures.js`
+
+### D-v7.1 système saison × activité [décision]
+- v7.1 : système central saison × activité ; thème sans saison = saison réelle ; salle = développé couché ; repos du printemps = pique-nique ; printemps varié ; nutrition en carnet simple ; mesures (poids + tour de taille) mises en avant.
+- Code concerné : `56_ill7.js` (`seaNow`, `illScene`, `illDay`)
+
+### D-v7.0 accueil minimaliste, onglet Nutrition [décision]
+- v7.0 : accueil minimaliste sans répétitions (perso, Mesures, Nutrition du jour, une seule carte « À la une » ; les autres cartes restent activables dans Réglages) ; onglet Nutrition à la place de « Plus » ; décor de saison « Mix ».
+- Code concerné : `40_home6.js` (`HCARDS`, `renderHome`)
+
+### D-v6.3 persos Athlète, ton sobre [décision]
+- v6.3 : persos en style « Athlète » (adultes, sobres, contour fin) ; robot et ninja retirés ; animaux gardés en version adulte ; animations toujours actives par défaut ; ton « Sobre » sans émojis ; pas de vibrations.
+- Code concerné : `20_chars.js` (`charSvg`)
+
+### D-idees Idées D du dossier d'idées (v6.1) [décision]
+- Idées D (dossier d'idées) : oui pour D1, D3, D7, D9, D10, D13, D14 ; non pour D2, D4, D5, D6, D8, D11, D12.
+- Statut : D1, D3, D7, D9, D10, D13, D14 faites en v6.1 (voir `dev/PLAN.md`, section v6.1) [fait v6.1.0]

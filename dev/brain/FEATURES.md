@@ -1,0 +1,179 @@
+# Fonctionnalités
+
+> Inventaire de ce qui existe dans l'appli, avec le statut et le code concerné. Seul ce qui est marqué `[fait vX]` est terminé ; les noms de code sont vérifiés par `brain.py check` (commit 9080e96). Puis les règles détaillées de chaque module (texte d'origine du CLAUDE.md, mot pour mot). Étiquettes : voir `dev/brain/README.md`.
+
+## Inventaire par onglet
+
+### F-accueil Accueil immersif [fait v7.2.0]
+Scène de saison avec le perso au lieu le plus fréquent (`homePlace`, réglage `S.hscn`), 3 chiffres, semaine en petites scènes, widgets Mesures, Nutrition, Carnet, Progrès (`home72`, `w72`, `43_home72.js`) ; cartes optionnelles (`renderHome`, `HCARDS`). Plus de message automatique à l'ouverture [retiré v8.6.0].
+
+### F-repetition Toucher le perso : une répétition [fait v7.3.0]
+Traction, dips, squat, développé couché ; perso « Femme » à la salle : hip thrust (`mascRep`, `i7hip`, `illScene`).
+
+### F-recherche Recherche globale [fait v8.4.0]
+Exercices, séances, records, mesures, objectifs, défis, compléments, notes, programmes, avec filtres (`fdOpen`, `fdRun`, `82_find.js`).
+
+### F-calendrier Calendrier mois et semaine [fait v7.1.0]
+Vues Mois et Semaine, détail du jour, cases illustrées selon la saison (`render`, `illTile`, `illDay`).
+
+### F-planificateur Planificateur [fait v7.7.0]
+Programmes (séances types, jours, exercices), séances prévues 6 semaines devant, prévu / réalisé, reporter par propositions, glisser une séance prévue (`67_plan.js`, `plGen`, `plSt`, `plOnSave`, `plProps`, `plMoveTo`). B-001 corrigé le 2026-11-30 (non publié).
+
+### F-formulaire Formulaire de séance [fait v6.0.0, revu v8.1.0]
+Lieu, exercices, performances, détails repliés, récap avant d'enregistrer, ordre des exercices (`openForm`, `drawForm`, `drawPerf`, `submitForm`, `showRecap6`).
+
+### F-detail-serie Détail par série, lest et assistance [fait v7.7.0, v8.2.0]
+Séries une par une ; poids du corps, lest et assistance distingués (`plSetRows`, `plSum`, `perfSets`).
+
+### F-reprise « Reprendre la dernière fois » [fait v8.6.0]
+Copie la dernière performance d'un exercice dans le formulaire en un geste (`pfReprise`).
+
+### F-live Mode séance [fait v7.8.0, repères v8.6.0, zone de commande v8.8.0]
+Série par série, repos automatique sur le minuteur indépendant, reprise après fermeture (`68_live.js`, `lvStart`, `lvDone`, `lvFinish`, `lvRef`).
+
+### F-effort Effort RPE / RIR [fait v8.8.0]
+Facultatif, par série (`effMode`, `effOf`, `effSum`, `renderSeEd`).
+
+### F-propositions Propositions de charge [fait v7.9.0, v8.8.0]
+Surcharge progressive à valider (`anOver`) ; proposition expliquée pour la première série en mode séance (`lvSugg`, `lvSuggHtml`). Jamais appliquées seules.
+
+### F-wod EMOM, AMRAP, For Time [fait v8.2.0]
+Saisie et comparaison aux tentatives précédentes (`wodForm`, `wodPanel`, `79_wod.js`).
+
+### F-remplacement Remplacement temporaire d'un exercice [fait v8.2.0]
+Garde les résultats de l'exercice d'origine, enregistre ceux du remplaçant à part (`lbReplSheet`, `lbDoRepl`).
+
+### F-records Records automatiques et objectifs [fait]
+Record battu détecté à l'enregistrement (`autoRecs`), page Records et objectifs (`renderRecs`, `renderGoals`, `checkGoals`).
+
+### F-nutrition Nutrition « carnet » [fait v7.2.0, facultative v8.6.0]
+Pas un coach (voir § Nutrition « carnet » plus bas) ; masquée pour un nouvel utilisateur (`S.tabs.off`) (`62_nutri.js`).
+
+### F-complements Compléments alimentaires [fait v7.5.0, facultatifs v8.6.0]
+Cycles ON/OFF, routine, rappels, calendrier, historique, stock, agenda du téléphone (`63_supp.js`, `spPh`, `spTick`, `spIcs`, `spCalHtml`) ; section activable (`S.suppOn`).
+
+### F-minuteurs Minuteurs et minuteur indépendant [fait v7.4.0]
+EMOM et autres, mini-lecteur sur toutes les pages, reprise exacte (`80_timers6.js`, `tmShow`, `tmRestore`).
+
+### F-bibliotheque Bibliothèque d'exercices [fait v8.2.0]
+Fiches, variantes, matériel, renommage avec historique (`79_lib.js`, `lbCard`, `lbEdit`, `lbRename`).
+
+### F-outils Outils rangés et glossaire [fait v8.6.0]
+Minuteurs, Exercices, Préparation, Ressources ; glossaire avec bouton « ? » (`84_gloss.mjs`, `GLOSS`, `glSheet`, `glQ`).
+
+### F-carnet Carnet de notes [fait v7.2.0, notes liées v8.6.0]
+Bloc-notes par catégories (`64_notes.js`, `noteOpen`) ; notes liées à un exercice dans sa fiche (`exNotesOf`, `exNotesHtml`).
+
+### F-mesures Mesures [fait v7.2.0, nouvelles mensurations v7.4.0]
+Poids, tour de taille, bras G/D, distance claviculaire, taille (`66_mesures.js`, `mzFields`, `bwSheet`).
+
+### F-stats Stats [fait, robuste v8.5.0]
+Panneaux isolés : une erreur ne vide plus les autres (`statSafe`, `renderStatsPage5`, `progList`, `progData`).
+
+### F-analyse Analyse par exercice [fait v7.8.0, « Ce qui a changé » v8.8.0]
+Mesure, période, courbe, records, 1RM estimé (`pfPanel`, `pfRows`, `pf1rm`, `pfWhy`).
+
+### F-repartition Répartition musculaire et observations d'équilibre [fait v7.9.0, v8.4.0]
+Silhouette, pondération des secondaires, observations descriptives (`anVol`, `anPanel`, `anBody`, `obsList`). Plateaux prudents (`anPlateau`).
+
+### F-recuperation Journal de récupération [fait v8.0.0]
+Sommeil, énergie, fatigue, courbatures, motivation, stress, récupération de 1 à 5 (`78_recov.js`, `rcSheet`, `rcPanel`).
+
+### F-defis Défis personnalisés [fait v8.3.0]
+Avancent seuls avec les séances ; pause, modification, fin, historique (`81_defi.js`, `chSync`, `chPanel`, `chEdit`).
+
+### F-bilans Bilans et comparaison de périodes [fait v8.3.0]
+Semaine et mois, rapport PDF, comparaison sans interprétation (`81_bilan.js`, `bilData`, `bilPdfDoc`, `cmpSheet`).
+
+### F-coach Rapport pour un coach [fait v8.8.0]
+PDF créé sur le téléphone, période et contenu choisis (`88_coach.mjs`, `coachSheet`, `coachPdf`).
+
+### F-skills Skills sans jeu [fait v8.1.0]
+Étapes, prérequis, points techniques, exercices utiles ; plus d'XP ni de médailles (`72_skills.js`, `skDetail`, `skTap`).
+
+### F-badges Badges de progression et veste de saison [fait v7.3.0, 12 badges v8.6.0]
+`badgeList`, `jacketSvg`, `renderJacket`.
+
+### F-themes Thèmes, saisons, contrastes [fait, contrastes AA v8.5.0]
+`THEMES`, `applyAcc`, `chFit`, `seaNow`, `sea7Sync`.
+
+### F-sauvegarde Sauvegarde, import, fusion, chiffrement [fait v7.6.0, chiffrée v8.8.0]
+Sauvegardes automatiques IndexedDB, fichier, aperçu, fusion sans écraser (`15_backup.js`, `bkSnap`, `bkMerge`, `bkPreview`, `bkApply`) ; export avec mot de passe (`89_crypt.mjs`, `ckEnc`, `ckDec`).
+
+### F-donnees Validation des données et identifiants d'exercices [fait v8.5.0, v8.7.0]
+`dataFix`, `vdClean`, `S.bad` ; `exIdSync`, `exId`, `S.exid`.
+
+### F-confidentialite Confidentialité et suppression complète [fait v8.5.0]
+`16_priv.mjs`, `pvSheet`, `wipeSheet`, `wipeAll`.
+
+### F-traductions Traductions FR / EN / NL [fait v7.4.0, sûres v7.6.0]
+`trS`, `shape`, `94_dict.js`, `95_i18n.js`.
+
+### F-installation Installation, partage, iPhone et Android [fait v7.4.0]
+`instShow`, `instKind`, `appShare`, `PLAT`, `isStandalone`, `12_plat.js`.
+
+### F-accessibilite Accessibilité [fait v8.5.0]
+Zoom, champs 16 px, grand texte (`html.fs-l`), graphiques décrits (`chartAria`), textes à lire sélectionnables (`.rdx`).
+
+### F-persos Persos « Athlète » et illustrations de saison [fait v6.3.0, v7.1.0]
+`20_chars.js`, `charSvg`, `charAnim`, `56_ill7.js`, `illScene`, `illGround`.
+
+### F-voix Voix du minuteur [fait v7.2.0]
+`pickVoice` (jamais par le nom de la voix).
+
+## Retirés (ne pas réintroduire sans demande)
+
+- Assistant de séance [retiré v8.5.0] (demande de Diego)
+- Compétition (dépendait de claude.ai) et synchronisation « compte Claude » [retiré v8.5.0]
+- Badges de fréquence, de séries d'affilée, récompenses surprises, perso musclé [retiré v8.6.0]
+- XP, niveaux, médailles, carte de jeu des Skills [retiré v8.1.0]
+- Accessoires à débloquer [retiré v7.3.0] ; robot et ninja [retiré v6.3.0]
+- Calculs de besoins, idées de repas, conseils automatiques de nutrition [retiré v7.2.0]
+
+## Règles par module (texte d'origine)
+
+### Système d'illustrations de saison (v7.1, `src/js/56_ill7.js`)
+- `seaNow()` = saison active : celle du thème de saison (`printemps`, `ete`, `automne`, `hiver`, ou « Selon la saison ») ; avec un autre thème (Nuit, Minimal…), la **saison réelle** (déc.-fév. hiver, mars-mai printemps, juin-août été, sept.-nov. automne). Choix de Diego.
+- `illScene(lieu,{who,fam})` : décor large 160 x 100 (cartes de séance, semaine, accueil, partages). Street propre à chaque saison ; garage et salle montrent la saison par la porte ou les fenêtres. `who:1` ajoute le perso.
+- `illTile('train'|'rest',{place,fam})` : scène portrait 48 x 88 des cases du calendrier, servie en `<img>` (data URL mise en cache par clé saison | type | lieu | exercice | perso).
+- `illDay(k)` : séance → entraînement (tractions, dips, squat ; **salle = développé couché**, pose `CH_POSE.bench`) ; repos → transat (été), **pique-nique** (printemps), couverture et feuilles (automne), sac de couchage près d'un bonhomme de neige (hiver), avec « Zzz » ; jour vide → rien.
+- Accueil (v7.3) : **toucher le perso = une répétition** de l'exercice montré (`illScene(…,{rep:1})`, `mascRep()` dans `40_home6.js`) : traction, dips, squat, développé couché (barre à la poitrine) ; perso « Femme » à la salle : **hip thrust** (`i7hip()`, aussi dans le calendrier). `.who7` porte `data-ex` et `data-rd`. Dans Chrome chaque `<svg>` imbriqué a sa propre horloge SMIL (pour figer une image : pause + heure sur chaque `<svg>`).
+- `illGround()` (sol du perso de l'accueil), `i7bandSvg()` (paysage coloré au-dessus de la barre d'onglets, variable CSS `--sband`).
+- Règle : **aucun dessin ne dépend de la date de la séance** ; tout passe par `seaNow()`. Chaque élément porte `data-sea` (utilisé par les tests).
+- Printemps varié (demande de Diego) : pommiers en fleurs, arbres verts, tulipes, papillons, pas seulement des cerisiers.
+- L'attribut `html[data-season]` n'existe qu'avec un thème de saison (jamais vide : les règles CSS testent sa présence).
+
+### Nutrition « carnet » (v7.2, `src/js/62_nutri.js`)
+- Principe de Diego : **l'appli n'est pas un coach**. Elle enregistre et affiche ; elle ne calcule ni ne recommande d'objectif. Ne pas réintroduire de calcul de besoins, d'idées de repas, de conseils automatiques ni de phrases « dans ta cible ».
+- Page : jour (flèches + sélecteur de date), compteurs Kcal et Prot (mangé / objectif / reste, deux barres), journal (toucher = modifier, retirer avec annulation), ajout rapide (nom, quantité, kcal, prot ; la base d'aliments ne sert qu'à préremplir selon les grammes), raccourcis en un geste (favoris, repas enregistrés v7.0, récents), jours précédents (7 ou 30 j + moyenne), boutons « Mes objectifs » et « Carnet nutrition ».
+- Données `S.nut` : `kG`, `pG` (objectifs saisis, 0 = aucun), `days[date] = {b,l,d,s,w}` (rangement par moment, non affiché), `pins` (favoris `{n,q,k,p}`). Entrée : `{f:'q', n, q, g:100, v:[kcal, prot, 0, 0, 0], t}`. Les anciennes clés (goal, sex, age, ht, act, tf, auto, tgt, fav, my, meals, rec) restent dans les données.
+- Pas d'API externe (choix de Diego : marche hors ligne).
+
+### Carnet de notes (v7.2, `src/js/64_notes.js`)
+- `S.carnet = [{id, c, t, b, pin, d, u}]`, catégories `nut`, `train`, `ex`, `prog`, `misc`. Aussi simple qu'un bloc-notes : créer, modifier, supprimer (annulation), épingler, filtrer, rechercher. Enregistrement pendant la frappe et à la fermeture de la feuille. Les notes du guide des exercices (`S.notes[exercice]`) s'affichent dans « Exercices » sans être copiées. Ne pas en faire un système complexe.
+
+### Mesures (v7.2, `src/js/66_mesures.js`)
+- Poids dans `S.bw`, tour de taille dans `S.meas.taille`, bras `S.meas.brasG` / `brasD`, distance claviculaire `S.meas.clav` (cm), taille `S.meas.haut` (m) (`[{d, v}]`). « Taille (hauteur) » ≠ « Tour de taille » (clés de traduction distinctes). Page Mesures (1er sous-onglet de Progrès, `#mesures`) : derniers chiffres, « Nouvelle mesure », consigne exacte « Pèse-toi le matin à jeun, après être allé aux toilettes et avant de manger ou de boire. », courbe à l'échelle du temps, historique modifiable. Carte « Mesures » de l'accueil → `#mesures`. Aucun conseil automatique.
+
+### iPhone et Android, installation, partage (v7.4)
+- L'appli vise **iPhone et Android à égalité** (PWA, pas de store). Ne jamais écrire « iPhone » dans un texte vu sur Android : utiliser `PLAT` (`12_plat.js`) ou un texte neutre (« le téléphone »).
+- Première ouverture d'un **nouvel utilisateur sur téléphone, pas encore installée** : `instShow()` avant l'accueil des nouveaux (`instFirst()`, clé `localStorage carnet-inst`). Variantes par appareil dans `instKind()` / `instSteps()`. Réglages : « Installer l'appli » (masqué une fois installée) et « Partager l'appli ».
+- Sur iPhone, l'appli installée et Safari n'ont pas les mêmes données : installer d'abord, puis faire l'accueil dans l'appli installée.
+- Aperçu du lien : balises `og:` dans `src/head.html` + `og-image.png` ; captures des manifestes `screen-1..3.jpg`. Refaire avec `python3 dev/tools/pwa_assets.py` (serveur local lancé) si l'apparence change.
+- Feuilles (`#gsheet`, `#sheet`) : le bouton Retour d'Android les ferme (historique géré dans `12_plat.js`) ; ne pas appeler `history.back()` ailleurs pour les fermer.
+
+### Minuteur (v7.4)
+- Le minuteur (`TM`, `app.js` + `80_timers6.js`) ne dépend d'aucun écran : temps calculé sur l'heure réelle, état gardé dans `localStorage carnet-tm`, repris au démarrage (`tmRestore()` dans `v6Init`). Ne jamais l'arrêter en changeant de page.
+- Écran plein (`#tmo`, la barre d'onglets reste au-dessus) ou mini-lecteur (`#tpill`) sur toutes les pages ; bouton Retour d'Android = réduire.
+- Notifications : seulement ce que le téléphone permet (Android ; iPhone si l'appli est installée) ; elles ne se mettent pas à jour en direct, et les bips ne sonnent pas appli fermée. Ne pas prétendre le contraire.
+
+### Compléments alimentaires (v7.5, `63_supp*.js`)
+- Même principe que la nutrition : **pas un coach**. L'appli organise et enregistre ce que la personne saisit ; elle n'invente, ne calcule ni ne conseille aucun dosage, cycle ou supplémentation, ne suppose aucune compatibilité, et ne conseille jamais de doubler une dose oubliée. Avertissement « outil d'organisation » visible.
+- Nutrition > Compléments (`#complements`, `S.ntab`), bloc d'accueil (`supp` dans `HCARDS`), 3e choix « Compléments » du Calendrier (`S.calMode='c'`, `#calSp`).
+- Quatre modes distincts : `cont`, `cyc`, `ponc` (jours, dates ou à la demande), `def` (à définir : jamais en OFF, aucun rappel) ; la suspension (`sus`) est à part et ne touche pas au cycle.
+- Le passé ne bouge jamais : durée de cycle modifiée = nouveau segment `cy` à partir d'aujourd'hui ; changement de mode = ancien programme dans `hist`. Jours comptés en UTC (`spDn`/`spDk`), heures en heure locale. Une prise non validée n'est jamais comptée comme prise ; le journal garde nom, dose et heure (historique juste même si la fiche change).
+- Rappels : seulement quand l'appli tourne (bandeau, ou notification Android / iPhone installé) ; appli fermée = agenda du téléphone (`.ics`, calendrier séparé « Compléments alimentaires », alarmes). Ne pas prétendre à des notifications programmées appli fermée : il faudrait un serveur (Web Push), non retenu.
+- Fonctions `async` non visibles depuis Playwright : `spDrain()` et `spIcsOpen()` sont des fonctions normales qui renvoient une promesse.
+
+### Voix (v7.2)
+- Ne jamais retrouver une voix par son nom : sur iPhone, les mêmes noms existent dans plusieurs langues (cause des voix allemandes). Toujours `pickVoice()` (`app.js`) : voix de la langue de l'appli seulement, identifiant `S.voiceU` (voiceURI), sinon meilleure voix ; texte dit passé par `trS()`.

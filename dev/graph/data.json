@@ -1,0 +1,2936 @@
+{
+ "nodes": [
+  {
+   "id": "app.js::render",
+   "label": "render()",
+   "file": "app.js::render",
+   "layer": 0,
+   "line": 86,
+   "src": "app.js",
+   "in": 4,
+   "out": 5
+  },
+  {
+   "id": "app.js::toast",
+   "label": "toast()",
+   "file": "app.js::toast",
+   "layer": 0,
+   "line": 206,
+   "src": "app.js",
+   "in": 9,
+   "out": 0
+  },
+  {
+   "id": "app.js::close",
+   "label": "close()",
+   "file": "app.js::close",
+   "layer": 0,
+   "line": 207,
+   "src": "app.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "app.js::save",
+   "label": "save()",
+   "file": "app.js::save",
+   "layer": 0,
+   "line": 212,
+   "src": "app.js",
+   "in": 13,
+   "out": 0
+  },
+  {
+   "id": "app.js::openSheet",
+   "label": "openSheet()",
+   "file": "app.js::openSheet",
+   "layer": 0,
+   "line": 444,
+   "src": "app.js",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "app.js::snack",
+   "label": "snack()",
+   "file": "app.js::snack",
+   "layer": 0,
+   "line": 476,
+   "src": "app.js",
+   "in": 5,
+   "out": 0
+  },
+  {
+   "id": "app.js::favList",
+   "label": "favList()",
+   "file": "app.js::favList",
+   "layer": 1,
+   "line": 179,
+   "src": "app.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "app.js::lastPerfOf",
+   "label": "lastPerfOf()",
+   "file": "app.js::lastPerfOf",
+   "layer": 1,
+   "line": 180,
+   "src": "app.js",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "app.js::drawPerf",
+   "label": "drawPerf()",
+   "file": "app.js::drawPerf",
+   "layer": 1,
+   "line": 181,
+   "src": "app.js",
+   "in": 4,
+   "out": 4
+  },
+  {
+   "id": "app.js::drawForm",
+   "label": "drawForm()",
+   "file": "app.js::drawForm",
+   "layer": 1,
+   "line": 188,
+   "src": "app.js",
+   "in": 4,
+   "out": 3
+  },
+  {
+   "id": "app.js::openForm",
+   "label": "openForm()",
+   "file": "app.js::openForm",
+   "layer": 1,
+   "line": 200,
+   "src": "app.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "app.js::perfSets",
+   "label": "perfSets()",
+   "file": "app.js::perfSets",
+   "layer": 1,
+   "line": 221,
+   "src": "app.js",
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "app.js::perfTxt",
+   "label": "perfTxt()",
+   "file": "app.js::perfTxt",
+   "layer": 1,
+   "line": 223,
+   "src": "app.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "app.js::autoRecs",
+   "label": "autoRecs()",
+   "file": "app.js::autoRecs",
+   "layer": 1,
+   "line": 224,
+   "src": "app.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "app.js::addExercise",
+   "label": "addExercise()",
+   "file": "app.js::addExercise",
+   "layer": 1,
+   "line": 306,
+   "src": "app.js",
+   "in": 0,
+   "out": 1
+  },
+  {
+   "id": "app.js::drawMeta5",
+   "label": "drawMeta5()",
+   "file": "app.js::drawMeta5",
+   "layer": 1,
+   "line": 447,
+   "src": "app.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "app.js::fDetSum",
+   "label": "fDetSum()",
+   "file": "app.js::fDetSum",
+   "layer": 1,
+   "line": 455,
+   "src": "app.js",
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "app.js::ctxSnap",
+   "label": "ctxSnap()",
+   "file": "app.js::ctxSnap",
+   "layer": 1,
+   "line": 457,
+   "src": "app.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "app.js::submitForm",
+   "label": "submitForm()",
+   "file": "app.js::submitForm",
+   "layer": 1,
+   "line": 458,
+   "src": "app.js",
+   "in": 1,
+   "out": 7
+  },
+  {
+   "id": "app.js::delSession",
+   "label": "delSession()",
+   "file": "app.js::delSession",
+   "layer": 1,
+   "line": 478,
+   "src": "app.js",
+   "in": 0,
+   "out": 5
+  },
+  {
+   "id": "js/60_form6.js",
+   "label": "60_form6.js (fichier)",
+   "file": "js/60_form6.js",
+   "layer": 1,
+   "line": 1,
+   "src": "js/60_form6.js",
+   "in": 0,
+   "out": 9
+  },
+  {
+   "id": "js/60_form6.js::EG_C",
+   "label": "EG_C",
+   "file": "js/60_form6.js::EG_C",
+   "layer": 1,
+   "line": 3,
+   "src": "js/60_form6.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/60_form6.js::egHtml",
+   "label": "egHtml()",
+   "file": "js/60_form6.js::egHtml",
+   "layer": 1,
+   "line": 4,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/60_form6.js::egSet",
+   "label": "egSet()",
+   "file": "js/60_form6.js::egSet",
+   "layer": 1,
+   "line": 5,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/60_form6.js::feel6",
+   "label": "feel6()",
+   "file": "js/60_form6.js::feel6",
+   "layer": 1,
+   "line": 6,
+   "src": "js/60_form6.js",
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "js/60_form6.js::drawMeta",
+   "label": "drawMeta()",
+   "file": "js/60_form6.js::drawMeta",
+   "layer": 1,
+   "line": 9,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/60_form6.js::feel6r",
+   "label": "feel6r()",
+   "file": "js/60_form6.js::feel6r",
+   "layer": 1,
+   "line": 13,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/60_form6.js::kbFields",
+   "label": "kbFields()",
+   "file": "js/60_form6.js::kbFields",
+   "layer": 1,
+   "line": 16,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/60_form6.js::kbOpen",
+   "label": "kbOpen()",
+   "file": "js/60_form6.js::kbOpen",
+   "layer": 1,
+   "line": 17,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/60_form6.js::kbPos",
+   "label": "kbPos()",
+   "file": "js/60_form6.js::kbPos",
+   "layer": 1,
+   "line": 18,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/60_form6.js::showRecap6",
+   "label": "showRecap6()",
+   "file": "js/60_form6.js::showRecap6",
+   "layer": 1,
+   "line": 30,
+   "src": "js/60_form6.js",
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "js/67_plan.js",
+   "label": "67_plan.js (fichier)",
+   "file": "js/67_plan.js",
+   "layer": 2,
+   "line": 1,
+   "src": "js/67_plan.js",
+   "in": 0,
+   "out": 29
+  },
+  {
+   "id": "js/67_plan.js::PLN",
+   "label": "PLN()",
+   "file": "js/67_plan.js::PLN",
+   "layer": 2,
+   "line": 17,
+   "src": "js/67_plan.js",
+   "in": 21,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plId",
+   "label": "plId()",
+   "file": "js/67_plan.js::plId",
+   "layer": 2,
+   "line": 18,
+   "src": "js/67_plan.js",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plDow",
+   "label": "plDow()",
+   "file": "js/67_plan.js::plDow",
+   "layer": 2,
+   "line": 19,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plAct",
+   "label": "plAct()",
+   "file": "js/67_plan.js::plAct",
+   "layer": 2,
+   "line": 20,
+   "src": "js/67_plan.js",
+   "in": 5,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plProg",
+   "label": "plProg()",
+   "file": "js/67_plan.js::plProg",
+   "layer": 2,
+   "line": 21,
+   "src": "js/67_plan.js",
+   "in": 6,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plEnd",
+   "label": "plEnd()",
+   "file": "js/67_plan.js::plEnd",
+   "layer": 2,
+   "line": 22,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plSnap",
+   "label": "plSnap()",
+   "file": "js/67_plan.js::plSnap",
+   "layer": 2,
+   "line": 23,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plGen",
+   "label": "plGen()",
+   "file": "js/67_plan.js::plGen",
+   "layer": 2,
+   "line": 25,
+   "src": "js/67_plan.js",
+   "in": 3,
+   "out": 6
+  },
+  {
+   "id": "js/67_plan.js::plDrop",
+   "label": "plDrop()",
+   "file": "js/67_plan.js::plDrop",
+   "layer": 2,
+   "line": 30,
+   "src": "js/67_plan.js",
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plRegen",
+   "label": "plRegen()",
+   "file": "js/67_plan.js::plRegen",
+   "layer": 2,
+   "line": 31,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plActivate",
+   "label": "plActivate()",
+   "file": "js/67_plan.js::plActivate",
+   "layer": 2,
+   "line": 32,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 4
+  },
+  {
+   "id": "js/67_plan.js::plStop",
+   "label": "plStop()",
+   "file": "js/67_plan.js::plStop",
+   "layer": 2,
+   "line": 33,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plSets",
+   "label": "plSets()",
+   "file": "js/67_plan.js::plSets",
+   "layer": 2,
+   "line": 35,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plExDone",
+   "label": "plExDone()",
+   "file": "js/67_plan.js::plExDone",
+   "layer": 2,
+   "line": 36,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plSt",
+   "label": "plSt()",
+   "file": "js/67_plan.js::plSt",
+   "layer": 2,
+   "line": 37,
+   "src": "js/67_plan.js",
+   "in": 11,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::PLST",
+   "label": "PLST",
+   "file": "js/67_plan.js::PLST",
+   "layer": 2,
+   "line": 39,
+   "src": "js/67_plan.js",
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plOn",
+   "label": "plOn()",
+   "file": "js/67_plan.js::plOn",
+   "layer": 2,
+   "line": 40,
+   "src": "js/67_plan.js",
+   "in": 9,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plOnSave",
+   "label": "plOnSave()",
+   "file": "js/67_plan.js::plOnSave",
+   "layer": 2,
+   "line": 42,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plOnDel",
+   "label": "plOnDel()",
+   "file": "js/67_plan.js::plOnDel",
+   "layer": 2,
+   "line": 46,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plMerge",
+   "label": "plMerge()",
+   "file": "js/67_plan.js::plMerge",
+   "layer": 2,
+   "line": 49,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plRx",
+   "label": "plRx()",
+   "file": "js/67_plan.js::plRx",
+   "layer": 2,
+   "line": 50,
+   "src": "js/67_plan.js",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plDone",
+   "label": "plDone()",
+   "file": "js/67_plan.js::plDone",
+   "layer": 2,
+   "line": 51,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::PLDN",
+   "label": "PLDN",
+   "file": "js/67_plan.js::PLDN",
+   "layer": 2,
+   "line": 54,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plDaysTxt",
+   "label": "plDaysTxt()",
+   "file": "js/67_plan.js::plDaysTxt",
+   "layer": 2,
+   "line": 55,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plWeekOf",
+   "label": "plWeekOf()",
+   "file": "js/67_plan.js::plWeekOf",
+   "layer": 2,
+   "line": 56,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plFree",
+   "label": "plFree()",
+   "file": "js/67_plan.js::plFree",
+   "layer": 2,
+   "line": 58,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plNextFree",
+   "label": "plNextFree()",
+   "file": "js/67_plan.js::plNextFree",
+   "layer": 2,
+   "line": 59,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plProps",
+   "label": "plProps()",
+   "file": "js/67_plan.js::plProps",
+   "layer": 2,
+   "line": 60,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plCell",
+   "label": "plCell()",
+   "file": "js/67_plan.js::plCell",
+   "layer": 2,
+   "line": 63,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plCellLab",
+   "label": "plCellLab()",
+   "file": "js/67_plan.js::plCellLab",
+   "layer": 2,
+   "line": 65,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "js/67_plan.js::plWeekRow",
+   "label": "plWeekRow()",
+   "file": "js/67_plan.js::plWeekRow",
+   "layer": 2,
+   "line": 66,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "js/67_plan.js::plDayHtml",
+   "label": "plDayHtml()",
+   "file": "js/67_plan.js::plDayHtml",
+   "layer": 2,
+   "line": 69,
+   "src": "js/67_plan.js",
+   "in": 0,
+   "out": 8
+  },
+  {
+   "id": "js/67_plan.js::spJn",
+   "label": "spJn()",
+   "file": "js/67_plan.js::spJn",
+   "layer": 2,
+   "line": 77,
+   "src": "js/67_plan.js",
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plStrip",
+   "label": "plStrip()",
+   "file": "js/67_plan.js::plStrip",
+   "layer": 2,
+   "line": 79,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 5
+  },
+  {
+   "id": "js/67_plan.js::plPage",
+   "label": "plPage()",
+   "file": "js/67_plan.js::plPage",
+   "layer": 2,
+   "line": 83,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 4
+  },
+  {
+   "id": "js/67_plan.js::plOp",
+   "label": "plOp",
+   "file": "js/67_plan.js::plOp",
+   "layer": 2,
+   "line": 97,
+   "src": "js/67_plan.js",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::PLRS",
+   "label": "PLRS",
+   "file": "js/67_plan.js::PLRS",
+   "layer": 2,
+   "line": 98,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plK",
+   "label": "plK()",
+   "file": "js/67_plan.js::plK",
+   "layer": 2,
+   "line": 99,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plNew",
+   "label": "plNew()",
+   "file": "js/67_plan.js::plNew",
+   "layer": 2,
+   "line": 100,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plEdit",
+   "label": "plEdit()",
+   "file": "js/67_plan.js::plEdit",
+   "layer": 2,
+   "line": 101,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 5
+  },
+  {
+   "id": "js/67_plan.js::plExSum",
+   "label": "plExSum()",
+   "file": "js/67_plan.js::plExSum",
+   "layer": 2,
+   "line": 102,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plEdDraw",
+   "label": "plEdDraw()",
+   "file": "js/67_plan.js::plEdDraw",
+   "layer": 2,
+   "line": 103,
+   "src": "js/67_plan.js",
+   "in": 3,
+   "out": 7
+  },
+  {
+   "id": "js/67_plan.js::plRead",
+   "label": "plRead()",
+   "file": "js/67_plan.js::plRead",
+   "layer": 2,
+   "line": 132,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plAddX",
+   "label": "plAddX()",
+   "file": "js/67_plan.js::plAddX",
+   "layer": 2,
+   "line": 138,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plSave",
+   "label": "plSave()",
+   "file": "js/67_plan.js::plSave",
+   "layer": 2,
+   "line": 140,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 11
+  },
+  {
+   "id": "js/67_plan.js::plKeep",
+   "label": "plKeep()",
+   "file": "js/67_plan.js::plKeep",
+   "layer": 2,
+   "line": 147,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plRefresh",
+   "label": "plRefresh()",
+   "file": "js/67_plan.js::plRefresh",
+   "layer": 2,
+   "line": 149,
+   "src": "js/67_plan.js",
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plMore",
+   "label": "plMore()",
+   "file": "js/67_plan.js::plMore",
+   "layer": 2,
+   "line": 151,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plPMore",
+   "label": "plPMore()",
+   "file": "js/67_plan.js::plPMore",
+   "layer": 2,
+   "line": 156,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plMoveSheet",
+   "label": "plMoveSheet()",
+   "file": "js/67_plan.js::plMoveSheet",
+   "layer": 2,
+   "line": 161,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "js/67_plan.js::plMoveTo",
+   "label": "plMoveTo()",
+   "file": "js/67_plan.js::plMoveTo",
+   "layer": 2,
+   "line": 168,
+   "src": "js/67_plan.js",
+   "in": 2,
+   "out": 7
+  },
+  {
+   "id": "js/67_plan.js::plLog",
+   "label": "plLog()",
+   "file": "js/67_plan.js::plLog",
+   "layer": 2,
+   "line": 174,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 4
+  },
+  {
+   "id": "js/67_plan.js::plBoot",
+   "label": "plBoot()",
+   "file": "js/67_plan.js::plBoot",
+   "layer": 2,
+   "line": 206,
+   "src": "js/67_plan.js",
+   "in": 0,
+   "out": 3
+  },
+  {
+   "id": "js/67_plan.js::plFormOpen",
+   "label": "plFormOpen()",
+   "file": "js/67_plan.js::plFormOpen",
+   "layer": 2,
+   "line": 208,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 4
+  },
+  {
+   "id": "js/67_plan.js::plFormClear",
+   "label": "plFormClear()",
+   "file": "js/67_plan.js::plFormClear",
+   "layer": 2,
+   "line": 212,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plSum",
+   "label": "plSum()",
+   "file": "js/67_plan.js::plSum",
+   "layer": 2,
+   "line": 215,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plSetRows",
+   "label": "plSetRows()",
+   "file": "js/67_plan.js::plSetRows",
+   "layer": 2,
+   "line": 217,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "js/67_plan.js::plPerfPlan",
+   "label": "plPerfPlan()",
+   "file": "js/67_plan.js::plPerfPlan",
+   "layer": 2,
+   "line": 221,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plPerfExtra",
+   "label": "plPerfExtra()",
+   "file": "js/67_plan.js::plPerfExtra",
+   "layer": 2,
+   "line": 222,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plPerfHead",
+   "label": "plPerfHead()",
+   "file": "js/67_plan.js::plPerfHead",
+   "layer": 2,
+   "line": 223,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plDgMove",
+   "label": "plDgMove()",
+   "file": "js/67_plan.js::plDgMove",
+   "layer": 2,
+   "line": 242,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/67_plan.js::plDgEnd",
+   "label": "plDgEnd()",
+   "file": "js/67_plan.js::plDgEnd",
+   "layer": 2,
+   "line": 246,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plHomeLine",
+   "label": "plHomeLine()",
+   "file": "js/67_plan.js::plHomeLine",
+   "layer": 2,
+   "line": 249,
+   "src": "js/67_plan.js",
+   "in": 0,
+   "out": 4
+  },
+  {
+   "id": "js/68_live.js",
+   "label": "68_live.js (fichier)",
+   "file": "js/68_live.js",
+   "layer": 3,
+   "line": 1,
+   "src": "js/68_live.js",
+   "in": 0,
+   "out": 15
+  },
+  {
+   "id": "js/68_live.js::lvOn",
+   "label": "lvOn()",
+   "file": "js/68_live.js::lvOn",
+   "layer": 3,
+   "line": 13,
+   "src": "js/68_live.js",
+   "in": 8,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvEl",
+   "label": "lvEl()",
+   "file": "js/68_live.js::lvEl",
+   "layer": 3,
+   "line": 14,
+   "src": "js/68_live.js",
+   "in": 5,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvElapsed",
+   "label": "lvElapsed()",
+   "file": "js/68_live.js::lvElapsed",
+   "layer": 3,
+   "line": 15,
+   "src": "js/68_live.js",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvClock",
+   "label": "lvClock()",
+   "file": "js/68_live.js::lvClock",
+   "layer": 3,
+   "line": 16,
+   "src": "js/68_live.js",
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvPlanned",
+   "label": "lvPlanned()",
+   "file": "js/68_live.js::lvPlanned",
+   "layer": 3,
+   "line": 17,
+   "src": "js/68_live.js",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvNextVals",
+   "label": "lvNextVals()",
+   "file": "js/68_live.js::lvNextVals",
+   "layer": 3,
+   "line": 19,
+   "src": "js/68_live.js",
+   "in": 4,
+   "out": 1
+  },
+  {
+   "id": "js/68_live.js::lvSetVals",
+   "label": "lvSetVals()",
+   "file": "js/68_live.js::lvSetVals",
+   "layer": 3,
+   "line": 20,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvAsOn",
+   "label": "lvAsOn()",
+   "file": "js/68_live.js::lvAsOn",
+   "layer": 3,
+   "line": 21,
+   "src": "js/68_live.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvStart",
+   "label": "lvStart()",
+   "file": "js/68_live.js::lvStart",
+   "layer": 3,
+   "line": 22,
+   "src": "js/68_live.js",
+   "in": 2,
+   "out": 3
+  },
+  {
+   "id": "js/68_live.js::lvFromPlan",
+   "label": "lvFromPlan()",
+   "file": "js/68_live.js::lvFromPlan",
+   "layer": 3,
+   "line": 24,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/68_live.js::lvFromForm",
+   "label": "lvFromForm()",
+   "file": "js/68_live.js::lvFromForm",
+   "layer": 3,
+   "line": 25,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "js/68_live.js::lvOpen",
+   "label": "lvOpen()",
+   "file": "js/68_live.js::lvOpen",
+   "layer": 3,
+   "line": 30,
+   "src": "js/68_live.js",
+   "in": 2,
+   "out": 4
+  },
+  {
+   "id": "js/68_live.js::lvHide",
+   "label": "lvHide()",
+   "file": "js/68_live.js::lvHide",
+   "layer": 3,
+   "line": 32,
+   "src": "js/68_live.js",
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "js/68_live.js::lvRest",
+   "label": "lvRest()",
+   "file": "js/68_live.js::lvRest",
+   "layer": 3,
+   "line": 33,
+   "src": "js/68_live.js",
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvRef",
+   "label": "lvRef()",
+   "file": "js/68_live.js::lvRef",
+   "layer": 3,
+   "line": 36,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/68_live.js::lvNextHtml",
+   "label": "lvNextHtml()",
+   "file": "js/68_live.js::lvNextHtml",
+   "layer": 3,
+   "line": 43,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/68_live.js::lvDraw",
+   "label": "lvDraw()",
+   "file": "js/68_live.js::lvDraw",
+   "layer": 3,
+   "line": 46,
+   "src": "js/68_live.js",
+   "in": 5,
+   "out": 14
+  },
+  {
+   "id": "js/68_live.js::lvTick",
+   "label": "lvTick()",
+   "file": "js/68_live.js::lvTick",
+   "layer": 3,
+   "line": 60,
+   "src": "js/68_live.js",
+   "in": 2,
+   "out": 7
+  },
+  {
+   "id": "js/68_live.js::lvDone",
+   "label": "lvDone()",
+   "file": "js/68_live.js::lvDone",
+   "layer": 3,
+   "line": 63,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 8
+  },
+  {
+   "id": "js/68_live.js::lvFinish",
+   "label": "lvFinish()",
+   "file": "js/68_live.js::lvFinish",
+   "layer": 3,
+   "line": 71,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 9
+  },
+  {
+   "id": "js/68_live.js::TOD_OK",
+   "label": "TOD_OK()",
+   "file": "js/68_live.js::TOD_OK",
+   "layer": 3,
+   "line": 78,
+   "src": "js/68_live.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/68_live.js::lvChip",
+   "label": "lvChip()",
+   "file": "js/68_live.js::lvChip",
+   "layer": 3,
+   "line": 99,
+   "src": "js/68_live.js",
+   "in": 5,
+   "out": 5
+  },
+  {
+   "id": "js/68_live.js::lvBoot",
+   "label": "lvBoot()",
+   "file": "js/68_live.js::lvBoot",
+   "layer": 3,
+   "line": 104,
+   "src": "js/68_live.js",
+   "in": 0,
+   "out": 2
+  },
+  {
+   "id": "js/69_perf.js",
+   "label": "69_perf.js (fichier)",
+   "file": "js/69_perf.js",
+   "layer": 4,
+   "line": 1,
+   "src": "js/69_perf.js",
+   "in": 0,
+   "out": 2
+  },
+  {
+   "id": "js/69_perf.js::PFP",
+   "label": "PFP",
+   "file": "js/69_perf.js::PFP",
+   "layer": 4,
+   "line": 8,
+   "src": "js/69_perf.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/69_perf.js::PFPL",
+   "label": "PFPL",
+   "file": "js/69_perf.js::PFPL",
+   "layer": 4,
+   "line": 8,
+   "src": "js/69_perf.js",
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "js/69_perf.js::pf1rm",
+   "label": "pf1rm()",
+   "file": "js/69_perf.js::pf1rm",
+   "layer": 4,
+   "line": 9,
+   "src": "js/69_perf.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/69_perf.js::pfBW",
+   "label": "pfBW()",
+   "file": "js/69_perf.js::pfBW",
+   "layer": 4,
+   "line": 13,
+   "src": "js/69_perf.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/69_perf.js::pfRows",
+   "label": "pfRows()",
+   "file": "js/69_perf.js::pfRows",
+   "layer": 4,
+   "line": 15,
+   "src": "js/69_perf.js",
+   "in": 4,
+   "out": 1
+  },
+  {
+   "id": "js/69_perf.js::pfRows0",
+   "label": "pfRows0()",
+   "file": "js/69_perf.js::pfRows0",
+   "layer": 4,
+   "line": 16,
+   "src": "js/69_perf.js",
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "js/69_perf.js::pfMetrics",
+   "label": "pfMetrics()",
+   "file": "js/69_perf.js::pfMetrics",
+   "layer": 4,
+   "line": 21,
+   "src": "js/69_perf.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/69_perf.js::pfUnit",
+   "label": "pfUnit()",
+   "file": "js/69_perf.js::pfUnit",
+   "layer": 4,
+   "line": 23,
+   "src": "js/69_perf.js",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/69_perf.js::pfPanel",
+   "label": "pfPanel()",
+   "file": "js/69_perf.js::pfPanel",
+   "layer": 4,
+   "line": 24,
+   "src": "js/69_perf.js",
+   "in": 1,
+   "out": 7
+  },
+  {
+   "id": "js/87_effort.mjs",
+   "label": "87_effort.mjs (fichier)",
+   "file": "js/87_effort.mjs",
+   "layer": 5,
+   "line": 1,
+   "src": "js/87_effort.mjs",
+   "in": 0,
+   "out": 8
+  },
+  {
+   "id": "js/87_effort.mjs::effMode",
+   "label": "effMode",
+   "file": "js/87_effort.mjs::effMode",
+   "layer": 5,
+   "line": 9,
+   "src": "js/87_effort.mjs",
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "js/87_effort.mjs::effLab",
+   "label": "effLab",
+   "file": "js/87_effort.mjs::effLab",
+   "layer": 5,
+   "line": 10,
+   "src": "js/87_effort.mjs",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/87_effort.mjs::effOf",
+   "label": "effOf",
+   "file": "js/87_effort.mjs::effOf",
+   "layer": 5,
+   "line": 12,
+   "src": "js/87_effort.mjs",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/87_effort.mjs::effSum",
+   "label": "effSum",
+   "file": "js/87_effort.mjs::effSum",
+   "layer": 5,
+   "line": 14,
+   "src": "js/87_effort.mjs",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/87_effort.mjs::renderSeEd",
+   "label": "renderSeEd",
+   "file": "js/87_effort.mjs::renderSeEd",
+   "layer": 5,
+   "line": 17,
+   "src": "js/87_effort.mjs",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/87_effort.mjs::lvSugg",
+   "label": "lvSugg",
+   "file": "js/87_effort.mjs::lvSugg",
+   "layer": 5,
+   "line": 24,
+   "src": "js/87_effort.mjs",
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "js/87_effort.mjs::lvSuggHtml",
+   "label": "lvSuggHtml",
+   "file": "js/87_effort.mjs::lvSuggHtml",
+   "layer": 5,
+   "line": 34,
+   "src": "js/87_effort.mjs",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/87_effort.mjs::pfWhy",
+   "label": "pfWhy",
+   "file": "js/87_effort.mjs::pfWhy",
+   "layer": 5,
+   "line": 39,
+   "src": "js/87_effort.mjs",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/86_saisie.mjs",
+   "label": "86_saisie.mjs (fichier)",
+   "file": "js/86_saisie.mjs",
+   "layer": 6,
+   "line": 1,
+   "src": "js/86_saisie.mjs",
+   "in": 0,
+   "out": 3
+  },
+  {
+   "id": "js/86_saisie.mjs::pfReprise",
+   "label": "pfReprise",
+   "file": "js/86_saisie.mjs::pfReprise",
+   "layer": 6,
+   "line": 6,
+   "src": "js/86_saisie.mjs",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/86_saisie.mjs::exNotesOf",
+   "label": "exNotesOf",
+   "file": "js/86_saisie.mjs::exNotesOf",
+   "layer": 6,
+   "line": 11,
+   "src": "js/86_saisie.mjs",
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "js/86_saisie.mjs::exNotesHtml",
+   "label": "exNotesHtml",
+   "file": "js/86_saisie.mjs::exNotesHtml",
+   "layer": 6,
+   "line": 12,
+   "src": "js/86_saisie.mjs",
+   "in": 0,
+   "out": 1
+  }
+ ],
+ "edges": [
+  {
+   "s": "app.js::addExercise",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::delSession",
+   "t": "app.js::render",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::delSession",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::delSession",
+   "t": "app.js::snack",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::delSession",
+   "t": "app.js::toast",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::delSession",
+   "t": "js/67_plan.js::plOnDel",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawForm",
+   "t": "app.js::drawPerf",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawForm",
+   "t": "app.js::favList",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawForm",
+   "t": "js/60_form6.js::drawMeta",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawMeta5",
+   "t": "app.js::fDetSum",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawPerf",
+   "t": "app.js::lastPerfOf",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawPerf",
+   "t": "js/67_plan.js::plPerfExtra",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawPerf",
+   "t": "js/67_plan.js::plPerfHead",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawPerf",
+   "t": "js/67_plan.js::plPerfPlan",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::openForm",
+   "t": "app.js::drawForm",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::openForm",
+   "t": "js/67_plan.js::plFormOpen",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::perfSets",
+   "t": "js/87_effort.mjs::effSum",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::perfTxt",
+   "t": "app.js::perfSets",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::render",
+   "t": "js/67_plan.js::plCell",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::render",
+   "t": "js/67_plan.js::plCellLab",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::render",
+   "t": "js/67_plan.js::plPage",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::render",
+   "t": "js/67_plan.js::plStrip",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::render",
+   "t": "js/67_plan.js::plWeekRow",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::submitForm",
+   "t": "app.js::autoRecs",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::submitForm",
+   "t": "app.js::close",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::submitForm",
+   "t": "app.js::ctxSnap",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::submitForm",
+   "t": "app.js::render",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::submitForm",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::submitForm",
+   "t": "app.js::toast",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::submitForm",
+   "t": "js/67_plan.js::plOnSave",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "app.js::drawForm",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "app.js::drawPerf",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "app.js::fDetSum",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "app.js::snack",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "js/60_form6.js::egSet",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "js/60_form6.js::feel6r",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "js/60_form6.js::kbFields",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "js/60_form6.js::kbPos",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js",
+   "t": "js/60_form6.js::showRecap6",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::drawMeta",
+   "t": "app.js::drawMeta5",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::drawMeta",
+   "t": "js/60_form6.js::feel6",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::egHtml",
+   "t": "js/60_form6.js::EG_C",
+   "r": "référence"
+  },
+  {
+   "s": "js/60_form6.js::egSet",
+   "t": "js/60_form6.js::EG_C",
+   "r": "référence"
+  },
+  {
+   "s": "js/60_form6.js::feel6",
+   "t": "js/60_form6.js::egHtml",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::feel6r",
+   "t": "js/60_form6.js::feel6",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::kbPos",
+   "t": "js/60_form6.js::kbOpen",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::showRecap6",
+   "t": "app.js::perfTxt",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::showRecap6",
+   "t": "app.js::submitForm",
+   "r": "appel"
+  },
+  {
+   "s": "js/60_form6.js::showRecap6",
+   "t": "app.js::toast",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "app.js::drawPerf",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "app.js::save",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "app.js::snack",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "app.js::toast",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plActivate",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plAddX",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plDgEnd",
+   "r": "appel indirect"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plDgMove",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plEdDraw",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plEdit",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plFormClear",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plId",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plKeep",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plLog",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plMore",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plMoveSheet",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plMoveTo",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plOp",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plPMore",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plProg",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plRead",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plRefresh",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plSave",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plStop",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plSum",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/68_live.js::lvFromPlan",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/67_plan.js::plAct",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plActivate",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plActivate",
+   "t": "js/67_plan.js::plDrop",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plActivate",
+   "t": "js/67_plan.js::plGen",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plActivate",
+   "t": "js/67_plan.js::plProg",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plAddX",
+   "t": "js/67_plan.js::plK",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plBoot",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plBoot",
+   "t": "js/67_plan.js::plAct",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plBoot",
+   "t": "js/67_plan.js::plGen",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plCell",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plCell",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel indirect"
+  },
+  {
+   "s": "js/67_plan.js::plCellLab",
+   "t": "js/67_plan.js::PLST",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plCellLab",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plCellLab",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::PLST",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::plDone",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::plExDone",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::plProg",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::plRx",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDayHtml",
+   "t": "js/67_plan.js::spJn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDaysTxt",
+   "t": "js/67_plan.js::PLDN",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plDgEnd",
+   "t": "js/67_plan.js::plMoveTo",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plDrop",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdDraw",
+   "t": "app.js::openSheet",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdDraw",
+   "t": "js/67_plan.js::PLDN",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plEdDraw",
+   "t": "js/67_plan.js::PLRS",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plEdDraw",
+   "t": "js/67_plan.js::plAct",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdDraw",
+   "t": "js/67_plan.js::plDaysTxt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdDraw",
+   "t": "js/67_plan.js::plExSum",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdDraw",
+   "t": "js/67_plan.js::plOp",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plEdit",
+   "t": "js/67_plan.js::plEdDraw",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdit",
+   "t": "js/67_plan.js::plK",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdit",
+   "t": "js/67_plan.js::plNew",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plEdit",
+   "t": "js/67_plan.js::plOp",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plEdit",
+   "t": "js/67_plan.js::plProg",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plExDone",
+   "t": "js/67_plan.js::plSets",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plExSum",
+   "t": "js/67_plan.js::plRx",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFormClear",
+   "t": "app.js::drawForm",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFormClear",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFormOpen",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFormOpen",
+   "t": "js/67_plan.js::plMerge",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFormOpen",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFormOpen",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFree",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plFree",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plGen",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plGen",
+   "t": "js/67_plan.js::plAct",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plGen",
+   "t": "js/67_plan.js::plDow",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plGen",
+   "t": "js/67_plan.js::plEnd",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plGen",
+   "t": "js/67_plan.js::plId",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plGen",
+   "t": "js/67_plan.js::plSnap",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plHomeLine",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plHomeLine",
+   "t": "js/67_plan.js::plAct",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plHomeLine",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plHomeLine",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plLog",
+   "t": "app.js::drawForm",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plLog",
+   "t": "app.js::openForm",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plLog",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plLog",
+   "t": "js/67_plan.js::plMerge",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMore",
+   "t": "app.js::openSheet",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMore",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveSheet",
+   "t": "app.js::openSheet",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveSheet",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveSheet",
+   "t": "js/67_plan.js::plProps",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveTo",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveTo",
+   "t": "app.js::snack",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveTo",
+   "t": "app.js::toast",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveTo",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveTo",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveTo",
+   "t": "js/67_plan.js::plRefresh",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plMoveTo",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plNew",
+   "t": "js/67_plan.js::plId",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plNextFree",
+   "t": "js/67_plan.js::plFree",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plOn",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plOnDel",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plOnSave",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPMore",
+   "t": "app.js::openSheet",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPMore",
+   "t": "js/67_plan.js::plProg",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPage",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPage",
+   "t": "js/67_plan.js::plDaysTxt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPage",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPage",
+   "t": "js/67_plan.js::spJn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPerfExtra",
+   "t": "js/67_plan.js::plSetRows",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPerfHead",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPerfPlan",
+   "t": "js/67_plan.js::plRx",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plProg",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plProps",
+   "t": "js/67_plan.js::plFree",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plProps",
+   "t": "js/67_plan.js::plNextFree",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plRefresh",
+   "t": "app.js::render",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plRegen",
+   "t": "js/67_plan.js::plDrop",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plRegen",
+   "t": "js/67_plan.js::plGen",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "app.js::toast",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plActivate",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plAddX",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plEdDraw",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plId",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plOp",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plRead",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plRefresh",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSave",
+   "t": "js/67_plan.js::plRegen",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSetRows",
+   "t": "app.js::lastPerfOf",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSetRows",
+   "t": "js/87_effort.mjs::effLab",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSetRows",
+   "t": "js/87_effort.mjs::effMode",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plSt",
+   "t": "js/67_plan.js::plExDone",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plStop",
+   "t": "js/67_plan.js::plDrop",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plStop",
+   "t": "js/67_plan.js::plProg",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plStrip",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plStrip",
+   "t": "js/67_plan.js::plAct",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plStrip",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plStrip",
+   "t": "js/67_plan.js::plWeekOf",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plStrip",
+   "t": "js/67_plan.js::spJn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plWeekRow",
+   "t": "js/67_plan.js::PLST",
+   "r": "référence"
+  },
+  {
+   "s": "js/67_plan.js::plWeekRow",
+   "t": "js/67_plan.js::plOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plWeekRow",
+   "t": "js/67_plan.js::plSt",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "app.js::save",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "app.js::snack",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "app.js::toast",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvChip",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvDone",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvDraw",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvEl",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvFinish",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvFromForm",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvHide",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvNextVals",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvOpen",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvPlanned",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js",
+   "t": "js/68_live.js::lvTick",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvBoot",
+   "t": "js/68_live.js::lvChip",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvBoot",
+   "t": "js/68_live.js::lvOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvChip",
+   "t": "js/68_live.js::lvClock",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvChip",
+   "t": "js/68_live.js::lvEl",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvChip",
+   "t": "js/68_live.js::lvElapsed",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvChip",
+   "t": "js/68_live.js::lvOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvChip",
+   "t": "js/68_live.js::lvRest",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "app.js::toast",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "js/68_live.js::lvAsOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "js/68_live.js::lvDraw",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "js/68_live.js::lvEl",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "js/68_live.js::lvNextVals",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "js/68_live.js::lvPlanned",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDone",
+   "t": "js/87_effort.mjs::effMode",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/67_plan.js::plRx",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvAsOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvClock",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvEl",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvElapsed",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvNextHtml",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvNextVals",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvPlanned",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvRef",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/68_live.js::lvRest",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/87_effort.mjs::effMode",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/87_effort.mjs::effOf",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvDraw",
+   "t": "js/87_effort.mjs::lvSuggHtml",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "app.js::autoRecs",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "app.js::ctxSnap",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "app.js::render",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "app.js::toast",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "js/67_plan.js::plOnSave",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "js/68_live.js::TOD_OK",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "js/68_live.js::lvElapsed",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFinish",
+   "t": "js/68_live.js::lvHide",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFromForm",
+   "t": "app.js::close",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFromForm",
+   "t": "js/68_live.js::lvStart",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFromPlan",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvFromPlan",
+   "t": "js/68_live.js::lvStart",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvHide",
+   "t": "js/68_live.js::lvChip",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvNextHtml",
+   "t": "js/68_live.js::lvPlanned",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvNextVals",
+   "t": "app.js::lastPerfOf",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvOpen",
+   "t": "js/68_live.js::lvChip",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvOpen",
+   "t": "js/68_live.js::lvDraw",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvOpen",
+   "t": "js/68_live.js::lvOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvOpen",
+   "t": "js/68_live.js::lvTick",
+   "r": "appel indirect"
+  },
+  {
+   "s": "js/68_live.js::lvRef",
+   "t": "js/69_perf.js::pfRows",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvStart",
+   "t": "app.js::save",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvStart",
+   "t": "js/68_live.js::lvOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvStart",
+   "t": "js/68_live.js::lvOpen",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvTick",
+   "t": "js/68_live.js::lvChip",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvTick",
+   "t": "js/68_live.js::lvClock",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvTick",
+   "t": "js/68_live.js::lvDraw",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvTick",
+   "t": "js/68_live.js::lvElapsed",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvTick",
+   "t": "js/68_live.js::lvHide",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvTick",
+   "t": "js/68_live.js::lvOn",
+   "r": "appel"
+  },
+  {
+   "s": "js/68_live.js::lvTick",
+   "t": "js/68_live.js::lvRest",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js",
+   "t": "app.js::save",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/69_perf.js",
+   "t": "js/69_perf.js::pfPanel",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::PFP",
+   "t": "js/69_perf.js::PFPL",
+   "r": "référence"
+  },
+  {
+   "s": "js/69_perf.js::pfPanel",
+   "t": "app.js::perfSets",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfPanel",
+   "t": "js/69_perf.js::PFP",
+   "r": "référence"
+  },
+  {
+   "s": "js/69_perf.js::pfPanel",
+   "t": "js/69_perf.js::PFPL",
+   "r": "référence"
+  },
+  {
+   "s": "js/69_perf.js::pfPanel",
+   "t": "js/69_perf.js::pfMetrics",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfPanel",
+   "t": "js/69_perf.js::pfRows",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfPanel",
+   "t": "js/69_perf.js::pfUnit",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfPanel",
+   "t": "js/87_effort.mjs::pfWhy",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfRows",
+   "t": "js/69_perf.js::pfRows0",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfRows0",
+   "t": "js/67_plan.js::plSets",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfRows0",
+   "t": "js/69_perf.js::pf1rm",
+   "r": "appel"
+  },
+  {
+   "s": "js/69_perf.js::pfRows0",
+   "t": "js/69_perf.js::pfBW",
+   "r": "appel"
+  },
+  {
+   "s": "js/86_saisie.mjs",
+   "t": "app.js::drawPerf",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/86_saisie.mjs",
+   "t": "app.js::fDetSum",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/86_saisie.mjs",
+   "t": "js/86_saisie.mjs::pfReprise",
+   "r": "appel"
+  },
+  {
+   "s": "js/86_saisie.mjs::exNotesHtml",
+   "t": "js/86_saisie.mjs::exNotesOf",
+   "r": "appel"
+  },
+  {
+   "s": "js/86_saisie.mjs::pfReprise",
+   "t": "app.js::lastPerfOf",
+   "r": "appel"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "app.js::save",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "js/68_live.js::lvDraw",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "js/68_live.js::lvEl",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "js/68_live.js::lvNextVals",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "js/68_live.js::lvOn",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "js/68_live.js::lvSetVals",
+   "r": "gestionnaire"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "js/87_effort.mjs::lvSugg",
+   "r": "appel"
+  },
+  {
+   "s": "js/87_effort.mjs",
+   "t": "js/87_effort.mjs::renderSeEd",
+   "r": "appel"
+  },
+  {
+   "s": "js/87_effort.mjs::lvSugg",
+   "t": "js/69_perf.js::pfRows",
+   "r": "appel"
+  },
+  {
+   "s": "js/87_effort.mjs::lvSuggHtml",
+   "t": "js/87_effort.mjs::lvSugg",
+   "r": "appel"
+  },
+  {
+   "s": "js/87_effort.mjs::pfWhy",
+   "t": "js/69_perf.js::pfRows",
+   "r": "appel"
+  },
+  {
+   "s": "js/87_effort.mjs::renderSeEd",
+   "t": "js/87_effort.mjs::effMode",
+   "r": "appel"
+  }
+ ]
+}

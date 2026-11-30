@@ -166,6 +166,8 @@ function plMoveSheet(id){const i=PLN().it.find(x=>x.id===id);if(!i)return;const 
     +'<button type="button" class="pl7opt" data-pla="skip:'+i.id+'"><b>Marquer non faite</b><small>Elle reste visible dans l\'historique</small></button></div>'
     +'<p class="note">Les jours proposés n\'ont ni autre séance prévue, ni repos noté.</p>')}
 function plMoveTo(id,d,quiet){const i=PLN().it.find(x=>x.id===id);if(!i||!d)return;const from=i.d,other=plOn(d).find(x=>x.id!==id&&!x.sid&&plSt(x)!=='skip');
+  /* B-001 : une séance passée (manquée) ne s'échange pas, sinon l'autre partirait dans le passé (« manquée ») ; rien n'est déplacé tout seul (D-v7.7) */
+  if(other&&from<TK){toast('Ce jour a déjà une séance prévue : choisis un autre jour');return}
   if(other){other.d=from;other.u=Date.now()} /* déposer sur un jour qui a déjà une séance prévue = les échanger */
   i.d=d;i.u=Date.now();save();closeSheet();plRefresh();if(!quiet)snack(other?'Séances échangées':'Séance reportée au '+dLong(d),'Annuler',()=>{i.d=from;if(other)other.d=d;save();plRefresh()})}
 /* ---- noter une séance prévue : formulaire prérempli (exercices, lieu, séries prévues en gris) ---- */

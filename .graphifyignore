@@ -1,0 +1,15 @@
+# Périmètre du graphe du deuxième cerveau (syntaxe .gitignore) : tout est exclu sauf ce qui est ré-inclus.
+# Pas de secrets ici : ni .env, ni clés ; les données de test (seed*.json) et les images sont exclues.
+/*
+!/dev/
+!/CLAUDE.md
+!/sw.js
+/dev/*
+!/dev/src/
+!/dev/brain/
+!/dev/build.py
+!/dev/tools/
+!/dev/PLAN.md
+/dev/tools/out/
+/dev/tools/*.json
+/dev/brain/sync.json

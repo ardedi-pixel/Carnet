@@ -1,0 +1,63 @@
+# État du projet
+
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-11-30. Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+
+## Reprise rapide
+
+- Version publiée : **8.8.0** sur `main` (commit 9080e96), https://ardedi-pixel.github.io/Carnet/ [code]
+- Branche de travail de Claude : `claude/determined-hawking-qaqngc`. `main` n'a pas bougé depuis 8.8.0 [code]
+- Chantier « audit correctif » (phases 8.5 à 8.8) : **terminé** [fait v8.8.0]
+- Travail sur la branche de travail (commit autorisé le 2026-11-30) : deuxième cerveau, graphe curé « Séances », correction de B-001, retrait de « needPlace », tests réparés [fait, non publié sur `main`]
+- Cerveau central personnel construit à part (`/home/user/cerveau`, dépôt privé `ardedi-pixel/cerveau` à créer par Diego) [fait, non publié]
+- Bugs ouverts : aucun connu (B-001 et B-002 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
+- Tests : `t16.py` 701/701 le 2026-11-30 [test]
+- Prochaine tâche proposée : pousser le cerveau central dès que Diego a créé le dépôt privé ; publier une 8.8.1 (B-001) si Diego le veut
+
+## Dernières tâches (plus récentes d'abord)
+
+1. **2026-11-30 : cerveau central personnel et ajout multimodal** [fait, non publié]
+   - Demande de Diego (voir REQUIREMENTS.md, R-cerveau-central) : mémoire globale indépendante des projets, ajout de vidéos, liens, images, documents ; Watch, Graphify, Caveman ensemble.
+   - Fait : dépôt séparé `cerveau` (fiches Markdown + sources originales + index + graphe), outil `cerveau.py` (add, note, finish, find, show, related, remove, check, build, backup, restore, test : 15/15), consignes `AGENTS.md` pour tout assistant, commandes `/ajoute` et `/cherche`, hook `cerveau_intent.py` dans Carnet.
+   - Ressources réelles ajoutées : conférence TED de Tim Urban (transcription datée), documentation Claude Code sur la mémoire, matrice urgent / important (schéma), étiquette nutritionnelle FDA (image avec texte) ; doublon et lien Instagram correctement refusés.
+   - Limites vérifiées : YouTube refuse les serveurs cloud (contournement interdit) ; Instagram exige une connexion ; Wikimedia limite le débit (nouvel essai automatique).
+2. **2026-11-30 : tests réparés, 701/701** [fait, non publié] [test] : T2 (B-005) et bilans (B-004) dépendaient du jour de la semaine ; vérifié aussi sur le code d'origine.
+3. **2026-11-30 : B-001 corrigé avec le deuxième cerveau** [fait, non publié] [test]
+   - `plMoveTo` refuse d'échanger une séance manquée avec une séance prévue (message traduit EN / NL) ; option « prochain jour libre » écartée car contraire à D-v7.7, trouvée par `brain.py find` / `graphify section`.
+   - « needPlace » retirée (B-002, aucun appelant confirmé par le graphe) ; B-003 (`effLab`) était un faux défaut : rétablie, et `brain.py check` détecte désormais un « code mort » qui a des appelants.
+   - Test AB ajouté à `dev/t16.py` ; graphe curé `dev/graph/` mis à jour (142 nœuds).
+4. **2026-11-29 : deuxième cerveau** [fait, non publié]
+   - Demande de Diego : mémoire à 4 niveaux, Graphify, Caveman, hooks, mise à jour automatique, test de continuité dans une deuxième conversation (voir REQUIREMENTS.md, R-cerveau).
+   - Fait : `CLAUDE.md` allégé (39,7 Ko → index court), mémoire détaillée `dev/brain/` (contenu d'origine conservé mot pour mot, contrôlé), graphe Graphify `graphify-out/`, outil `dev/brain/tools/brain.py`, hooks `.claude/settings.json` (démarrage, fin de tour, Graphify), commandes `/cerveau`, `/cerveau-maj`, `/reprise`.
+   - Constat : le Caveman installé (plugin 1.3.2) est une consigne de style seulement : pas de moteur, pas de proxy, pas de statistiques, pas de récupération des originaux [code].
+   - Mesures réelles (sessions neuves, Opus 5.5) : contexte de départ 21 179 → 6 430 tokens ; 3 questions types 446 454 → 324 586 tokens d'entrée, 1,08 $ → 0,60 $ ; Caveman : sortie 4 594 → 2 799 tokens sur une question ouverte ; une `/cerveau-maj` à froid dans une session neuve : 1,06 $ (47 tours), puis 0,86 $ (40 tours) une fois ciblée par `brain.py changes` [test].
+   - Test de continuité dans une session indépendante (`claude -p`, copie neuve, message de Diego) : réussi [test]. Scénarios `brain.py test` : 10/10 [test].
+5. **2026-11-29 : graphe curé « Séances »** (`dev/graph/index.html`) [fait, non publié]
+   - 143 nœuds décrits à la lecture du code (formulaire, planificateur, mode séance, analyse, effort, saisie rapide), 301 liens.
+   - 3 défauts signalés : B-001 (bug confirmé par un test), B-002 (code mort), B-003 (faux défaut, voir BUGS.md).
+6. **2026-11-29 : plugins** : Caveman, context-keep et code-graph installés par Diego depuis les cartes ; « ponytail », « omniroute » et un plugin « graphify » absents du catalogue ; le paquet Python Graphify (`graphifyy` 0.9.123) est utilisé directement [fait].
+7. **2026-11-29 : v8.8.0 publiée** : effort RPE / RIR, propositions expliquées, « Ce qui a changé », rapport pour un coach, sauvegarde chiffrée, étude de synchronisation ; t16.py 699/699 [fait v8.8.0] [test]
+8. **2026-11-29 : v8.7.0, v8.6.0, v8.5.0 publiées** (audit correctif, phases 1 à 3) [fait v8.7.0] : détail dans `dev/PLAN.md`.
+
+## En attente de Diego
+
+- ~~Accord pour commiter~~ : donné le 2026-11-30 pour la branche de travail (D-2026-11-30-commit) [obsolète depuis le 2026-11-30]
+- Créer le dépôt privé vide `ardedi-pixel/cerveau` sur github.com (Claude ne peut pas créer de dépôt), puis l'ajouter aux sessions [demande en cours]
+- Installer watch-video depuis la carte affichée [demande en cours]
+- Publier la correction de B-001 en 8.8.1 ? (version à 4 endroits, `dev/PLAN.md`) [envisagé]
+
+## Prochaines étapes proposées
+
+1. Avec l'accord de Diego : commit sur `claude/determined-hawking-qaqngc`, puis 8.8.1 sur `main` (B-001) [envisagé]
+2. ~~Corriger B-001~~ et ~~retirer le code mort~~ : faits le 2026-11-30 [obsolète depuis le 2026-11-30]
+3. À chaque modification : `/cerveau-maj` puis, pour une version, `dev/PLAN.md` [décision]
+
+## Envisagé, jamais fait (non décidé)
+
+- T7 « paysage / iPad deux colonnes (CSS) » : case non cochée depuis la v6 (`dev/PLAN.md` ligne 58) [envisagé] [hypothèse : toujours pas fait]
+- V5 « écrans vides illustrés : calendrier, records, liens (emptyArt) — à brancher » (`dev/PLAN.md` ligne 59) [hypothèse : état à vérifier]
+- Synchronisation entre appareils : étudiée en v8.8, piste 3 (stockage tiers chiffré, facultatif) si besoin ; rester sur le téléphone d'abord ; étude RGPD avant toute commercialisation (voir DECISIONS.md, D-v8.8) [envisagé]
+- Stockage principal IndexedDB : à revoir au-delà d'environ 8000 séances ou avec des photos (v8.7) [envisagé]
+
+## Historique des versions (résumé ; détail dans `dev/PLAN.md`)
+
+- **v8.8.0** : audit correctif, phase 4 (effort RPE / RIR facultatif, propositions expliquées en mode séance, « Ce qui a changé » dans Stats, rapport pour un coach en PDF, sauvegarde chiffrée par mot de passe, étude de synchronisation) : fin du chantier « audit correctif ». **v8.7.0** : audit correctif, phase 3 (modules isolés `.mjs` et contrôle des collisions à la construction, identifiant permanent de chaque exercice `S.exid`, validation étendue, performance mesurée et optimisée : 3000 séances = 1,6 Mo, ouverture 1,1 s sur téléphone modeste). **v8.6.0** : audit correctif, phase 2 (Outils rangés, glossaire, Nutrition et Compléments facultatifs, messages sobres réglables, badges de progression seulement, mode séance avec repères, « Reprendre la dernière fois », notes liées aux exercices). **v8.5.0** : audit correctif, phase 1 (Stats robuste, assistant de séance retiré, accessibilité : zoom, contrastes, grand texte, graphiques décrits ; polices locales ; compétition retirée ; validation des données ; confidentialité et suppression complète). Chantier « audit correctif » en 4 phases (8.5 à 8.8, voir `dev/PLAN.md`). v8.4.0 (recherche globale, observations d'équilibre ; fin du chantier « évolution majeure ») ; v8.3.0 (bilans de la semaine et du mois avec rapport PDF, comparaison de deux périodes, défis personnalisés) ; v8.2.0 (bibliothèque d'exercices avec fiches et variantes, remplacements, lest et assistance par série, résultats EMOM / AMRAP / For Time) ; v8.1.0 (corrections : enregistrement avec beaucoup d'exercices, noms longs, monter / descendre fiables ; Skills sans XP ni médailles, avec prérequis et points techniques ; interface simplifiée : actions secondaires dans « ⋯ », détails repliés) ; v8.0.0 (journal de récupération : sommeil, énergie, fatigue, courbatures, motivation, stress, récupération de 1 à 5) ; v7.9.0 (répartition musculaire avec silhouette, plateaux prudents, propositions de surcharge progressive à valider) ; v7.8.0 (mode séance série par série avec repos automatique et reprise ; analyse par exercice : mesures, périodes, records, 1RM estimé) ; v7.7.0 (planificateur : programmes, séances prévues dans le calendrier, reporter, prévu / réalisé, détail par série) ; v7.6.0 (fondations : traductions sûres et vérifiées dans le code, néerlandais sans anglais, messages plus courts, animation d'entrée raccourcie, sauvegarde automatique avec historique, fichier, aperçu et fusion) ; chantier « évolution majeure » mené par étapes de v7.6.0 à v8.4.0 (voir `dev/PLAN.md`) ; v7.5.0 : compléments alimentaires (cycles ON/OFF automatiques, routine du jour, rappels, calendrier dédié, historique, stock, agenda du téléphone) ; v7.4.0 : plus de sélection de texte, iPhone et Android, tutoriel d'installation, partage par lien, traductions complètes, nouvelles mensurations, minuteur indépendant ; détails dans `dev/PLAN.md`. Accueil choisi par Diego : piste C « Immersif » + widgets de la piste B (`43_home72.js`) ; la scène suit le lieu le plus fréquent (`homePlace()`, réglage `S.hscn`).

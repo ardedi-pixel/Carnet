@@ -1063,6 +1063,7 @@ with sync_playwright() as p:
         step('T1',T1)
         def T2():
             pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(500);pg.click('#fab');pg.wait_for_timeout(500)
+            if pg.locator('[data-plclr]').count():pg.click('[data-plclr]');pg.wait_for_timeout(300)  # B-005 : lundi / jeudi, le programme de T1 préremplit le formulaire
             for x in pg.evaluate("[...new Set([...document.querySelectorAll('#cEx [data-ex]')].map(b=>b.dataset.ex))]"):pg.locator('#cEx [data-ex="%s"]'%x).first.click()
             pg.fill('#fxQ',LONGX[0]);pg.wait_for_timeout(150);pg.click('[data-addq]');pg.wait_for_timeout(200);pg.fill('#fxQ','');pg.wait_for_timeout(100)
             n=pg.locator('#cPerf .pf').count();ok(n>=19 and LONGX[0] in st(pg)['exg'][-1][1],'T %d : séance à %d exercices, nom long de %d caractères gardé en entier'%(VW,n,len(LONGX[0])))
@@ -1269,6 +1270,9 @@ with sync_playwright() as p:
     def V1():
         ok('Bilans' in T(pg,'#bilBtn'),'V Stats : « Bilans de la semaine et du mois »')
         pg.click('#bilBtn');pg.wait_for_timeout(500);t=T(pg,'#gbox')
+        if 'Rien de noté' in t:  # B-004 : un lundi, la semaine en cours est encore vide ; aucun chiffre inventé, puis semaine d'avant
+            ok('Régularité' not in t,'V semaine encore vide : « Rien de noté », aucun chiffre inventé')
+            pg.click('#gbox [data-bilnav="-1"]');pg.wait_for_timeout(400);t=T(pg,'#gbox')
         ok(all(w in t for w in ['Bilan','Régularité','séances','temps total','volume']),'V bilan de la semaine : chiffres clés, régularité')
         pg.click('#gbox [data-bilk="m"]');pg.wait_for_timeout(400);t=T(pg,'#gbox')
         ok(all(w in t for w in ['Exercices','Performances','Groupes musculaires','Récupération','Mensurations']),'V bilan du mois : exercices, performances, muscles, récupération, mensurations')
@@ -1317,6 +1321,8 @@ with sync_playwright() as p:
     def V3():
         ok('My challenges' in T(pg,'#ch8') and 'défi' not in T(pg,'#ch8'),'V défis en anglais')
         pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(700);pg.click('#bilBtn');pg.wait_for_timeout(400);t=T(pg,'#gbox')
+        if 'Nothing logged' in t or 'Rien de noté' in t:
+            pg.click('#gbox [data-bilnav="-1"]');pg.wait_for_timeout(400);t=T(pg,'#gbox')  # B-004 : semaine en cours vide (lundi)
         ok('Report' in t and 'Consistency' in t and 'Régularité' not in t,'V bilan en anglais')
     step('V3',V3)
     ctx.close()
@@ -1604,6 +1610,14 @@ with sync_playwright() as p:
         pg.evaluate("lvStart({ex:[{x:'Dips',s:3,r:'8-10'}]})");pg.wait_for_timeout(600);t=T(pg,'#ses7 .ses7sug')
         ok('Suggestion' in t and 'last time' in t and 'dernière' not in t,'AA proposition en anglais ('+t[:60]+')')
     step('AA4',AA4)
+    def AB1():
+        # B-001 : reporter une séance manquée vers un jour qui a déjà une séance prévue : pas d'échange (l'autre ne part pas dans le passé)
+        r=pg.evaluate("""()=>{const P=PLN(),k=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},past=k(-3),fut=k(2),fut2=k(4);
+          P.it.push({id:'ab1a',pid:'x',tid:'t',d:past,d0:past,st:'plan',sn:{n:'A',ex:[]}},{id:'ab1b',pid:'x',tid:'t',d:fut,d0:fut,st:'plan',sn:{n:'B',ex:[]}});
+          plMoveTo('ab1a',fut,1);const A=P.it.find(i=>i.id==='ab1a'),B=P.it.find(i=>i.id==='ab1b');const r1=[A.d===past,B.d===fut,plSt(B)];
+          plMoveTo('ab1a',fut2,1);const r2=A.d===fut2;P.it=P.it.filter(i=>!i.id.startsWith('ab1'));return r1.concat([r2])}""")
+        ok(r==[True,True,'plan',True],'AB B-001 : séance manquée déposée sur un jour occupé : refus, l\'autre reste prévue ; jour libre : déplacée ('+str(r)+')')
+    step('AB1',AB1)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

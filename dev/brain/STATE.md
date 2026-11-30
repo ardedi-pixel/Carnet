@@ -20,6 +20,8 @@
    - Fait : dépôt séparé `cerveau` (fiches Markdown + sources originales + index + graphe), outil `cerveau.py` (add, note, finish, find, show, related, remove, check, build, backup, restore, test : 15/15), consignes `AGENTS.md` pour tout assistant, commandes `/ajoute` et `/cherche`, hook `cerveau_intent.py` dans Carnet.
    - Ressources réelles ajoutées : conférence TED de Tim Urban (transcription datée), documentation Claude Code sur la mémoire, matrice urgent / important (schéma), étiquette nutritionnelle FDA (image avec texte) ; doublon et lien Instagram correctement refusés.
    - Limites vérifiées : YouTube refuse les serveurs cloud (contournement interdit) ; Instagram exige une connexion ; Wikimedia limite le débit (nouvel essai automatique).
+   - Tests réels en session neuve (`claude -p`) : autre projet (« salle de sport ») qui retrouve les connaissances du cerveau central avec horodatages et zones d'image, 5 tours, 0,24 $ ; continuité de Carnet sur le commit 4ff1ca5, 6 tours, 0,25 $ [test].
+   - Page de démonstration : https://claude.ai/artifact/6ij3gH8BWapoYjZEspEeHc (privée).
 2. **2026-11-30 : tests réparés, 701/701** [fait, non publié] [test] : T2 (B-005) et bilans (B-004) dépendaient du jour de la semaine ; vérifié aussi sur le code d'origine.
 3. **2026-11-30 : B-001 corrigé avec le deuxième cerveau** [fait, non publié] [test]
    - `plMoveTo` refuse d'échanger une séance manquée avec une séance prévue (message traduit EN / NL) ; option « prochain jour libre » écartée car contraire à D-v7.7, trouvée par `brain.py find` / `graphify section`.
@@ -42,7 +44,7 @@
 
 - ~~Accord pour commiter~~ : donné le 2026-11-30 pour la branche de travail (D-2026-11-30-commit) [obsolète depuis le 2026-11-30]
 - Créer le dépôt privé vide `ardedi-pixel/cerveau` sur github.com (Claude ne peut pas créer de dépôt), puis l'ajouter aux sessions [demande en cours]
-- Installer watch-video depuis la carte affichée [demande en cours]
+- Installer watch-video depuis la carte affichée (pas encore installé le 2026-11-30 à 11 h 20) [demande en cours]
 - Publier la correction de B-001 en 8.8.1 ? (version à 4 endroits, `dev/PLAN.md`) [envisagé]
 
 ## Prochaines étapes proposées

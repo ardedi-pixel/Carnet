@@ -97,8 +97,8 @@
    "layer": 1,
    "line": 188,
    "src": "app.js",
-   "in": 4,
-   "out": 3
+   "in": 5,
+   "out": 4
   },
   {
    "id": "app.js::openForm",
@@ -318,7 +318,7 @@
    "line": 1,
    "src": "js/67_plan.js",
    "in": 0,
-   "out": 29
+   "out": 30
   },
   {
    "id": "js/67_plan.js::PLN",
@@ -327,7 +327,7 @@
    "layer": 2,
    "line": 17,
    "src": "js/67_plan.js",
-   "in": 21,
+   "in": 23,
    "out": 0
   },
   {
@@ -357,7 +357,7 @@
    "layer": 2,
    "line": 20,
    "src": "js/67_plan.js",
-   "in": 5,
+   "in": 8,
    "out": 1
   },
   {
@@ -387,7 +387,7 @@
    "layer": 2,
    "line": 23,
    "src": "js/67_plan.js",
-   "in": 1,
+   "in": 2,
    "out": 0
   },
   {
@@ -505,7 +505,7 @@
    "label": "plOnDel()",
    "file": "js/67_plan.js::plOnDel",
    "layer": 2,
-   "line": 46,
+   "line": 47,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -515,9 +515,9 @@
    "label": "plMerge()",
    "file": "js/67_plan.js::plMerge",
    "layer": 2,
-   "line": 49,
+   "line": 50,
    "src": "js/67_plan.js",
-   "in": 2,
+   "in": 3,
    "out": 0
   },
   {
@@ -525,7 +525,7 @@
    "label": "plRx()",
    "file": "js/67_plan.js::plRx",
    "layer": 2,
-   "line": 50,
+   "line": 51,
    "src": "js/67_plan.js",
    "in": 4,
    "out": 0
@@ -535,7 +535,7 @@
    "label": "plDone()",
    "file": "js/67_plan.js::plDone",
    "layer": 2,
-   "line": 51,
+   "line": 52,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 0
@@ -545,7 +545,7 @@
    "label": "PLDN",
    "file": "js/67_plan.js::PLDN",
    "layer": 2,
-   "line": 54,
+   "line": 55,
    "src": "js/67_plan.js",
    "in": 2,
    "out": 0
@@ -555,9 +555,9 @@
    "label": "plDaysTxt()",
    "file": "js/67_plan.js::plDaysTxt",
    "layer": 2,
-   "line": 55,
+   "line": 56,
    "src": "js/67_plan.js",
-   "in": 2,
+   "in": 3,
    "out": 1
   },
   {
@@ -565,7 +565,7 @@
    "label": "plWeekOf()",
    "file": "js/67_plan.js::plWeekOf",
    "layer": 2,
-   "line": 56,
+   "line": 57,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 0
@@ -575,7 +575,7 @@
    "label": "plFree()",
    "file": "js/67_plan.js::plFree",
    "layer": 2,
-   "line": 58,
+   "line": 59,
    "src": "js/67_plan.js",
    "in": 2,
    "out": 2
@@ -585,7 +585,7 @@
    "label": "plNextFree()",
    "file": "js/67_plan.js::plNextFree",
    "layer": 2,
-   "line": 59,
+   "line": 60,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -595,7 +595,7 @@
    "label": "plProps()",
    "file": "js/67_plan.js::plProps",
    "layer": 2,
-   "line": 60,
+   "line": 61,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 2
@@ -605,7 +605,7 @@
    "label": "plCell()",
    "file": "js/67_plan.js::plCell",
    "layer": 2,
-   "line": 63,
+   "line": 64,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 2
@@ -615,7 +615,7 @@
    "label": "plCellLab()",
    "file": "js/67_plan.js::plCellLab",
    "layer": 2,
-   "line": 65,
+   "line": 66,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 3
@@ -625,7 +625,7 @@
    "label": "plWeekRow()",
    "file": "js/67_plan.js::plWeekRow",
    "layer": 2,
-   "line": 66,
+   "line": 67,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 3
@@ -635,7 +635,7 @@
    "label": "plDayHtml()",
    "file": "js/67_plan.js::plDayHtml",
    "layer": 2,
-   "line": 69,
+   "line": 70,
    "src": "js/67_plan.js",
    "in": 0,
    "out": 8
@@ -645,7 +645,7 @@
    "label": "spJn()",
    "file": "js/67_plan.js::spJn",
    "layer": 2,
-   "line": 77,
+   "line": 78,
    "src": "js/67_plan.js",
    "in": 3,
    "out": 0
@@ -655,7 +655,7 @@
    "label": "plStrip()",
    "file": "js/67_plan.js::plStrip",
    "layer": 2,
-   "line": 79,
+   "line": 80,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 5
@@ -665,7 +665,7 @@
    "label": "plPage()",
    "file": "js/67_plan.js::plPage",
    "layer": 2,
-   "line": 83,
+   "line": 84,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 4
@@ -675,7 +675,7 @@
    "label": "plOp",
    "file": "js/67_plan.js::plOp",
    "layer": 2,
-   "line": 97,
+   "line": 98,
    "src": "js/67_plan.js",
    "in": 4,
    "out": 0
@@ -685,7 +685,7 @@
    "label": "PLRS",
    "file": "js/67_plan.js::PLRS",
    "layer": 2,
-   "line": 98,
+   "line": 99,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 0
@@ -695,7 +695,7 @@
    "label": "plK()",
    "file": "js/67_plan.js::plK",
    "layer": 2,
-   "line": 99,
+   "line": 100,
    "src": "js/67_plan.js",
    "in": 2,
    "out": 0
@@ -705,7 +705,7 @@
    "label": "plNew()",
    "file": "js/67_plan.js::plNew",
    "layer": 2,
-   "line": 100,
+   "line": 101,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -715,7 +715,7 @@
    "label": "plEdit()",
    "file": "js/67_plan.js::plEdit",
    "layer": 2,
-   "line": 101,
+   "line": 102,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 5
@@ -725,7 +725,7 @@
    "label": "plExSum()",
    "file": "js/67_plan.js::plExSum",
    "layer": 2,
-   "line": 102,
+   "line": 103,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -735,7 +735,7 @@
    "label": "plEdDraw()",
    "file": "js/67_plan.js::plEdDraw",
    "layer": 2,
-   "line": 103,
+   "line": 104,
    "src": "js/67_plan.js",
    "in": 3,
    "out": 7
@@ -745,7 +745,7 @@
    "label": "plRead()",
    "file": "js/67_plan.js::plRead",
    "layer": 2,
-   "line": 132,
+   "line": 133,
    "src": "js/67_plan.js",
    "in": 2,
    "out": 0
@@ -755,7 +755,7 @@
    "label": "plAddX()",
    "file": "js/67_plan.js::plAddX",
    "layer": 2,
-   "line": 138,
+   "line": 139,
    "src": "js/67_plan.js",
    "in": 2,
    "out": 1
@@ -765,7 +765,7 @@
    "label": "plSave()",
    "file": "js/67_plan.js::plSave",
    "layer": 2,
-   "line": 140,
+   "line": 141,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 11
@@ -775,7 +775,7 @@
    "label": "plKeep()",
    "file": "js/67_plan.js::plKeep",
    "layer": 2,
-   "line": 147,
+   "line": 148,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 0
@@ -785,7 +785,7 @@
    "label": "plRefresh()",
    "file": "js/67_plan.js::plRefresh",
    "layer": 2,
-   "line": 149,
+   "line": 150,
    "src": "js/67_plan.js",
    "in": 3,
    "out": 1
@@ -795,7 +795,7 @@
    "label": "plMore()",
    "file": "js/67_plan.js::plMore",
    "layer": 2,
-   "line": 151,
+   "line": 152,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 2
@@ -805,7 +805,7 @@
    "label": "plPMore()",
    "file": "js/67_plan.js::plPMore",
    "layer": 2,
-   "line": 156,
+   "line": 157,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 2
@@ -815,7 +815,7 @@
    "label": "plMoveSheet()",
    "file": "js/67_plan.js::plMoveSheet",
    "layer": 2,
-   "line": 161,
+   "line": 162,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 3
@@ -825,7 +825,7 @@
    "label": "plMoveTo()",
    "file": "js/67_plan.js::plMoveTo",
    "layer": 2,
-   "line": 168,
+   "line": 169,
    "src": "js/67_plan.js",
    "in": 2,
    "out": 7
@@ -835,7 +835,7 @@
    "label": "plLog()",
    "file": "js/67_plan.js::plLog",
    "layer": 2,
-   "line": 174,
+   "line": 175,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 4
@@ -845,7 +845,7 @@
    "label": "plBoot()",
    "file": "js/67_plan.js::plBoot",
    "layer": 2,
-   "line": 206,
+   "line": 207,
    "src": "js/67_plan.js",
    "in": 0,
    "out": 3
@@ -855,7 +855,7 @@
    "label": "plFormOpen()",
    "file": "js/67_plan.js::plFormOpen",
    "layer": 2,
-   "line": 208,
+   "line": 209,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 4
@@ -865,17 +865,47 @@
    "label": "plFormClear()",
    "file": "js/67_plan.js::plFormClear",
    "layer": 2,
-   "line": 212,
+   "line": 213,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 2
+  },
+  {
+   "id": "js/67_plan.js::plPickTs",
+   "label": "plPickTs()",
+   "file": "js/67_plan.js::plPickTs",
+   "layer": 2,
+   "line": 218,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "js/67_plan.js::plPickDraw",
+   "label": "plPickDraw()",
+   "file": "js/67_plan.js::plPickDraw",
+   "layer": 2,
+   "line": 219,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 4
+  },
+  {
+   "id": "js/67_plan.js::plPick",
+   "label": "plPick()",
+   "file": "js/67_plan.js::plPick",
+   "layer": 2,
+   "line": 223,
+   "src": "js/67_plan.js",
+   "in": 1,
+   "out": 5
   },
   {
    "id": "js/67_plan.js::plSum",
    "label": "plSum()",
    "file": "js/67_plan.js::plSum",
    "layer": 2,
-   "line": 215,
+   "line": 235,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 0
@@ -885,7 +915,7 @@
    "label": "plSetRows()",
    "file": "js/67_plan.js::plSetRows",
    "layer": 2,
-   "line": 217,
+   "line": 237,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 3
@@ -895,7 +925,7 @@
    "label": "plPerfPlan()",
    "file": "js/67_plan.js::plPerfPlan",
    "layer": 2,
-   "line": 221,
+   "line": 241,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -905,7 +935,7 @@
    "label": "plPerfExtra()",
    "file": "js/67_plan.js::plPerfExtra",
    "layer": 2,
-   "line": 222,
+   "line": 242,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -915,7 +945,7 @@
    "label": "plPerfHead()",
    "file": "js/67_plan.js::plPerfHead",
    "layer": 2,
-   "line": 223,
+   "line": 243,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -925,7 +955,7 @@
    "label": "plDgMove()",
    "file": "js/67_plan.js::plDgMove",
    "layer": 2,
-   "line": 242,
+   "line": 262,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 0
@@ -935,7 +965,7 @@
    "label": "plDgEnd()",
    "file": "js/67_plan.js::plDgEnd",
    "layer": 2,
-   "line": 246,
+   "line": 266,
    "src": "js/67_plan.js",
    "in": 1,
    "out": 1
@@ -945,7 +975,7 @@
    "label": "plHomeLine()",
    "file": "js/67_plan.js::plHomeLine",
    "layer": 2,
-   "line": 249,
+   "line": 269,
    "src": "js/67_plan.js",
    "in": 0,
    "out": 4
@@ -1302,7 +1332,7 @@
   },
   {
    "id": "js/87_effort.mjs::effMode",
-   "label": "effMode",
+   "label": "effMode()",
    "file": "js/87_effort.mjs::effMode",
    "layer": 5,
    "line": 9,
@@ -1312,7 +1342,7 @@
   },
   {
    "id": "js/87_effort.mjs::effLab",
-   "label": "effLab",
+   "label": "effLab()",
    "file": "js/87_effort.mjs::effLab",
    "layer": 5,
    "line": 10,
@@ -1322,7 +1352,7 @@
   },
   {
    "id": "js/87_effort.mjs::effOf",
-   "label": "effOf",
+   "label": "effOf()",
    "file": "js/87_effort.mjs::effOf",
    "layer": 5,
    "line": 12,
@@ -1332,7 +1362,7 @@
   },
   {
    "id": "js/87_effort.mjs::effSum",
-   "label": "effSum",
+   "label": "effSum()",
    "file": "js/87_effort.mjs::effSum",
    "layer": 5,
    "line": 14,
@@ -1342,7 +1372,7 @@
   },
   {
    "id": "js/87_effort.mjs::renderSeEd",
-   "label": "renderSeEd",
+   "label": "renderSeEd()",
    "file": "js/87_effort.mjs::renderSeEd",
    "layer": 5,
    "line": 17,
@@ -1352,7 +1382,7 @@
   },
   {
    "id": "js/87_effort.mjs::lvSugg",
-   "label": "lvSugg",
+   "label": "lvSugg()",
    "file": "js/87_effort.mjs::lvSugg",
    "layer": 5,
    "line": 24,
@@ -1362,7 +1392,7 @@
   },
   {
    "id": "js/87_effort.mjs::lvSuggHtml",
-   "label": "lvSuggHtml",
+   "label": "lvSuggHtml()",
    "file": "js/87_effort.mjs::lvSuggHtml",
    "layer": 5,
    "line": 34,
@@ -1372,7 +1402,7 @@
   },
   {
    "id": "js/87_effort.mjs::pfWhy",
-   "label": "pfWhy",
+   "label": "pfWhy()",
    "file": "js/87_effort.mjs::pfWhy",
    "layer": 5,
    "line": 39,
@@ -1392,7 +1422,7 @@
   },
   {
    "id": "js/86_saisie.mjs::pfReprise",
-   "label": "pfReprise",
+   "label": "pfReprise()",
    "file": "js/86_saisie.mjs::pfReprise",
    "layer": 6,
    "line": 6,
@@ -1402,7 +1432,7 @@
   },
   {
    "id": "js/86_saisie.mjs::exNotesOf",
-   "label": "exNotesOf",
+   "label": "exNotesOf()",
    "file": "js/86_saisie.mjs::exNotesOf",
    "layer": 6,
    "line": 11,
@@ -1412,7 +1442,7 @@
   },
   {
    "id": "js/86_saisie.mjs::exNotesHtml",
-   "label": "exNotesHtml",
+   "label": "exNotesHtml()",
    "file": "js/86_saisie.mjs::exNotesHtml",
    "layer": 6,
    "line": 12,
@@ -1465,6 +1495,11 @@
   {
    "s": "app.js::drawForm",
    "t": "js/60_form6.js::drawMeta",
+   "r": "appel"
+  },
+  {
+   "s": "app.js::drawForm",
+   "t": "js/67_plan.js::plPickDraw",
    "r": "appel"
   },
   {
@@ -1770,6 +1805,11 @@
   {
    "s": "js/67_plan.js",
    "t": "js/67_plan.js::plPMore",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js",
+   "t": "js/67_plan.js::plPick",
    "r": "appel"
   },
   {
@@ -2245,6 +2285,56 @@
   {
    "s": "js/67_plan.js::plPerfPlan",
    "t": "js/67_plan.js::plRx",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPick",
+   "t": "app.js::drawForm",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPick",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPick",
+   "t": "js/67_plan.js::plAct",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPick",
+   "t": "js/67_plan.js::plMerge",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPick",
+   "t": "js/67_plan.js::plSnap",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPickDraw",
+   "t": "js/67_plan.js::PLN",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPickDraw",
+   "t": "js/67_plan.js::plAct",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPickDraw",
+   "t": "js/67_plan.js::plDaysTxt",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPickDraw",
+   "t": "js/67_plan.js::plPickTs",
+   "r": "appel"
+  },
+  {
+   "s": "js/67_plan.js::plPickTs",
+   "t": "js/67_plan.js::plAct",
    "r": "appel"
   },
   {

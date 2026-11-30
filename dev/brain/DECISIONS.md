@@ -4,6 +4,13 @@
 
 ## Décisions depuis la v8.8.0
 
+### D-2026-11-30-jours-reperes Jours du programme = repères ; formulaire dans l'ordre d'avant la v8.1 [décision] [fait v8.8.2]
+- Diego (2026-11-30, « PRIORITÉ ABSOLUE ») : les jours d'un programme sont des recommandations, pas des restrictions. On doit pouvoir faire A (prévue le lundi) un jeudi, B (prévue le jeudi) un samedi, depuis « Ajouter une séance ». Ne jamais modifier les jours habituels du programme ; enregistrer la vraie date ; pas de doublon ni de mauvaise attribution ; garder l'historique.
+- Diego (même message) : remettre l'encodage dans l'ordre d'avant la v8.1, avec le type de séance (« forces ») en haut, plus caché dans « Détails » en bas. Garder les améliorations utiles venues après ; pas de refonte graphique. Le planificateur reste indépendant de l'encodage libre.
+- Remplace en partie D-v8.1 (« sections repliables ») pour le formulaire de séance seulement.
+- Code concerné : `plPick`, `plPickDraw`, `plPickTs`, `plOnSave`, `plFormClear`, `drawForm`
+- Test : section AC de `t16.py`.
+
 ### D-2026-11-30-cerveau-central Cerveau central dans un dépôt GitHub privé séparé [décision]
 - Diego (2026-11-30, réponse à la question « Où héberger le cerveau central ? ») : dépôt privé `ardedi-pixel/cerveau`, distinct de Carnet (public, publié sur GitHub Pages).
 - Raison : connaissances personnelles portables (Markdown, sources originales, index), indépendantes de Claude Code et de tout projet ; séparation stricte avec la mémoire de chaque projet.

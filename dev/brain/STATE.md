@@ -4,18 +4,25 @@
 
 ## Reprise rapide
 
-- Version publiée : **8.8.1** sur `main` (correctif B-001 + deuxième cerveau du projet), https://ardedi-pixel.github.io/Carnet/ [code]
+- Version publiée : **8.8.2** sur `main` (séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1), https://ardedi-pixel.github.io/Carnet/ [code]
+- Version précédente : 8.8.1 (commit 163e063, correctif B-001) [obsolète depuis 8.8.2]
 - Version précédente : 8.8.0 (commit 9080e96) [obsolète depuis 8.8.1]
 - Branche de travail de Claude : `claude/determined-hawking-qaqngc`. `main` n'a pas bougé depuis 8.8.0 [code]
 - Chantier « audit correctif » (phases 8.5 à 8.8) : **terminé** [fait v8.8.0]
 - Travail sur la branche de travail (commit autorisé le 2026-11-30) : deuxième cerveau, graphe curé « Séances », correction de B-001, retrait de « needPlace », tests réparés [fait, non publié sur `main`]
 - Cerveau central personnel construit à part (`/home/user/cerveau`, dépôt privé `ardedi-pixel/cerveau` à créer par Diego) [fait, non publié]
-- Bugs ouverts : aucun connu (B-001 et B-002 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
-- Tests : `t16.py` 701/701 le 2026-11-30 [test]
-- Prochaine tâche proposée : pousser le cerveau central dès que Diego a créé le dépôt privé ; publier une 8.8.1 (B-001) si Diego le veut
+- Bugs ouverts : aucun connu (B-001, B-002, B-006 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
+- Tests : `t16.py` 726/726 le 2026-11-30 (dont section AC : 25 vérifications, iPhone et Android) [test]
+- Prochaine tâche proposée : sécuriser l'accès GitHub au dépôt `cerveau` (« Only select repositories »), puis pousser le cerveau central et reprendre son développement
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-11-30 : v8.8.2 publiée** (demande « PRIORITÉ ABSOLUE », publication autorisée « dès que les vérifications sont concluantes ») [fait v8.8.2]
+   - Jours du programme = repères : bloc « Séance du programme » en haut du formulaire (A, B… avec leur jour habituel, « Séance libre ») ; A faite un jeudi = vraie date, séance prévue A la plus proche marquée faite, `d0` gardé, jours `dow` inchangés, pas de doublon (`plPick`, `plOnSave`). Voir DECISIONS.md, D-2026-11-30-jours-reperes.
+   - Formulaire dans l'ordre d'avant la v8.1 : type de séance juste après le lieu, plus de « Détails » repliés en bas.
+   - B-006 corrigé : une séance libre était rattachée à la séance prévue du jour dès qu'un exercice était commun.
+   - Piège trouvé : l'identifiant `cProg` existait déjà (panneau Progrès des stats) ; conteneur nommé `cPlanPick`.
+   - Tests : `t16.py` 726/726 ; captures 390 × 844 et 375 × 667, thèmes Nuit, Minimal, Craie [test].
 1. **2026-11-30 : v8.8.1 publiée** (accord de Diego : « fais toutes ces étapes ») : B-001, branche de travail fusionnée dans `main` [fait v8.8.1]
    - En ligne : https://ardedi-pixel.github.io/Carnet/version.json renvoie 8.8.1 (vérifié) [test].
    - Cerveau central : dépôt privé `ardedi-pixel/cerveau` créé par Diego, mais pas accessible à Claude (l'application GitHub de Claude ne l'a pas dans sa liste) : push impossible pour l'instant. Commits locaux 2c769d5, d0fe0ed ; sauvegarde vérifiée envoyée à Diego. Vue du cerveau : https://claude.ai/artifact/DLpYMjH9HeKby9JZzCSAS1 (privée).
@@ -49,11 +56,12 @@
 - ~~Accord pour commiter~~ : donné le 2026-11-30 pour la branche de travail (D-2026-11-30-commit) [obsolète depuis le 2026-11-30]
 - Donner à l'application GitHub de Claude l'accès au dépôt `cerveau` (https://claude.ai/connect-github, ou github.com > Settings > Applications > Claude > Configure > Repository access), puis Claude pousse les commits locaux [demande en cours]
 - Installer watch-video depuis la carte affichée (pas encore installé le 2026-11-30 à 11 h 20) [demande en cours]
-- Publier la correction de B-001 en 8.8.1 ? (version à 4 endroits, `dev/PLAN.md`) [envisagé]
+- ~~Publier la correction de B-001 en 8.8.1~~ : fait [obsolète depuis 8.8.1]
 
 ## Prochaines étapes proposées
 
-1. Avec l'accord de Diego : commit sur `claude/determined-hawking-qaqngc`, puis 8.8.1 sur `main` (B-001) [envisagé]
+1. ~~8.8.1 sur `main`~~ (fait) ; 8.8.2 publiée le 2026-11-30 [obsolète depuis 8.8.2]
+4. Cerveau central : accès GitHub limité aux dépôts choisis, push des commits locaux, reprise du développement [demande]
 2. ~~Corriger B-001~~ et ~~retirer le code mort~~ : faits le 2026-11-30 [obsolète depuis le 2026-11-30]
 3. À chaque modification : `/cerveau-maj` puis, pour une version, `dev/PLAN.md` [décision]
 

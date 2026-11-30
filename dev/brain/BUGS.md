@@ -9,13 +9,19 @@ _Aucun bug de l'appli ouvert connu au 2026-11-30._
 
 ## Corrigés
 
-### B-005 Test T2 (séance à 19 exercices) qui échouait le lundi et le jeudi [corrigé, non publié] [test]
+### B-006 Séance libre rattachée à tort à la séance prévue du jour [corrigé v8.8.2] [test]
+- Où : `plOnSave` (`67_plan.js`).
+- Effet : une séance encodée librement le jour d'une séance prévue était marquée comme cette séance prévue dès qu'un seul exercice était commun (ex. Tractions dans A et B) : mauvaise attribution, historique faussé.
+- Correction : « Séance libre » (`form.planFree`) ne se rattache à rien ; une séance du programme choisie (`form.planTs`) ne se rattache qu'à une séance prévue de son type.
+- Test de non-régression : section AC de `dev/t16.py`.
+
+### B-005 Test T2 (séance à 19 exercices) qui échouait le lundi et le jeudi [corrigé v8.8.1] [test]
 - Où : `dev/t16.py`, section T (`T2`).
 - Effet : « Locator.click: Timeout » le lundi 2026-11-30, aussi avec le code d'origine 9080e96 (vérifié : même échec), donc défaut du test, pas de l'appli.
 - Cause : `T1` crée « Gros programme » (jours lundi et jeudi) ; ces jours-là, le formulaire ouvert par `T2` est prérempli par la séance prévue (`plFormOpen`), l'ordre attendu des exercices change.
 - Correction : `T2` clique « Ne pas l'utiliser » (`[data-plclr]`, `plFormClear`) quand le formulaire est prérempli.
 
-### B-004 Tests des bilans qui échouaient le lundi [corrigé, non publié] [test]
+### B-004 Tests des bilans qui échouaient le lundi [corrigé v8.8.1] [test]
 - Où : `dev/t16.py`, section V (`V1` « bilan de la semaine : chiffres clés », `V3` « bilan en anglais »).
 - Effet : 2 échecs le lundi 2026-11-30 ; l'appli était juste (semaine en cours vide : « Rien de noté sur cette période », aucun chiffre inventé, comme D-v8.3 le demande).
 - Preuve : même résultat avec le code d'origine 9080e96 et avec le code actuel (`bilData`, données de la section V) : défaut du test, pas de l'appli.
@@ -31,7 +37,7 @@ _Aucun bug de l'appli ouvert connu au 2026-11-30._
 - Test de non-régression : section AB de `dev/t16.py` (refus sur jour occupé, l'autre reste prévue ; jour libre : déplacée).
 - Trouvé par : graphe curé « Séances » (`dev/graph/`).
 
-### B-002 « needPlace » (retirée) n'est jamais appelée (code mort) [corrigé, non publié] [code]
+### B-002 « needPlace » (retirée) n'est jamais appelée (code mort) [corrigé v8.8.1] [code]
 - Où : « needPlace » (retirée) dans `app.js` (formulaire de séance).
 - Constat : aucun appel dans `dev/src` ni dans les tests ; `submitForm` met « street » quand aucun lieu n'est choisi, donc le message « Touche un des trois lieux » ne s'affiche jamais par elle.
 - Correction faite le 2026-11-30 : fonction retirée de `app.js` (aucun appelant, confirmé par le graphe) ; `#plHint` reste utilisé par le choix du lieu.

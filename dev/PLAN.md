@@ -452,3 +452,14 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - `needPlace` retirée (jamais appelée).
 - Tests rendus indépendants du jour de la semaine (T2, bilans) ; test AB ajouté. Deuxième cerveau du projet inclus (`dev/brain/`, `graphify-out/`, `.claude/`), voir la section précédente.
 - Version 8.8.1 (APP_V, APP6, version.json, cache `carnet-v8-8-1`).
+
+## v8.8.2 (30/11/2026) : séances du programme au choix, formulaire dans l'ordre d'avant la v8.1
+- Demande prioritaire de Diego : les jours d'un programme sont des **repères**, pas des obligations. Dans « Ajouter une séance », le bloc « Séance du programme » (tout en haut, sous le jour) liste chaque séance du programme actif avec son jour habituel (« Séance A · lun ») et « Séance libre ». Choisir A un jeudi ou B un samedi reprend ses exercices et son lieu ; la séance est enregistrée à la **vraie date**.
+- Lien avec le calendrier : la séance prévue de ce type la plus proche (le jour même, sinon la plus récente non faite, à 7 jours près) est marquée faite et déplacée au vrai jour, sa date d'origine est gardée (`d0`). Les jours habituels du programme (`dow`) ne changent jamais. Une seule séance enregistrée, pas de doublon. Aucune séance prévue proche : séance enregistrée normalement, sans lien.
+- Avant : une séance libre était rattachée à la séance prévue du jour dès qu'un exercice était commun. Maintenant : « Séance libre » = aucun lien automatique ; un programme choisi ne se rattache qu'à une séance prévue de **ce** type (`plOnSave`, `form.planTs`, `form.planFree`).
+- Formulaire remis dans l'ordre d'avant la v8.1 : jour, séance du programme, lieu, **type de séance** (plus caché dans « Détails » en bas), moment et durée, format, exercices, performances, ressenti. Le reste des améliorations postérieures est gardé.
+- Modifier une séance existante : pas de choix de programme (le lien existant est gardé).
+- Planificateur (onglet Programme) inchangé et indépendant.
+- Code : `plPickTs`, `plPickDraw`, `plPick` (`67_plan.js`), conteneur `#cPlanPick` (`body.html`), `drawForm` (`app.js`). Traductions EN / NL ajoutées.
+- Tests : section AC de `t16.py` (25 vérifications, iPhone 390 × 844 et Android 375 × 667 avec l'identité du navigateur Android) ; anciens tests de « Détails » adaptés.
+- Version 8.8.2 (APP_V, APP6, version.json, cache `carnet-v8-8-2`).

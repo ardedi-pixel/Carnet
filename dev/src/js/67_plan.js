@@ -41,7 +41,8 @@ function plOn(k){return PLN().it.filter(i=>i.d===k).sort((a,b)=>(a.sn&&a.sn.n||'
 /* lier une séance notée à la séance prévue du même jour (ou à celle choisie depuis le planning) */
 function plOnSave(ss,fm){const P=PLN();if(!P.it.length)return;P.it.forEach(i=>{if(i.sid===ss.id&&(!fm||fm.plan!==i.id)&&i.d!==ss.date)i.sid=''});
   let it=fm&&fm.plan?P.it.find(i=>i.id===fm.plan):null;
-  if(!it)it=P.it.find(i=>i.d===ss.date&&!i.sid&&i.st!=='skip'&&(!(i.sn&&i.sn.ex||[]).length||(i.sn.ex||[]).some(e=>ss.ex.includes(e.x))));
+  if(fm&&fm.planFree&&!it)return; /* v8.8.2 : « Séance libre » choisie : aucune liaison automatique */
+  if(!it)it=P.it.find(i=>i.d===ss.date&&!i.sid&&i.st!=='skip'&&(!fm||!fm.planTs||i.tid===fm.planTs)&&(!(i.sn&&i.sn.ex||[]).length||(i.sn.ex||[]).some(e=>ss.ex.includes(e.x)))); /* v8.8.2 : seulement la séance type choisie (avant : celle du jour dès qu'un exercice était commun) */
   if(it){it.sid=ss.id;if(it.d!==ss.date)it.d=ss.date;it.st='plan';it.u=Date.now()}}
 function plOnDel(id){const L=PLN().it.filter(i=>i.sid===id);L.forEach(i=>{i.sid='';i.u=Date.now()});return L}
 /* ---- textes ---- */
@@ -207,10 +208,29 @@ function plBoot(){if(plAct()&&plGen())save()}
 /* ---- formulaire de séance : prérempli par la séance prévue, détail par série ---- */
 function plFormOpen(es){const P=PLN();if(!P.it.length||!form)return;
   if(es){const it=P.it.find(i=>i.sid===es.id);if(it){form.plan=it.id;form.pl={};plMerge(it.sn&&it.sn.ex).forEach(e=>{form.pl[e.x]=e})}return}
-  const it=plOn(form.date).find(i=>!i.sid&&plSt(i)!=='skip');if(!it)return;const sn=it.sn||{ex:[]};form.plan=it.id;form.plPre=1;if(sn.pl)form.place=sn.pl;
+  const it=plOn(form.date).find(i=>!i.sid&&plSt(i)!=='skip');if(!it)return;const sn=it.sn||{ex:[]};form.plan=it.id;form.planTs=it.tid;form.plPre=1;if(sn.pl)form.place=sn.pl;
   form.pl={};plMerge(sn.ex).forEach(e=>{form.pl[e.x]=e;if(!form.ex.includes(e.x))form.ex.push(e.x);form.perf[e.x]=form.perf[e.x]||{}})}
 function plFormClear(){if(!form||!form.plan)return;const it=PLN().it.find(i=>i.id===form.plan),xs=it&&it.sn?(it.sn.ex||[]).map(e=>e.x):[];
-  form.ex=form.ex.filter(x=>!xs.includes(x)||Object.values(form.perf[x]||{}).some(v=>v&&(typeof v!=='object'||v.length)));form.plan='';form.pl={};form.plPre=0;drawForm()}
+  form.ex=form.ex.filter(x=>!xs.includes(x)||Object.values(form.perf[x]||{}).some(v=>v&&(typeof v!=='object'||v.length)));form.plan='';form.planTs='';form.planFree=1;form.pl={};form.plPre=0;drawForm()}
+/* v8.8.2 : n'importe quelle séance du programme, n'importe quel jour. Les jours du programme restent des repères :
+   ils ne sont jamais modifiés ; la séance faite est reliée à la séance prévue de ce type la plus proche (le jour même,
+   sinon la plus récente non faite, sinon la prochaine, à 7 jours au plus), qui garde sa date d'origine (d0). */
+function plPickTs(){const p=plAct();return p&&form&&!form.editId?(p.ts||[]).filter(t=>(t.ex||[]).length):[]}
+function plPickDraw(){const box=$('cPlanPick');if(!box)return;const L=plPickTs();if(!L.length){box.innerHTML='';box.hidden=true;return}box.hidden=false;
+  const it=form.plan?PLN().it.find(i=>i.id===form.plan):null,cur=it?it.tid:(form.planTs||'');
+  box.innerHTML='<h5>Séance du programme <small class="notr">'+esc(plAct().n)+'</small></h5><div class="chips">'+L.map(t=>'<button type="button" class="chip" data-plpick="'+t.id+'" aria-pressed="'+(cur===t.id)+'"><span class="notr">'+esc(t.n||trS('Séance'))+'</span><small>'+esc(plDaysTxt(t.dow))+'</small></button>').join('')
+    +'<button type="button" class="chip" data-plpick="" aria-pressed="'+(!cur)+'">Séance libre</button></div>'}
+function plPick(tid){const p=plAct();if(!form||!p)return;const prev=Object.keys(form.pl||{});
+  form.ex=form.ex.filter(x=>!prev.includes(x)||Object.values(form.perf[x]||{}).some(v=>v&&(typeof v!=='object'||v.length))); /* le préremplissage précédent part s'il est vide ; ce qui est noté reste */
+  form.plan='';form.planTs='';form.planFree=tid?0:1;form.pl={};form.plPre=0;
+  const t=tid&&(p.ts||[]).find(x=>x.id===tid);
+  if(t){const d=form.date||TK,dd=k=>Math.abs(parse(k)-parse(d)),lo=key(add(parse(d),-7)),hi=key(add(parse(d),7));
+    const C=PLN().it.filter(i=>i.pid===p.id&&i.tid===tid&&!i.sid&&i.st!=='skip'&&i.d>=lo&&i.d<=hi).sort((a,b)=>dd(a.d)-dd(b.d));
+    const it=C.find(i=>i.d===d)||C.find(i=>i.d<d)||C[0],sn=it&&it.sn?it.sn:plSnap(t);
+    if(it)form.plan=it.id;form.planTs=tid;form.plPre=1;if(sn.pl)form.place=sn.pl;
+    plMerge(sn.ex).forEach(e=>{form.pl[e.x]=e;if(!form.ex.includes(e.x))form.ex.push(e.x);form.perf[e.x]=form.perf[e.x]||{}})}
+  drawForm()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plpick]');if(!b||!form)return;plPick(b.dataset.plpick)});
 /* résumé d'un exercice depuis ses séries (le nombre de séries = séries remplies, les valeurs = les meilleures) */
 function plSum(x){const p=form.perf[x];if(!p||!Array.isArray(p.sets))return;const L=p.sets.filter(z=>+z.r||+z.kg||+z.sec);p.s=L.length||'';p.r=L.length?Math.max(...L.map(z=>+z.r||0))||'':'';p.kg=L.length?Math.max(...L.map(z=>+z.kg||0))||'':'';p.sec=L.length?Math.max(...L.map(z=>+z.sec||0))||'':'';
   ['s','r','kg','sec'].forEach(k=>{const i=document.querySelector('#cPerf [data-pf="'+CSS.escape(x)+'"][data-pk="'+k+'"]');if(!i)return;if(document.activeElement!==i)i.value=p[k]||'';i.readOnly=L.length>0})} /* v8.1 : le résumé suit le détail (lecture seule) */

@@ -17,7 +17,8 @@
 ## Dernières tâches (plus récentes d'abord)
 
 1. **2026-11-30 : v8.8.1 publiée** (accord de Diego : « fais toutes ces étapes ») : B-001, branche de travail fusionnée dans `main` [fait v8.8.1]
-   - Cerveau central : sauvegarde vérifiée (47 fichiers) envoyée à Diego ; dépôt privé et watch-video : impossibles depuis le cloud (pas d'accès à son ordinateur, pas de droit de création de dépôt).
+   - En ligne : https://ardedi-pixel.github.io/Carnet/version.json renvoie 8.8.1 (vérifié) [test].
+   - Cerveau central : dépôt privé `ardedi-pixel/cerveau` créé par Diego, mais pas accessible à Claude (l'application GitHub de Claude ne l'a pas dans sa liste) : push impossible pour l'instant. Commits locaux 2c769d5, d0fe0ed ; sauvegarde vérifiée envoyée à Diego. Vue du cerveau : https://claude.ai/artifact/DLpYMjH9HeKby9JZzCSAS1 (privée).
 2. **2026-11-30 : cerveau central personnel et ajout multimodal** [fait, non publié]
    - Demande de Diego (voir REQUIREMENTS.md, R-cerveau-central) : mémoire globale indépendante des projets, ajout de vidéos, liens, images, documents ; Watch, Graphify, Caveman ensemble.
    - Fait : dépôt séparé `cerveau` (fiches Markdown + sources originales + index + graphe), outil `cerveau.py` (add, note, finish, find, show, related, remove, check, build, backup, restore, test : 15/15), consignes `AGENTS.md` pour tout assistant, commandes `/ajoute` et `/cherche`, hook `cerveau_intent.py` dans Carnet.
@@ -46,7 +47,7 @@
 ## En attente de Diego
 
 - ~~Accord pour commiter~~ : donné le 2026-11-30 pour la branche de travail (D-2026-11-30-commit) [obsolète depuis le 2026-11-30]
-- Créer le dépôt privé vide `ardedi-pixel/cerveau` sur github.com (Claude ne peut pas créer de dépôt), puis l'ajouter aux sessions [demande en cours]
+- Donner à l'application GitHub de Claude l'accès au dépôt `cerveau` (https://claude.ai/connect-github, ou github.com > Settings > Applications > Claude > Configure > Repository access), puis Claude pousse les commits locaux [demande en cours]
 - Installer watch-video depuis la carte affichée (pas encore installé le 2026-11-30 à 11 h 20) [demande en cours]
 - Publier la correction de B-001 en 8.8.1 ? (version à 4 endroits, `dev/PLAN.md`) [envisagé]
 

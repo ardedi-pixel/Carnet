@@ -4,6 +4,7 @@
 
 ## Reprise rapide
 
+- Version du code : **8.8.3** (programme modifié pris en compte partout, B-007) [fait, publication à valider par Diego]
 - Version publiée : **8.8.2** sur `main` (séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1), https://ardedi-pixel.github.io/Carnet/ [code]
 - Version précédente : 8.8.1 (commit 163e063, correctif B-001) [obsolète depuis 8.8.2]
 - Version précédente : 8.8.0 (commit 9080e96) [obsolète depuis 8.8.1]
@@ -17,6 +18,7 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-11-30 : v8.8.3 prête** (signalé par Diego : programme modifié, ancienne version reprise un autre jour) : B-007 corrigé (`plFresh`, `plPick`), test AD [fait, non publié]
 1. **2026-11-30 : v8.8.2 publiée** (demande « PRIORITÉ ABSOLUE », publication autorisée « dès que les vérifications sont concluantes ») [fait v8.8.2]
    - Jours du programme = repères : bloc « Séance du programme » en haut du formulaire (A, B… avec leur jour habituel, « Séance libre ») ; A faite un jeudi = vraie date, séance prévue A la plus proche marquée faite, `d0` gardé, jours `dow` inchangés, pas de doublon (`plPick`, `plOnSave`). Voir DECISIONS.md, D-2026-11-30-jours-reperes.
    - Formulaire dans l'ordre d'avant la v8.1 : type de séance juste après le lieu, plus de « Détails » repliés en bas.

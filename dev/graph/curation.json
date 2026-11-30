@@ -4,112 +4,112 @@
   "why": "Appelé après presque chaque changement de séance ou de programme pour que le calendrier montre l'état réel.",
   "gotcha": "Lit les variables globales sel (jour choisi) et view (mois affiché) : les régler avant d'appeler render().",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::toast": {
   "what": "Affiche un message court en bas de l'écran pendant 1,9 s (un seul à la fois, le suivant remplace le précédent).",
   "why": "Retour discret après une action (« Séance modifiée ✓ », erreurs de saisie du mode séance).",
   "gotcha": "Texte passé tel quel : la traduction se fait ensuite par l'observateur de la page.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::close": {
   "what": "Ferme la feuille du formulaire de séance et oublie le brouillon (form = null, edit = false).",
   "why": "Point unique de sortie du formulaire : après enregistrement, passage en mode séance ou annulation.",
   "gotcha": "Tout ce qui n'a pas été passé à submitForm() est perdu ; les gestionnaires qui lisent form doivent tester qu'il existe encore.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::save": {
   "what": "Enregistre tout l'état S dans localStorage (clé carnet-seances), met à jour S.upd et les identifiants d'exercices ; signale un échec d'écriture.",
   "why": "Seul chemin d'écriture des données ; S.upd sert aussi de clé aux caches (pfRows, pfBW).",
   "gotcha": "Fonction async mais l'écriture est synchrone. Ne fait rien après une suppression complète (CARNET_WIPED). Oublier save() = changement perdu à la fermeture.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::openSheet": {
   "what": "Ouvre la feuille générique #gsheet avec le HTML donné ; rd = 1 autorise la sélection du texte (textes à lire).",
   "why": "Toutes les feuilles secondaires (éditeur de programme, reporter, autres actions…) passent par elle.",
   "gotcha": "Remplace entièrement le contenu de #gbox : une seule feuille secondaire à la fois. Fermeture par closeSheet() (ou bouton Retour d'Android).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::snack": {
   "what": "Bandeau du bas avec un bouton (« Annuler » par défaut) qui exécute la fonction donnée ; disparaît après 4 s (3 s sans action).",
   "why": "Décision de Diego : confirmations courtes et annulables au lieu de questions « Êtes-vous sûr ? ».",
   "gotcha": "Une seule fonction d'annulation à la fois : un nouveau snack remplace l'annulation du précédent.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::favList": {
   "what": "Les 6 exercices les plus souvent notés qui existent encore dans la liste d'exercices.",
   "why": "Section « Tes plus fréquents » en haut du choix des exercices du formulaire.",
   "gotcha": "Compte sur toutes les séances, sans filtre de lieu ; un exercice retiré de la liste n'apparaît plus.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::lastPerfOf": {
   "what": "Performance de la dernière séance (par date) qui contient cet exercice, en ignorant la séance en cours de modification.",
   "why": "Valeurs grises du formulaire, « Reprendre la dernière fois », valeurs proposées du mode séance.",
   "gotcha": "Trie toutes les séances à chaque appel (coût linéaire) ; renvoie l'objet perf brut (résumé ou détail par série).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::drawPerf": {
   "what": "Dessine la zone « Tes performances » du formulaire : une ligne par exercice (séries, rép. ou secondes, kg), monter / descendre / retirer, prévu du programme, « Reprendre la dernière fois », bouton du mode séance.",
   "why": "Cœur de la saisie rapide ; le détail par série (67_plan) s'y greffe par plPerfPlan / plPerfExtra / plPerfHead.",
   "gotcha": "Les champs passent en lecture seule dès que le détail par série est rempli (le résumé suit le détail). Les valeurs grises viennent du programme si la séance est prévue, sinon de la dernière fois.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::drawForm": {
   "what": "Dessine tout le formulaire de séance : lieux, types, recherche et choix des exercices (ou mode « Modifier la liste »), puis performances, moment et durée, et le choix « Séance du programme » (plPickDraw).",
   "why": "Point d'entrée de redessin après tout changement de structure du brouillon.",
   "gotcha": "En mode édition de liste (edit = true) la recherche est masquée ; une recherche sans résultat exact propose « + Ajouter ». Ordre des blocs fixé par body.html (ordre d'avant la v8.1 depuis v8.8.2).",
   "commit": "v8.8.2 (2026-11-30)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::openForm": {
   "what": "Crée le brouillon form (vide ou copie d'une séance existante), applique le préremplissage du programme, puis ouvre la feuille.",
   "why": "Unique entrée du formulaire, pour une nouvelle séance comme pour une modification.",
   "gotcha": "Une date future est ramenée à aujourd'hui. En modification, le détail par série rempli est déplié d'office (c'est lui qui compte).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::perfSets": {
   "what": "Texte compact du détail par série : « 10/8/6 · 20 kg · assistance 15 kg · RPE 7–9 ».",
   "why": "Affichage partagé (calendrier, analyse, récap) du détail par série.",
   "gotcha": "« + » devant la charge pour un exercice au poids du corps (lest). Charges différentes = liste « 20/22,5/25 ».",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::perfTxt": {
   "what": "Texte HTML court de la performance d'un exercice dans une séance (détail par série ou résumé séries × rép. · kg).",
   "why": "Utilisé dans le calendrier, le récap avant enregistrement et le rapport pour un coach.",
   "gotcha": "Renvoie du HTML (<i>…</i>) : le rapport PDF retire les balises avant d'écrire.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::autoRecs": {
   "what": "Met à jour les records à partir des performances d'une séance ; crée le record d'un exercice nouveau ; renvoie le meilleur record battu.",
   "why": "« Si tu bats un record, l'appli le détecte toute seule ».",
   "gotcha": "Unité figée à la création du record (sec, kg ou reps). Une séance modifiée à la baisse ne fait jamais baisser un record.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::addExercise": {
   "what": "Ajoute un nom d'exercice (80 caractères max) dans le groupe « Mes exercices », ou renvoie le nom existant s'il est déjà connu (comparaison sans accents ni casse).",
   "why": "Création d'exercice depuis la bibliothèque, les défis et le formulaire.",
   "gotcha": "Enregistre aussitôt (save) ; ne crée pas de fiche de bibliothèque.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::drawMeta5": {
   "what": "Dessine les détails de la séance : jour (aujourd'hui, hier, autre), moment, durée, ressenti et note.",
   "why": "Partie « Détails » repliée du formulaire.",
   "gotcha": "Le ressenti en boutons est ensuite remplacé par le curseur de feel6() : passer par drawMeta(), pas drawMeta5() seul.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::fDetSum": {
   "what": "Résumé d'une ligne des anciens détails repliés (type, moment, durée, format, ressenti, note).",
@@ -117,28 +117,28 @@
   "gotcha": "Code mort : depuis v8.8.2 le bloc « Détails » (#fDet, #fDetS) n'existe plus ; la fonction sort tout de suite. Encore appelée à plusieurs endroits, sans effet : à retirer avec ses appels lors d'un prochain nettoyage.",
   "issue": "dead",
   "commit": "v8.8.2 (2026-11-30)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::ctxSnap": {
   "what": "Photo de la situation avant enregistrement : badges obtenus, séances de la semaine, dernière séance.",
   "why": "Comparée après l'enregistrement pour annoncer ce qui a changé (afterAdd).",
   "gotcha": "À prendre AVANT d'ajouter la séance, sinon rien ne semble nouveau.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::submitForm": {
   "what": "Transforme le brouillon en séance : détail par série nettoyé (résumé recalculé), remplaçants, format, moment, durée, ressenti, note ; ajoute ou remplace, relie au programme, records, défis, messages.",
   "why": "Seul chemin d'enregistrement du formulaire (le mode séance a son équivalent lvFinish).",
   "gotcha": "Date future ramenée à aujourd'hui ; un jour de repos noté à la même date est retiré ; séries vides ignorées. L'ordre plOnSave → autoRecs → chSync → save compte.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "app.js::delSession": {
   "what": "Supprime une séance, délie la séance prévue liée, puis propose « Annuler » qui remet la séance et le lien.",
   "why": "Suppression sans question, réversible pendant 4 s.",
   "gotcha": "Les records déjà mis à jour par cette séance ne sont pas recalculés.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "56aaff4eddd9"
+  "sha": "949df84eb4e8"
  },
  "js/60_form6.js": {
   "what": "Fichier du formulaire v6 : curseur de ressenti, clavier qui ne cache jamais le champ avec bouton « Suivant », récap avant enregistrement, ordre des exercices (monter, descendre, retirer).",
@@ -383,448 +383,448 @@
   "why": "Décisions : le prévu n'est jamais remplacé par le réalisé ; reporter = propositions à valider ; jamais deux séances prévues le même jour par une proposition automatique.",
   "gotcha": "Gestionnaires : data-pla (≈ 25 actions de la page, de l'éditeur et des feuilles), data-ple / data-pld / data-plp (éditeur), détail par série (data-pfd, data-psadd…), Entrée = Ajouter, appui long 430 ms pour glisser.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::PLN": {
   "what": "Renvoie S.plan en le réparant (objet, listes progs et it toujours présentes).",
   "why": "Point d'accès unique aux données du planificateur, sûr même avec des données abîmées.",
   "gotcha": "Écrit dans S.plan à chaque appel (normalisation silencieuse).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plId": {
   "what": "Identifiant unique (« p » + horodatage + aléatoire) des programmes, séances types et séances prévues.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plDow": {
   "what": "Jour de la semaine d'une date AAAA-MM-JJ, 1 = lundi … 7 = dimanche.",
   "why": "Format des jours d'une séance type (dow).",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plAct": {
   "what": "Le programme actif non archivé, ou null.",
   "why": "Un seul programme actif à la fois.",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plProg": {
   "what": "Programme par identifiant, ou null.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plEnd": {
   "what": "Date du dernier jour d'un programme à durée fixe ('' si sans fin).",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plSnap": {
   "what": "Copie figée d'une séance type (nom, lieu, consignes, exercices) gardée dans la séance prévue (sn).",
   "why": "Modifier le programme plus tard ne change pas ce qui était prévu ce jour-là.",
   "gotcha": "Copie profonde par JSON ; exercices sans nom retirés.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plGen": {
   "what": "Crée les séances prévues du programme actif d'aujourd'hui (ou de son début) à 6 semaines, sans doublon par séance type et date d'origine ; renvoie le nombre créé.",
   "why": "Le calendrier se remplit tout seul et se prolonge chaque jour (plBoot).",
   "gotcha": "Jamais dans le passé ; s'arrête à la fin du programme.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plDrop": {
   "what": "Retire les séances à venir non faites d'un programme : toutes (changement de programme) ou seulement celles jamais touchées (modification).",
   "why": "Garder l'historique et les déplacements faits à la main.",
   "gotcha": "Une séance liée à une séance faite (sid) n'est jamais retirée.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plRegen": {
   "what": "Après une modification : retire l'à-venir non touché puis recrée le planning si le programme est actif.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plActivate": {
   "what": "Rend un programme actif (arrête l'autre et retire son à-venir), met le début à aujourd'hui si besoin, puis génère le planning.",
   "why": "",
   "gotcha": "Le début n'est avancé à aujourd'hui que s'il est passé et que le programme n'a encore aucune séance prévue.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plStop": {
   "what": "Arrête un programme et retire ses séances à venir non faites.",
   "why": "Historique gardé.",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plSets": {
   "what": "Séries d'une performance : le détail s'il existe, sinon n séries identiques tirées du résumé.",
   "why": "Lecture unique des séries pour le planificateur et l'analyse (pfRows0).",
   "gotcha": "Un résumé sans nombre de séries donne une liste vide.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plExDone": {
   "what": "État d'un exercice prévu dans la séance faite : 2 fait, 1 partiel (moins de séries que prévu), 0 absent ; reconnaît un remplaçant.",
   "why": "Comparer prévu et réalisé exercice par exercice.",
   "gotcha": "Exercice présent sans performance notée = 2 (fait).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plSt": {
   "what": "Statut affiché d'une séance prévue : skip (non faite), done, part (incomplète), miss (manquée), post (reportée), plan (prévue).",
   "why": "Statut calculé à la lecture, jamais stocké (sauf skip).",
   "gotcha": "Passé sans séance liée = manquée, même pour une séance reportée.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::PLST": {
   "what": "Libellés français des statuts (Prévue, Reportée, Faite, Incomplète, Non faite, Manquée).",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plOn": {
   "what": "Séances prévues d'un jour, triées par nom.",
   "why": "Base du calendrier, du détail du jour et des propositions.",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plOnSave": {
   "what": "Relie une séance enregistrée à une séance prévue : celle choisie dans le formulaire (form.plan), sinon une séance prévue non faite du même jour, du type choisi (form.planTs) et qui partage un exercice. Avec « Séance libre » (form.planFree), aucun lien.",
   "why": "Le prévu reste, le réalisé s'y rattache ; une séance libre ne doit jamais être prise pour une séance du programme (B-006, v8.8.2).",
   "gotcha": "Une séance liée faite un autre jour déplace la séance prévue à ce jour-là (d0 garde la date d'origine, les jours du programme ne changent pas). Un lien vers une autre séance prévue est défait.",
   "commit": "v8.8.2 (2026-11-30)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plOnDel": {
   "what": "Défait le lien des séances prévues vers une séance supprimée et les renvoie (pour l'annulation).",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plMerge": {
   "what": "Fusionne un même exercice présent deux fois dans une séance prévue : séries additionnées, répétitions « 5/8 », consignes gardées.",
   "why": "Une seule ligne par exercice dans le formulaire (v8.1).",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plRx": {
   "what": "Texte du prévu : « 4 × 8-10 · 20 kg » ou « 3 × 30 s ».",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plDone": {
   "what": "Texte du réalisé d'un exercice dans une séance (détail par série ou résumé) ; « Fait » sans performance notée.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::PLDN": {
   "what": "Abréviations des jours, lundi d'abord.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plDaysTxt": {
   "what": "Jours d'une séance type en texte : « Lun · Jeu ».",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plWeekOf": {
   "what": "Numéro de la semaine en cours du programme (0 avant le début).",
   "why": "Bandeau « Semaine 3 sur 8 ».",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plFree": {
   "what": "Vrai si un jour n'a ni séance prévue active, ni repos noté, ni séance faite.",
   "why": "Condition des propositions pour reporter.",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plNextFree": {
   "what": "Premier jour libre après une date, à partir d'aujourd'hui, dans une limite de jours (21 par défaut).",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plProps": {
   "what": "Deux propositions pour reporter : prochain jour libre, et même jour la semaine suivante (ou jour libre de la semaine suivante).",
   "why": "Reporter = propositions à valider, jamais automatique.",
   "gotcha": "Pour une séance passée, la recherche part d'aujourd'hui.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plCell": {
   "what": "Petite marque de la case du calendrier (manquée, prévue, incomplète, non faite) ; rien quand tout est fait.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plCellLab": {
   "what": "Texte lu par le lecteur d'écran pour les séances prévues d'une case.",
   "why": "Accessibilité du calendrier.",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plWeekRow": {
   "what": "Ligne de la vue Semaine pour une séance prévue non liée : nom, statut, 3 premiers exercices.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plDayHtml": {
   "what": "Carte de la séance prévue dans le détail du jour : prévu et fait par exercice, repos, et actions (Commencer, Noter, Remettre au programme, ⋯).",
   "why": "Prévu / réalisé côte à côte sans remplacer le prévu.",
   "gotcha": "Commencer n'apparaît qu'aujourd'hui ; un jour futur ne propose que Reporter.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::spJn": {
   "what": "Joint les morceaux non vides avec « · ».",
   "why": "",
   "gotcha": "Nom trompeur (préfixe sp des compléments) mais propre à ce fichier.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plStrip": {
   "what": "Bandeau du programme en haut du calendrier : nom, semaine, prochaine séance, séances manquées des 7 derniers jours ; sinon « Planifier mes séances ».",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plPage": {
   "what": "Page « Programmes » : cartes des programmes (jours, durée, séances faites, séances types), propositions de surcharge, archivés.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plOp": {
   "what": "Ensemble des lignes d'exercice dépliées dans l'éditeur (clés _k).",
   "why": "Garder l'état déplié entre deux redessins.",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::PLRS": {
   "what": "Durées de repos proposées dans l'éditeur (0 à 300 s).",
   "why": "",
   "gotcha": "Une valeur hors liste est ajoutée pour ne pas être perdue.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plK": {
   "what": "Clé temporaire d'une ligne d'exercice dans l'éditeur (retirée à l'enregistrement).",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plNew": {
   "what": "Programme vide : une « Séance A » le lundi et le jeudi, sans fin, inactif.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plEdit": {
   "what": "Ouvre l'éditeur sur une copie de travail (plEd) d'un programme ou d'un nouveau.",
   "why": "Rien n'est enregistré sans « Enregistrer ».",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plExSum": {
   "what": "Résumé d'une ligne d'exercice de l'éditeur : prévu et repos.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plEdDraw": {
   "what": "Dessine l'éditeur de programme : nom, début, durée, description, séances types (jours, lieu, exercices repliables, consignes), jours de repos, « Commencer ce programme ».",
   "why": "Exercices sans limite, ligne compacte, détails repliables (v8.1).",
   "gotcha": "Garde la position de défilement ; appeler plRead() avant pour ne pas perdre la saisie en cours.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plRead": {
   "what": "Recopie les champs de l'éditeur dans la copie de travail.",
   "why": "Appelé avant chaque action de l'éditeur pour ne rien perdre.",
   "gotcha": "Un nom d'exercice vidé garde l'ancien (jamais de suppression silencieuse) ; nombre invalide = vide.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plAddX": {
   "what": "Ajoute un exercice à une séance type avec des valeurs de départ (3 × 10, ou 30 s, repos 2 min) : 1 ajouté, -1 déjà présent, 0 vide.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plSave": {
-  "what": "Valide et enregistre le programme : ajoute l'exercice tapé sans « Ajouter », retire les séances types vides, exige un nom et un jour, puis active ou régénère.",
+  "what": "Valide et enregistre le programme : ajoute l'exercice tapé sans « Ajouter », retire les séances types vides, exige un nom et un jour, met à jour les séances prévues non faites (plFresh), puis active ou régénère.",
   "why": "Erreurs visibles : message, champ mis en avant.",
   "gotcha": "Les doublons tapés sont comptés mais pas signalés.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "commit": "v8.8.3 (2026-11-30)",
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plKeep": {
   "what": "Garde la ligne déplacée à la même place à l'écran et remet le focus sur son bouton.",
   "why": "La ligne reste sous le doigt pour la déplacer encore (v8.1).",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plRefresh": {
   "what": "Redessine le calendrier, l'accueil s'il est affiché, et replie les explications longues.",
   "why": "",
   "gotcha": "Erreurs de render() ignorées.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plMore": {
   "what": "Feuille des autres actions d'une séance prévue : Reporter…, Marquer non faite.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plPMore": {
   "what": "Feuille des autres actions d'un programme : Arrêter ou Commencer, Dupliquer, Archiver.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plMoveSheet": {
   "what": "Feuille « Reporter la séance » : les deux propositions, un jour au choix, Garder le programme, Marquer non faite.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plMoveTo": {
   "what": "Déplace une séance prévue à une date ; si une autre séance prévue y est, les deux sont échangées ; message avec Annuler. Une séance passée (manquée) déposée sur un jour occupé : refus avec un message, rien ne bouge.",
   "why": "Reporter et glisser passent par elle. Rien n'est déplacé tout seul (DECISIONS.md, D-v7.7).",
   "gotcha": "Corrigé le 2026-11-30 (B-001) : avant, l'échange envoyait l'autre séance à la date passée, où elle devenait « Manquée ». Test : section AB de `t16.py`.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plLog": {
   "what": "« Noter » une séance prévue : ouvre le formulaire au bon jour, prérempli (exercices fusionnés, lieu, prévu en gris).",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plBoot": {
-  "what": "Au démarrage : prolonge le planning du programme actif et enregistre s'il y a du nouveau.",
+  "what": "Au démarrage : remet les séances prévues non faites sur la version actuelle du programme (plFresh), prolonge le planning du programme actif et enregistre s'il y a du nouveau.",
   "why": "Appelé par 99_boot6.js.",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "gotcha": "Répare aussi les copies déjà décalées avant la v8.8.3.",
+  "commit": "v8.8.3 (2026-11-30)",
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plFormOpen": {
   "what": "Préremplit le formulaire avec la séance prévue du jour (ou retrouve le lien d'une séance modifiée) et note son type (form.planTs).",
   "why": "Le jour prévu reste un raccourci : le choix peut être changé en haut du formulaire (plPick).",
   "gotcha": "Ajoute les exercices prévus à ceux déjà choisis ; marque form.plPre pour afficher « Ne pas l'utiliser ».",
   "commit": "v8.8.2 (2026-11-30)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plFormClear": {
   "what": "« Ne pas l'utiliser » : retire les exercices prévus encore vides et le lien au programme, et passe en « Séance libre » (form.planFree).",
   "why": "",
   "gotcha": "Les exercices déjà remplis restent. Après lui, plOnSave ne rattache plus rien automatiquement.",
   "commit": "v8.8.2 (2026-11-30)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plSum": {
   "what": "Recalcule le résumé d'un exercice depuis son détail par série et met les champs du résumé en lecture seule.",
   "why": "Le résumé suit toujours le détail.",
   "gotcha": "Ne réécrit pas le champ qui a le focus.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plSetRows": {
   "what": "Lignes du détail par série d'un exercice (rép. ou secondes, kg, assistance, effort), avec valeurs grises du prévu ou de la dernière fois.",
   "why": "",
   "gotcha": "Crée au moins autant de séries que prévu.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plPerfPlan": {
   "what": "Sous le nom de l'exercice : « Prévu : … », « à la place de … » et bouton Remplacer.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plPerfExtra": {
   "what": "Bouton « Détail par série / Masquer le détail » et, ouvert, les lignes du détail.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plPerfHead": {
   "what": "En tête des performances : « Séance prévue : … » avec « Ne pas l'utiliser ».",
   "why": "",
   "gotcha": "Seulement quand le formulaire a été prérempli (plPre).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plDgMove": {
   "what": "Pendant le glisser d'une séance prévue : déplace la vignette et marque le jour cible (aujourd'hui ou plus tard, pas un repos).",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plDgEnd": {
   "what": "Fin du glisser : nettoie et déplace la séance prévue sur le jour cible (échange si occupé).",
   "why": "",
   "gotcha": "Le départ peut être un jour passé (séance manquée).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plHomeLine": {
   "what": "Ligne de l'accueil : séance prévue aujourd'hui avec « Commencer », sinon la prochaine.",
   "why": "Appelée par 43_home72.js.",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/68_live.js": {
   "what": "Mode séance v7.8 : séance en cours S.run série par série, repos automatique sur le minuteur indépendant, pause, ajout d'exercices, reprise après fermeture, petite barre « Séance en cours ».",
@@ -999,20 +999,27 @@
   "why": "Seules ces séances peuvent préremplir le formulaire ; en modification, le lien existant est gardé.",
   "gotcha": "Aucun programme actif = liste vide = le bloc « Séance du programme » est caché.",
   "commit": "v8.8.2 (2026-11-30)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plPickDraw": {
   "what": "Dessine en haut du formulaire « Séance du programme » : une puce par séance type avec son jour habituel (repère) et « Séance libre ».",
   "why": "Demande de Diego (v8.8.2) : les jours du programme sont des repères ; faire A un jeudi ou B un samedi doit être possible depuis l'ajout de séance.",
   "gotcha": "Conteneur #cPlanPick, pas #cProg : cet identifiant existe déjà (panneau Progrès des stats) et un doublon rendait les puces invisibles.",
   "commit": "v8.8.2 (2026-11-30)",
-  "sha": "b61716d0ec67"
+  "sha": "a264724af9c9"
  },
  "js/67_plan.js::plPick": {
   "what": "Applique le choix d'une séance du programme (ou « Séance libre ») : retire les exercices du choix précédent encore vides, ajoute ceux de la séance choisie et son lieu, et retient la séance prévue de ce type la plus proche (le jour même, sinon la plus récente non faite, à 7 jours près).",
   "why": "La séance est enregistrée à la vraie date ; plOnSave marque ensuite la séance prévue faite et la déplace au vrai jour, sans toucher aux jours du programme.",
-  "gotcha": "Les exercices déjà remplis restent. Sans séance prévue proche, form.plan reste vide : la séance est enregistrée sans lien (pas de doublon). La date est lue au moment du choix.",
-  "commit": "v8.8.2 (2026-11-30)",
-  "sha": "b61716d0ec67"
+  "gotcha": "Les exercices déjà remplis restent. Exercices et lieu toujours pris dans le programme actuel (plSnap), jamais dans la copie de la séance prévue (v8.8.3). Sans séance prévue proche, form.plan reste vide : séance enregistrée sans lien. La date est lue au moment du choix.",
+  "commit": "v8.8.3 (2026-11-30)",
+  "sha": "a264724af9c9"
+ },
+ "js/67_plan.js::plFresh": {
+  "what": "Remet chaque séance prévue pas encore faite sur la version actuelle de sa séance type (exercices, lieu, nom) ; renvoie le nombre de séances changées.",
+  "why": "Signalé par Diego (B-007, v8.8.3) : après une modification du programme, une séance appliquée un autre jour reprenait l'ancienne version.",
+  "gotcha": "Ne touche jamais une séance faite (sid) : sa copie est l'historique du prévu. Séance type supprimée : la séance prévue garde sa copie.",
+  "sha": "a264724af9c9",
+  "commit": "v8.8.3 (2026-11-30)"
  }
 }

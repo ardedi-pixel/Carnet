@@ -9,6 +9,13 @@ _Aucun bug de l'appli ouvert connu au 2026-11-30._
 
 ## Corrigés
 
+### B-007 Programme modifié : la séance appliquée un autre jour reprenait l'ancienne version [corrigé v8.8.3] [test]
+- Signalé par Diego le 2026-11-30.
+- Où : copie `sn` de chaque séance prévue (`plGen`) ; `plDrop` / `plRegen` ne recréaient que les séances futures jamais touchées ; `plPick` reprenait la copie d'une séance prévue proche.
+- Effet : après modification du programme, les séances manquées, déplacées ou passées non faites gardaient les anciens exercices ; choisir « Séance A » dans le formulaire les reprenait.
+- Correction : `plFresh` remet à jour toutes les séances prévues non faites (appelée par `plSave` et `plBoot`) ; `plPick` part toujours du programme actuel. Séances faites : copie gardée.
+- Test de non-régression : section AD de `dev/t16.py` (échoue sur le code de la 8.8.2).
+
 ### B-006 Séance libre rattachée à tort à la séance prévue du jour [corrigé v8.8.2] [test]
 - Où : `plOnSave` (`67_plan.js`).
 - Effet : une séance encodée librement le jour d'une séance prévue était marquée comme cette séance prévue dès qu'un seul exercice était commun (ex. Tractions dans A et B) : mauvaise attribution, historique faussé.

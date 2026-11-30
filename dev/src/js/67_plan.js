@@ -28,6 +28,8 @@ function plGen(){const P=PLN(),p=plAct();if(!p)return 0;let n=0;const from=p.d0>
   return n}
 /* retirer les séances à venir d'un programme qui ne sont ni faites ni déplacées à la main (modification ou changement) */
 function plDrop(pid,all){const P=PLN();P.it=P.it.filter(i=>!(i.pid===pid&&!i.sid&&i.d>=TK&&(all?['plan','skip'].includes(i.st):i.st==='plan'&&i.d===i.d0)))} /* changement de programme : tout l'à-venir non fait part ; modification : seulement ce qui n'a pas été touché */
+/* v8.8.3 : les séances prévues pas encore faites suivent toujours le programme modifié ; les séances faites gardent leur copie (historique) */
+function plFresh(pid){const P=PLN();let n=0;P.it.forEach(i=>{if(i.sid||(pid&&i.pid!==pid))return;const p=plProg(i.pid),t=p&&(p.ts||[]).find(x=>x.id===i.tid);if(!t)return;const s=plSnap(t);if(JSON.stringify(s)!==JSON.stringify(i.sn)){i.sn=s;n++}});return n}
 function plRegen(p){plDrop(p.id,false);if(p.act)plGen()}
 function plActivate(id){const P=PLN();P.progs.forEach(p=>{if(p.act&&p.id!==id){p.act=false;plDrop(p.id,true)}});const p=plProg(id);if(!p)return;p.act=true;p.arch=false;if(!p.d0||p.d0<TK&&!P.it.some(i=>i.pid===p.id))p.d0=TK;p.u=Date.now();plGen()}
 function plStop(id){const p=plProg(id);if(!p)return;p.act=false;p.u=Date.now();plDrop(p.id,true)}
@@ -143,7 +145,7 @@ function plSave(){plRead();const p=plEd;let dup=0;p.ts.forEach(t=>{if(t._add&&pl
   const bad=(m,sel)=>{plEdDraw();const err=$('plErr'),el=sel?document.querySelector(sel):null;err.textContent=m;toast(m);const tg=el||err;tg.scrollIntoView({block:'center',behavior:'smooth'});if(el&&el.tagName==='INPUT')setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},350)};
   if(!p.n){bad('Donne un nom au programme.','#plN');return}if(!p.ts.some(t=>(t.dow||[]).length)){bad('Choisis au moins un jour pour une séance.','#gbox .pl7dw');return}
   const P=PLN(),i=P.progs.findIndex(x=>x.id===p.id),go=p._new&&$('plGo')&&$('plGo').checked;delete p._new;p.ts.forEach(t=>{delete t._add;t.ex.forEach(e=>{delete e._k})});p.u=Date.now();if(i<0)P.progs.push(p);else P.progs[i]=p;
-  if(go)plActivate(p.id);else if(p.act)plRegen(p);plEd=null;plOp=new Set();closeSheet();save();plRefresh();toast(go?'Programme commencé ✓':'Programme enregistré ✓')}
+  plFresh(p.id);if(go)plActivate(p.id);else if(p.act)plRegen(p);plEd=null;plOp=new Set();closeSheet();save();plRefresh();toast(go?'Programme commencé ✓':'Programme enregistré ✓')}
 /* garde la ligne déplacée à la même place à l'écran (elle reste sous le doigt pour la déplacer encore) */
 function plKeep(k,y0,a){const r=document.querySelector('#gbox .pl7er[data-k="'+k+'"]');if(!r)return;const bx=$('gbox');if(y0!==null)bx.scrollTop+=r.getBoundingClientRect().top-y0;
   r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),650);const btn=r.querySelector('[data-ple="'+a+'"]');if(btn&&!btn.disabled)try{btn.focus({preventScroll:true})}catch(e){}}
@@ -204,7 +206,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data
   if(a==='undo'){const i=P.it.find(x=>x.id===id);if(i){i.st='plan';i.u=Date.now();save();plRefresh()}return}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.pladd){e.preventDefault();const b=document.querySelector('[data-pla="addx:'+t.dataset.pladd+'"]');if(b)b.click()}});
 /* au démarrage et chaque jour : prolonger le planning (6 semaines devant) */
-function plBoot(){if(plAct()&&plGen())save()}
+function plBoot(){const a=plFresh(),b=plAct()&&plGen();if(a||b)save()}
 /* ---- formulaire de séance : prérempli par la séance prévue, détail par série ---- */
 function plFormOpen(es){const P=PLN();if(!P.it.length||!form)return;
   if(es){const it=P.it.find(i=>i.sid===es.id);if(it){form.plan=it.id;form.pl={};plMerge(it.sn&&it.sn.ex).forEach(e=>{form.pl[e.x]=e})}return}
@@ -226,7 +228,7 @@ function plPick(tid){const p=plAct();if(!form||!p)return;const prev=Object.keys(
   const t=tid&&(p.ts||[]).find(x=>x.id===tid);
   if(t){const d=form.date||TK,dd=k=>Math.abs(parse(k)-parse(d)),lo=key(add(parse(d),-7)),hi=key(add(parse(d),7));
     const C=PLN().it.filter(i=>i.pid===p.id&&i.tid===tid&&!i.sid&&i.st!=='skip'&&i.d>=lo&&i.d<=hi).sort((a,b)=>dd(a.d)-dd(b.d));
-    const it=C.find(i=>i.d===d)||C.find(i=>i.d<d)||C[0],sn=it&&it.sn?it.sn:plSnap(t);
+    const it=C.find(i=>i.d===d)||C.find(i=>i.d<d)||C[0],sn=plSnap(t); /* v8.8.3 : toujours le programme actuel */
     if(it)form.plan=it.id;form.planTs=tid;form.plPre=1;if(sn.pl)form.place=sn.pl;
     plMerge(sn.ex).forEach(e=>{form.pl[e.x]=e;if(!form.ex.includes(e.x))form.ex.push(e.x);form.perf[e.x]=form.perf[e.x]||{}})}
   drawForm()}

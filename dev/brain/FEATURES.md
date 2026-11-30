@@ -19,6 +19,7 @@ Vues Mois et Semaine, détail du jour, cases illustrées selon la saison (`rende
 ### F-planificateur Planificateur [fait v7.7.0]
 Programmes (séances types, jours, exercices), séances prévues 6 semaines devant, prévu / réalisé, reporter par propositions, glisser une séance prévue (`67_plan.js`, `plGen`, `plSt`, `plOnSave`, `plProps`, `plMoveTo`). B-001 corrigé [fait v8.8.1].
 Jours du programme = repères [fait v8.8.2] : n'importe quelle séance du programme peut être faite n'importe quel jour depuis le formulaire (`plPick`) ; la séance prévue de ce type la plus proche (7 jours) est marquée faite et passe au vrai jour, `d0` garde la date d'origine, les jours `dow` ne changent pas ; « Séance libre » ne se rattache à rien (`form.planFree`) ; un programme choisi ne se rattache qu'à son type (`form.planTs`).
+Programme modifié [fait v8.8.3] : les séances prévues non faites suivent la nouvelle version (`plFresh`, à l'enregistrement et au démarrage) ; les séances faites gardent leur copie.
 
 ### F-formulaire Formulaire de séance [fait v6.0.0, revu v8.1.0, ordre rétabli v8.8.2]
 Lieu, exercices, performances, détails repliés [obsolète depuis v8.8.2], récap avant d'enregistrer, ordre des exercices (`openForm`, `drawForm`, `drawPerf`, `submitForm`, `showRecap6`).

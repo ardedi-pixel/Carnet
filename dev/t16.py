@@ -1662,5 +1662,43 @@ with sync_playwright() as p:
             if 'Android' in UA: ok('iPhone' not in pg.inner_text('#sheet'),'AC 375 Android : aucun « iPhone » dans le formulaire')
         step('AC',AC)
         ctx.close()
+    # ===== AD : v8.8.3 : programme modifié -> les séances prévues non faites et le choix dans le formulaire suivent la modification =====
+    for VW,VH,UA in ((390,844,UAI),(375,667,UAA)):
+        d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
+        ctx,pg=mk(b,d,vw=VW,vh=VH,ua=UA);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+        def AD():
+            r=pg.evaluate("""()=>{const k=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+              const P=PLN();P.progs.forEach(p=>p.act=false);P.it=P.it.filter(i=>i.pid!=='adP');
+              const tA={id:'tA',n:'Séance A',dow:[1],pl:'salle',no:'',ex:[{x:'Tractions',s:4,r:'8'},{x:'Dips',s:3,r:'10'}]},tB={id:'tB',n:'Séance B',dow:[4],pl:'garage',no:'',ex:[{x:'Squat',s:5,r:'5'}]};
+              P.progs.push({id:'adP',n:'Haut / Bas',ds:'',d0:k(-14),wk:0,act:true,arch:false,u:1,ts:[tA,tB]});
+              const sn=t=>JSON.parse(JSON.stringify({n:t.n,pl:t.pl,no:'',ex:t.ex}));const ses=JSON.parse(localStorage.getItem('carnet-seances')).sessions;
+              P.it.push({id:'adMiss',pid:'adP',tid:'tA',d:k(-3),d0:k(-3),st:'plan',sn:sn(tA),u:1},{id:'adMoved',pid:'adP',tid:'tA',d:k(2),d0:k(-5),st:'plan',sn:sn(tA),u:1},{id:'adDone',pid:'adP',tid:'tA',d:k(-7),d0:k(-7),st:'plan',sid:ses[0].id,sn:sn(tA),u:1});
+              return k(0)}""")
+            # modifier le programme dans l'éditeur : retirer Dips de A, ajouter Muscle-up
+            pg.evaluate("plEdit('adP')");pg.wait_for_timeout(400)
+            row=pg.locator('#gbox .pl7er[data-t="tA"]').filter(has_text='Dips').first;row.locator('[data-ple="open"]').click();pg.wait_for_timeout(150)
+            pg.locator('#gbox .pl7er[data-t="tA"]').filter(has_text='Dips').first.locator('[data-ple="rm"]').click();pg.wait_for_timeout(150)
+            pg.fill('[data-pladd="tA"]','Muscle-up');pg.click('[data-pla="addx:tA"]');pg.wait_for_timeout(150)
+            pg.click('#gbox [data-pla="save"]');pg.wait_for_timeout(600)
+            s=st(pg);P=s['plan'];I={i['id']:i for i in P['it']};ex=lambda i:[e['x'] for e in i['sn']['ex']]
+            prog=[p for p in P['progs'] if p['id']=='adP'][0]
+            ok([e['x'] for e in prog['ts'][0]['ex']]==['Tractions','Muscle-up'] and prog['ts'][0]['dow']==[1] and prog['ts'][1]['dow']==[4],'AD %d : programme modifié enregistré, jours habituels inchangés'%VW)
+            ok(ex(I['adMiss'])==['Tractions','Muscle-up'] and ex(I['adMoved'])==['Tractions','Muscle-up'],'AD %d : séance A manquée et séance A déplacée suivent la modification (avant : ancienne version gardée)'%VW)
+            fut=[i for i in P['it'] if i['pid']=='adP' and i['tid']=='tA' and not i.get('sid')]
+            ok(fut and all(ex(i)==['Tractions','Muscle-up'] for i in fut),'AD %d : toutes les séances A non faites à jour (%d)'%(VW,len(fut)))
+            ok(ex(I['adDone'])==['Tractions','Dips'],'AD %d : séance A déjà faite : copie d\'origine gardée (historique)'%VW)
+            # appliquer A un jour quelconque depuis le formulaire
+            pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(500)
+            pg.click('#cPlanPick [data-plpick="tA"]');pg.wait_for_timeout(300)
+            f=pg.evaluate("[...document.querySelectorAll('#cPerf .pf')].map(e=>e.dataset.x||e.querySelector('[data-pf]')&&e.querySelector('[data-pf]').dataset.pf)")
+            txt=T(pg,'#cPerf')
+            ok('Muscle-up' in txt and 'Dips' not in txt and 'Tractions' in txt,'AD %d : « Séance A » choisie dans le formulaire : exercices du programme modifié (Tractions, Muscle-up), plus Dips'%VW)
+            # données déjà décalées (avant la correction) : remises à jour à l'ouverture de l'appli
+            pg.evaluate("()=>{const k='carnet-seances',d=JSON.parse(localStorage.getItem(k));d.plan.it.find(x=>x.id==='adMiss').sn.ex=[{x:'Dips',s:3,r:'10'}];localStorage.setItem(k,JSON.stringify(d))}")
+            pg.reload();pg.wait_for_timeout(2600)
+            I={i['id']:i for i in st(pg)['plan']['it']}
+            ok(ex(I['adMiss'])==['Tractions','Muscle-up'],'AD %d : ancienne copie déjà enregistrée sur le téléphone : mise à jour au démarrage'%VW)
+        step('AD',AD)
+        ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

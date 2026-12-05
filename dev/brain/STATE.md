@@ -11,13 +11,14 @@
 - Branche de travail de Claude : `claude/determined-hawking-qaqngc`. `main` n'a pas bougé depuis 8.8.0 [code]
 - Chantier « audit correctif » (phases 8.5 à 8.8) : **terminé** [fait v8.8.0]
 - Travail sur la branche de travail (commit autorisé le 2026-11-30) : deuxième cerveau, graphe curé « Séances », correction de B-001, retrait de « needPlace », tests réparés [fait, non publié sur `main`]
-- Cerveau central personnel construit à part (`/home/user/cerveau`, dépôt privé `ardedi-pixel/cerveau` à créer par Diego) [fait, non publié]
+- Cerveau central personnel : dépôt privé `ardedi-pixel/cerveau` poussé le 2026-12-05 (commits 2c769d5, d0fe0ed, db83e06), vue https://claude.ai/artifact/DLpYMjH9HeKby9JZzCSAS1 (carte des idées) [fait]
 - Bugs ouverts : aucun connu (B-001, B-002, B-006 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
 - Tests : `t16.py` 738/738 le 2026-11-30 (dont sections AC et AD, iPhone et Android) [test]
 - Prochaine tâche proposée : sécuriser l'accès GitHub au dépôt `cerveau` (« Only select repositories »), puis pousser le cerveau central et reprendre son développement
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-05 : cerveau central publié** : accès GitHub ouvert par Diego (dépôts choisis), dépôt `cerveau` poussé, tests 15/15, nouvelle vue (carte des idées, recherche, lecture) publiée au même lien, README « Accéder au cerveau » [fait]
 1. **2026-11-30 : v8.8.3 publiée** (accord de Diego : « Oui ») : B-007 corrigé (`plFresh`, `plPick`), test AD, `t16.py` 738/738 ; `version.json` en ligne renvoie 8.8.3 (vérifié) [fait v8.8.3]
 1. **2026-11-30 : v8.8.2 publiée** (demande « PRIORITÉ ABSOLUE », publication autorisée « dès que les vérifications sont concluantes ») [fait v8.8.2]
    - Jours du programme = repères : bloc « Séance du programme » en haut du formulaire (A, B… avec leur jour habituel, « Séance libre ») ; A faite un jeudi = vraie date, séance prévue A la plus proche marquée faite, `d0` gardé, jours `dow` inchangés, pas de doublon (`plPick`, `plOnSave`). Voir DECISIONS.md, D-2026-11-30-jours-reperes.
@@ -56,7 +57,7 @@
 ## En attente de Diego
 
 - ~~Accord pour commiter~~ : donné le 2026-11-30 pour la branche de travail (D-2026-11-30-commit) [obsolète depuis le 2026-11-30]
-- Donner à l'application GitHub de Claude l'accès au dépôt `cerveau` (https://claude.ai/connect-github, ou github.com > Settings > Applications > Claude > Configure > Repository access), puis Claude pousse les commits locaux [demande en cours]
+- ~~Donner à l'application GitHub de Claude l'accès au dépôt `cerveau`~~ fait le 2026-12-05 [obsolète depuis le 2026-12-05] (https://claude.ai/connect-github, ou github.com > Settings > Applications > Claude > Configure > Repository access), puis Claude pousse les commits locaux [demande en cours]
 - Installer watch-video depuis la carte affichée (pas encore installé le 2026-11-30 à 11 h 20) [demande en cours]
 - ~~Publier la correction de B-001 en 8.8.1~~ : fait [obsolète depuis 8.8.1]
 

@@ -464,7 +464,7 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - Tests : section AC de `t16.py` (25 vérifications, iPhone 390 × 844 et Android 375 × 667 avec l'identité du navigateur Android) ; anciens tests de « Détails » adaptés.
 - Version 8.8.2 (APP_V, APP6, version.json, cache `carnet-v8-8-2`).
 
-## v8.8.3 (30/11/2026) : séances prévues à jour après une modification du programme
+## v8.8.3 (30/11/2026) : séances prévues à jour après une modification du programme, publiée avec l'accord de Diego
 - Signalé par Diego : après avoir modifié un programme, appliquer une séance (« Séance A ») un autre jour reprenait l'ancienne version (exercices d'avant la modification).
 - Cause (B-007) : chaque séance prévue garde une copie de sa séance type, faite à sa création. En modifiant le programme, seules les séances futures jamais touchées étaient recréées ; les séances manquées, déplacées ou passées non faites gardaient l'ancienne copie, et le choix dans le formulaire reprenait souvent l'une d'elles.
 - Correction : toutes les séances prévues **pas encore faites** reprennent la version actuelle du programme à chaque enregistrement du programme et à l'ouverture de l'appli (`plFresh`, appelée par `plSave` et `plBoot`) ; le choix « Séance du programme » du formulaire part toujours du programme actuel (`plPick`). Les séances déjà faites gardent leur copie (historique intact). Jours habituels inchangés.

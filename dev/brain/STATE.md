@@ -4,8 +4,8 @@
 
 ## Reprise rapide
 
-- Version du code : **8.8.3** (programme modifié pris en compte partout, B-007) [fait, publication à valider par Diego]
-- Version publiée : **8.8.2** sur `main` (séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1), https://ardedi-pixel.github.io/Carnet/ [code]
+- Version publiée : **8.8.3** sur `main` (programme modifié pris en compte partout, B-007), https://ardedi-pixel.github.io/Carnet/ [code]
+- Version précédente : 8.8.2 (commit a40e0bd, séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1) [obsolète depuis 8.8.3]
 - Version précédente : 8.8.1 (commit 163e063, correctif B-001) [obsolète depuis 8.8.2]
 - Version précédente : 8.8.0 (commit 9080e96) [obsolète depuis 8.8.1]
 - Branche de travail de Claude : `claude/determined-hawking-qaqngc`. `main` n'a pas bougé depuis 8.8.0 [code]
@@ -13,12 +13,12 @@
 - Travail sur la branche de travail (commit autorisé le 2026-11-30) : deuxième cerveau, graphe curé « Séances », correction de B-001, retrait de « needPlace », tests réparés [fait, non publié sur `main`]
 - Cerveau central personnel construit à part (`/home/user/cerveau`, dépôt privé `ardedi-pixel/cerveau` à créer par Diego) [fait, non publié]
 - Bugs ouverts : aucun connu (B-001, B-002, B-006 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
-- Tests : `t16.py` 726/726 le 2026-11-30 (dont section AC : 25 vérifications, iPhone et Android) [test]
+- Tests : `t16.py` 738/738 le 2026-11-30 (dont sections AC et AD, iPhone et Android) [test]
 - Prochaine tâche proposée : sécuriser l'accès GitHub au dépôt `cerveau` (« Only select repositories »), puis pousser le cerveau central et reprendre son développement
 
 ## Dernières tâches (plus récentes d'abord)
 
-1. **2026-11-30 : v8.8.3 prête** (signalé par Diego : programme modifié, ancienne version reprise un autre jour) : B-007 corrigé (`plFresh`, `plPick`), test AD [fait, non publié]
+1. **2026-11-30 : v8.8.3 publiée** (accord de Diego : « Oui ») : B-007 corrigé (`plFresh`, `plPick`), test AD, `t16.py` 738/738 ; `version.json` en ligne renvoie 8.8.3 (vérifié) [fait v8.8.3]
 1. **2026-11-30 : v8.8.2 publiée** (demande « PRIORITÉ ABSOLUE », publication autorisée « dès que les vérifications sont concluantes ») [fait v8.8.2]
    - Jours du programme = repères : bloc « Séance du programme » en haut du formulaire (A, B… avec leur jour habituel, « Séance libre ») ; A faite un jeudi = vraie date, séance prévue A la plus proche marquée faite, `d0` gardé, jours `dow` inchangés, pas de doublon (`plPick`, `plOnSave`). Voir DECISIONS.md, D-2026-11-30-jours-reperes.
    - Formulaire dans l'ordre d'avant la v8.1 : type de séance juste après le lieu, plus de « Détails » repliés en bas.

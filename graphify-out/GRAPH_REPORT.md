@@ -1,4 +1,4 @@
-# Graph Report - Carnet  (2026-11-30)
+# Graph Report - Carnet  (2026-12-05)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a40e0bd5`
+- Built from commit: `31e3f9ad`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -151,7 +151,7 @@ Nodes (55): Architecture, setHead(), v6Load(), dayHas(), dayTot(), gfmt(), itFoo
 
 ### Community 13 - "PLN"
 Cohesion: 0.27
-Nodes (19): B-007 Programme modifié : la séance appliquée un autre jour reprenait l'ancienne version [corrigé v8.8.3] [test], F-planificateur Planificateur [fait v7.7.0], Dernières tâches (plus récentes d'abord), v8.8.3 (30/11/2026) : séances prévues à jour après une modification du programme, plAct(), plActivate(), plBoot(), plDrop() (+11 more)
+Nodes (19): B-007 Programme modifié : la séance appliquée un autre jour reprenait l'ancienne version [corrigé v8.8.3] [test], F-planificateur Planificateur [fait v7.7.0], Dernières tâches (plus récentes d'abord), v8.8.3 (30/11/2026) : séances prévues à jour après une modification du programme, publiée avec l'accord de Diego, plAct(), plActivate(), plBoot(), plDrop() (+11 more)
 
 ### Community 14 - "trS"
 Cohesion: 0.05
@@ -300,16 +300,16 @@ Nodes (23): B-001 Reporter une séance manquée renvoie l'autre séance dans le 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Modules importants` connect `Modules importants` to `77_ana.js`, `63_supp.js`, `56_ill7.js`, `15_backup.js`, `Inventaire par onglet`, `20_chars.js`, `85_share6.js`, `81_bilan.js`, `62_nutri.js`, `PLN`, `trS`, `drawForm`, `74_install.js`, `66_mesures.js`, `v8.5.0 (29/11/2026) : audit correctif, phase 1 (corrections urgentes)`, `25_icon6.js`, `drawPerf`, `78_recov.js`, `67_plan.js`, `renderHome`, `70_stats6.js`, `Décisions de Diego (à respecter)`, `skDetail`, `Inventaire par onglet`, `82_find.js`, `Carnet v6 — plan de travail (source de vérité, à relire après chaque compaction)`, `badgeList`, `render`?**
-  _High betweenness centrality (0.285) - this node is a cross-community bridge._
+  _High betweenness centrality (0.278) - this node is a cross-community bridge._
 - **Are the 163 inferred relationships involving `Modules importants` (e.g. with `badgeList()` and `loadExtra()`) actually correct?**
   _`Modules importants` has 163 INFERRED edges - model-reasoned connections that need verification._
 - **Should `63_supp.js` be split into smaller, more focused modules?**
   _Cohesion score 0.059514348785871966 - nodes in this community are weakly interconnected._
 - **Why does `Dernières tâches (plus récentes d'abord)` connect `PLN` to `brain.py`, `56_ill7.js`, `drawPerf`, `drawForm`, `render`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Are the 80 inferred relationships involving `ico()` (e.g. with `boomMsg()` and `drawPerf()`) actually correct?**
   _`ico()` has 80 INFERRED edges - model-reasoned connections that need verification._
 - **Should `56_ill7.js` be split into smaller, more focused modules?**
   _Cohesion score 0.07030205827318899 - nodes in this community are weakly interconnected._
 - **Why does `main()` connect `brain.py` to `PLN`?**
-  _High betweenness centrality (0.104) - this node is a cross-community bridge._
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._

@@ -21,6 +21,7 @@ Point d'entrée court, chargé à chaque conversation. Le détail est dans le **
 | `FEATURES.md` | ce qui existe (statut, code) et règles de chaque module (nutrition, compléments, minuteur, saisons…) |
 | `ARCHITECTURE.md` | construction, modules, données, traductions, tests, publication |
 | `BUGS.md` | bugs ouverts et corrigés |
+| `CONCURRENCE.md` | analyses d'applications concurrentes (recommandations, rien d'appliqué sans accord) |
 Historique par version : `dev/PLAN.md`. Graphe curé du sous-système « Séances » : `dev/graph/index.html`.
 Provenance : `[code]` vérifié, `[test]`, `[décision]` de Diego, `[demande]` (pas faite tant que `[fait vX]` n'est pas écrit), `[envisagé]`, `[hypothèse]`.
 

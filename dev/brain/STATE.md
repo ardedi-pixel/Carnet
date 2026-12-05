@@ -1,6 +1,6 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-11-30. Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-05. Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
@@ -14,10 +14,14 @@
 - Cerveau central personnel : dépôt privé `ardedi-pixel/cerveau` poussé le 2026-12-05 (commits 2c769d5, d0fe0ed, db83e06), vue https://claude.ai/artifact/DLpYMjH9HeKby9JZzCSAS1 (carte des idées) [fait]
 - Bugs ouverts : aucun connu (B-001, B-002, B-006 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
 - Tests : `t16.py` 738/738 le 2026-11-30 (dont sections AC et AD, iPhone et Android) [test]
-- Prochaine tâche proposée : sécuriser l'accès GitHub au dépôt `cerveau` (« Only select repositories »), puis pousser le cerveau central et reprendre son développement
+- Prochaine tâche proposée : sécuriser l'accès GitHub au dépôt `cerveau` (« Only select repositories »), puis pousser le cerveau central et reprendre son développement [obsolète depuis le 2026-12-05]
+- Projet JARVIS (assistant personnel, hors de Carnet) : audit, architecture et console 3D v0 dans le dépôt `cerveau` (`jarvis/`), console https://claude.ai/artifact/Kfeec3AQkX8v1T7mTSdKMS [fait, non poussé tant que Diego n'a pas dit oui]
+- Analyse concurrente CoachOS : `CONCURRENCE.md`, 5 recommandations [envisagé], rien appliqué à Carnet
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-05 : analyse CoachOS (« TNF Coaching App »)** : page lue en entier, comparaison avec Carnet, 5 recommandations (démarrage guidé sans coach, bilan de fin de séance, consignes de kiné, feuille de route, autorégulation proposée) dans `CONCURRENCE.md` ; aucune modification de l'application [envisagé]
+1. **2026-12-05 : projet JARVIS (dépôt `cerveau`, pas Carnet)** : 7 captures d'inspiration ajoutées comme fiches, audit, architecture, persona, console 3D publiée ; tests Playwright de la console à 1280, 390 et 720 px ; non testé : `sample`, voix et `db` réels dans claude.ai, vrais appareils [fait]
 1. **2026-12-05 : cerveau central publié** : accès GitHub ouvert par Diego (dépôts choisis), dépôt `cerveau` poussé, tests 15/15, nouvelle vue (carte des idées, recherche, lecture) publiée au même lien, README « Accéder au cerveau » [fait]
 1. **2026-11-30 : v8.8.3 publiée** (accord de Diego : « Oui ») : B-007 corrigé (`plFresh`, `plPick`), test AD, `t16.py` 738/738 ; `version.json` en ligne renvoie 8.8.3 (vérifié) [fait v8.8.3]
 1. **2026-11-30 : v8.8.2 publiée** (demande « PRIORITÉ ABSOLUE », publication autorisée « dès que les vérifications sont concluantes ») [fait v8.8.2]
@@ -60,6 +64,9 @@
 - ~~Donner à l'application GitHub de Claude l'accès au dépôt `cerveau`~~ fait le 2026-12-05 [obsolète depuis le 2026-12-05] (https://claude.ai/connect-github, ou github.com > Settings > Applications > Claude > Configure > Repository access), puis Claude pousse les commits locaux [demande en cours]
 - Installer watch-video depuis la carte affichée (pas encore installé le 2026-11-30 à 11 h 20) [demande en cours]
 - ~~Publier la correction de B-001 en 8.8.1~~ : fait [obsolète depuis 8.8.1]
+
+- Choisir les recommandations de `CONCURRENCE.md` à faire (aucune n'est décidée) [demande en cours]
+- Accord pour pousser le dépôt `cerveau` (JARVIS, 7 fiches) [demande en cours]
 
 ## Prochaines étapes proposées
 

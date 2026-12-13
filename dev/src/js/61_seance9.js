@@ -35,7 +35,7 @@ function s9Fill(x){if(!form)return;const p=form.perf[x]=form.perf[x]||{};if(Arra
 const s9Eff=()=>typeof effMode==='function'?effMode():'';
 function s9Vol(L,x){const W=L.filter(z=>s9Has(z)&&z.t!=='w'),pdc=typeof lbTy==='function'&&lbTy(x)==='pdc';let kg=0,r=0,sec=0;W.forEach(z=>{kg+=(+z.r||0)*(+z.kg||0);r+=+z.r||0;sec+=+z.sec||0});
   const P=[W.length+' série'+(W.length>1?'s':'')];if(sec)P.push(fmtN(sec)+' s');else if(kg&&!pdc)P.push(fmtN(Math.round(kg))+' kg');else if(r)P.push(fmtN(r)+' rép.');return P.join(' · ')}
-function s9Row(x,xi,i,z,tm,ef,asOn,open){const v=k=>z[k]!==undefined&&z[k]!==null?String(z[k]):'',lab=x+' · série '+(i+1),inp=(k,ph,st,cl,mn,mx)=>'<input type="number" inputmode="decimal" min="'+(mn||0)+'"'+(mx?' max="'+mx+'"':'')+' step="'+(st||'1')+'"'+(cl?' class="'+cl+'"':'')+' placeholder="'+ph+'" value="'+esc(v(k))+'" data-ps="'+esc(x)+'" data-pi="'+i+'" data-pk="'+k+'" aria-label="'+esc(lab+' · '+({kg:'kg',r:'répétitions',sec:'secondes',as:'assistance (kg)',rir:'RIR',rpe:'RPE'}[k]))+'">';
+function s9Row(x,xi,i,z,tm,ef,asOn,open){const v=k=>z[k]!==undefined&&z[k]!==null?String(z[k]):'',lab=x+' · série '+(i+1),inp=(k,ph,st,cl,mn,mx)=>'<input type="text" inputmode="'+(k==='r'||k==='sec'||k==='rir'?'numeric':'decimal')+'" autocomplete="off" enterkeyhint="next"'+(cl?' class="'+cl+'"':'')+' placeholder="'+ph+'" value="'+esc(v(k))+'" data-ps="'+esc(x)+'" data-pi="'+i+'" data-pk="'+k+'" aria-label="'+esc(lab+' · '+({kg:'kg',r:'répétitions',sec:'secondes',as:'assistance (kg)',rir:'RIR',rpe:'RPE'}[k]))+'">';
   return '<div class="s9r'+(s9TL[z.t]?' t-'+z.t:'')+'" data-s9i="'+i+'"><button type="button" class="s9n" data-s9m="'+xi+':'+i+'" aria-expanded="'+!!open+'" aria-label="'+esc(lab+' : options')+'">'+(i+1)+(s9TL[z.t]?'<small>'+s9TL[z.t]+'</small>':'')+'</button>'
    +inp('kg','–','0.5')+inp(tm?'sec':'r','–')+(ef?inp(ef,'–',ef==='rpe'?'0.5':'1','s9ef',ef==='rpe'?1:0,ef==='rpe'?10:5):'')+(asOn?inp('as','–','0.5','s9as'):'')+'</div>'
    +(open?'<div class="s9menu" role="group" aria-label="'+esc(lab)+'"><div class="chips">'+S9T.map(t=>'<button type="button" class="chip" data-s9t="'+xi+':'+i+':'+t[0]+'" aria-pressed="'+((z.t||'')===t[0])+'">'+t[1]+'</button>').join('')+'</div><div class="s9ma"><button type="button" class="btn ghost sm" data-s9dup="'+xi+':'+i+'">'+ico('copy')+' Dupliquer</button><button type="button" class="btn ghost sm" data-s9del="'+xi+':'+i+'">'+ico('trash')+' Supprimer</button></div></div>':'')}
@@ -114,14 +114,12 @@ document.addEventListener('input',e=>{const t=e.target;if(!form||!t.closest||!t.
     const c=t.closest('.pf'),v=c&&c.querySelector('.s9v');if(v&&p)v.textContent=s9Vol(p.sets,t.dataset.ps)}
   s9DraftSave()});
 document.addEventListener('click',e=>{if(form&&e.target.closest&&e.target.closest('#sheet'))s9DraftSave()});
-/* ---- glisser un exercice par sa poignée ---- */
-let s9Dg=null;
-document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-s9drag]');if(!h||!form||form.ex.length<2)return;e.preventDefault();const c=h.closest('.pf');s9Dg={i:+h.dataset.s9drag,c,y0:e.clientY,to:+h.dataset.s9drag};c.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(err){}});
-document.addEventListener('pointermove',e=>{if(!s9Dg)return;e.preventDefault();s9Dg.c.style.transform='translateY('+(e.clientY-s9Dg.y0)+'px)';const L=[...document.querySelectorAll('#cPerf .pf[data-pfx]')];let to=s9Dg.i;
-  L.forEach(r=>{const j=+r.dataset.pfx;if(j===s9Dg.i)return;const b=r.getBoundingClientRect(),m=b.top+b.height/2;if(j<s9Dg.i&&e.clientY<m)to=Math.min(to,j);if(j>s9Dg.i&&e.clientY>m)to=Math.max(to,j)});
-  s9Dg.to=to;L.forEach(r=>r.classList.toggle('drop',+r.dataset.pfx===to&&to!==s9Dg.i))},{passive:false});
-function s9DgEnd(){if(!s9Dg)return;const g=s9Dg;s9Dg=null;g.c.style.transform='';g.c.classList.remove('drag');if(g.to!==g.i&&form){const x=form.ex.splice(g.i,1)[0];form.ex.splice(g.to,0,x);form.s9m='';form.s9xm=-1;drawPerf();const r=document.querySelector('#cPerf .pf[data-pfx="'+g.to+'"]');if(r){r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),650)}}else document.querySelectorAll('#cPerf .pf.drop').forEach(r=>r.classList.remove('drop'))}
-document.addEventListener('pointerup',s9DgEnd);document.addEventListener('pointercancel',s9DgEnd);
+/* ---- glisser un exercice par sa poignée (v9.1 : liste compacte pendant le geste, défilement automatique, geste interrompu = rien ne bouge) ---- */
+const s9Cards=()=>[...document.querySelectorAll('#cPerf .pf[data-pfx]')];
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-s9drag]');if(!h||!form||form.ex.length<2)return;const c=h.closest('.pf');form.s9m='';form.s9xm=-1;
+  r9Drag(e,{h,it:c,items:s9Cards,wrap:$('cPerf'),
+    drop:(i,to,y)=>{if(!form)return;const x=form.ex.splice(i,1)[0];form.ex.splice(to,0,x);drawPerf();r9Land(document.querySelector('#cPerf .pf[data-pfx="'+to+'"]'),y)},
+    back:y=>r9Land(c,y)})});
 /* ---- mode séance en direct retiré (v9.0) : une séance en direct restée en cours devient un brouillon du formulaire ---- */
 function s9FromRun(){const r=S.run;if(!r||!Array.isArray(r.ex))return;const ex=r.ex.filter(e=>e&&e.x&&Array.isArray(e.sets)&&e.sets.length);delete S.run;
   if(ex.length){const t0=new Date(r.t0||Date.now()),d=key(t0)>TK?TK:key(t0),f={date:d,place:r.pl||'street',types:[],ex:ex.map(e=>e.x),perf:{},tod:'',dur:'',feel:0,note:''};
@@ -147,4 +145,4 @@ function s9Sum(ss,recs){ss=S.sessions.find(s=>s.id===ss.id)||ss;if(document.quer
     +'<div class="acts"><button type="button" class="btn ghost" data-s9se="'+esc(ss.id)+'">'+ico('edit')+' Modifier</button><button type="button" class="btn ghost" data-s9sh="'+esc(ss.id)+'">'+ico('share')+' Partager</button><button type="button" class="btn" data-s9sc="1">Fermer</button></div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s9se],[data-s9sh],[data-s9sc]');if(!b)return;const d=b.dataset;closeSheet();if(d.s9se){sel=(S.sessions.find(s=>s.id===d.s9se)||{}).date||sel;openForm(d.s9se)}else if(d.s9sh)shareCard(d.s9sh)});
 /* accès pour les tests automatiques (lecture de l'état, ouverture du formulaire) */
-window.__t9={get form(){return form},get S(){return S},goTo:w=>goTo(w),openForm:e=>openForm(e),save:()=>save(),n9Parse:t=>n9Parse(t).map(i=>({name:i.name,need:i.need,n:i.n,g:i.g,k:i.k===null?null:Math.round(i.k),p:i.p===null?null:Math.round(i.p*10)/10,q:n9Qty(i)}))};
+window.__t9={get form(){return form},set form(v){form=v},get plEd(){return typeof plEd==="undefined"?null:plEd},get S(){return S},goTo:w=>goTo(w),openForm:e=>openForm(e),save:()=>save(),n9Parse:t=>n9Parse(t).map(i=>({name:i.name,need:i.need,n:i.n,g:i.g,k:i.k===null?null:Math.round(i.k),p:i.p===null?null:Math.round(i.p*10)/10,q:n9Qty(i)}))};

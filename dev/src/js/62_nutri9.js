@@ -135,12 +135,12 @@ function n9Html(){const L=NT&&NT.items||[];
       +'<div class="nt9b"><button type="button" class="btn ghost sm" data-nt9="clear">Effacer</button><button type="button" class="btn sm" data-nt9="add"'+(ok.length&&!wait?'':' disabled')+'>Ajouter au jour</button></div>'
       +'<p class="nt9s">Valeurs moyennes (tables CIQUAL et USDA, plats : estimation). Touche une valeur pour la corriger.</p></div>'}
   return h+'</div>'}
-function n9Row(it,i){const tag=it.f&&(it.f.est||it.est)?' <small class="nt9e">estimation</small>':'',num=(k,v,st)=>'<input type="number" inputmode="decimal" min="0" step="'+st+'" value="'+(v===null?'':esc(String(k==='k'?Math.round(v):r1(v))))+'" data-nt9v="'+i+':'+k+'" aria-label="'+esc(it.name+' · '+(k==='k'?'kcal':'protéines (g)'))+'">';
+function n9Row(it,i){const tag=it.f&&(it.f.est||it.est)?' <small class="nt9e">estimation</small>':'',num=(k,v,st)=>'<input type="text" inputmode="decimal" autocomplete="off" min="0" step="'+st+'" value="'+(v===null?'':esc(String(k==='k'?Math.round(v):r1(v))))+'" data-nt9v="'+i+':'+k+'" aria-label="'+esc(it.name+' · '+(k==='k'?'kcal':'protéines (g)'))+'">';
   let h='<div class="nt9r'+(it.need?' need':'')+'"><span class="nl7n"><span>'+esc(it.name)+tag+'</span><small>'+esc(it.need==='unk'?'Pas trouvé : entre les valeurs ou retire-le':it.need?'« '+it.raw+' »':n9Qty(it))+'</small></span>'
     +(it.need&&it.need!=='unk'?'<span></span><span></span>':num('k',it.k,'1')+num('p',it.p,'0.1'))+'<button type="button" class="ib sm2" data-nt9rm="'+i+'" aria-label="'+esc('Retirer '+it.name)+'">'+ico('close')+'</button></div>';
   if(it.need==='size'||it.need==='qty'){const c=it.n&&it.n>0?it.n:1;
     h+='<div class="nt9q"><span>'+esc(it.need==='size'?(c>1?fmtN(c)+' × quelle taille ?':'Quelle taille ?'):'Combien ?')+'</span><div class="chips">'+it.f.por.map((p,j)=>'<button type="button" class="chip" data-nt9p="'+i+':'+j+'">'+esc(p[0]+' · '+gfmt(p[1]*(it.need==='size'?c:1))+' g')+'</button>').join('')
-      +'<label class="nt9g"><input type="number" inputmode="decimal" min="1" step="1" placeholder="g" data-nt9g="'+i+'" aria-label="'+esc(it.name+' · grammes')+'"><span>g</span></label></div></div>'}
+      +'<label class="nt9g"><input type="text" inputmode="decimal" autocomplete="off" min="1" step="1" placeholder="g" data-nt9g="'+i+'" aria-label="'+esc(it.name+' · grammes')+'"><span>g</span></label></div></div>'}
   return h}
 function n9Draw(){const b=$('nt9box');if(b)b.innerHTML=n9Html()}
 function n9Go(){const i=$('nt9in'),t=i?i.value.trim():'';if(!t){if(i)i.focus();return}N9A=null;NT={text:t,items:n9Parse(t)};n9Draw();

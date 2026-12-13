@@ -90,7 +90,7 @@ function plPage(){const P=PLN(),L=P.progs.filter(p=>!p.arch),A=P.progs.filter(p=
       +'<ul class="pl7tl">'+(p.ts||[]).map(t=>'<li><b class="notr">'+esc(t.n||'Séance')+'</b><span>'+esc(plDaysTxt(t.dow))+'</span><small>'+esc((t.ex||[]).map(e=>trS(e.x)).join(', '))+'</small></li>').join('')+'</ul>'
       +'<div class="pl7pa"><button type="button" class="btn '+(p.act?'':'ghost ')+'sm" data-pla="edit:'+p.id+'">'+ico('edit')+' Modifier</button>'+(p.act?'':'<button type="button" class="btn sm" data-pla="act:'+p.id+'">Commencer</button>')+'<button type="button" class="ib sm2" data-pla="pmore:'+p.id+'" aria-label="Autres actions">'+DOTS+'</button></div></div>'};
   return '<div class="pl7top"><button type="button" class="ib" data-pla="back" aria-label="Retour au calendrier">'+ico('chev','flip')+'</button><h2 class="t">Programmes</h2><button type="button" class="btn sm" data-pla="new">'+ico('add')+' Nouveau</button></div>'
-    +(typeof anOverHtml==='function'?anOverHtml():'')+'<p class="note pl7intro">Un programme remplit ton calendrier : séances prévues avec exercices, séries, répétitions, charges et repos. Tu restes libre : tout se déplace, et ce que tu fais est comparé au prévu sans jamais le remplacer.</p>'
+    +(typeof anOverHtml==='function'?anOverHtml():'')+(d9=>d9&&(d9.nw||plProg(d9.id))?'<p class="s9dr"><span>'+esc('Modification non enregistrée : « '+(d9.p.n||'Nouveau programme')+' »')+'</span><button type="button" class="lnk" data-pla="'+(d9.nw?'new':'edit:'+d9.id)+'">Reprendre</button></p>':'')(plDrGet())+'<p class="note pl7intro">Un programme remplit ton calendrier : séances prévues avec exercices, séries, répétitions, charges et repos. Tu restes libre : tout se déplace, et ce que tu fais est comparé au prévu sans jamais le remplacer.</p>'
     +(L.length?L.map(card).join(''):'<div class="pl7empty"><b>Aucun programme</b><small>Crée ton premier programme, par exemple « Haut / Bas » sur 3 jours.</small></div>')
     +(A.length?'<details class="pl7arch"><summary>Programmes archivés ('+A.length+')</summary>'+A.map(p=>'<div class="pl7ar"><span class="notr">'+esc(p.n)+'</span><button type="button" class="btn ghost sm" data-pla="unarch:'+p.id+'">Restaurer</button><button type="button" class="ib" data-pla="del:'+p.id+'" aria-label="Supprimer définitivement">'+ico('trash')+'</button></div>').join('')+'</details>':'')}
 /* ---- éditeur de programme (feuille) : copie de travail plEd, enregistrée seulement avec « Enregistrer » ----
@@ -101,16 +101,17 @@ let plEd=null,plOp=new Set();
 const PLRS=[0,30,45,60,90,120,150,180,240,300];
 const plK=()=>Math.random().toString(36).slice(2,9);
 function plNew(){return {id:plId(),n:'',ds:'',d0:TK,wk:0,act:false,arch:false,ts:[{id:plId(),n:'Séance A',dow:[1,4],pl:'',no:'',ex:[]}]}}
-function plEdit(id){const p=id?plProg(id):null;plEd=p?JSON.parse(JSON.stringify(p)):plNew();plEd._new=!p;plEd.ts.forEach(t=>{t.ex=(t.ex||[]).filter(e=>e&&e.x);t.ex.forEach(e=>{e._k=plK()})});plOp=new Set();plEdDraw()}
+function plEdit(id){const p=id?plProg(id):null;plEd=p?JSON.parse(JSON.stringify(p)):plNew();plEd._new=!p;
+  const dr=plDrGet();if(dr&&((p&&dr.id===p.id)||(!p&&dr.nw))){plEd=dr.p;plEd._new=!p;plEd._dr=dr.at} /* v9.1 : modification non enregistrée retrouvée */plEd.ts.forEach(t=>{t.ex=(t.ex||[]).filter(e=>e&&e.x);t.ex.forEach(e=>{e._k=plK()})});plOp=new Set();plEdDraw()}
 function plExSum(e){const rx=plRx(e);return (rx?'<span>'+esc(rx)+'</span>':'')+(+e.rest?(rx?'<span> · </span>':'')+'<span>Repos</span> <span>'+esc(mmssL(+e.rest))+'</span>':'')}
 function plEdDraw(){const p=plEd,used=new Set(p.ts.flatMap(t=>t.dow||[])),rest=[1,2,3,4,5,6,7].filter(n=>!used.has(n)),bx=$('gbox'),st=$('gsheet').classList.contains('open')&&bx.querySelector('#plN')?bx.scrollTop:0;
   const exRow=(t,e,j,N)=>{const op=plOp.has(e._k);return '<div class="pl7er'+(op?' op':'')+'" data-t="'+t.id+'" data-j="'+j+'" data-k="'+e._k+'">'
-    +'<div class="pl7er1"><span class="pl7num" aria-hidden="true">'+(j+1)+'</span><button type="button" class="pl7ern" data-ple="open" aria-expanded="'+op+'"><b>'+esc(e.x)+'</b><small>'+plExSum(e)+'</small>'+(e.no?'<small class="pl7erno notr">'+esc(e.no)+'</small>':'')+'</button>'
+    +'<div class="pl7er1"><span class="pl7num r9h" data-pldrag="1" role="button" tabindex="-1" aria-label="'+esc('Glisser pour déplacer '+e.x)+'">'+GRIP+'<i aria-hidden="true">'+(j+1)+'</i></span><button type="button" class="pl7ern" data-ple="open" aria-expanded="'+op+'"><b>'+esc(e.x)+'</b><small>'+plExSum(e)+'</small>'+(e.no?'<small class="pl7erno notr">'+esc(e.no)+'</small>':'')+'</button>'
     +'<span class="pl7mv"><button type="button" class="ib sm2" data-ple="up" aria-label="Monter"'+(j?'':' disabled')+'>'+ico('up')+'</button><button type="button" class="ib sm2" data-ple="dn" aria-label="Descendre"'+(j<N-1?'':' disabled')+'>'+ico('down')+'</button></span></div>'
     +(op?'<div class="pl7erd"><label class="pl7f"><small>Exercice</small><input class="pl7in" value="'+esc(e.x)+'" data-plf="x" list="pl7exl" maxlength="80" aria-label="Nom de l\'exercice"></label>'
-      +'<div class="pl7er2"><label><small>Séries</small><input type="number" inputmode="numeric" min="0" max="30" value="'+(e.s||'')+'" data-plf="s" placeholder="3"></label>'
-      +(isTimed(e.x)?'<label><small>Secondes</small><input type="number" inputmode="numeric" min="0" max="900" value="'+(e.sec||'')+'" data-plf="sec" placeholder="30"></label>':'<label><small>Rép.</small><input value="'+esc(e.r||'')+'" data-plf="r" placeholder="8-10" maxlength="9"></label>')
-      +'<label><small>Kg</small><input type="number" inputmode="decimal" min="0" step="0.5" value="'+(e.kg||'')+'" data-plf="kg" placeholder="–"></label>'
+      +'<div class="pl7er2"><label><small>Séries</small><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+(e.s||'')+'" data-plf="s" placeholder="3"></label>'
+      +(isTimed(e.x)?'<label><small>Secondes</small><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+(e.sec||'')+'" data-plf="sec" placeholder="30"></label>':'<label><small>Rép.</small><input value="'+esc(e.r||'')+'" data-plf="r" placeholder="8-10" maxlength="9" autocomplete="off" enterkeyhint="next"></label>')
+      +'<label><small>Kg</small><input type="text" inputmode="decimal" autocomplete="off" value="'+(e.kg||'')+'" data-plf="kg" placeholder="–"></label>'
       +'<label><small>Repos</small><select data-plf="rest">'+PLRS.concat(PLRS.includes(+e.rest||0)?[]:[+e.rest]).map(v=>'<option value="'+v+'"'+((+e.rest||0)===v?' selected':'')+'>'+(v?mmssL(v):'–')+'</option>').join('')+'</select></label></div>'
       +'<label class="pl7f"><small>Consigne (facultatif)</small><input class="pl7in" value="'+esc(e.no||'')+'" data-plf="no" placeholder="Tempo, prise, amplitude…" maxlength="160"></label>'
       +'<div class="pl7erb"><button type="button" class="btn ghost sm" data-ple="rm">'+ico('trash')+' Retirer</button><button type="button" class="btn sm" data-ple="open">'+ico('check')+' OK</button></div></div>':'')+'</div>'};
@@ -122,7 +123,7 @@ function plEdDraw(){const p=plEd,used=new Set(p.ts.flatMap(t=>t.dow||[])),rest=[
     +'<div class="pl7ers">'+(t.ex||[]).map((e,j)=>exRow(t,e,j,N)).join('')+'</div>'
     +'<div class="pl7add"><input class="pl7in" data-pladd="'+t.id+'" list="pl7exl" placeholder="Ajouter un exercice…" maxlength="80" enterkeyhint="done" value="'+esc(t._add||'')+'"><button type="button" class="btn sm" data-pla="addx:'+t.id+'">Ajouter</button></div>'
     +'<details class="pl7more"'+(t.no?' open':'')+'><summary>Consignes de la séance</summary><input class="pl7in" value="'+esc(t.no||'')+'" data-plt="no" placeholder="Échauffement, objectif… (facultatif)" maxlength="200"></details></div>'};
-  openSheet('<h3>'+(p._new?'Nouveau programme':'Modifier le programme')+'</h3>'
+  openSheet('<h3>'+(p._new?'Nouveau programme':'Modifier le programme')+'</h3>'+(p._dr?'<p class="s9dr"><span>'+esc('Modification non enregistrée reprise ('+new Date(p._dr).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')')+'</span><button type="button" class="lnk" data-pla="fresh:'+(p._new?'':p.id)+'">Recommencer à zéro</button></p>':'')
     +'<label class="pl7f"><small>Nom</small><input class="pl7in" id="plN" value="'+esc(p.n)+'" placeholder="Ex. Force 3 jours" maxlength="40"></label>'
     +'<div class="pl7f2"><label class="pl7f"><small>Début</small><input type="date" id="plD0" value="'+esc(p.d0||TK)+'"></label><label class="pl7f"><small>Durée</small><select id="plWk">'+[0,4,6,8,10,12,16].map(w=>'<option value="'+w+'"'+(+p.wk===w?' selected':'')+'>'+(w?w+' semaines':'Sans fin')+'</option>').join('')+'</select></label></div>'
     +'<details class="pl7more"'+(p.ds?' open':'')+'><summary>Description</summary><textarea id="plDs" rows="2" maxlength="300" placeholder="Objectif, niveau, remarques… (facultatif)">'+esc(p.ds||'')+'</textarea></details>'
@@ -130,7 +131,7 @@ function plEdDraw(){const p=plEd,used=new Set(p.ts.flatMap(t=>t.dow||[])),rest=[
     +'<p class="pl7rest">'+(rest.length?'<span>Jours de repos</span> · <b>'+esc(plDaysTxt(rest))+'</b>':'<span>Aucun jour de repos dans la semaine</span>')+'</p>'
     +'<datalist id="pl7exl">'+allEx().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
     +(p._new?'<label class="pl7chk"><input type="checkbox" id="plGo"'+(plAct()?'':' checked')+'> <span>Commencer ce programme (remplit le calendrier)</span></label>':'')
-    +'<p class="err" id="plErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" data-pla="cancel">Annuler</button><button type="button" class="btn" data-pla="save">Enregistrer</button></div>');
+    +'<div id="plPrev"></div><p class="err" id="plErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" data-pla="cancel">Annuler</button><button type="button" class="btn" data-pla="save">Enregistrer</button></div>');
   if(st)bx.scrollTop=st}
 function plRead(){const p=plEd;if(!p||!$('plN'))return;p.n=$('plN').value.trim();p.ds=$('plDs').value.trim();p.d0=$('plD0').value||TK;p.wk=+$('plWk').value||0;
   document.querySelectorAll('#gbox .pl7t').forEach(b=>{const t=p.ts.find(x=>x.id===b.dataset.t);if(!t)return;b.querySelectorAll('[data-plt]').forEach(i=>{t[i.dataset.plt]=i.value.trim()});const ad=b.querySelector('[data-pladd]');t._add=ad?ad.value:'';
@@ -140,12 +141,40 @@ function plRead(){const p=plEd;if(!p||!$('plN'))return;p.n=$('plN').value.trim()
 /* ajoute un exercice à une séance de l'éditeur : 1 ajouté, -1 déjà présent, 0 vide */
 function plAddX(t,v){v=String(v||'').trim().replace(/\s+/g,' ').slice(0,80);if(!v)return 0;if(t.ex.some(e=>norm(e.x)===norm(v)))return -1;
   t.ex.push({x:v,s:3,r:isTimed(v)?'':'10',sec:isTimed(v)?30:'',kg:'',rest:120,no:'',_k:plK()});return 1}
-function plSave(){plRead();const p=plEd;let dup=0;p.ts.forEach(t=>{if(t._add&&plAddX(t,t._add)<0)dup++;t._add=''});
+/* ---- v9.1 : brouillon de l'éditeur (retrouvé après fermeture de l'appli) et aperçu des changements avant d'enregistrer ---- */
+const PLDK='carnet-pldraft9';
+const plCmp=p=>JSON.stringify(p,(k,v)=>['_k','_add','_dr','_new','_ok','u'].includes(k)?undefined:v);
+function plDrGet(){try{const d=JSON.parse(localStorage.getItem(PLDK)||'null');if(d&&d.p&&Array.isArray(d.p.ts)&&Date.now()-d.at<14*864e5)return d}catch(e){}return null}
+function plDrDel(){clearTimeout(plDrSave._t);try{localStorage.removeItem(PLDK)}catch(e){}}
+function plChanged(p){const o=p&&!p._new?plProg(p.id):null;return o?plCmp(o)!==plCmp(p):!!(p&&((p.n||'').trim()||p.ts.some(t=>t.ex.length||(t._add||'').trim())))}
+function plDrSave(){clearTimeout(plDrSave._t);plDrSave._t=setTimeout(()=>{if(!plEd||!$('plN'))return;try{plRead();if(!plChanged(plEd)){localStorage.removeItem(PLDK);return}
+  const c=JSON.parse(JSON.stringify(plEd));delete c._dr;delete c._ok;localStorage.setItem(PLDK,JSON.stringify({at:Date.now(),id:c.id,nw:!!plEd._new,p:c}))}catch(e){}},350)}
+document.addEventListener('input',e=>{if(plEd&&e.target.closest&&e.target.closest('#gbox'))plDrSave()});
+document.addEventListener('click',e=>{if(plEd&&e.target.closest&&e.target.closest('#gbox'))setTimeout(()=>{if(plEd)plDrSave()},0)});
+/* changements importants (jours, séances, exercices ajoutés ou retirés, début, durée) : montrés avant d'enregistrer */
+function plDiff(o,n){const L=[];let big=0;if(!o)return {L,big};const sv=v=>v===undefined||v===null?'':String(v),dn=dw=>plDaysTxt(dw)||'aucun jour',wk=w=>+w?w+' semaines':'sans fin';
+  if(sv(o.d0)!==sv(n.d0)){L.push('Début : '+dLong(o.d0)+' → '+dLong(n.d0));big=1}
+  if(+o.wk!==+n.wk){L.push('Durée : '+wk(o.wk)+' → '+wk(n.wk));big=1}
+  const ot=o.ts||[],nt=n.ts||[];
+  nt.forEach(t=>{const a=ot.find(x=>x.id===t.id),nm=t.n||'Séance';if(!a){L.push('Nouvelle séance : '+nm);big=1;return}
+    if(plDaysTxt(a.dow)!==plDaysTxt(t.dow)){L.push(nm+' : jours '+dn(a.dow)+' → '+dn(t.dow));big=1}
+    const ax=(a.ex||[]).map(e=>e.x),bx=(t.ex||[]).map(e=>e.x),ad=bx.filter(x=>!ax.includes(x)),rm=ax.filter(x=>!bx.includes(x));
+    if(ad.length){L.push(nm+' : ajouté '+ad.join(', '));big=1}if(rm.length){L.push(nm+' : retiré '+rm.join(', '));big=1}
+    const ch=(t.ex||[]).filter(e=>{const b=(a.ex||[]).find(q=>q.x===e.x);return b&&['s','r','sec','kg','rest','no'].some(k=>sv(b[k])!==sv(e[k]))}).length;
+    if(ch)L.push(nm+' : '+(ch>1?ch+' exercices modifiés':'1 exercice modifié')+' (séries, rép., charge, repos ou consigne)');
+    if(ax.filter(x=>bx.includes(x)).join('\n')!==bx.filter(x=>ax.includes(x)).join('\n'))L.push(nm+' : ordre des exercices changé')});
+  ot.forEach(t=>{if(!nt.find(x=>x.id===t.id)){L.push('Séance retirée : '+(t.n||'Séance'));big=1}});return {L,big}}
+function plPrevShow(L){const b=$('plPrev');if(!b)return;const n=plEd.act?PLN().it.filter(i=>i.pid===plEd.id&&!i.sid&&i.d>=TK&&i.st==='plan').length:0;
+  b.innerHTML='<div class="pl9prev" role="group" aria-label="Avant d\'enregistrer"><b>Avant d\'enregistrer</b><ul>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+    +'<p>'+esc(n?(n>1?n+' séances prévues à venir seront mises à jour.':'1 séance prévue à venir sera mise à jour.'):'Le calendrier à venir suivra ces changements.')+' '+esc('Les séances déjà faites ne changent pas.')+'</p>'
+    +'<div class="pl9pa"><button type="button" class="btn ghost sm" data-pla="prevx">Continuer à modifier</button><button type="button" class="btn sm" data-pla="save2">Confirmer</button></div></div>';
+  hap9(8);b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function plSave(){if(!plEd||!once9('plsave'))return;plRead();const p=plEd;let dup=0;p.ts.forEach(t=>{if(t._add&&plAddX(t,t._add)<0)dup++;t._add=''});
   p.ts=p.ts.filter(t=>t.n||t.ex.length||(t.dow||[]).length);p.ts.forEach(t=>{t.ex=t.ex.filter(e=>e&&e.x)});if(!p.ts.length)p.ts.push({id:plId(),n:'Séance A',dow:[],pl:'',no:'',ex:[]});
   const bad=(m,sel)=>{plEdDraw();const err=$('plErr'),el=sel?document.querySelector(sel):null;err.textContent=m;toast(m);const tg=el||err;tg.scrollIntoView({block:'center',behavior:'smooth'});if(el&&el.tagName==='INPUT')setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},350)};
   if(!p.n){bad('Donne un nom au programme.','#plN');return}if(!p.ts.some(t=>(t.dow||[]).length)){bad('Choisis au moins un jour pour une séance.','#gbox .pl7dw');return}
-  const P=PLN(),i=P.progs.findIndex(x=>x.id===p.id),go=p._new&&$('plGo')&&$('plGo').checked;delete p._new;p.ts.forEach(t=>{delete t._add;t.ex.forEach(e=>{delete e._k})});p.u=Date.now();if(i<0)P.progs.push(p);else P.progs[i]=p;
-  plFresh(p.id);if(go)plActivate(p.id);else if(p.act)plRegen(p);plEd=null;plOp=new Set();closeSheet();save();plRefresh();toast(go?'Programme commencé ✓':'Programme enregistré ✓')}
+  const P=PLN(),i=P.progs.findIndex(x=>x.id===p.id),go=p._new&&$('plGo')&&$('plGo').checked;delete p._new;delete p._ok;delete p._dr;p.ts.forEach(t=>{delete t._add;t.ex.forEach(e=>{delete e._k})});p.u=Date.now();if(i<0)P.progs.push(p);else P.progs[i]=p;
+  plFresh(p.id);if(go)plActivate(p.id);else if(p.act)plRegen(p);plDrDel();plEd=null;plOp=new Set();closeSheet();save();plRefresh();toast(go?'Programme commencé ✓':'Programme enregistré ✓')}
 /* garde la ligne déplacée à la même place à l'écran (elle reste sous le doigt pour la déplacer encore) */
 function plKeep(k,y0,a){const r=document.querySelector('#gbox .pl7er[data-k="'+k+'"]');if(!r)return;const bx=$('gbox');if(y0!==null)bx.scrollTop+=r.getBoundingClientRect().top-y0;
   r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),650);const btn=r.querySelector('[data-ple="'+a+'"]');if(btn&&!btn.disabled)try{btn.focus({preventScroll:true})}catch(e){}}
@@ -188,10 +217,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data
     const k=a==='up'?j-1:j+1;if(k<0||k>=t.ex.length)return;const y0=r.getBoundingClientRect().top;t.ex[j]=t.ex[k];t.ex[k]=e;plEdDraw();plKeep(e._k,y0,a);return}
   const [a,id]=String(b.dataset.pla).split(':'),P=PLN();
   if(a==='page'){location.hash='#programmes';return}if(a==='back'){location.hash='#calendrier';return}
-  if(a==='new'){plEdit();return}if(a==='edit'){plEdit(id);return}if(a==='cancel'){plEd=null;plOp=new Set();closeSheet();return}if(a==='save'){plSave();return}
+  if(a==='new'){plEdit();return}if(a==='edit'){plEdit(id);return}
+  if(a==='cancel'){plRead();const k=plEd,ch=k&&plChanged(k);plDrDel();plEd=null;plOp=new Set();closeSheet();if(ch)snack('Modifications abandonnées','Annuler',()=>{plEd=k;plOp=new Set();plEdDraw();plDrSave()});return}
+  if(a==='fresh'){plDrDel();plEdit(id||undefined);return}
+  if(a==='save'){if(!plEd)return;plRead();if(!plEd._new){const d=plDiff(plProg(plEd.id),plEd);if(d.big){plPrevShow(d.L);return}}plSave();return}
+  if(a==='save2'){if(plEd){plEd._ok=1;plSave()}return}if(a==='prevx'){const pv=$('plPrev');if(pv)pv.innerHTML='';return}
   if(a==='addt'){plRead();const n=plEd.ts.length;plEd.ts.push({id:plId(),n:'Séance '+String.fromCharCode(65+n),dow:[],pl:'',no:'',ex:[]});plEdDraw();return}
-  if(a==='addx'){plRead();const t=plEd.ts.find(x=>x.id===id);if(!t)return;const v=t._add,rr=plAddX(t,v);if(rr>0)t._add='';plEdDraw();const inp=document.querySelector('[data-pladd="'+id+'"]');
-    if(rr<0){toast('Déjà dans cette séance');const ex=t.ex.find(e=>norm(e.x)===norm(String(v).trim().replace(/\s+/g,' ')));if(ex)plKeep(ex._k,null,'open')}else if(inp){try{inp.focus({preventScroll:true})}catch(e){}if(rr>0){const L=document.querySelectorAll('#gbox .pl7t[data-t="'+id+'"] .pl7er');if(L.length)L[L.length-1].scrollIntoView({block:'nearest'})}}return}
+  if(a==='addx'){plRead();const t=plEd.ts.find(x=>x.id===id);if(!t)return;const i0=document.querySelector('#gbox [data-pladd="'+id+'"]'),y0=i0?i0.getBoundingClientRect().top:null,v=t._add,rr=plAddX(t,v);if(rr>0)t._add='';plEdDraw();const inp=document.querySelector('#gbox [data-pladd="'+id+'"]');
+    if(inp&&y0!==null&&rr>=0)$('gbox').scrollTop+=inp.getBoundingClientRect().top-y0; /* v9.1 : le champ « Ajouter » reste à la même place, la liste grandit au-dessus */
+    if(rr<0){toast('Déjà dans cette séance');const ex=t.ex.find(e=>norm(e.x)===norm(String(v).trim().replace(/\s+/g,' ')));if(ex)plKeep(ex._k,null,'open')}else if(inp){try{inp.focus({preventScroll:true})}catch(e){}if(rr>0){const L=document.querySelectorAll('#gbox .pl7t[data-t="'+id+'"] .pl7er'),r=L[L.length-1];if(r){r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),650)}hap9(6)}}return}
   if(a==='act'){if(b.closest('#gbox'))closeSheet();plActivate(id);save();plRefresh();toast('Programme commencé ✓');return}
   if(a==='stop'){if(b.closest('#gbox'))closeSheet();const p=plProg(id);plStop(id);save();plRefresh();snack('Programme arrêté','Annuler',()=>{plActivate(id);save();plRefresh()});return}
   if(a==='dup'){if(b.closest('#gbox'))closeSheet();const p=plProg(id);if(!p)return;const c=JSON.parse(JSON.stringify(p));c.id=plId();c.n=(p.n+' (copie)').slice(0,40);c.act=false;c.ts.forEach(t=>t.id=plId());P.progs.push(c);save();plRefresh();toast('Programme dupliqué ✓');return}
@@ -205,6 +239,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data
   if(a==='skip'){const i=P.it.find(x=>x.id===id);if(!i)return;closeSheet();i.st='skip';i.u=Date.now();save();plRefresh();snack('Séance marquée non faite','Annuler',()=>{i.st='plan';save();plRefresh()});return}
   if(a==='undo'){const i=P.it.find(x=>x.id===id);if(i){i.st='plan';i.u=Date.now();save();plRefresh()}return}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.pladd){e.preventDefault();const b=document.querySelector('[data-pla="addx:'+t.dataset.pladd+'"]');if(b)b.click()}});
+/* v9.1 : glisser un exercice par sa poignée dans l'éditeur (monter / descendre restent pour un pas) */
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-pldrag]');if(!h||!plEd)return;const r=h.closest('.pl7er'),w=r&&r.parentElement;if(!r||!w)return;
+  r9Drag(e,{h,it:r,wrap:w,items:()=>[...w.querySelectorAll(':scope>.pl7er')],
+    drop:(i,to,y)=>{if(!plEd)return;plRead();const t=plEd.ts.find(x=>x.id===r.dataset.t);if(!t||!t.ex[i])return;const ex=t.ex.splice(i,1)[0];t.ex.splice(to,0,ex);plEdDraw();plDrSave();r9Land(document.querySelector('#gbox .pl7er[data-k="'+ex._k+'"]'),y)},
+    back:y=>r9Land(r,y)})});
 /* au démarrage et chaque jour : prolonger le planning (6 semaines devant) */
 function plBoot(){const a=plFresh(),b=plAct()&&plGen();if(a||b)save()}
 /* ---- formulaire de séance : prérempli par la séance prévue, détail par série ---- */

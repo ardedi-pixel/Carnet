@@ -26,7 +26,7 @@ function plxTick(){const H=innerHeight;document.querySelectorAll('.hcpic,.sess .
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* ---- A4 : feuilles à tirer vers le bas ---- */
 function sheetDrag(sheet,onClose,canClose){const box=sheet.querySelector('.box');if(!box||box._dr)return;box._dr=1;let y0=0,dy=0,t0=0,on=false;
-  box.addEventListener('touchstart',e=>{if(box.scrollTop>2||e.touches.length>1)return;const tg=e.target;if(tg.closest('input,textarea,select,.perf,canvas,[data-nodrag]'))return;y0=e.touches[0].clientY;t0=Date.now();dy=0;on=true;box.style.transition='none'},{passive:true});
+  box.addEventListener('touchstart',e=>{if(box.scrollTop>2||e.touches.length>1)return;const tg=e.target;if(tg.closest('input,textarea,select,.perf,canvas,[data-nodrag],[data-s9drag],[data-pldrag],[data-db9g]')||(typeof R9!=='undefined'&&R9))return;y0=e.touches[0].clientY;t0=Date.now();dy=0;on=true;box.style.transition='none'},{passive:true});
   box.addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0){box.style.transform='';return}if(box.scrollTop>2){on=false;box.style.transform='';return}e.preventDefault();box.style.transform='translateY('+(dy*.9)+'px)'},{passive:false});
   box.addEventListener('touchend',()=>{if(!on)return;on=false;const v=dy/Math.max(1,Date.now()-t0);box.style.transition='transform .28s cubic-bezier(.2,.9,.3,1)';
     if((dy>110||v>.65&&dy>40)&&(!canClose||canClose())){box.style.transform='translateY(110%)';setTimeout(()=>{box.style.transition='';box.style.transform='';onClose()},230)}

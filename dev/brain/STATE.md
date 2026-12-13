@@ -1,9 +1,10 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-13. Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-13 (v9.1 en essai). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
+- **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.1 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1]
 - Version publiée : **9.0.0** sur `main` (refonte « simplification extrême » : séance notée après coup, nutrition kcal + protéines en texte libre, Progrès à 3 indicateurs, mode direct et néerlandais retirés), https://ardedi-pixel.github.io/Carnet/ [code] ; vérification en ligne : voir « Dernières tâches »
 - Version précédente : 8.8.3 (commit 31e3f9a, programme modifié pris en compte partout, B-007) [obsolète depuis 9.0.0]
 - Version précédente : 8.8.2 (commit a40e0bd, séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1) [obsolète depuis 8.8.3]
@@ -23,6 +24,10 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-13 : v9.1 en essai, optimisation mobile et fiabilité** (demande de Diego : « Complément majeur au prompt master », ordre de priorité respecté ; réponses : « Version d'essai (Recommandé) », Face ID « Étude seulement (Recommandé) ») [fait v9.1.0-essai.1]
+   - Déplacer au doigt (formulaire et éditeur), clavier décimal à virgule, éditeur sans saut, brouillon de programme, « Avant d'enregistrer », double enregistrement bloqué, séance relue après l'écriture, Progrès au toucher, cibles de 44 px ; détail : `dev/PLAN.md` v9.1.0, `FEATURES.md` (F-mobile9), bugs B-012 à B-014.
+   - Tests : ligne « Tests » de `dev/PLAN.md` v9.1.0 [test]. Scripts gardés dans `dev/tools/mobile91/` (toucher simulé `p1.py`, `audit.py`, `en91.py`, `caps91.py`, `essai_chk.py`) [code].
+   - Version d'essai générée par `dev/tools/essai.py` ; seul le dossier `essai/` est poussé sur `main`.
 1. **2026-12-13 : v9.0.0, refonte « simplification extrême »** (demande de Diego : « que tu publies la mise à jour de production » ; réponses : français + anglais, retirer le mode direct et garder le minuteur, tout en une fois) [fait v9.0.0]
    - Séance notée après coup (tableau de séries, préremplissage, « Partir de », brouillon), nutrition kcal + protéines en texte libre, Progrès à 3 cartes, mode direct et néerlandais retirés ; détail : `dev/PLAN.md` v9.0.0, `FEATURES.md` (F-seance9, F-nutrition9, F-progres9).
    - Bugs corrigés : B-008 (effort RPE / RIR perdu en 8.8.3), B-009, B-010, B-011.
@@ -76,12 +81,14 @@
 
 - Choisir les recommandations de `CONCURRENCE.md` à faire (aucune n'est décidée) [demande en cours]
 - Accord pour pousser le dépôt `cerveau` (JARVIS, 7 fiches) [demande en cours]
+- Tester la version d'essai sur de vrais téléphones (Diego et sa compagne, fiche `ESSAI-9-1.md`) et donner le feu vert pour publier la 9.1 pour tous [demande en cours]
 - Confirmer : néerlandais → anglais (et non français) pour les appareils réglés en néerlandais (choix de Claude, D-2026-12-13-refonte-9) [demande en cours]
 - Confirmer : dans le formulaire, tableau des séries juste après le jour et la séance du programme ; lieu, type, moment et durée ensuite (remplace en partie D-2026-11-30-jours-reperes) [demande en cours]
 - Copies d'écran du manifeste (`screen-*.jpg`, aperçu d'installation Android) : montrent encore l'ancienne interface ; à refaire si Diego le souhaite [envisagé]
 
 ## Prochaines étapes proposées
 
+0. Après les retours sur la version d'essai : corriger, régénérer l'essai (`python3 dev/tools/essai.py 2 9.1.0`), puis, au feu vert, publier la 9.1.0 pour tous (4 endroits de version ; `sw.js` de production : n'effacer que les caches `carnet-v…` pour garder ceux de l'essai) [demande]
 1. ~~8.8.1 sur `main`~~ (fait) ; 8.8.2 publiée le 2026-11-30 [obsolète depuis 8.8.2]
 4. Cerveau central : accès GitHub limité aux dépôts choisis, push des commits locaux, reprise du développement [demande]
 2. ~~Corriger B-001~~ et ~~retirer le code mort~~ : faits le 2026-11-30 [obsolète depuis le 2026-11-30]

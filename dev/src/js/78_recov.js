@@ -13,7 +13,7 @@ let rcK='';
 function rcSheet(k){rcK=k||TK;const r=Object.assign({},rcDay(rcK)||{}),mu=r.mu||[];
   const row=(f,l)=>'<div class="rc7r"><span>'+l+'</span><div class="rc7n" role="group" aria-label="'+esc(l)+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="rc7b'+(r[f]===n?' on':'')+'" data-rcf="'+f+':'+n+'" aria-pressed="'+(r[f]===n)+'">'+n+'</button>').join('')+'</div></div>';
   openSheet('<h3>Récupération</h3><p class="findsub">'+esc(rcK===TK?'Aujourd\'hui':fmtDay(parse(rcK)))+'<span> · </span><span>1 = très bas, 5 = très haut. Tout est facultatif.</span></p>'
-    +'<label class="pl7f"><small>Durée du sommeil (heures)</small><input type="number" inputmode="decimal" min="0" max="16" step="0.25" id="rcSh" value="'+(r.sh||'')+'" placeholder="7,5"></label>'
+    +'<label class="pl7f"><small>Durée du sommeil (heures)</small><input type="text" inputmode="decimal" autocomplete="off" min="0" max="16" step="0.25" id="rcSh" value="'+(r.sh||'')+'" placeholder="7,5"></label>'
     +RCF.map(z=>row(z[0],z[1])).join('')
     +'<h5 class="h5">Groupes musculaires fatigués</h5><div class="rc7mu">'+(typeof ANG!=='undefined'?ANG:[]).map(g=>'<button type="button" class="chip sm'+(mu.includes(g)?' on':'')+'" data-rcm="'+esc(g)+'" aria-pressed="'+mu.includes(g)+'">'+esc(g)+'</button>').join('')+'</div>'
     +'<div class="acts">'+(rcDay(rcK)?'<button type="button" class="btn ghost" data-rca="del">Effacer ce jour</button>':'')+'<button type="button" class="btn" data-rca="ok">Enregistrer</button></div>')}

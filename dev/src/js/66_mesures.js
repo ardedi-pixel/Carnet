@@ -59,7 +59,7 @@ function renderMz(){const v=$('vMz');if(!v)return;const Lw=bwSorted(),Lt=waistSo
      +(R.length>8?'<button type="button" class="nlink mz8all" data-mza="1">'+(mzAll?'Afficher moins':'Voir tout l\'historique ('+R.length+')')+'</button>':''):'<p class="nfs nempty">Tes mesures s\'afficheront ici, de la plus récente à la plus ancienne.</p>')+'</section>';
   v.innerHTML=h;if(nAll>=2)mzChart(SR,V[2][0][0])}
 /* champs de saisie (nouvelle mesure et modification) : r = valeurs déjà notées ce jour-là */
-function mzFields(r,ph){r=r||{};ph=ph||{};const fl=(k,lab,step,mn,mx)=>'<label class="nfl">'+lab+'<input id="mz_'+k+'" type="number" inputmode="decimal" step="'+step+'" min="'+mn+'" max="'+mx+'" value="'+(r[k]!==undefined?r[k]:'')+'"'+(ph[k]?' placeholder="'+ph[k]+'"':'')+'></label>';
+function mzFields(r,ph){r=r||{};ph=ph||{};const fl=(k,lab,step,mn,mx)=>'<label class="nfl">'+lab+'<input id="mz_'+k+'" type="text" inputmode="decimal" autocomplete="off" step="'+step+'" min="'+mn+'" max="'+mx+'" value="'+(r[k]!==undefined?r[k]:'')+'"'+(ph[k]?' placeholder="'+ph[k]+'"':'')+'></label>';
   return '<div class="nrow2">'+fl('w','Poids (kg)',.1,20,400)+fl('t','Tour de taille (cm)',.5,40,200)+'</div><p class="mz8sub">Tour de bras (cm)</p><div class="nrow2">'+fl('bg','Gauche',.5,15,80)+fl('bd','Droit',.5,15,80)+'</div><div class="nrow2">'+fl('c','Distance claviculaire (cm)',.5,20,70)+fl('h','Taille (m)',.01,1,2.5)+'</div>'}
 /* lit les champs ; renvoie les valeurs ou un message d'erreur */
 function mzRead(){const o={},num=id=>{const t=String(($(id)||{}).value||'').trim().replace(',','.');return t===''?null:parseFloat(t)};

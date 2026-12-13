@@ -4,6 +4,15 @@
 
 ## Décisions depuis la v8.8.0
 
+### D-2026-12-13-essai-91 Version 9.1 : d'abord une version d'essai sur vrais téléphones [décision] [fait v9.1.0-essai.1]
+- Demande de Diego (2026-12-13, ordre de priorité) : « Fiabilisation de l'éditeur d'exercices et des programmes. Optimisation complète de la navigation et des interactions mobiles. Amélioration de la stabilité et des enregistrements. Optimisation tactile des espaces Progression et Nutrition. Tests complets sur de vrais téléphones. Publication de la version corrigée pour tous les comptes. » Texte complet : `dev/brain/MOBILE-9-1.md`.
+- Réponse de Diego : « Version d'essai (Recommandé) ». Une copie à l'adresse `…/Carnet/essai/`, données séparées (clés `carnet-essai-*`), bandeau « ESSAI ». Diego et sa compagne testent sur leurs téléphones ; publication pour tous seulement après son feu vert. Fiche de test : `dev/brain/ESSAI-9-1.md`.
+- Pendant l'essai, `main` garde l'appli normale en 9.0.0 : seul le dossier `essai/` y est poussé (généré par `dev/tools/essai.py`).
+- Au moment de publier la 9.1 pour tous : le `sw.js` de production ne doit plus effacer les caches de l'essai (filtre `x.startsWith('carnet-v')`).
+
+### D-2026-12-13-faceid Face ID : étude seulement [décision]
+- Réponse de Diego : « Étude seulement (Recommandé) ». Aucun code. Étude : `dev/brain/MOBILE-9-1.md`, fin du fichier (sans serveur, un verrou Face ID ne protège pas vraiment les données ; un vrai chiffrement par passkey risque une perte définitive). Recommandation : pas maintenant.
+
 ### D-2026-12-13-refonte-9 Refonte 9.0 : simplification extrême, publiée en une fois [décision] [fait v9.0.0]
 - Diego (2026-12-13) : « les fonctionnalités intelligentes sont désormais conditionnelles à leur utilité ergonomique » ; préremplissage pour réduire l'encodage ; nutrition limitée aux calories et protéines ; Progrès = 3 indicateurs (Évolution générale, Records personnels, Régularité), détails sur demande ; l'appli n'est pas un coach ; protéger tout l'historique.
 - Réponses de Diego : langues « Français + anglais » ; mode direct « Retirer, garder minuteur » ; publication « Tout en une fois ».

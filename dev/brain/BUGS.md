@@ -4,12 +4,29 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.0.0)._ 
+_Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.1.0-essai.1)._ 
+
+_Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.0.0). » [obsolète depuis v9.1.0-essai.1]_
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depuis v9.0.0]_
 
 
 ## Corrigés
+
+### B-014 Saisie d'un nombre avec une virgule française [corrigé v9.1.0-essai.1] [test]
+- Où : champs `type="number"` de toute l'appli (séries, mesures, nutrition, programmes).
+- Effet : un champ `type="number"` peut refuser « 72,5 » ou le lire comme vide selon le navigateur et la langue du téléphone [hypothèse : comportement connu des navigateurs, non reproduit sur un vrai téléphone] ; pas de touche « Suivant » vers le champ d'après [code].
+- Correction : champs texte à clavier décimal (`inputmode="decimal"`), virgule acceptée et affichée (`m9Dec`, `59_mobile9.js`), valeur enregistrée 72.5 ; `enterkeyhint="next"`. Test : `p1.py` (5 téléphones simulés) et t16 (G, M).
+
+### B-013 Éditeur de programme : le champ « Ajouter un exercice » sautait après chaque ajout [corrigé v9.1.0-essai.1] [test]
+- Où : `plAct('addx')` (`67_plan.js`), en 9.0.0.
+- Preuve : audit au toucher, 92 à 110 px de saut par ajout sur 5 tailles d'écran.
+- Correction : la position du champ est gardée au pixel près (`scrollTop` corrigé après le redessin), plus de `scrollIntoView`. Après : 0 px sur les 5 tailles.
+
+### B-012 Déplacer un exercice au doigt s'arrêtait aux cartes visibles [corrigé v9.1.0-essai.1] [test]
+- Où : glisser-déposer du formulaire (`61_seance9.js`, en 9.0.0 ; ancien code retiré en 9.1) ; l'éditeur de programme n'avait que des flèches (7 à 8 touchers pour monter le dernier exercice).
+- Effet : impossible d'amener le 1er exercice en dernier d'un seul geste quand la liste dépasse l'écran ; il fallait 5 touchers par le menu ⋯.
+- Correction : `r9Drag` (`59_mobile9.js`) commun au formulaire et à l'éditeur : liste compacte pendant le geste, défilement automatique près des bords, geste interrompu = rien ne bouge ; la feuille ne se ferme plus en tirant une poignée (`sheetDrag`, `30_ui6.js`). Après : 1 geste, sur les 5 tailles.
 
 ### B-011 Le résumé de séance pouvait s'ouvrir par-dessus un nouveau formulaire [corrigé v9.0.0] [test]
 - Trouvé pendant les essais de la 9.0 (pas en ligne avant).

@@ -1,11 +1,11 @@
 {
- "inputs": "bfbd41c2eec3",
- "built": "2026-12-13 03:37",
- "commit": "48e5eff",
- "nodes": 1475,
- "edges": 4672,
- "cross_file_calls": 1218,
+ "inputs": "e17f0775083d",
+ "built": "2026-12-13 12:49",
+ "commit": "00a8730",
+ "nodes": 1549,
+ "edges": 4838,
+ "cross_file_calls": 1228,
  "curated_nodes": 113,
  "graphify": "0.9.123",
- "seconds": 4.6
+ "seconds": 4.9
 }

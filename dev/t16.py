@@ -315,7 +315,7 @@ with sync_playwright() as p:
     pg.fill('#nqN','sardines');pg.wait_for_timeout(250)
     ok(pg.locator('#nqS [data-nqf="sardine_huile"]').count()==1,'G aide à la saisie : recherche d\'aliment (sans accents ni majuscules)')
     pg.click('[data-nqf="sardine_huile"]');pg.wait_for_timeout(150);pg.fill('#nqQ','85');pg.wait_for_timeout(100)
-    ok(pg.input_value('#nqK')=='177' and pg.input_value('#nqP')=='20.9','G ajout rapide : kcal et protéines calculées selon la quantité')
+    ok(pg.input_value('#nqK')=='177' and pg.input_value('#nqP').replace(',','.')=='20.9','G ajout rapide : kcal et protéines calculées selon la quantité')
     pg.click('[data-nu="qadd"]');pg.wait_for_timeout(300)
     pg.fill('#nqN','Skyr de ma marque');pg.fill('#nqK','90');pg.fill('#nqP','15');pg.press('#nqP','Enter');pg.wait_for_timeout(300)
     ITS=lambda:sorted([x for k in 'blsd' for x in st(pg)['nut']['days'][TK].get(k,[])],key=lambda x:x.get('t',0))
@@ -594,7 +594,7 @@ with sync_playwright() as p:
         t=T(pg,'#vMz .mz8g3');ok('36,5' in t and '37' in t and '41' in t and '1,76' in t,'M grille du haut : tour de bras G/D, distance claviculaire, taille')
         pg.click('[data-mzm="bras"]');pg.wait_for_timeout(500);ok(pg.locator('#vMz .mz8lg span').count()>=1 and 'Écart' in T(pg,'#vMz .mz8s'),'M courbe « Bras » : gauche et droit, écart')
         ok('Bras 36,5 / 37 cm' in T(pg,'#vMz .mz8hl') and 'Clavicule 41 cm' in T(pg,'#vMz .mz8hl') and 'Taille 1,76 m' in T(pg,'#vMz .mz8hl'),'M historique : nouvelles mesures sur la ligne du jour')
-        pg.locator('#vMz .mz8r').first.click();pg.wait_for_timeout(400);ok(pg.input_value('#mz_bg')=='36.5' and pg.input_value('#mz_h')=='1.76','M modifier : valeurs déjà remplies')
+        pg.locator('#vMz .mz8r').first.click();pg.wait_for_timeout(400);ok(pg.input_value('#mz_bg').replace(',','.')=='36.5' and pg.input_value('#mz_h').replace(',','.')=='1.76','M modifier : valeurs déjà remplies')
         pg.fill('#mz_c','42');pg.click('[data-mzs]');pg.wait_for_timeout(400);ok(st(pg)['meas']['clav'][-1]['v']==42,'M modification enregistrée (clavicule 42)')
         pg.locator('#vMz .mz8r').first.click();pg.wait_for_timeout(400);pg.click('[data-mzx]');pg.wait_for_timeout(400);m=st(pg)['meas'];gone=not any(x['d']==TK0 for x in m['brasG'])
         pg.click('#undo');pg.wait_for_timeout(400);m=st(pg)['meas'];ok(gone and any(x['d']==TK0 for x in m['brasG']) and any(x['d']==TK0 for x in m['clav']),'M supprimer puis annuler : tout revient')
@@ -1685,6 +1685,7 @@ with sync_playwright() as p:
             pg.locator('#gbox .pl7er[data-t="tA"]').filter(has_text='Dips').first.locator('[data-ple="rm"]').click();pg.wait_for_timeout(150)
             pg.fill('[data-pladd="tA"]','Muscle-up');pg.click('[data-pla="addx:tA"]');pg.wait_for_timeout(150)
             pg.click('#gbox [data-pla="save"]');pg.wait_for_timeout(600)
+            if pg.locator('#gbox [data-pla="save2"]').count():pg.click('#gbox [data-pla="save2"]');pg.wait_for_timeout(600) # v9.1 : aperçu des changements importants, puis Confirmer
             s=st(pg);P=s['plan'];I={i['id']:i for i in P['it']};ex=lambda i:[e['x'] for e in i['sn']['ex']]
             prog=[p for p in P['progs'] if p['id']=='adP'][0]
             ok([e['x'] for e in prog['ts'][0]['ex']]==['Tractions','Muscle-up'] and prog['ts'][0]['dow']==[1] and prog['ts'][1]['dow']==[4],'AD %d : programme modifié enregistré, jours habituels inchangés'%VW)

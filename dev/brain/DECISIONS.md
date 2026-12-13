@@ -4,7 +4,10 @@
 
 ## Décisions depuis la v8.8.0
 
-### D-2026-12-13-essai-91 Version 9.1 : d'abord une version d'essai sur vrais téléphones [décision] [fait v9.1.0-essai.1]
+### D-2026-12-13-publie-91 Publier la 9.1.0 pour tous [décision] [fait v9.1.0]
+- Demande de Diego (2026-12-13) : « publie tout ». La 9.1.0 part sur `main` sans attendre les tests sur vrais téléphones prévus par D-2026-12-13-essai-91 ; la version d'essai reste en ligne.
+
+### D-2026-12-13-essai-91 Version 9.1 : d'abord une version d'essai sur vrais téléphones [décision] [fait v9.1.0-essai.1] [remplacé en partie par D-2026-12-13-publie-91]
 - Demande de Diego (2026-12-13, ordre de priorité) : « Fiabilisation de l'éditeur d'exercices et des programmes. Optimisation complète de la navigation et des interactions mobiles. Amélioration de la stabilité et des enregistrements. Optimisation tactile des espaces Progression et Nutrition. Tests complets sur de vrais téléphones. Publication de la version corrigée pour tous les comptes. » Texte complet : `dev/brain/MOBILE-9-1.md`.
 - Réponse de Diego : « Version d'essai (Recommandé) ». Une copie à l'adresse `…/Carnet/essai/`, données séparées (clés `carnet-essai-*`), bandeau « ESSAI ». Diego et sa compagne testent sur leurs téléphones ; publication pour tous seulement après son feu vert. Fiche de test : `dev/brain/ESSAI-9-1.md`.
 - Pendant l'essai, `main` garde l'appli normale en 9.0.0 : seul le dossier `essai/` y est poussé (généré par `dev/tools/essai.py`).

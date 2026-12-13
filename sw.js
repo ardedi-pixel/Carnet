@@ -1,7 +1,7 @@
-const C='carnet-v9-0-0';
+const C='carnet-v9-1-0';
 const F=['./','./index.html','./manifest.webmanifest','./manifest-homme.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./icon-homme-180.png','./icon-femme-180.png','./icon-chat-180.png','./icon-loup-180.png','./icon-ours-180.png','./icon-gorille-180.png','./icon-panda-180.png','./fonts/archivo.woff2','./fonts/inter.woff2']; /* v8.5 : polices locales, disponibles hors ligne */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='carnet-ics').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('carnet-v')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.includes('version.json'))return;
   /* v7.5 : fichier d'agenda des compléments, préparé sur le téléphone par l'appli (rien n'est envoyé sur internet) */
   if(e.request.url.includes('complements-alimentaires.ics')){e.respondWith(caches.open('carnet-ics').then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||new Response('',{status:404})));return}

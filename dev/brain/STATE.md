@@ -4,8 +4,10 @@
 
 ## Reprise rapide
 
-- **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1]
-- Version publiée : **9.0.0** sur `main` (refonte « simplification extrême » : séance notée après coup, nutrition kcal + protéines en texte libre, Progrès à 3 indicateurs, mode direct et néerlandais retirés), https://ardedi-pixel.github.io/Carnet/ [code] ; vérification en ligne : voir « Dernières tâches »
+- Version publiée : **9.1.0** sur `main` le 2026-12-13 (mobile, éditeur fiable, français et anglais seulement ; demande de Diego : « publie tout »), https://ardedi-pixel.github.io/Carnet/ [fait v9.1.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari avant publication (choix de Diego)
+- Version d'essai : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », gardée en ligne, données séparées [fait v9.1.0-essai.2]
+- **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1] [obsolète depuis 9.1.0]
+- Version précédente : 9.0.0 (commit 00a8730, refonte « simplification extrême ») [obsolète depuis 9.1.0]
 - Version précédente : 8.8.3 (commit 31e3f9a, programme modifié pris en compte partout, B-007) [obsolète depuis 9.0.0]
 - Version précédente : 8.8.2 (commit a40e0bd, séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1) [obsolète depuis 8.8.3]
 - Version précédente : 8.8.1 (commit 163e063, correctif B-001) [obsolète depuis 8.8.2]
@@ -24,6 +26,11 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-13 : v9.1.0 publiée pour tous** (demande de Diego : « publie tout ») [fait v9.1.0]
+   - Version aux 4 endroits ; `sw.js` n'efface plus que les anciens `carnet-v…` (contrôlé dans Chromium : `carnet-v9-0-0` et `carnet-v8-8-3` effacés, `carnet-ics` et caches de l'essai gardés) ; `dev/tools/essai.py` suit ce filtre [test]
+   - `dev/t16.py` sur la version 9.1.0 : **745/745**, ERRORS [] ; `i18n_static.py` total 0 [test]
+   - Pas de test sur vrais téléphones ni Safari : choix de Diego (« publie tout »)
+   - Vérification en ligne : à compléter.
 1. **2026-12-13 : v9.1 en essai, optimisation mobile et fiabilité** (demande de Diego : « Complément majeur au prompt master », ordre de priorité respecté ; réponses : « Version d'essai (Recommandé) », Face ID « Étude seulement (Recommandé) ») [fait v9.1.0-essai.1]
    - Déplacer au doigt (formulaire et éditeur), clavier décimal à virgule, éditeur sans saut, brouillon de programme, « Avant d'enregistrer », double enregistrement bloqué, séance relue après l'écriture, Progrès au toucher, cibles de 44 px ; détail : `dev/PLAN.md` v9.1.0, `FEATURES.md` (F-mobile9), bugs B-012 à B-014.
    - Tests : ligne « Tests » de `dev/PLAN.md` v9.1.0 [test]. Scripts gardés dans `dev/tools/mobile91/` (toucher simulé `p1.py`, `audit.py`, `en91.py`, `caps91.py`, `essai_chk.py`) [code].
@@ -83,7 +90,8 @@
 
 - Choisir les recommandations de `CONCURRENCE.md` à faire (aucune n'est décidée) [demande en cours]
 - Accord pour pousser le dépôt `cerveau` (JARVIS, 7 fiches) [demande en cours]
-- Tester la version d'essai sur de vrais téléphones (Diego et sa compagne, fiche `ESSAI-9-1.md`) et donner le feu vert pour publier la 9.1 pour tous [demande en cours]
+- ~~Tester la version d'essai sur de vrais téléphones et donner le feu vert pour publier la 9.1~~ : Diego a demandé « publie tout » le 2026-12-13 sans test sur téléphone [obsolète depuis 9.1.0]
+- Retours de Diego sur vrais téléphones (iPhone et Android) après la 9.1.0 : glisser au doigt, clavier à virgule, éditeur [demande en cours]
 - ~~Confirmer : néerlandais → anglais~~ : Diego veut seulement français et anglais, « rien de compliqué » ; anglais gardé pour un téléphone en néerlandais (D-2026-12-13-refonte-9) [obsolète depuis le 2026-12-13]
 - Confirmer : dans le formulaire, tableau des séries juste après le jour et la séance du programme ; lieu, type, moment et durée ensuite (remplace en partie D-2026-11-30-jours-reperes) [demande en cours]
 - Copies d'écran du manifeste (`screen-*.jpg`, aperçu d'installation Android) : montrent encore l'ancienne interface ; à refaire si Diego le souhaite [envisagé]

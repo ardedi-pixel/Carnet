@@ -43,7 +43,7 @@ for f in ROOT.glob('manifest*.webmanifest'):
 sw=(ROOT/'sw.js').read_text(encoding='utf-8')
 sw=re.sub(r"const C='[^']+'","const C='carnet-essai-v%s'"%V.replace('.','-'),sw,count=1)
 sw=re.sub(r"'\./(fonts/|icon-|apple-touch-icon)",r"'../\1",sw)
-sw=sw.replace("k.filter(x=>x!==C&&x!=='carnet-ics')","k.filter(x=>x.startsWith('carnet-essai-')&&x!==C&&x!=='carnet-essai-ics')")
+sw=sw.replace("k.filter(x=>x!==C&&x!=='carnet-ics')","k.filter(x=>x.startsWith('carnet-essai-')&&x!==C&&x!=='carnet-essai-ics')").replace("k.filter(x=>x!==C&&x.startsWith('carnet-v'))","k.filter(x=>x.startsWith('carnet-essai-')&&x!==C&&x!=='carnet-essai-ics')")
 sw=sw.replace("'carnet-ics'","'carnet-essai-ics'").replace("'carnet-sw'","'carnet-essai-sw'")
 assert "startsWith('carnet-essai-')" in sw,'filtre des caches non remplacé'
 (OUT/'sw.js').write_text(sw,encoding='utf-8')

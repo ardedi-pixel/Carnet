@@ -1,9 +1,9 @@
 {
- "date": "2026-12-13 13:08",
- "commit": "1436e19",
- "code": "3e08afeb059a",
+ "date": "2026-12-13 17:04",
+ "commit": "5abb903",
+ "code": "0412f2952c29",
  "files": {
-  "dev/src/app.js": "6f7b9f6c1445",
+  "dev/src/app.js": "879d81f9be66",
   "dev/src/body.html": "7f8a7c505d74",
   "dev/src/css/60_theme.css": "ccee39f7e563",
   "dev/src/css/61_ui.css": "5bd59f629a2a",
@@ -32,7 +32,7 @@
   "dev/src/css/85_v90.css": "9270fa4d2577",
   "dev/src/css/86_v91.css": "c48c2b63138b",
   "dev/src/head.html": "ff76f1569078",
-  "dev/src/js/10_core6.js": "ae2ccfe87097",
+  "dev/src/js/10_core6.js": "79be35f444f5",
   "dev/src/js/11_valid.mjs": "0b93b70fb16f",
   "dev/src/js/12_plat.js": "7b0747ab07cb",
   "dev/src/js/13_exid.mjs": "dfda2ca34a55",
@@ -89,10 +89,10 @@
   "dev/src/style.css": "88579129a6db",
   "dev/src/tail.html": "1dbf6ac62b97",
   "dev/build.py": "cd0f963f69b0",
-  "sw.js": "deffdac630b4",
-  "version.json": "2b25850fc36b"
+  "sw.js": "cea8a6a6d047",
+  "version.json": "76d9d166ba28"
  },
- "memory": "930ae9c36b48",
+ "memory": "6817df7efd53",
  "functions": {
   "dev/src/app.js": {
    "demo": "04abbad89a",

@@ -1,7 +1,7 @@
 {
- "date": "2026-12-13 12:52",
- "commit": "4729776",
- "code": "64a6ea75f3e8",
+ "date": "2026-12-13 13:07",
+ "commit": "ae3a9d5",
+ "code": "3e08afeb059a",
  "files": {
   "dev/src/app.js": "6f7b9f6c1445",
   "dev/src/body.html": "7f8a7c505d74",
@@ -82,8 +82,8 @@
   "dev/src/js/87_effort.mjs": "bd0da4967c34",
   "dev/src/js/88_coach.mjs": "0357ba74eba6",
   "dev/src/js/89_crypt.mjs": "afbd8132216c",
-  "dev/src/js/90_settings6.js": "99e510e39be7",
-  "dev/src/js/94_dict.js": "0831556bbb46",
+  "dev/src/js/90_settings6.js": "7151103331ec",
+  "dev/src/js/94_dict.js": "d45a49cc9bbf",
   "dev/src/js/95_i18n.js": "88353b0d848e",
   "dev/src/js/99_boot6.js": "203c57bda70b",
   "dev/src/style.css": "88579129a6db",
@@ -92,7 +92,7 @@
   "sw.js": "deffdac630b4",
   "version.json": "2b25850fc36b"
  },
- "memory": "82dc3f4e2af8",
+ "memory": "b77f899a50ba",
  "functions": {
   "dev/src/app.js": {
    "demo": "04abbad89a",

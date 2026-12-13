@@ -4,7 +4,7 @@
 
 ## Reprise rapide
 
-- **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.1 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1]
+- **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1]
 - Version publiée : **9.0.0** sur `main` (refonte « simplification extrême » : séance notée après coup, nutrition kcal + protéines en texte libre, Progrès à 3 indicateurs, mode direct et néerlandais retirés), https://ardedi-pixel.github.io/Carnet/ [code] ; vérification en ligne : voir « Dernières tâches »
 - Version précédente : 8.8.3 (commit 31e3f9a, programme modifié pris en compte partout, B-007) [obsolète depuis 9.0.0]
 - Version précédente : 8.8.2 (commit a40e0bd, séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1) [obsolète depuis 8.8.3]
@@ -83,7 +83,7 @@
 - Choisir les recommandations de `CONCURRENCE.md` à faire (aucune n'est décidée) [demande en cours]
 - Accord pour pousser le dépôt `cerveau` (JARVIS, 7 fiches) [demande en cours]
 - Tester la version d'essai sur de vrais téléphones (Diego et sa compagne, fiche `ESSAI-9-1.md`) et donner le feu vert pour publier la 9.1 pour tous [demande en cours]
-- Confirmer : néerlandais → anglais (et non français) pour les appareils réglés en néerlandais (choix de Claude, D-2026-12-13-refonte-9) [demande en cours]
+- ~~Confirmer : néerlandais → anglais~~ : Diego veut seulement français et anglais, « rien de compliqué » ; anglais gardé pour un téléphone en néerlandais (D-2026-12-13-refonte-9) [obsolète depuis le 2026-12-13]
 - Confirmer : dans le formulaire, tableau des séries juste après le jour et la séance du programme ; lieu, type, moment et durée ensuite (remplace en partie D-2026-11-30-jours-reperes) [demande en cours]
 - Copies d'écran du manifeste (`screen-*.jpg`, aperçu d'installation Android) : montrent encore l'ancienne interface ; à refaire si Diego le souhaite [envisagé]
 

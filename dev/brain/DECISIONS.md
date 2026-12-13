@@ -16,7 +16,8 @@
 ### D-2026-12-13-refonte-9 Refonte 9.0 : simplification extrême, publiée en une fois [décision] [fait v9.0.0]
 - Diego (2026-12-13) : « les fonctionnalités intelligentes sont désormais conditionnelles à leur utilité ergonomique » ; préremplissage pour réduire l'encodage ; nutrition limitée aux calories et protéines ; Progrès = 3 indicateurs (Évolution générale, Records personnels, Régularité), détails sur demande ; l'appli n'est pas un coach ; protéger tout l'historique.
 - Réponses de Diego : langues « Français + anglais » ; mode direct « Retirer, garder minuteur » ; publication « Tout en une fois ».
-- Choix de Claude, à confirmer par Diego [envisagé] : un utilisateur réglé en néerlandais passe en **anglais** (et non en français comme écrit d'abord dans REFONTE-9.md), langue plus proche pour un néerlandophone.
+- Choix de Claude, à confirmer par Diego : un utilisateur réglé en néerlandais passe en **anglais** (et non en français comme écrit d'abord dans REFONTE-9.md), langue plus proche pour un néerlandophone. [obsolète depuis le 2026-12-13 : réglé par Diego, ci-dessous]
+- Diego (2026-12-13) : « je veux qu'il n'y ai que francais et anglais en langue disponibles, je souhaite juste retirer neerlandais rien de compliquer ». Langues : français et anglais seulement ; un téléphone réglé en néerlandais reste sur l'anglais (rien de plus). Dernières traces retirées en 9.1 : sous-titre « Français, English, Nederlands » de Réglages > Langue, phrase d'essai de voix en néerlandais [décision] [fait v9.1.0-essai.2]
 - Remplace en partie D-2026-11-30-jours-reperes : dans le formulaire, le tableau des séries vient juste après le jour et le choix de programme ; lieu, type de séance, moment et durée suivent (toujours visibles, pas repliés). Les jours du programme restent des repères (inchangé). À signaler à Diego.
 - Cahier : `dev/brain/REFONTE-9.md`. Notes de version : `dev/PLAN.md` (v9.0.0).
 

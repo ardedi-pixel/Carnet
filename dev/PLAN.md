@@ -482,6 +482,7 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - **Zones tactiles** (`86_v91.css`) : boutons, segments, liens, poignées, loupe, Réglages, « + » des widgets, « Aide », « Vider » à 44 px au moins (dessin visible inchangé) ; bilan du mois en 2 × 2 sur petit écran ; titre « Programmes » qui passait sous « Nouveau » à 360 px.
 - **Version d'essai** (`dev/tools/essai.py`, dossier `essai/`) : même appli, données séparées (`carnet-essai-*`), bandeau orange « ESSAI · données séparées », icône « Carnet essai », caches à part. Fiche de test pour Diego et sa compagne : `dev/brain/ESSAI-9-1.md`. L'appli normale reste en 9.0.0.
 - Face ID : étude seulement (fin de `dev/brain/MOBILE-9-1.md`), aucun code.
+- Néerlandais (essai 2) : Diego veut seulement français et anglais ; derniers restes retirés (sous-titre « Français, English, Nederlands » dans Réglages > Langue, phrase de test de voix). Vérifié : Réglages en français, en anglais et sur un téléphone réglé en néerlandais (passe en anglais) : seuls « Français » et « English », aucun « Nederlands ».
 - Bugs : B-012 (déplacer au doigt limité aux cartes visibles), B-013 (champ « Ajouter » qui sautait), B-014 (virgule française).
 - Mesures avant / après (même parcours, toucher simulé sur 5 profils : iPhone SE 3e gén., iPhone 15, iPhone 15 Pro Max, Pixel 7, Galaxy S24) :
 

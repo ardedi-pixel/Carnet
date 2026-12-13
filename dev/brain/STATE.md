@@ -30,7 +30,7 @@
    - Version aux 4 endroits ; `sw.js` n'efface plus que les anciens `carnet-v…` (contrôlé dans Chromium : `carnet-v9-0-0` et `carnet-v8-8-3` effacés, `carnet-ics` et caches de l'essai gardés) ; `dev/tools/essai.py` suit ce filtre [test]
    - `dev/t16.py` sur la version 9.1.0 : **745/745**, ERRORS [] ; `i18n_static.py` total 0 [test]
    - Pas de test sur vrais téléphones ni Safari : choix de Diego (« publie tout »)
-   - Vérification en ligne : à compléter.
+   - Poussé sur `main` (commit 854ea68). Vérification en ligne (2026-12-13) : `version.json` 9.1.0, `index.html` `APP_V='9.1.0'` et `APP6='9.1.0'`, `sw.js` cache `carnet-v9-1-0` ; essai toujours `9.1.0-essai.2` ; ouverture dans Chromium (iPhone 13 simulé, français et anglais) : titre juste, pas de bandeau d'essai, service worker à la racine, 0 erreur, 0 fichier manquant, pas de débordement [test]
 1. **2026-12-13 : v9.1 en essai, optimisation mobile et fiabilité** (demande de Diego : « Complément majeur au prompt master », ordre de priorité respecté ; réponses : « Version d'essai (Recommandé) », Face ID « Étude seulement (Recommandé) ») [fait v9.1.0-essai.1]
    - Déplacer au doigt (formulaire et éditeur), clavier décimal à virgule, éditeur sans saut, brouillon de programme, « Avant d'enregistrer », double enregistrement bloqué, séance relue après l'écriture, Progrès au toucher, cibles de 44 px ; détail : `dev/PLAN.md` v9.1.0, `FEATURES.md` (F-mobile9), bugs B-012 à B-014.
    - Tests : ligne « Tests » de `dev/PLAN.md` v9.1.0 [test]. Scripts gardés dans `dev/tools/mobile91/` (toucher simulé `p1.py`, `audit.py`, `en91.py`, `caps91.py`, `essai_chk.py`) [code].

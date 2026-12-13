@@ -1,0 +1,1 @@
+Version d'essai de Carnet (9.1.0-essai.1), produite par dev/tools/essai.py : ne pas modifier à la main.

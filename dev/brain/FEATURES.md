@@ -23,22 +23,25 @@ Programme modifié [fait v8.8.3] : les séances prévues non faites suivent la n
 
 ### F-formulaire Formulaire de séance [fait v6.0.0, revu v8.1.0, ordre rétabli v8.8.2]
 Lieu, exercices, performances, détails repliés [obsolète depuis v8.8.2], récap avant d'enregistrer, ordre des exercices (`openForm`, `drawForm`, `drawPerf`, `submitForm`, `showRecap6`).
-Ordre depuis v8.8.2 (celui d'avant la v8.1) : jour, « Séance du programme » (`#cPlanPick`, `plPickDraw`, caché sans programme actif ou en modification), lieu, type de séance, moment et durée, format, exercices, performances, ressenti. Plus de « Détails » repliés.
+Ordre depuis v8.8.2 (celui d'avant la v8.1) [obsolète depuis v9.0.0, voir F-seance9] : jour, « Séance du programme » (`#cPlanPick`, `plPickDraw`, caché sans programme actif ou en modification), lieu, type de séance, moment et durée, format, exercices, performances, ressenti. Plus de « Détails » repliés.
+
+### F-seance9 Séance après coup, tableau de séries [fait v9.0.0]
+Pensé pour remplir la séance après l'entraînement (`61_seance9.js`). Ordre : jour, « Séance du programme », puis tout de suite le tableau Série · Charge · Répétitions · RIR ; lieu, type, moment et durée suivent, visibles (D-2026-12-13-refonte-9, à confirmer par Diego). Ajouter, supprimer, dupliquer une série ; ajouter (`#s9add`, sélecteur `s9Pick`), retirer, réordonner les exercices ; préremplissage depuis la dernière fois ; « Partir de » une séance passée ; techniques avancées (lest, assistance, échauffement, dégressive, échec) repliées ; RPE / RIR facultatifs ; note par exercice ; brouillon automatique (`carnet-draft9`, « Reprendre ma saisie »). Les échauffements ne comptent pas dans le résumé (séries, répétitions, charge) ; RPE, RIR et type de série sont gardés à l'enregistrement (B-008). Résumé après enregistrement `s9Sum()` : faits seulement, jamais par-dessus un formulaire ouvert (B-011).
 
 ### F-detail-serie Détail par série, lest et assistance [fait v7.7.0, v8.2.0]
-Séries une par une ; poids du corps, lest et assistance distingués (`plSetRows`, `plSum`, `perfSets`).
+Séries une par une ; poids du corps, lest et assistance distingués (`plSetRows`, `plSum`, `perfSets`). [obsolète depuis v9.0.0 pour `plSetRows` : remplacé par le tableau de séries, voir F-seance9]
 
 ### F-reprise « Reprendre la dernière fois » [fait v8.6.0]
 Copie la dernière performance d'un exercice dans le formulaire en un geste (`pfReprise`).
 
-### F-live Mode séance [fait v7.8.0, repères v8.6.0, zone de commande v8.8.0]
-Série par série, repos automatique sur le minuteur indépendant, reprise après fermeture (`68_live.js`, `lvStart`, `lvDone`, `lvFinish`, `lvRef`).
+### F-live Mode séance [fait v7.8.0, repères v8.6.0, zone de commande v8.8.0] [obsolète depuis v9.0.0 : retiré, décision de Diego « Retirer, garder minuteur » ; une séance en cours devient un brouillon du formulaire]
+Série par série, repos automatique sur le minuteur indépendant, reprise après fermeture (`68_live.js`, `lvStart`, `lvDone`, `lvFinish`, `lvRef`). [obsolète depuis v9.0.0 : fichier supprimé]
 
 ### F-effort Effort RPE / RIR [fait v8.8.0]
 Facultatif, par série (`effMode`, `effOf`, `effSum`, `renderSeEd`).
 
 ### F-propositions Propositions de charge [fait v7.9.0, v8.8.0]
-Surcharge progressive à valider (`anOver`) ; proposition expliquée pour la première série en mode séance (`lvSugg`, `lvSuggHtml`). Jamais appliquées seules.
+Surcharge progressive à valider (`anOver`) ; proposition expliquée pour la première série en mode séance (`lvSugg`, `lvSuggHtml`). Jamais appliquées seules. [obsolète depuis v9.0.0 pour `lvSugg` : retiré avec le mode séance ; le préremplissage depuis la dernière fois le remplace]
 
 ### F-wod EMOM, AMRAP, For Time [fait v8.2.0]
 Saisie et comparaison aux tentatives précédentes (`wodForm`, `wodPanel`, `79_wod.js`).
@@ -48,6 +51,9 @@ Garde les résultats de l'exercice d'origine, enregistre ceux du remplaçant à 
 
 ### F-records Records automatiques et objectifs [fait]
 Record battu détecté à l'enregistrement (`autoRecs`), page Records et objectifs (`renderRecs`, `renderGoals`, `checkGoals`).
+
+### F-nutrition9 Nutrition kcal et protéines, saisie en texte [fait v9.0.0]
+Seulement calories et protéines (`62_nutri9.js`). Saisie en texte libre d'abord (« 3 oeufs, 1 banane et 200 g de riz ») : quantités et unités comprises, question quand un aliment est ambigu, revue en grammes modifiables avant d'enregistrer. Saisie manuelle et favoris toujours là (`62_nutri.js`), saisie manuelle repliée. Objectifs facultatifs, jamais proposés par l'appli.
 
 ### F-nutrition Nutrition « carnet » [fait v7.2.0, facultative v8.6.0]
 Pas un coach (voir § Nutrition « carnet » plus bas) ; masquée pour un nouvel utilisateur (`S.tabs.off`) (`62_nutri.js`).
@@ -69,6 +75,9 @@ Bloc-notes par catégories (`64_notes.js`, `noteOpen`) ; notes liées à un exer
 
 ### F-mesures Mesures [fait v7.2.0, nouvelles mensurations v7.4.0]
 Poids, tour de taille, bras G/D, distance claviculaire, taille (`66_mesures.js`, `mzFields`, `bwSheet`).
+
+### F-progres9 Progrès : 3 indicateurs [fait v9.0.0]
+Premier écran (`70_stats9.js`, `#vGr`) : Évolution générale (exercices en progrès, stables, en baisse ; séries par semaine, échauffements exclus), Records personnels (battus sur la période, avant / après), Régularité (séances par semaine, comparaison avec la période d'avant). Période 1 mois, 3 mois, 1 an (`S.db9p`). Faits seulement, aucun conseil. Le reste (Stats, analyse par exercice, répartition, récupération, bilans…) est dans « Analyses détaillées » replié (`db9More`, `carnet-db9m`).
 
 ### F-stats Stats [fait, robuste v8.5.0]
 Panneaux isolés : une erreur ne vide plus les autres (`statSafe`, `renderStatsPage5`, `progList`, `progData`).
@@ -109,7 +118,7 @@ Sauvegardes automatiques IndexedDB, fichier, aperçu, fusion sans écraser (`15_
 ### F-confidentialite Confidentialité et suppression complète [fait v8.5.0]
 `16_priv.mjs`, `pvSheet`, `wipeSheet`, `wipeAll`.
 
-### F-traductions Traductions FR / EN / NL [fait v7.4.0, sûres v7.6.0]
+### F-traductions Traductions FR / EN [fait v7.4.0, sûres v7.6.0, néerlandais retiré v9.0.0]
 `trS`, `shape`, `94_dict.js`, `95_i18n.js`.
 
 ### F-installation Installation, partage, iPhone et Android [fait v7.4.0]
@@ -126,6 +135,8 @@ Zoom, champs 16 px, grand texte (`html.fs-l`), graphiques décrits (`chartAria`)
 
 ## Retirés (ne pas réintroduire sans demande)
 
+- Mode séance en direct (`68_live.js`) [retiré v9.0.0] (décision de Diego ; le minuteur reste)
+- Néerlandais [retiré v9.0.0] (demande de Diego ; appareils en néerlandais passés en anglais)
 - Assistant de séance [retiré v8.5.0] (demande de Diego)
 - Compétition (dépendait de claude.ai) et synchronisation « compte Claude » [retiré v8.5.0]
 - Badges de fréquence, de séries d'affilée, récompenses surprises, perso musclé [retiré v8.6.0]

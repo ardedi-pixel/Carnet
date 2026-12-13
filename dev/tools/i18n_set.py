@@ -1,4 +1,4 @@
-# Remplace (ou ajoute) des traductions existantes : python3 i18n_set.py fichier.json  (format {FR:[EN,NL]})
+# Remplace (ou ajoute) des traductions existantes : python3 i18n_set.py fichier.json  (format {FR:EN} ou {FR:[EN,…]} ; v9.0 : néerlandais retiré)
 import os,sys
 from pathlib import Path
 DEV=Path(__file__).resolve().parents[1]
@@ -12,13 +12,12 @@ p=D+'/src/js/94_dict.js';s=open(p,encoding='utf-8').read()
 dec=json.JSONDecoder()
 def objs(s):
     i0=s.index('const DICT_EN=')+len('const DICT_EN=');en,e1=dec.raw_decode(s,i0)
-    j0=s.index('const DICT_NL=')+len('const DICT_NL=');nl,e2=dec.raw_decode(s,j0)
-    return en,i0,e1,nl,j0,e2
+    return en,i0,e1
 J=lambda x:json.dumps(x,ensure_ascii=False)
 rep=add=0
-for k,(ve,vn) in new.items():
-    for li,v in ((0,ve),(1,vn)):
-        en,i0,e1,nl,j0,e2=objs(s);d,a,b=(en,i0,e1) if li==0 else (nl,j0,e2)
+for k,ve in new.items():
+    for v in ((ve[0] if isinstance(ve,list) else ve),):
+        d,a,b=objs(s)
         if k in d:
             if d[k]==v:continue
             old=J(k)+':'+J(d[k]);seg=s[a:b]

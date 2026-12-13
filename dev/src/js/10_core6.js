@@ -1,5 +1,5 @@
 /* ===================== v6 : base (état, thèmes, typo, ambiance) ===================== */
-const APP6='8.8.3';
+const APP6='9.0.0';
 ['th','accX','todBg','seas','font','fsz','fdyn','dens','masc','splash','cards','tabs','tone','emo','pops','vol','voiceN','lang','char','photo','useP','nick','goalT','meas','chal','chalH','rw','lvSeen','recapW','popLast','musSeen','bdSeen','anim','nut','carnet','voiceU','hscn','suppOn','cheer'].forEach(k=>{if(!EXTRA.includes(k))EXTRA.push(k)});
 /* v6.3 : animations « Toujours » (par défaut, même si l'iPhone réduit les animations) ou « Selon l'iPhone » */
 const RM_Q='(prefers-reduced-motion: reduce)';
@@ -97,7 +97,7 @@ function curAcc(){return /^#[0-9a-f]{6}$/i.test(S.accX||'')?S.accX:curTh().acc}
 function v6Load(){S.th=THEMES[S.th]?S.th:(S.theme==='light'?'minimal':'nuit');if(S.accX===undefined){S.accX=S.acc&&S.acc!=='jaune'&&ACC[S.acc]?ACC[S.acc][0]:''}
   S.todBg=S.todBg!==false;S.seas=S.seas!==false;S.font=FONTS[S.font]||S.font==='auto'?S.font:'auto';if(S.font==='craie')S.font='auto';S.fsz=[.9,1,1.12,1.25,1.5].includes(+S.fsz)?+S.fsz:1;S.fdyn=S.fdyn!==false;S.dens=S.dens==='comp'?'comp':'conf';
   S.masc=['on','mini','off'].includes(S.masc)?S.masc:'on';S.splash=['anim','logo','off'].includes(S.splash)?S.splash:'anim';S.anim=S.anim==='os'?'os':'always';S.tone=S.tone==='cool'?'cool':'sobre';S.emo=false;S.pops=['often','some','never'].includes(S.pops)?S.pops:'never';
-  S.vol=typeof S.vol==='number'?Math.max(0,Math.min(1,S.vol)):1;S.voiceN=typeof S.voiceN==='string'?S.voiceN:'';S.voiceU=typeof S.voiceU==='string'?S.voiceU:'';S.hscn=['auto','street','garage','salle'].includes(S.hscn)?S.hscn:'auto';if(!['fr','en','nl'].includes(S.lang)){const n=String(navigator.language||'fr').slice(0,2).toLowerCase();S.lang=['en','nl'].includes(n)&&!S.sessions.length?n:'fr'}
+  S.vol=typeof S.vol==='number'?Math.max(0,Math.min(1,S.vol)):1;S.voiceN=typeof S.voiceN==='string'?S.voiceN:'';S.voiceU=typeof S.voiceU==='string'?S.voiceU:'';S.hscn=['auto','street','garage','salle'].includes(S.hscn)?S.hscn:'auto';if(S.lang==='nl')S.lang='en'; /* v9.0 : néerlandais retiré ; l'anglais le remplace (décision D-2026-12-13-refonte-9) */if(!['fr','en'].includes(S.lang)){const n=String(navigator.language||'fr').slice(0,2).toLowerCase();S.lang=['en','nl'].includes(n)&&!S.sessions.length?'en':'fr'}
   if(!CH_SP[S.icon])S.icon='homme';S.char=obj(S.char);S.photo=typeof S.photo==='string'&&S.photo.startsWith('data:image')?S.photo:'';S.useP=!!(S.useP&&S.photo);S.nick=typeof S.nick==='string'?S.nick:'';S.goalT=typeof S.goalT==='string'?S.goalT:'';
   S.meas=obj(S.meas);['bras','taille','brasG','brasD','clav','haut'].forEach(k=>{S.meas[k]=arr(S.meas[k])}); /* v7.4 : bras gauche et droit, clavicule, taille (m) */S.chal=S.chal&&typeof S.chal==='object'?S.chal:null;S.chalH=arr(S.chalH);S.rw=+S.rw||0;S.lvSeen=S.lvSeen===undefined?-1:+S.lvSeen;S.recapW=S.recapW||'';S.popLast=+S.popLast||0;
   if((+S.v||0)<8){ /* v7 : onglet Nutrition à la place de Plus ; accueil épuré (poids, nutrition, une carte « À la une ») */

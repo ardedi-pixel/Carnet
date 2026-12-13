@@ -210,13 +210,6 @@
   "commit": "travail 2026-11-30 (après 9080e96)",
   "sha": "313889d8d267"
  },
- "js/60_form6.js::showRecap6": {
-  "what": "Affiche le récap « Vérifie avant de coller » (lieu, jour, types, exercices et séries) ; « Coller » appelle submitForm().",
-  "why": "Éviter une séance enregistrée avec une erreur, sans écran supplémentaire en modification.",
-  "gotcha": "Les erreurs de submitForm() sont montrées en toast ; recapOK n'est vrai que pendant l'appel.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "313889d8d267"
- },
  "js/87_effort.mjs": {
   "what": "Module isolé v8.8 : effort RPE / RIR facultatif, proposition expliquée pour la première série, « Ce qui a changé » dans Stats.",
   "why": "Décision de Diego : propositions toujours expliquées, jamais appliquées seules ; analyse = faits observés.",
@@ -263,13 +256,6 @@
   "what": "Proposition pour la première série d'un exercice à partir de la dernière fois et du prévu, avec sa raison ; null si les données ne suffisent pas.",
   "why": "Surcharge progressive prudente : même charge après un effort maximal, +2,5 kg quand toutes les séries atteignent le haut de la fourchette, +1 rép. ou +5 s sinon.",
   "gotcha": "Rien si moins de 2 séries la dernière fois ou si les charges variaient. Au poids du corps sans lest : +1 rép. au lieu de +2,5 kg. Désactivée par S.sugg = false.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "9a24c79dc38b"
- },
- "js/87_effort.mjs::lvSuggHtml": {
-  "what": "Encadré « Proposition » du mode séance (valeur, bouton « Utiliser », raison), seulement avant la première série.",
-  "why": "Montrer la proposition sans jamais l'appliquer seule.",
-  "gotcha": "Vide dès qu'une série est faite ; masqué pendant un repos (lvDraw).",
   "commit": "travail 2026-11-30 (après 9080e96)",
   "sha": "9a24c79dc38b"
  },
@@ -777,22 +763,8 @@
   "commit": "travail 2026-11-30 (après 9080e96)",
   "sha": "a264724af9c9"
  },
- "js/67_plan.js::plSetRows": {
-  "what": "Lignes du détail par série d'un exercice (rép. ou secondes, kg, assistance, effort), avec valeurs grises du prévu ou de la dernière fois.",
-  "why": "",
-  "gotcha": "Crée au moins autant de séries que prévu.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "a264724af9c9"
- },
  "js/67_plan.js::plPerfPlan": {
   "what": "Sous le nom de l'exercice : « Prévu : … », « à la place de … » et bouton Remplacer.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "a264724af9c9"
- },
- "js/67_plan.js::plPerfExtra": {
-  "what": "Bouton « Détail par série / Masquer le détail » et, ouvert, les lignes du détail.",
   "why": "",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
@@ -825,174 +797,6 @@
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
   "sha": "a264724af9c9"
- },
- "js/68_live.js": {
-  "what": "Mode séance v7.8 : séance en cours S.run série par série, repos automatique sur le minuteur indépendant, pause, ajout d'exercices, reprise après fermeture, petite barre « Séance en cours ».",
-  "why": "Rien n'est inventé : une série non validée n'est pas comptée ; fermer l'appli ne perd rien (S.run enregistré à chaque série).",
-  "gotcha": "Gestionnaire data-lv (≈ 20 actions). « Terminer » et « Abandonner » demandent un deuxième toucher ; abandonner est annulable.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvOn": {
-  "what": "Vrai si une séance est en cours (S.run avec une liste d'exercices).",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvEl": {
-  "what": "Exercice en cours de la séance (ou le premier).",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvElapsed": {
-  "what": "Durée de la séance sans les pauses (ms).",
-  "why": "Durée réelle enregistrée à la fin.",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvClock": {
-  "what": "Format du chrono : m:ss ou h:mm:ss.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvPlanned": {
-  "what": "Nombre de séries prévues d'un exercice (au moins celles déjà faites).",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvNextVals": {
-  "what": "Valeurs proposées pour la prochaine série : la dernière faite, sinon le prévu, sinon la même série la dernière fois ; effort vide.",
-  "why": "Moins de saisie entre deux séries.",
-  "gotcha": "Valeurs par défaut 10 rép. ou 30 s quand rien n'est connu.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvSetVals": {
-  "what": "Remplace les valeurs des réglages de la série (utilisé par « Utiliser » de la proposition).",
-  "why": "Seule porte d'écriture de lvVal pour le module 87_effort.",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvAsOn": {
-  "what": "Vrai si le champ « Assistance » doit être montré pour cet exercice.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvStart": {
-  "what": "Démarre une séance en cours à partir d'exercices (prévu copié), du lieu et de la séance prévue liée, puis ouvre l'écran.",
-  "why": "",
-  "gotcha": "Si une séance est déjà en cours, rouvre simplement l'écran.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvFromPlan": {
-  "what": "« Commencer » une séance prévue : démarre avec ses exercices et son lieu.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvFromForm": {
-  "what": "« Faire la séance en direct » depuis le formulaire : reprend exercices, prévu, remplaçants et lieu, puis ferme le formulaire.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvOpen": {
-  "what": "Affiche l'écran plein #ses7 (le crée si besoin), lance le chrono et garde l'écran allumé.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvHide": {
-  "what": "Réduit l'écran de séance (la séance continue) et montre la petite barre.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvRest": {
-  "what": "Secondes de repos restantes sur le minuteur lié à la séance, -1 sans repos.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvRef": {
-  "what": "Repères de l'exercice : « Dernière fois » (détail des séries) et « Meilleure série ».",
-  "why": "Toujours visibles, même pendant le repos (v8.6).",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvNextHtml": {
-  "what": "Liste des 4 séries suivantes prévues avec les valeurs proposées.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvDraw": {
-  "what": "Dessine l'écran de séance : chrono, progression, exercice, repères, proposition, réglages ou repos, séries faites, liste des exercices, ajout, abandon.",
-  "why": "Zone de commande groupée en bas (.ses7ctl) pour le pouce (v8.8).",
-  "gotcha": "Ne fait rien si l'écran est caché ; pendant un repos les réglages sont remplacés par le décompte.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvTick": {
-  "what": "Toutes les 500 ms : chrono, décompte du repos ; redessine quand un repos commence ou finit.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvDone": {
-  "what": "« Série faite » : enregistre la série (rép. ou secondes, kg, assistance, effort), passe à l'exercice suivant si besoin et lance le repos sur le minuteur.",
-  "why": "Repos automatique : celui prévu, sinon 2 min, avec l'annonce de la suite.",
-  "gotcha": "Refuse une série sans rép. ni secondes. Pas de repos après la toute dernière série.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvFinish": {
-  "what": "Termine : crée une séance normale (séries réunies par exercice, remplaçants, durée sans pauses, moment), la relie au programme, records, défis, messages.",
-  "why": "Le mode séance produit exactement la même séance que le formulaire.",
-  "gotcha": "Date du début de séance (ramenée à aujourd'hui si besoin) ; aucune série = rien d'enregistré.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::TOD_OK": {
-  "what": "Vrai si le moment calculé (matin, midi…) est une valeur connue.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvChip": {
-  "what": "Petite barre « Séance en cours » (exercice, chrono ou repos) quand l'écran est réduit ; cède la place au mini-lecteur du minuteur.",
-  "why": "",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
- },
- "js/68_live.js::lvBoot": {
-  "what": "Au démarrage : affiche la petite barre si une séance était en cours.",
-  "why": "Appelé par 99_boot6.js.",
-  "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "590cdc79e2d7"
  },
  "js/67_plan.js::plPickTs": {
   "what": "Liste les séances types du programme actif qui ont au moins un exercice ; vide en modification d'une séance existante.",

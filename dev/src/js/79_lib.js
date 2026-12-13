@@ -134,7 +134,7 @@ function lbFilterHtml(){const mus=ANG.filter(g=>allEx().some(x=>lbMus(x).mp.incl
 function lbPass(x){if(lbFm&&!lbMus(x).mp.includes(lbFm))return false;if(lbFe){const E=lbEq(x);if(lbFe==='Aucun'?!(E.length===1&&E[0]==='Aucun'):!E.includes(lbFe))return false}return true}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='lbFm'){lbFm=t.value;renderGuideList()}else if(t.id==='lbFe'){lbFe=t.value;renderGuideList()}});
 /* ---- remplacer un exercice (mode séance, formulaire) : suggestions + recherche + matériel disponible ---- */
-let lbRp=null; /* {k:'lv'|'form', x, i} */
+let lbRp=null; /* {k:'form', x, i} */
 function lbReplSheet(k,x,i){lbRp={k,x,i};const E=Array.isArray(S.eqOk)?S.eqOk:[];
   openSheet('<h3>Remplacer</h3><p class="findsub"><span class="notr">'+esc(x)+'</span><span> · </span><span>pour cette séance seulement</span></p>'
     +'<details class="sk8x"'+(E.length?' open':'')+'><summary><span>Mon matériel disponible</span><small>'+(E.length?E.length:esc(trS('Tout')))+'</small></summary>'+lbChips('eqok',LBEQ.filter(q=>q!=='Aucun'),E,1)+'</details>'
@@ -144,16 +144,10 @@ function lbReplSheet(k,x,i){lbRp={k,x,i};const E=Array.isArray(S.eqOk)?S.eqOk:[]
     +'<p class="note">Les résultats du remplaçant sont enregistrés à son nom ; ceux de l\'exercice d\'origine restent les siens.</p>')}
 document.addEventListener('click',e=>{const c=e.target.closest('#gbox .lb8ch[data-lbf="eqok"] .chip');if(!c||!lbRp)return;setTimeout(()=>{S.eqOk=lbSel('eqok',1);save();const L=$('lb8rl');if(L)L.innerHTML=lbAltHtml(lbAlts(lbRp.x,6),'lbpick')},0)});
 function lbDoRepl(y){const R=lbRp;if(!R||!y||y===R.x)return;y=addExercise(y)||y;lbRp=null;closeSheet();
-  if(R.k==='lv'&&S.run){const r=S.run,e=r.ex[R.i];if(!e)return;
-    if(e.sets.length){const n=Object.assign({},e,{x:y,rf:e.rf||e.x,sets:[]});n.p=Object.assign({},e.p,{s:Math.max(0,(+e.p.s||0)-e.sets.length)});e.p=Object.assign({},e.p,{s:e.sets.length});r.ex.splice(R.i+1,0,n);r.i=R.i+1} /* séries déjà faites : elles restent à l'exercice d'origine */
-    else{e.rf=e.rf||e.x;e.x=y}
-    lvVal=null;save();lvDraw();snack('Remplacé par '+y,'Annuler',()=>{lbUndoLv(R,y)});return}
-  if(R.k==='form'&&form){const x=R.x,i=form.ex.indexOf(x);if(i<0)return;const has=Object.entries(form.perf[x]||{}).some(([k,v])=>k!=='asOn'&&v&&(typeof v!=='object'||(Array.isArray(v)&&v.some(z=>+z.r||+z.kg||+z.sec))));
+  if(R.k==='form'&&form){const x=R.x,i=form.ex.indexOf(x);if(i<0)return;const has=!(form.perf[x]||{}).pre&&Object.entries(form.perf[x]||{}).some(([k,v])=>k!=='asOn'&&v&&(typeof v!=='object'||(Array.isArray(v)&&v.some(z=>+z.r||+z.kg||+z.sec))));
     form.rp=form.rp||{};form.rp[y]=form.rp[x]||x;form.pl=form.pl||{};if(form.pl[x])form.pl[y]=Object.assign({},form.pl[x],{x:y});
     if(has)form.ex.splice(i+1,0,y);else{form.ex[i]=y;if(form.pl[x]&&!has)delete form.pl[x]}form.perf[y]=form.perf[y]||{};drawForm();snack('Remplacé par '+y,'Annuler',()=>{if(!form)return;const j=form.ex.indexOf(y);if(j>=0){if(has)form.ex.splice(j,1);else form.ex[j]=x}delete form.rp[y];drawForm()})}}
-function lbUndoLv(R,y){const r=S.run;if(!r)return;const j=r.ex.findIndex(e=>e.x===y&&!e.sets.length);if(j<0)return;const e=r.ex[j];if(j===R.i+1&&r.ex[R.i]&&r.ex[R.i].x===(e.rf||'')){r.ex[R.i].p.s=(+r.ex[R.i].p.s||0)+(+e.p.s||0);r.ex.splice(j,1);r.i=R.i}else{e.x=e.rf;delete e.rf}lvVal=null;save();lvDraw()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lbpick],[data-lbpickq],[data-lbrepl],[data-lvrepl]');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lbpick],[data-lbpickq],[data-lbrepl]');if(!b)return;
   if(b.dataset.lbpick){lbDoRepl(b.dataset.lbpick);return}
   if(b.dataset.lbpickq){const v=String(($('lbRq')||{}).value||'').trim().replace(/\s+/g,' ');if(!v){$('lbRq').focus();return}lbDoRepl(v);return}
-  if(b.dataset.lbrepl!==undefined&&form){lbReplSheet('form',b.dataset.lbrepl);return}
-  if(b.dataset.lvrepl!==undefined&&S.run){const e=S.run.ex[S.run.i];if(e)lbReplSheet('lv',e.x,S.run.i);return}});
+  if(b.dataset.lbrepl!==undefined&&form){lbReplSheet('form',b.dataset.lbrepl);return}});

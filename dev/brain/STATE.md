@@ -1,10 +1,11 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-05. Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-13. Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
-- Version publiée : **8.8.3** sur `main` (programme modifié pris en compte partout, B-007), https://ardedi-pixel.github.io/Carnet/ [code]
+- Version publiée : **9.0.0** sur `main` (refonte « simplification extrême » : séance notée après coup, nutrition kcal + protéines en texte libre, Progrès à 3 indicateurs, mode direct et néerlandais retirés), https://ardedi-pixel.github.io/Carnet/ [code] ; vérification en ligne : voir « Dernières tâches »
+- Version précédente : 8.8.3 (commit 31e3f9a, programme modifié pris en compte partout, B-007) [obsolète depuis 9.0.0]
 - Version précédente : 8.8.2 (commit a40e0bd, séances du programme au choix n'importe quel jour, formulaire dans l'ordre d'avant la v8.1) [obsolète depuis 8.8.3]
 - Version précédente : 8.8.1 (commit 163e063, correctif B-001) [obsolète depuis 8.8.2]
 - Version précédente : 8.8.0 (commit 9080e96) [obsolète depuis 8.8.1]
@@ -13,13 +14,19 @@
 - Travail sur la branche de travail (commit autorisé le 2026-11-30) : deuxième cerveau, graphe curé « Séances », correction de B-001, retrait de « needPlace », tests réparés [fait, non publié sur `main`]
 - Cerveau central personnel : dépôt privé `ardedi-pixel/cerveau` poussé le 2026-12-05 (commits 2c769d5, d0fe0ed, db83e06), vue https://claude.ai/artifact/DLpYMjH9HeKby9JZzCSAS1 (carte des idées) [fait]
 - Bugs ouverts : aucun connu (B-001, B-002, B-006 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
-- Tests : `t16.py` 738/738 le 2026-11-30 (dont sections AC et AD, iPhone et Android) [test]
+- Tests : `t16.py` 738/738 le 2026-11-30 (dont sections AC et AD, iPhone et Android) [test] [obsolète depuis 9.0.0 : voir la ligne v9.0.0 de `dev/PLAN.md`]
+- Refonte 9.0 : cahier `REFONTE-9.md`, décision D-2026-12-13-refonte-9, bugs B-008 à B-011, modules `61_seance9.js`, `62_nutri9.js`, `70_stats9.js`, `85_v90.css` [code]
+- Scripts de vérification de la refonte (migration réelle 8.8.3 → 9.0, deux comptes, captures, avant/après) : dans le dossier temporaire de la session, non gardés ; la méthode est décrite dans `dev/PLAN.md` v9.0.0 [hypothèse : à recréer si besoin]
 - Prochaine tâche proposée : sécuriser l'accès GitHub au dépôt `cerveau` (« Only select repositories »), puis pousser le cerveau central et reprendre son développement [obsolète depuis le 2026-12-05]
 - Projet JARVIS (assistant personnel, hors de Carnet) : audit, architecture et console 3D v0 dans le dépôt `cerveau` (`jarvis/`), console https://claude.ai/artifact/Kfeec3AQkX8v1T7mTSdKMS [fait, non poussé tant que Diego n'a pas dit oui]
 - Analyse concurrente CoachOS : `CONCURRENCE.md`, 5 recommandations [envisagé], rien appliqué à Carnet
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-13 : v9.0.0, refonte « simplification extrême »** (demande de Diego : « que tu publies la mise à jour de production » ; réponses : français + anglais, retirer le mode direct et garder le minuteur, tout en une fois) [fait v9.0.0]
+   - Séance notée après coup (tableau de séries, préremplissage, « Partir de », brouillon), nutrition kcal + protéines en texte libre, Progrès à 3 cartes, mode direct et néerlandais retirés ; détail : `dev/PLAN.md` v9.0.0, `FEATURES.md` (F-seance9, F-nutrition9, F-progres9).
+   - Bugs corrigés : B-008 (effort RPE / RIR perdu en 8.8.3), B-009, B-010, B-011.
+   - Tests : voir la ligne « Tests » de `dev/PLAN.md` v9.0.0 [test].
 1. **2026-12-05 : analyse CoachOS (« TNF Coaching App »)** : page lue en entier, comparaison avec Carnet, 5 recommandations (démarrage guidé sans coach, bilan de fin de séance, consignes de kiné, feuille de route, autorégulation proposée) dans `CONCURRENCE.md` ; aucune modification de l'application [envisagé]
 1. **2026-12-05 : projet JARVIS (dépôt `cerveau`, pas Carnet)** : 7 captures d'inspiration ajoutées comme fiches, audit, architecture, persona, console 3D publiée ; tests Playwright de la console à 1280, 390 et 720 px ; non testé : `sample`, voix et `db` réels dans claude.ai, vrais appareils [fait]
 1. **2026-12-05 : cerveau central publié** : accès GitHub ouvert par Diego (dépôts choisis), dépôt `cerveau` poussé, tests 15/15, nouvelle vue (carte des idées, recherche, lecture) publiée au même lien, README « Accéder au cerveau » [fait]
@@ -67,6 +74,9 @@
 
 - Choisir les recommandations de `CONCURRENCE.md` à faire (aucune n'est décidée) [demande en cours]
 - Accord pour pousser le dépôt `cerveau` (JARVIS, 7 fiches) [demande en cours]
+- Confirmer : néerlandais → anglais (et non français) pour les appareils réglés en néerlandais (choix de Claude, D-2026-12-13-refonte-9) [demande en cours]
+- Confirmer : dans le formulaire, tableau des séries juste après le jour et la séance du programme ; lieu, type, moment et durée ensuite (remplace en partie D-2026-11-30-jours-reperes) [demande en cours]
+- Copies d'écran du manifeste (`screen-*.jpg`, aperçu d'installation Android) : montrent encore l'ancienne interface ; à refaire si Diego le souhaite [envisagé]
 
 ## Prochaines étapes proposées
 
@@ -74,6 +84,8 @@
 4. Cerveau central : accès GitHub limité aux dépôts choisis, push des commits locaux, reprise du développement [demande]
 2. ~~Corriger B-001~~ et ~~retirer le code mort~~ : faits le 2026-11-30 [obsolète depuis le 2026-11-30]
 3. À chaque modification : `/cerveau-maj` puis, pour une version, `dev/PLAN.md` [décision]
+6. Graphe curé « Séances » (`dev/graph/`) : relire `app.js`, `60_form6.js`, `67_plan.js`, `87_effort.mjs` (modifiés en 9.0) et décrire `61_seance9.js` en lisant le code ; `brain.py check` le signale [demande]
+5. Retours de Diego et de ses testeurs sur la 9.0 (saisie après coup, phrase de nutrition, 3 cartes) ; ajuster sans réintroduire ce qui a été retiré [demande]
 
 ## Envisagé, jamais fait (non décidé)
 

@@ -9,7 +9,6 @@ import re,json,sys
 s=open(str(DEV/'src'/'js'/'94_dict.js')).read()
 dec=json.JSONDecoder()
 en,_=dec.raw_decode(s,s.index('const DICT_EN=')+len('const DICT_EN='))
-nl,_=dec.raw_decode(s,s.index('const DICT_NL=')+len('const DICT_NL='))
 def norm(c):
     k=c.replace('{n}','').replace('{s}','')
     k=re.sub(r'\{[kgdt]\}','{0}',k)

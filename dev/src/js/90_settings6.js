@@ -1,6 +1,6 @@
 /* ===================== v6 : réglages et personnalisation ===================== */
 const SETSUB={profil:['Profil','user','Prénom, surnom, objectifs'],perso:['Personnage et icône','camera','Ton perso, ta photo, l\'icône'],apparence:['Apparence','palette','Thème, couleurs, police, taille'],accueil:['Accueil et onglets','layout','Cartes et ordre des onglets'],seance:['Séance','weight','Effort (RPE, RIR), propositions'],messages:['Messages','chat','Ton, message à l\'ouverture, encouragements'],sons:['Sons','sound','Bips, volume, voix'],langue:['Langue','globe','Français, English, Nederlands'],donnees:['Mes données','data','Export, sauvegarde, confidentialité']};
-const LANGS=[['fr','Français'],['en','English'],['nl','Nederlands']];
+const LANGS=[['fr','Français'],['en','English']]; /* v9.0 : néerlandais retiré (décision de Diego) */
 const sw=(on)=>'<i class="sw6'+(on?' on':'')+'"></i>';
 const tgl=(k,on,t,sub)=>'<button type="button" class="tglrow" data-t6="'+k+'" aria-pressed="'+!!on+'"><span><b>'+t+'</b>'+(sub||'')+'</span><i></i></button>';
 const chips6=(k,list,cur)=>'<div class="chips">'+list.map(x=>'<button type="button" class="chip" data-c6="'+k+':'+x[0]+'" aria-pressed="'+(String(cur)===String(x[0]))+'">'+x[1]+'</button>').join('')+'</div>';
@@ -10,7 +10,7 @@ function renderSet2(){$('goalWBox').innerHTML=stepper('Séances par semaine','go
   $('iconNote').textContent=and?'Sur Android, réinstalle l\'appli depuis Chrome pour changer l\'icône (Chrome peut aussi proposer de la mettre à jour tout seul).':st?'Sur iPhone, Apple ne laisse pas une appli web changer son icône déjà posée. L\'assistant t\'aide à la remettre avec la nouvelle icône, sans perdre tes données.':'Choisis ton personnage avant d\'ajouter l\'appli à ton écran d\'accueil : c\'est lui qui sera l\'icône.';
   $('icoWiz').hidden=!st||and}
 function voiceSel(){const b=$('voiceSel');if(!b)return;if(!S.voice||!('speechSynthesis' in window)){b.innerHTML='';return}const V=voiceList();
-  if(!V.length){b.innerHTML='<p class="s8h">Aucune voix '+({fr:'française',en:'anglaise',nl:'néerlandaise'}[S.lang]||'')+' sur cet appareil : seul le bip sera joué.</p>';if(!voiceSel._w){voiceSel._w=1;try{speechSynthesis.addEventListener('voiceschanged',voiceSel)}catch(e){}}return}
+  if(!V.length){b.innerHTML='<p class="s8h">Aucune voix '+({fr:'française',en:'anglaise'}[S.lang]||'')+' sur cet appareil : seul le bip sera joué.</p>';if(!voiceSel._w){voiceSel._w=1;try{speechSynthesis.addEventListener('voiceschanged',voiceSel)}catch(e){}}return}
   let RN=null;try{RN=new Intl.DisplayNames([LOC()],{type:'region'})}catch(e){}const lab=v=>{const r=String(v.lang||'').replace('_','-').split('-')[1];let n=v.name.replace(/\s*\(.*\)/,'').replace(/^(Microsoft|Google)\s+/,'');try{if(r&&RN)n+=' · '+RN.of(r.toUpperCase())}catch(e){}return n};
   const cur=pickVoice(),auto=S.voiceU?null:cur,best=V.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
   b.innerHTML='<div class="s8row"><span class="s8l">Voix</span><select id="voiceN" aria-label="Voix">'+'<option value="">Automatique'+(best?' ('+esc(lab(best))+')':'')+'</option>'+V.map(v=>'<option value="'+esc(v.voiceURI)+'"'+(S.voiceU===v.voiceURI?' selected':'')+'>'+esc(lab(v))+'</option>').join('')+'</select></div>'

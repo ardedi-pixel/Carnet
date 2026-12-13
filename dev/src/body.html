@@ -120,19 +120,25 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box">
     <h3 id="shT"></h3>
-    <button type="button" class="btn ghost sm redo" id="redo" hidden>Refaire ma dernière séance</button>
     <div class="chips dsel" id="cDate"></div>
+    <div class="s9from"><span class="s9fl">Partir de</span><button type="button" class="btn ghost sm redo" id="redo" hidden>Ma dernière séance</button><button type="button" class="btn ghost sm" id="s9past" hidden>Une autre…</button></div>
+    <div id="s9draft"></div>
     <div id="cPlanPick" hidden></div>
-    <h5>Où ?</h5><p class="err" id="plHint" hidden style="margin:-4px 0 8px">Touche un des trois lieux pour continuer.</p><div class="plcs" id="cPl"></div>
-    <h5>Type de séance <small>plusieurs possibles</small></h5><div class="chips" id="cTy"></div>
+    <h5>Exercices</h5>
+    <div id="cPerf"></div>
+    <button type="button" class="btn ghost s9addx" id="s9add">+ Ajouter un exercice</button>
+    <h5>Où ?</h5><p class="err" id="plHint" hidden style="margin:-4px 0 8px">Touche un des trois lieux pour continuer.</p><div class="plcs s9pl3" id="cPl"></div>
+    <h5>Type de séance <small>facultatif</small></h5><div class="chips" id="cTy"></div>
     <div id="cMeta"></div>
     <div id="cWod"></div>
-    <h5>Exercices</h5><div class="xsearch fx"><input id="fxQ" type="search" placeholder="Rechercher ou ajouter un exercice…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher ou ajouter un exercice"></div>
-    <div id="cEx"></div>
-    <div id="cPerf"></div>
     <div id="cFeel"></div>
     <p class="err" id="err"></p>
-    <div class="acts"><button type="button" class="btn ghost" id="cancel">Annuler</button><button type="button" class="btn" id="ok">Coller la séance</button></div>
+    <div class="acts"><button type="button" class="btn ghost" id="cancel">Annuler</button><button type="button" class="btn" id="ok">Enregistrer la séance</button></div>
+  </div>
+  <div class="box s9pick" id="s9pick" hidden role="dialog" aria-modal="true" aria-labelledby="s9pickT">
+    <div class="s9ph"><b id="s9pickT">Ajouter des exercices</b><span id="s9pickN"></span><button type="button" class="btn sm" id="s9pickOk">Terminé</button></div>
+    <div class="xsearch fx"><input id="fxQ" type="search" placeholder="Rechercher ou ajouter un exercice…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher ou ajouter un exercice"></div>
+    <div id="cEx"></div>
   </div>
 </div>
 <script>

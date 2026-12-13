@@ -4,10 +4,31 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-11-30._
+_Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.0.0)._ 
+
+_Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depuis v9.0.0]_
 
 
 ## Corrigés
+
+### B-011 Le résumé de séance pouvait s'ouvrir par-dessus un nouveau formulaire [corrigé v9.0.0] [test]
+- Trouvé pendant les essais de la 9.0 (pas en ligne avant).
+- Où : `s9Sum` (`61_seance9.js`) : le résumé s'affiche 2,7 à 4,6 s après l'enregistrement.
+- Effet : en rouvrant tout de suite un formulaire, le résumé le recouvrait.
+- Correction : si une feuille est déjà ouverte (`#gsheet.open`, `#sheet.open`), un simple message remplace le résumé.
+
+### B-010 Libellés de portions et « Partir de » jamais traduits en anglais [corrigé v9.0.0] [test]
+- Où : portions de la base d'aliments (`58_foods.js`, 49 libellés, ex. « 1 œuf moyen », manquants depuis la 7.x) ; « Partir de » écrit par CSS (`content:attr()`), que la traduction ne voit pas.
+- Correction : traductions ajoutées (`94_dict.js`) ; « Partir de » est maintenant un vrai texte (`.s9fl`). Contrôle : parcours complet en anglais (script temporaire de la session, non gardé).
+
+### B-009 Langue néerlandaise retirée : utilisateurs basculés en anglais [corrigé v9.0.0] [test]
+- Décision de Diego (2026-12-13) : garder français et anglais seulement. À l'ouverture, `S.lang==='nl'` devient `'en'` (`10_core6.js`). Vérifié avec de vraies données de la 8.8.3 réglée en néerlandais (script temporaire de la session, non gardé).
+
+### B-008 Effort (RPE / RIR) des séries perdu à l'enregistrement [corrigé v9.0.0] [test]
+- Où (8.8.3) : `submitForm` (`app.js`) ne gardait que répétitions, charge, durée et assistance ; la fin du mode direct (`68_live.js`) aussi. Vérifié en rejouant la 8.8.3 : RPE 7 noté en direct, absent de la séance enregistrée. [obsolète depuis v9.0.0 pour `68_live.js` : fichier supprimé]
+- Effet : l'effort noté disparaissait ; une séance modifiée perdait aussi son effort.
+- Correction : `submitForm` garde `rpe` / `rir` et le type de série `t` (échauffement, dégressive, échec) ; les échauffements ne comptent pas dans le résumé (records). Une séance en direct en cours au moment de la mise à jour devient un brouillon avec son effort (`s9FromRun`).
+- Tests : `dev/t16.py` (AA1, Q2) et migration réelle 8.8.3 → 9.0 (script temporaire de la session, non gardé : 23/23).
 
 ### B-007 Programme modifié : la séance appliquée un autre jour reprenait l'ancienne version [corrigé v8.8.3] [test]
 - Signalé par Diego le 2026-11-30.
@@ -52,12 +73,12 @@ _Aucun bug de l'appli ouvert connu au 2026-11-30._
 ### B-003 `effLab` signalée à tort comme code mort [corrigé : faux défaut, 2026-11-30] [test]
 - Où : `effLab` exportée par `87_effort.mjs`.
 - Constat du 2026-11-29 [obsolète depuis le 2026-11-30] : « aucun appel dans le code ni dans les tests ; les libellés « RPE » / « RIR » sont écrits ailleurs ».
-- Vérification du 2026-11-30 : faux. `effLab` est appelée par `plSetRows` (`67_plan.js`, détail par série avec l'effort activé). Le constat venait d'une sortie de recherche tronquée à 120 caractères ; le graphe du deuxième cerveau, lui, montre l'appel (`graphify affected "effLab()"`). Une suppression a été tentée puis annulée avant tout test : elle aurait cassé le détail par série en mode RPE / RIR.
+- Vérification du 2026-11-30 : faux. `effLab` est appelée par `plSetRows` (`67_plan.js`, détail par série avec l'effort activé). Le constat venait d'une sortie de recherche tronquée à 120 caractères ; le graphe du deuxième cerveau, lui, montre l'appel (`graphify affected "effLab()"`). Une suppression a été tentée puis annulée avant tout test : elle aurait cassé le détail par série en mode RPE / RIR. [obsolète depuis v9.0.0 pour `plSetRows` : retiré ; `effLab` reste utilisée ailleurs]
 - Leçon : `brain.py check` vérifie maintenant qu'un « code mort » signalé n'a aucun appelant dans le graphe.
 
 
 ### B-v8.8-1 Mode séance : le bouton fixé en bas cachait le réglage d'effort [corrigé v8.8.0] [test]
-- Correction : proposition, réglages (répétitions, charge, effort) et « Série faite » regroupés en bas (`.ses7ctl`, `lvDraw`) ; vérifié en 390 × 844 et 375 × 667.
+- Correction : proposition, réglages (répétitions, charge, effort) et « Série faite » regroupés en bas (`.ses7ctl`, `lvDraw`) ; vérifié en 390 × 844 et 375 × 667. [obsolète depuis v9.0.0 : mode séance retiré]
 
 ### B-v8.7-1 Panneaux vides avec des défis, un journal de récupération ou des notes abîmés [corrigé v8.7.0] [test]
 - Correction : validation étendue (`dataFix`) ; test de robustesse : 32 types de données abîmées, chaque écran ouvert, aucune erreur.

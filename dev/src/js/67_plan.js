@@ -74,7 +74,7 @@ function plDayHtml(k){const L=plOn(k);if(!L.length)return '';return L.map(i=>{co
   /* v8.1 : une ou deux actions visibles, le reste dans « ⋯ » (Reporter, Marquer non faite) */
   const more='<button type="button" class="ib sm2 pl7more2" data-pla="more:'+i.id+'" aria-label="Autres actions">'+DOTS+'</button>';
   const acts=st==='done'||st==='part'?'':st==='skip'?'<button type="button" class="btn ghost sm" data-pla="undo:'+i.id+'">Remettre au programme</button>'
-    :(k===TK?'<button type="button" class="btn sm" data-pla="live:'+i.id+'">'+ico('play')+' Commencer</button>':'')+(k<=TK?'<button type="button" class="btn '+(k===TK?'ghost ':'')+'sm" data-pla="log:'+i.id+'">'+ico('check')+' '+(k===TK?'Noter':'Noter cette séance')+'</button>':'<button type="button" class="btn ghost sm" data-pla="move:'+i.id+'">Reporter…</button>')+more;
+    :(k<=TK?'<button type="button" class="btn sm" data-pla="log:'+i.id+'">'+ico('check')+' '+(k===TK?'Noter':'Noter cette séance')+'</button>':'<button type="button" class="btn ghost sm" data-pla="move:'+i.id+'">Reporter…</button>')+more;
   return '<div class="pl7card st-'+st+'"><div class="pl7h"><span class="pl7dot"></span><div><b>'+esc(sn.n||'Séance prévue')+'</b><small>'+esc(spJn([p?p.n:'',sn.pl?plN[sn.pl]||'':'',i.d!==i.d0?'prévue le '+dLong(i.d0):'']))+'</small></div><span class="pl7chip st-'+st+'">'+PLST[st]+'</span></div>'
     +(sn.no?'<p class="pl7no notr">'+esc(sn.no)+'</p>':'')+(rows?'<ul class="pl7xs">'+rows+'</ul>':'')+(acts?'<div class="pl7acts">'+acts+'</div>':'')+'</div>'}).join('')}
 const spJn=a=>a.filter(Boolean).join(' · ');
@@ -174,7 +174,7 @@ function plMoveTo(id,d,quiet){const i=PLN().it.find(x=>x.id===id);if(!i||!d)retu
   if(other){other.d=from;other.u=Date.now()} /* déposer sur un jour qui a déjà une séance prévue = les échanger */
   i.d=d;i.u=Date.now();save();closeSheet();plRefresh();if(!quiet)snack(other?'Séances échangées':'Séance reportée au '+dLong(d),'Annuler',()=>{i.d=from;if(other)other.d=d;save();plRefresh()})}
 /* ---- noter une séance prévue : formulaire prérempli (exercices, lieu, séries prévues en gris) ---- */
-function plLog(id){const i=PLN().it.find(x=>x.id===id);if(!i)return;closeSheet();sel=i.d<=TK?i.d:TK;openForm();const sn=i.sn||{ex:[]};form.plan=i.id;if(sn.pl)form.place=sn.pl;
+function plLog(id){const i=PLN().it.find(x=>x.id===id);if(!i)return;closeSheet();sel=i.d<=TK?i.d:TK;openForm();if(form.drafted){form.s9pl=id;return} /* v9.0 : un brouillon en cours passe avant (« Recommencer à zéro » applique la séance prévue) */const sn=i.sn||{ex:[]};form.plan=i.id;if(sn.pl)form.place=sn.pl;
   const L=plMerge(sn.ex);form.ex=L.map(e=>e.x);form.pl={};L.forEach(e=>{form.pl[e.x]=e;form.perf[e.x]={}});drawForm()}
 /* ---- clics ---- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data-plmv],[data-pld],[data-plp],[data-plt-rm],[data-ple]');if(!b)return;
@@ -200,7 +200,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data
   if(a==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.classList.add('sure');b.setAttribute('aria-label','Confirmer la suppression');toast('Touche encore pour supprimer définitivement');return}
     const p=plProg(id);P.progs=P.progs.filter(x=>x.id!==id);const keep=P.it.filter(i=>i.pid===id);P.it=P.it.filter(i=>i.pid!==id||i.sid);save();plRefresh();snack('Programme supprimé','Annuler',()=>{P.progs.push(p);keep.forEach(i=>{if(!P.it.includes(i))P.it.push(i)});save();plRefresh()});return}
   if(a==='more'){plMore(id);return}if(a==='pmore'){plPMore(id);return}
-  if(a==='log'){plLog(id);return}if(a==='live'){if(typeof lvFromPlan==='function')lvFromPlan(id);return}if(a==='move'){plMoveSheet(id);return}if(a==='keep'){closeSheet();return}
+  if(a==='log'){plLog(id);return}if(a==='live'){plLog(id);return}if(a==='move'){plMoveSheet(id);return}if(a==='keep'){closeSheet();return}
   if(a==='mvd'){const d=$('plMvD').value;if(!d||d<TK){toast('Choisis aujourd\'hui ou un jour à venir');return}plMoveTo(id,d);return}
   if(a==='skip'){const i=P.it.find(x=>x.id===id);if(!i)return;closeSheet();i.st='skip';i.u=Date.now();save();plRefresh();snack('Séance marquée non faite','Annuler',()=>{i.st='plan';save();plRefresh()});return}
   if(a==='undo'){const i=P.it.find(x=>x.id===id);if(i){i.st='plan';i.u=Date.now();save();plRefresh()}return}});
@@ -213,7 +213,7 @@ function plFormOpen(es){const P=PLN();if(!P.it.length||!form)return;
   const it=plOn(form.date).find(i=>!i.sid&&plSt(i)!=='skip');if(!it)return;const sn=it.sn||{ex:[]};form.plan=it.id;form.planTs=it.tid;form.plPre=1;if(sn.pl)form.place=sn.pl;
   form.pl={};plMerge(sn.ex).forEach(e=>{form.pl[e.x]=e;if(!form.ex.includes(e.x))form.ex.push(e.x);form.perf[e.x]=form.perf[e.x]||{}})}
 function plFormClear(){if(!form||!form.plan)return;const it=PLN().it.find(i=>i.id===form.plan),xs=it&&it.sn?(it.sn.ex||[]).map(e=>e.x):[];
-  form.ex=form.ex.filter(x=>!xs.includes(x)||Object.values(form.perf[x]||{}).some(v=>v&&(typeof v!=='object'||v.length)));form.plan='';form.planTs='';form.planFree=1;form.pl={};form.plPre=0;drawForm()}
+  form.ex=form.ex.filter(x=>!xs.includes(x)||s9Touched(x));form.plan='';form.planTs='';form.planFree=1;form.pl={};form.plPre=0;drawForm()}
 /* v8.8.2 : n'importe quelle séance du programme, n'importe quel jour. Les jours du programme restent des repères :
    ils ne sont jamais modifiés ; la séance faite est reliée à la séance prévue de ce type la plus proche (le jour même,
    sinon la plus récente non faite, sinon la prochaine, à 7 jours au plus), qui garde sa date d'origine (d0). */
@@ -223,7 +223,7 @@ function plPickDraw(){const box=$('cPlanPick');if(!box)return;const L=plPickTs()
   box.innerHTML='<h5>Séance du programme <small class="notr">'+esc(plAct().n)+'</small></h5><div class="chips">'+L.map(t=>'<button type="button" class="chip" data-plpick="'+t.id+'" aria-pressed="'+(cur===t.id)+'"><span class="notr">'+esc(t.n||trS('Séance'))+'</span><small>'+esc(plDaysTxt(t.dow))+'</small></button>').join('')
     +'<button type="button" class="chip" data-plpick="" aria-pressed="'+(!cur)+'">Séance libre</button></div>'}
 function plPick(tid){const p=plAct();if(!form||!p)return;const prev=Object.keys(form.pl||{});
-  form.ex=form.ex.filter(x=>!prev.includes(x)||Object.values(form.perf[x]||{}).some(v=>v&&(typeof v!=='object'||v.length))); /* le préremplissage précédent part s'il est vide ; ce qui est noté reste */
+  form.ex=form.ex.filter(x=>!prev.includes(x)||s9Touched(x)); /* le préremplissage précédent part s'il est vide ; ce qui est noté reste */
   form.plan='';form.planTs='';form.planFree=tid?0:1;form.pl={};form.plPre=0;
   const t=tid&&(p.ts||[]).find(x=>x.id===tid);
   if(t){const d=form.date||TK,dd=k=>Math.abs(parse(k)-parse(d)),lo=key(add(parse(d),-7)),hi=key(add(parse(d),7));
@@ -236,23 +236,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-plpick]');
 /* résumé d'un exercice depuis ses séries (le nombre de séries = séries remplies, les valeurs = les meilleures) */
 function plSum(x){const p=form.perf[x];if(!p||!Array.isArray(p.sets))return;const L=p.sets.filter(z=>+z.r||+z.kg||+z.sec);p.s=L.length||'';p.r=L.length?Math.max(...L.map(z=>+z.r||0))||'':'';p.kg=L.length?Math.max(...L.map(z=>+z.kg||0))||'':'';p.sec=L.length?Math.max(...L.map(z=>+z.sec||0))||'':'';
   ['s','r','kg','sec'].forEach(k=>{const i=document.querySelector('#cPerf [data-pf="'+CSS.escape(x)+'"][data-pk="'+k+'"]');if(!i)return;if(document.activeElement!==i)i.value=p[k]||'';i.readOnly=L.length>0})} /* v8.1 : le résumé suit le détail (lecture seule) */
-function plSetRows(x){const p=form.perf[x]=form.perf[x]||{},e=form.pl&&form.pl[x],tm=isTimed(x),lp=lastPerfOf(x)||{};p.sets=Array.isArray(p.sets)?p.sets:[];const asOn=!tm&&(p.asOn||p.sets.some(z=>+z.as>0));
-  const n=Math.max(p.sets.length,+p.s||0,e&&+e.s||0,1);while(p.sets.length<n)p.sets.push({});const phr=e?(tm?e.sec:e.r):(tm?lp.sec:lp.r),phk=e?e.kg:lp.kg;
-  return '<div class="pfd">'+p.sets.map((z,i)=>'<div class="pfs"><span>Série '+(i+1)+'</span><input type="number" inputmode="decimal" min="0" placeholder="'+esc(String(phr||'–'))+'" value="'+(z[tm?'sec':'r']||'')+'" data-ps="'+esc(x)+'" data-pi="'+i+'" data-pk="'+(tm?'sec':'r')+'" aria-label="'+esc(x+' · série '+(i+1)+(tm?' · secondes':' · répétitions'))+'"><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="'+esc(phk?String(phk).replace('.',','):'kg')+'" value="'+(z.kg||'')+'" data-ps="'+esc(x)+'" data-pi="'+i+'" data-pk="kg" aria-label="'+esc(x+' · série '+(i+1)+' · kg')+'">'+(effMode()?'<input type="number" inputmode="decimal" min="'+(effMode()==='rpe'?1:0)+'" max="'+(effMode()==='rpe'?10:5)+'" step="'+(effMode()==='rpe'?'0.5':'1')+'" class="pfef" placeholder="'+effLab(effMode())+'" value="'+(z[effMode()]!==undefined?z[effMode()]:'')+'" data-ps="'+esc(x)+'" data-pi="'+i+'" data-pk="'+effMode()+'" aria-label="'+esc(x+' · série '+(i+1)+' · '+effLab(effMode()))+'">':'')+(asOn?'<input type="number" inputmode="decimal" min="0" step="0.5" class="pfas" placeholder="'+esc(trS('assist.'))+'" value="'+(z.as||'')+'" data-ps="'+esc(x)+'" data-pi="'+i+'" data-pk="as" aria-label="'+esc(x+' · série '+(i+1)+' · assistance (kg)')+'">':'')+'</div>').join('')
-    +(asOn?'<p class="pfash">Lest et assistance en kg (élastique, machine)</p>':'')+'<div class="pfdb"><button type="button" class="btn ghost sm" data-psadd="'+esc(x)+'">+ Série</button>'+(!tm&&!asOn&&(typeof lbTy!=='function'||lbTy(x)==='pdc')?'<button type="button" class="btn ghost sm" data-psas="'+esc(x)+'">Avec assistance</button>':'')+(e?'<button type="button" class="btn ghost sm" data-psplan="'+esc(x)+'">Comme prévu</button>':'')+(p.sets.length>1?'<button type="button" class="btn ghost sm" data-psrm="'+esc(x)+'">− Série</button>':'')+(p.sets.some(z=>+z.r||+z.kg||+z.sec)?'<button type="button" class="btn ghost sm" data-psclr="'+esc(x)+'">Effacer le détail</button>':'')+'</div></div>'}
 function plPerfPlan(x){const e=form&&form.pl&&form.pl[x],rf=form&&form.rp&&form.rp[x];return (e?'<span class="pfpl">'+esc('Prévu : '+(plRx(e)||'—'))+'</span>':'')+(rf?'<span class="pfpl rp8"><span>à la place de</span> <span>'+esc(rf)+'</span></span>':'')+(e&&!rf?'<button type="button" class="pfrep" data-lbrepl="'+esc(x)+'">Remplacer</button>':'')} /* v8.2 : remplacer un exercice prévu */
-function plPerfExtra(x){if(!form)return '';const op=form.det&&form.det[x],ps=form.perf[x]&&form.perf[x].sets,nd=Array.isArray(ps)?ps.filter(z=>+z.r||+z.kg||+z.sec).length:0;return '<button type="button" class="pftg" data-pfd="'+esc(x)+'" aria-expanded="'+!!op+'">'+(op?'Masquer le détail':'Détail par série')+'</button>'+(!op&&nd?'<small class="pfdn">'+esc(nd+' série'+(nd>1?'s':'')+' notée'+(nd>1?'s':''))+'</small>':'')+(op?plSetRows(x):'')}
 function plPerfHead(){if(!form||!form.plan||!form.plPre)return '';const it=PLN().it.find(i=>i.id===form.plan);return it?'<p class="pfplh"><span>'+esc('Séance prévue : '+(it.sn&&it.sn.n||''))+'</span><button type="button" class="btn ghost sm" data-plclr="1">Ne pas l\'utiliser</button></p>':''}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pfd],[data-psadd],[data-psplan],[data-psrm],[data-psclr],[data-psas],[data-plclr]');if(!b||!form)return;
-  if(b.dataset.psas!==undefined){const q=form.perf[b.dataset.psas]=form.perf[b.dataset.psas]||{};q.asOn=1;drawPerf();return}
-  if(b.dataset.plclr){plFormClear();return}
-  const x=b.dataset.pfd||b.dataset.psadd||b.dataset.psplan||b.dataset.psrm||b.dataset.psclr,p=form.perf[x]=form.perf[x]||{};form.det=form.det||{};
-  if(b.dataset.psclr!==undefined){const bk=p.sets;delete p.sets;form.det[x]=false;drawPerf();snack('Détail effacé','Annuler',()=>{if(!form)return;const q=form.perf[x]=form.perf[x]||{};q.sets=bk;form.det[x]=true;drawPerf();plSum(x)});return}
-  if(b.dataset.pfd!==undefined){form.det[x]=!form.det[x];if(form.det[x]&&!Array.isArray(p.sets)){const n=+p.s||0;p.sets=n?Array.from({length:n},()=>({r:p.r||'',kg:p.kg||'',sec:p.sec||''})):[]}}
-  else if(b.dataset.psadd!==undefined){p.sets=Array.isArray(p.sets)?p.sets:[];const l=p.sets[p.sets.length-1]||{};p.sets.push({kg:l.kg||''})}
-  else if(b.dataset.psrm!==undefined){if(Array.isArray(p.sets)&&p.sets.length>1)p.sets.pop()}
-  else if(b.dataset.psplan!==undefined){const ep=form.pl&&form.pl[x];if(!ep)return;const n=+ep.s||1,r=parseInt(String(ep.r||'').split('-').pop())||'';p.sets=Array.from({length:n},()=>({r:isTimed(x)?'':r,sec:isTimed(x)?(+ep.sec||''):'',kg:+ep.kg||''}))}
-  drawPerf();plSum(x)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-psas],[data-plclr]');if(!b||!form)return;
+  if(b.dataset.psas!==undefined){const q=form.perf[b.dataset.psas]=form.perf[b.dataset.psas]||{};q.asOn=1;form.s9xm=-1;drawPerf();return}
+  if(b.dataset.plclr){plFormClear();return}});
 document.addEventListener('input',e=>{const t=e.target;if(!form||!t.dataset||t.dataset.ps===undefined)return;const x=t.dataset.ps,p=form.perf[x]=form.perf[x]||{};p.sets=Array.isArray(p.sets)?p.sets:[];const i=+t.dataset.pi;p.sets[i]=p.sets[i]||{};p.sets[i][t.dataset.pk]=t.value;plSum(x)});
 /* ---- glisser une séance prévue vers un autre jour (vue mois, appui long) ; déposer sur une autre séance prévue = échanger ---- */
 let plDg=null,plDgT=0;
@@ -268,5 +256,5 @@ document.addEventListener('touchmove',e=>{if(plDg){e.preventDefault();const t=e.
 function plDgEnd(){if(!plDg)return;const c=plDg;plDg=null;c.g.remove();c.day.classList.remove('lift');document.querySelectorAll('#grid .day.drop').forEach(z=>z.classList.remove('drop'));setTimeout(()=>{window.__cdrag=0},60);if(c.tgt){sel=c.tgt;plMoveTo(c.id,c.tgt)}}
 document.addEventListener('pointerup',plDgEnd);document.addEventListener('touchend',plDgEnd);document.addEventListener('pointercancel',plDgEnd);
 /* ---- accueil : la séance prévue aujourd'hui (le bouton « Noter une séance » ouvre le formulaire prérempli) ---- */
-function plHomeLine(){const it=plOn(TK).find(i=>!i.sid&&plSt(i)!=='skip');if(it)return '<p class="pl7home"><span class="pl7dot"></span><span>'+esc('Prévue aujourd\'hui : '+(it.sn&&it.sn.n||''))+'</span><button type="button" class="btn sm" data-pla="live:'+it.id+'">'+ico('play')+' Commencer</button></p>';
+function plHomeLine(){const it=plOn(TK).find(i=>!i.sid&&plSt(i)!=='skip');if(it)return '<p class="pl7home"><span class="pl7dot"></span><span>'+esc('Prévue aujourd\'hui : '+(it.sn&&it.sn.n||''))+'</span><button type="button" class="btn sm" data-pla="log:'+it.id+'">'+ico('check')+' Noter</button></p>';
   const nx=plAct()?PLN().it.filter(i=>i.d>TK&&!i.sid&&plSt(i)!=='skip').sort((a,b)=>a.d<b.d?-1:1)[0]:null;return nx?'<p class="pl7home off"><span class="pl7dot"></span><span>'+esc('Prochaine séance prévue : '+dLong(nx.d)+' · '+(nx.sn&&nx.sn.n||''))+'</span></p>':''}

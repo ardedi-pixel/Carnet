@@ -1,8 +1,8 @@
-/* ===================== v6 : langues (FR / EN / NL) ===================== */
+/* ===================== v6 : langues (FR / EN ; NL retiré en v9.0) ===================== */
 /* Le code écrit en français ; à l'affichage, chaque texte est traduit par le dictionnaire
    (clé = texte français dont les nombres, le prénom, les mois et les jours sont remplacés par des jetons). */
-const DICT=(typeof DICT_EN!=='undefined'?{en:DICT_EN,nl:DICT_NL}:{});
-function DOWI(){return ({fr:'LMMJVSD',en:'MTWTFSS',nl:'MDWDVZZ'})[S.lang]||'LMMJVSD'}
+const DICT=(typeof DICT_EN!=='undefined'?{en:DICT_EN}:{});
+function DOWI(){return ({fr:'LMMJVSD',en:'MTWTFSS'})[S.lang]||'LMMJVSD'}
 let dnCache={};
 function dateNames(loc){if(dnCache[loc])return dnCache[loc];const L=[];for(let m=0;m<12;m++){const d=new Date(2026,m,15);L.push(['M',d.toLocaleDateString(loc,{month:'long'})]);L.push(['M',d.toLocaleDateString(loc,{month:'short'}).replace('.','')])}
   for(let i=0;i<7;i++){const d=new Date(2026,10,16+i);L.push(['D',d.toLocaleDateString(loc,{weekday:'long'})]);L.push(['D',d.toLocaleDateString(loc,{weekday:'short'}).replace('.','')])}
@@ -53,6 +53,6 @@ function i18nStart(){document.documentElement.lang=S.lang;if(S.lang==='fr'){if(t
   if(!DICT[S.lang])return;trNode(document.body);document.title=trS('Carnet de séances');
   document.querySelectorAll('.dow span:not(.wn)').forEach((e,i)=>{e.textContent=DOWI()[i]});
   if(!trObs){trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else m.addedNodes.forEach(trNode)}});trObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']})}}
-function i18nApply(){save();try{localStorage.setItem('carnet-lang',S.lang)}catch(e){}toast(S.lang==='en'?'Language: English ✓':S.lang==='nl'?'Taal: Nederlands ✓':'Langue : français ✓');setTimeout(()=>location.reload(),700)}
+function i18nApply(){save();try{localStorage.setItem('carnet-lang',S.lang)}catch(e){}toast(S.lang==='en'?'Language: English ✓':'Langue : français ✓');setTimeout(()=>location.reload(),700)}
 /* les images (canvas) passent aussi par le dictionnaire */
 (()=>{const P=CanvasRenderingContext2D.prototype,ft=P.fillText,mt=P.measureText;P.fillText=function(t,...a){return ft.call(this,trS(String(t)),...a)};P.measureText=function(t){return mt.call(this,trS(String(t)))}})();

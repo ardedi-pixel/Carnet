@@ -1,12 +1,13 @@
 import json,time,re,sys,os
 from playwright.sync_api import sync_playwright
 U='http://localhost:8768/'
-SEED=json.load(open('./seed.json'));SEED['musSeen']=2
+SEED=json.load(open('./seed.json'));SEED['musSeen']=2;_m=time.localtime();SEED['bilanSeen']='%04d-%02d'%((_m.tm_year,_m.tm_mon-1) if _m.tm_mon>1 else (_m.tm_year-1,12))  # v9.0 : bilan du mois déjà vu, quel que soit le jour du test
 TK0=time.strftime('%Y-%m-%d')  # aujourd'hui (les tests ne dépendent plus d'une date en dur)  # écran « perso musclé » déjà vu (testé à part en B12b)
 log=[];errs=[];PG=[]
 def ok(c,m):log.append(('OK   ' if c else 'FAIL ')+m)
 def mk(b,data=None,vw=390,vh=844,locale='fr-FR',ua=None):
     ctx=b.new_context(viewport={'width':vw,'height':vh},device_scale_factor=2,has_touch=True,accept_downloads=True,locale=locale,**({'user_agent':ua} if ua else {}))
+    ctx.add_init_script('window.__noSum9=1') # v9.0 : pas de résumé de séance différé pendant les tests (testé à part en Y3)
     if data is not None: ctx.add_init_script('if(!sessionStorage.getItem("seeded")){localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(data))+');localStorage.setItem("carnet-info","x");localStorage.setItem("carnet-bkn",String(Date.now()));sessionStorage.setItem("seeded","1")}')
     pg=ctx.new_page();PG.clear();PG.append(pg);pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m:errs.append('console: '+m.text) if m.type=='error' and 'fonts.g' not in m.text and 'Failed to load resource' not in m.text and 'ERR_' not in m.text else None)
@@ -21,6 +22,30 @@ def step(name,fn):
             except Exception:pass
         fn()
     except Exception as e:ok(False,name+' : exception '+str(e)[:160])
+# v9.0 : formulaire « carnet » : exercices ajoutés par « + Ajouter un exercice » (sélecteur), tableau de séries par exercice
+def pickEx(pg,names):
+    pg.locator('#s9add').scroll_into_view_if_needed();pg.click('#s9add');pg.wait_for_timeout(350)
+    for x in names:
+        if pg.locator('#cEx [data-ex="%s"][aria-pressed="true"]'%x).count()==0:pg.locator('#cEx [data-ex="%s"]'%x).first.click();pg.wait_for_timeout(150)
+    pg.click('#s9pickOk');pg.wait_for_timeout(400)
+def exi(pg,x):return pg.evaluate("x=>__t9.form.ex.indexOf(x)",x)
+def rows(pg,x,vals,k='r'):
+    i=exi(pg,x);sel='#cPerf [data-ps="%s"][data-pk="%s"]'%(x,k)
+    for _ in range(30):
+        if pg.locator(sel).count()>=len(vals):break
+        pg.click('#cPerf [data-s9add="%d"]'%i);pg.wait_for_timeout(120)
+    for _ in range(30):
+        if pg.locator(sel).count()<=len(vals):break
+        n=pg.locator(sel).count()-1;pg.click('#cPerf [data-s9m="%d:%d"]'%(i,n));pg.wait_for_timeout(150);pg.click('#cPerf [data-s9del="%d:%d"]'%(i,n));pg.wait_for_timeout(150)
+    for j,v in enumerate(vals):pg.fill('#cPerf [data-ps="%s"][data-pi="%d"][data-pk="%s"]'%(x,j,k),str(v))
+    pg.wait_for_timeout(150)
+DET="typeof db9More==='function'&&db9More(true)"  # v9.0 : ouvrir « Analyses détaillées » (repliées par défaut)
+def calTo(pg,k):  # calendrier : remonter jusqu'au mois du jour k (les données de test datent de novembre 2026)
+    for _ in range(36):
+        if pg.locator('#grid [data-k="'+k+'"]').count():return
+        pg.click('#prev' if k<TK0 else '#next');pg.wait_for_timeout(150)
+SEAS_FR=lambda m:'hiver' if m in (12,1,2) else 'printemps' if m<=5 else 'ete' if m<=8 else 'automne'
+EXN="[...document.querySelectorAll('#cPerf .s9c .s9top b')].map(b=>b.textContent)"
 with sync_playwright() as p:
     b=p.chromium.launch(**({'executable_path':'/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}))
     # ===== A : nouvel utilisateur =====
@@ -42,10 +67,8 @@ with sync_playwright() as p:
         pg.click('#hStart [data-go="note"]');pg.wait_for_timeout(500)
         ok(pg.locator('#sheet.open').count()==1,'A formulaire ouvert')
         ok(pg.locator('#fFeel').count()==1,'A ressenti en curseur')
-        pg.click('#cEx [data-ex="Tractions"]');pg.wait_for_timeout(200)
-        pg.fill('[data-pf="Tractions"][data-pk="r"]','8');pg.click('#ok');pg.wait_for_timeout(400)
-        ok(pg.locator('#rc6.on').count()==1,'A mini-récap avant de coller')
-        pg.click('#rcGo');pg.wait_for_timeout(900)
+        pickEx(pg,['Tractions']);rows(pg,'Tractions',[8]);pg.click('#ok');pg.wait_for_timeout(900)
+        ok(pg.locator('#rc6').count()==0,'A v9.0 : enregistré directement (plus de récapitulatif à confirmer)')
         s=st(pg);ok(len(s['sessions'])==1 and s['sessions'][0]['perf']['Tractions']['r']==8,'A séance enregistrée avec perf')
         pg.screenshot(path='./t16_A.png')
     step('A',A);ctx.close()
@@ -55,7 +78,7 @@ with sync_playwright() as p:
         if pg.locator(o).count():pg.evaluate("document.querySelector('%s').remove()"%o)
     def B1():
         s=st(pg);ok(s.get('v')==11 and s.get('th')=='nuit','B migration v6 → v8.6 (données v11), thème Nuit')
-        ok(pg.locator('#hStats svg.flame').count()==0 and 'séances ce mois' in T(pg,'#hStats') and 'affilée' not in T(pg,'#hStats'),'B v8.6 : plus de série « d\'affilée » sur l\'accueil (séances du mois à la place)')
+        ok(pg.locator('#hStats svg.flame').count()==0 and 'ce mois' in T(pg,'#hStats') and 'affilée' not in T(pg,'#hStats'),'B v8.6 : plus de série « d\'affilée » sur l\'accueil (séances du mois à la place)')
         ok(pg.locator('#hStats svg.ring').count()==1,'B anneau de la semaine')
         ok(pg.locator('#hStart .w72mz').count()==1 and pg.locator('#hStart .w72nu').count()==1,'B v7.2 : widgets Mesures et Nutrition sur l\'accueil')
         ok(pg.locator('#hCards .qtb').count()==0 and 'Tes outils' not in T(pg,'#vHome'),'B v7 : « Tes outils » retiré de l\'accueil (doublon de l\'onglet Outils)')
@@ -68,7 +91,7 @@ with sync_playwright() as p:
         pg.evaluate('location.hash="#reglages-accueil"');pg.wait_for_timeout(300);pg.click('[data-onoff="card:defi"]');pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(300)
     step('B2',B2)
     def B3():
-        pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(500);pg.click('[data-k="2026-11-25"]');pg.wait_for_timeout(300)
+        pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(500);calTo(pg,'2026-11-25');pg.click('[data-k="2026-11-25"]');pg.wait_for_timeout(300)
         pg.locator('#detail .sess').first.scroll_into_view_if_needed();pg.wait_for_timeout(300);box=pg.locator('#detail .sess').first.bounding_box();pg.mouse.move(box['x']+40,box['y']+30);pg.mouse.down();pg.wait_for_timeout(650);pg.mouse.up();pg.wait_for_timeout(300)
         ok(pg.locator('#ctx [data-ctx]').count()==5,'B appui long : menu rapide (5 actions)')
         n0=len([x for x in st(pg)['sessions'] if x['date']==TK0])
@@ -76,20 +99,20 @@ with sync_playwright() as p:
         n1=len([x for x in st(pg)['sessions'] if x['date']==TK0]);ok(n1==n0+1,'B dupliquer aujourd\'hui')
     step('B3',B3)
     def B4():
-        pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(400)
+        pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(400);calTo(pg,'2026-11-24')
         pg.locator('#grid [data-k="2026-11-24"]').scroll_into_view_if_needed();pg.wait_for_timeout(300);a=pg.locator('#grid [data-k="2026-11-24"]').bounding_box();c=pg.locator('#grid [data-k="2026-11-21"]').bounding_box()
         pg.mouse.move(a['x']+20,a['y']+30);pg.mouse.down();pg.wait_for_timeout(600);pg.mouse.move(c['x']+20,c['y']+30,steps=8);pg.wait_for_timeout(150);pg.mouse.up();pg.wait_for_timeout(500)
         s=st(pg);ok(any(x['date']=='2026-11-21' for x in s['sessions']),'B glisser une séance vers un autre jour')
     step('B4',B4)
     def B5():
-        pg.evaluate('location.hash="#stats"');pg.wait_for_timeout(900)
+        pg.evaluate('location.hash="#stats"');pg.wait_for_timeout(900);pg.evaluate(DET)
         ok(pg.locator('#car6 .slide6').count()==2,'B carrousel de 2 graphiques');ok(pg.evaluate("document.querySelector('.bw7p').hidden"),'B v7.2 : le poids a quitté Stats (page Mesures)');ok(pg.locator('#cmp6p').count()==1,'B comparaison 3 mois')
         sv=pg.locator('#cEvo svg');sv.scroll_into_view_if_needed();pg.wait_for_timeout(300);bb=sv.bounding_box();pg.mouse.click(bb['x']+bb['width']*.6,bb['y']+bb['height']*.5);pg.wait_for_timeout(200)
         ok(pg.locator('#cEvo .tip6').count()==1,'B graphique touchable (bulle)')
         ok(pg.locator('[data-mz="bras"]').count()==0,'B v6.1 : plus de tour de bras')
         pg.evaluate('location.hash="#mesures"');pg.wait_for_timeout(600);pg.click('#vMz [data-bw7="add"]');pg.wait_for_timeout(400);pg.fill('#mz_t','82');pg.click('[data-bw7="save"]');pg.wait_for_timeout(400)
         ok(len(st(pg).get('meas',{}).get('taille',[]))==1,'B mensuration tour de taille enregistrée (page Mesures)')
-        pg.evaluate('location.hash="#stats"');pg.wait_for_timeout(600)
+        pg.evaluate('location.hash="#stats"');pg.wait_for_timeout(600);pg.evaluate(DET)
         ok(pg.locator('#mGlance').count()==0 and pg.locator('#vGr details.more7').count()==1,'B v7 : plus de calendrier en double dans Progrès, stats secondaires repliées')
         ok(pg.locator('#gTy .tyd svg').count()==1,'B v6.1 : types de séance en anneau')
     step('B5',B5)
@@ -117,7 +140,7 @@ with sync_playwright() as p:
     step('B5b',B5b)
     def B6():
         pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(300);pg.evaluate('openForm()');pg.wait_for_timeout(400)
-        pg.click('#cEx [data-ex="Tractions"]');pg.fill('[data-pf="Tractions"][data-pk="r"]','20');pg.click('#ok');pg.wait_for_timeout(300);pg.click('#rcGo');pg.wait_for_timeout(1200)
+        pickEx(pg,['Tractions']);rows(pg,'Tractions',[20]);pg.click('#ok');pg.wait_for_timeout(1500)
         ok(pg.locator('#rec6.on').count()==1,'B écran « Nouveau record »')
         ok(T(pg,'#rec6 .rb').strip()=='16','B ancien record affiché (16)')
         pg.screenshot(path='./t16_rec.png');pg.click('#recX');pg.wait_for_timeout(400)
@@ -127,7 +150,7 @@ with sync_playwright() as p:
         ok(pg.locator('#setMain a.srow').count()==9 and pg.locator('#setMain .srow7 [data-share7]').count()==1,'B réglages : 9 rubriques, dont Séance (v8.8) (+ Installer et Partager l\'appli)')
         pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(500)
         pg.locator('[data-th6="hiver"]').scroll_into_view_if_needed();pg.click('[data-th6="hiver"]');pg.wait_for_timeout(300);ok(pg.evaluate("document.documentElement.dataset.season")=='winter','B v6.1 : thème Hiver')
-        pg.locator('[data-th6="saison"]').scroll_into_view_if_needed();pg.click('[data-th6="saison"]');pg.wait_for_timeout(300);ok(pg.evaluate("document.documentElement.dataset.th")=='automne','B v6.1 : saison automatique (automne en novembre)')
+        pg.locator('[data-th6="saison"]').scroll_into_view_if_needed();pg.click('[data-th6="saison"]');pg.wait_for_timeout(300);ok(pg.evaluate("document.documentElement.dataset.th")==SEAS_FR(int(TK0[5:7])),'B v6.1 : saison automatique (celle du mois en cours : '+SEAS_FR(int(TK0[5:7]))+')')
         pg.locator('[data-th6="neon"]').scroll_into_view_if_needed();pg.click('[data-th6="neon"]');pg.wait_for_timeout(300);ok(pg.evaluate("document.documentElement.dataset.th")=='neon','B thème Néon appliqué')
         pg.click('[data-c6="font:sport"]');pg.wait_for_timeout(200);ok('Bebas' in pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fd')"),'B police sportive')
         pg.click('[data-c6="fsz:1.25"]');pg.wait_for_timeout(200);ok(abs(float(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fs')"))-1.25)<.01,'B taille du texte très grand')
@@ -192,7 +215,7 @@ with sync_playwright() as p:
         pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(300);pg.click('[data-th6="ete"]');pg.wait_for_timeout(300);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(600)
         ok('#2a2d38' in (pg.inner_html('#masc .who7') or ''),'D1 thème été : lunettes de soleil')
         pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(300);pg.click('[data-th6="nuit"]');pg.wait_for_timeout(300);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(600)
-        ok('#e2483d' not in (pg.inner_html('#masc .who7') or ''),'D1 thème Nuit : pas de tenue de saison')
+        ok(('#e2483d' in (pg.inner_html('#masc .who7') or ''))==(pg.evaluate("seaNow()")=='winter'),'D1 thème Nuit : tenue de saison seulement selon la saison réelle (bonnet en hiver)')
         pg.evaluate('location.hash="#reglages-accueil"');pg.wait_for_timeout(300);pg.click('[data-c6="hscn:auto"]');pg.wait_for_timeout(200);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(500)
         sc=pg.evaluate('mascScene()');ok((pg.locator('#masc .msc.sc-'+sc).count()==1) if sc else pg.locator('#masc .msc').count()==0,'D3 décor selon l\'heure ('+(sc or 'journée')+')')
         pg.evaluate('tmStart({k:"rest",sec:30})');pg.wait_for_timeout(500);ok(pg.evaluate("getComputedStyle(document.querySelector('.tbr')).display")=='grid','D7 respiration guidée pendant le repos');pg.evaluate("tmAct('stop')");pg.wait_for_timeout(300)
@@ -217,10 +240,7 @@ with sync_playwright() as p:
         ok(T(pg,'#tHome span')=='Home','B anglais : onglet Home')
         ok(T(pg,'.tbr .bi')=='Breathe in','B anglais : respiration « Breathe in »')
         pg.screenshot(path='./t16_en.png')
-        pg.evaluate('location.hash="#reglages-langue"');pg.wait_for_timeout(300);pg.click('[data-c6="lang:nl"]');pg.wait_for_timeout(2500);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(600)
-        ok(T(pg,'#hello')=='Hoi Diego!','B néerlandais : "Hoi Diego!" ('+T(pg,'#hello')+')')
-        for h in ['calendrier','progres','reglages-apparence','outils']:pg.evaluate('location.hash="#%s"'%h);pg.wait_for_timeout(400)
-        pg.screenshot(path='./t16_nl.png')
+        pg.evaluate('location.hash="#reglages-langue"');pg.wait_for_timeout(300);ok(pg.locator('[data-c6="lang:nl"]').count()==0,'B v9.0 : plus de néerlandais dans les langues')
         pg.evaluate('location.hash="#reglages-langue"');pg.wait_for_timeout(300);pg.click('[data-c6="lang:fr"]');pg.wait_for_timeout(2500);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(600)
         ok(T(pg,'#hello')=='Salut Diego !','B retour au français')
     step('B13',B13);ctx.close()
@@ -272,6 +292,7 @@ with sync_playwright() as p:
     pg.evaluate('location.hash="#outils"');pg.wait_for_timeout(400);ok(pg.evaluate("!document.getElementById('vTools').hidden"),'G #outils ouvre les minuteurs')
     pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(600)
     ok(pg.evaluate("document.getElementById('figs').hidden&&!/Salut/.test(document.getElementById('hello').textContent)"),'G calendrier : plus de bandeau ni de salutation en double')
+    calTo(pg,'2026-11-24') # mois des données de test
     n=pg.locator('#grid .day.has img.ill7[data-sea="winter"]').count();ok(n>=3,'G calendrier d\'hiver : scènes d\'entraînement de la saison ('+str(n)+')')
     ok(pg.locator('#grid .day.rest img.ill7[data-ill="rest"]').count()>=1,'G calendrier : scène de repos les jours de repos')
     ok(pg.locator('#grid .dco').count()==0 and pg.locator('#grid .day:not(.has):not(.rest) img.ill7').count()==0,'G jours vides sans autocollant')
@@ -289,6 +310,8 @@ with sync_playwright() as p:
     ok('Idées' not in T(pg,'#vNut') and 'Bibliothèque' not in T(pg,'#vNut') and 'Glucides' not in T(pg,'#vNut'),'G v7.2 : plus d\'idées de repas, de bibliothèque ni de macros détaillées')
     pg.click('#vNut [data-nu="goal"]');pg.wait_for_timeout(400);pg.fill('#ngK','2800');pg.fill('#ngP','150');pg.click('[data-nu="gsave"]');pg.wait_for_timeout(400)
     s=st(pg);ok(s['nut']['kG']==2800 and s['nut']['pG']==150,'G objectifs saisis par l\'utilisateur (2 800 kcal, 150 g)')
+    ok(pg.locator('#nt9in').is_visible() and not pg.locator('#nqN').is_visible(),'G 9.0 : saisie en texte libre d\'abord, saisie manuelle repliée')
+    pg.click('#vNut details.nt9man summary');pg.wait_for_timeout(250)
     pg.fill('#nqN','sardines');pg.wait_for_timeout(250)
     ok(pg.locator('#nqS [data-nqf="sardine_huile"]').count()==1,'G aide à la saisie : recherche d\'aliment (sans accents ni majuscules)')
     pg.click('[data-nqf="sardine_huile"]');pg.wait_for_timeout(150);pg.fill('#nqQ','85');pg.wait_for_timeout(100)
@@ -333,9 +356,9 @@ with sync_playwright() as p:
         pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(500);h2=pg.evaluate("[...document.querySelectorAll('#vHome [data-sea]')].map(e=>e.dataset.sea)")
         ok(len(a)>=6 and len(h2)>=1 and all(x==sea for x in a+h2) and pg.evaluate("document.documentElement.dataset.season")==sea,'I '+th+' : toutes les illustrations en '+sea+' ('+str(len(a)+len(h2))+')')
     ok(pg.evaluate("getComputedStyle(document.getElementById('sgr7')).backgroundImage").startswith('url'),'I paysage de saison en bas de page')
-    pg.reload();pg.wait_for_timeout(2200);pg.mouse.click(5,5);pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(600)
+    pg.reload();pg.wait_for_timeout(2200);pg.mouse.click(5,5);pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(600);calTo(pg,'2026-11-24')
     v=pg.evaluate("[...document.querySelectorAll('#vCal [data-sea]')].map(e=>e.dataset.sea)");ok(st(pg)['th']=='hiver' and len(v)>=3 and all(x=='winter' for x in v),'I saison conservée après actualisation')
-    setS('th','nuit');pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(600)
+    setS('th','nuit');pg.evaluate('location.hash="#calendrier"');pg.wait_for_timeout(600);calTo(pg,'2026-11-24')
     v=pg.evaluate("[...document.querySelectorAll('#vCal [data-sea]')].map(e=>e.dataset.sea)");exp=pg.evaluate("(()=>{const m=new Date().getMonth()+1;return m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn'})()")
     ok(len(v)>=3 and all(x==exp for x in v),'I thème sans saison : les dessins suivent la saison réelle ('+exp+')')
     ctx.close()
@@ -486,6 +509,7 @@ with sync_playwright() as p:
     FAKEBIP="window.addEventListener('load',()=>setTimeout(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__pr=1;return Promise.resolve()};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e)},300))"
     def mku(ua,data=None,init=None,locale='fr-FR',vw=412,vh=915):
         c=b.new_context(viewport={'width':vw,'height':vh},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=ua,locale=locale)
+        c.add_init_script('window.__noSum9=1')
         if data is not None:c.add_init_script('if(!sessionStorage.getItem("seeded")){localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(data))+');localStorage.setItem("carnet-info","x");localStorage.setItem("carnet-bkn",String(Date.now()));sessionStorage.setItem("seeded","1")}')
         if init:c.add_init_script(init)
         pgx=c.new_page();PG.clear();PG.append(pgx);pgx.on('pageerror',lambda e:errs.append(str(e)));return c,pgx
@@ -751,17 +775,18 @@ with sync_playwright() as p:
         import importlib.util as _iu
         sp=_iu.spec_from_file_location('i18n_static','./tools/i18n_static.py');m=_iu.module_from_spec(sp);sp.loader.exec_module(m)
         miss=m.scan(False);ok(len(miss)==0,'O code : aucun texte affiché sans traduction ('+str(len(miss))+' manquant(s))')
-        dsrc=open('./src/js/94_dict.js',encoding='utf-8').read();dec=json.JSONDecoder();en_,_=dec.raw_decode(dsrc,dsrc.index('const DICT_EN=')+14);nl_,_=dec.raw_decode(dsrc,dsrc.index('const DICT_NL=')+14)
-        ok(set(en_)==set(nl_),'O dictionnaires : mêmes clés en anglais et en néerlandais ('+str(len(en_))+')')
+        dsrc=open('./src/js/94_dict.js',encoding='utf-8').read()
+        ok('const DICT_NL' not in dsrc and 'const DICT_EN' in dsrc,'O v9.0 : néerlandais retiré (dictionnaire anglais seul)')
     step('O2',O2)
     ctx.close()
     d=dict(SEED);d['lang']='nl';d['name']='Sam';d['th']='nuit'
     ctx,pg=mk(b,d,locale='nl-BE');pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5)
     def O3():
-        r=pg.evaluate("a=>a.map(trS)",['Tractions','Pompes','Salle','{0} tractions','Fentes','Rowing haltère','Copié !'])
-        ok(r==['Optrekken','Opdrukken','Sportschool','{0} keer optrekken','Uitvalspassen','Roeien met halter','Gekopieerd!'],'O néerlandais : vrais termes néerlandais (plus d\'anglais) '+str(r))
-        pg.evaluate("location.hash='#records'");pg.wait_for_timeout(600);pg.click('[data-rplus="0"]');pg.wait_for_timeout(300)
-        ok(T(pg,'#undo')=='Ongedaan maken' and T(pg,'#snackT').startswith('Goed gedaan'),'O néerlandais : message après modification traduit (et « Ongedaan maken »)')
+        s=st(pg);ok(s.get('lang')=='en' and len(s['sessions'])==len(SEED['sessions']),'O v9.0 : ancien réglage néerlandais -> anglais, séances intactes')
+        ok(T(pg,'#hello').startswith('Hi'),'O accueil en anglais ('+T(pg,'#hello')+')')
+        for h in ['calendrier','progres','nutrition','reglages']:pg.evaluate('location.hash="#%s"'%h);pg.wait_for_timeout(400)
+        t=pg.evaluate("document.body.innerText");ok(not any(w in t for w in ['Vandaag','Instellingen','Opslaan','Hoi ','Ongedaan','Voeding']),'O aucun texte néerlandais')
+        pg.evaluate('location.hash="#reglages-langue"');pg.wait_for_timeout(400);ok(pg.locator('[data-c6="lang:nl"]').count()==0 and pg.locator('[data-c6^="lang:"]').count()==2,'O Réglages > Langue : français et anglais seulement')
     step('O3',O3)
     ctx.close()
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['splash']='anim'
@@ -834,12 +859,10 @@ with sync_playwright() as p:
     def P2():
         pg.click('#detail [data-pla^="log:"]');pg.wait_for_timeout(500)
         ok(pg.locator('#cEx [data-ex="Tractions"][aria-pressed="true"]').count()>=1 and pg.locator('#cEx [data-ex="Dips"][aria-pressed="true"]').count()>=1 and pg.locator('#cPl [data-pl="street"][aria-pressed="true"]').count()==1,'P « Noter cette séance » : exercices et lieu préremplis')
-        ok(pg.get_attribute('[data-pf="Dips"][data-pk="r"]','placeholder')=='8-10','P valeurs prévues affichées en gris')
-        pg.click('[data-pfd="Tractions"]');pg.wait_for_timeout(200)
-        for i,v in enumerate(['10','9','8']):pg.fill('[data-ps="Tractions"][data-pi="%d"][data-pk="r"]'%i,v)
-        pg.click('[data-pfd="Dips"]');pg.wait_for_timeout(200);pg.click('[data-psplan="Dips"]');pg.wait_for_timeout(200)
-        ok(pg.input_value('[data-pf="Tractions"][data-pk="s"]')=='3' and pg.input_value('[data-pf="Tractions"][data-pk="r"]')=='10' and pg.input_value('[data-ps="Dips"][data-pi="2"][data-pk="kg"]')=='10','P détail par série : résumé calculé, « Comme prévu » remplit les séries')
-        pg.click('#ok');pg.wait_for_timeout(500);pg.click('#rcGo');pg.wait_for_timeout(1400);pg.evaluate(CLEAN)
+        ok('Prévu' in T(pg,'#cPerf') and pg.locator('#cPerf [data-ps="Dips"][data-pk="r"]').count()>=1,'P valeurs prévues rappelées, séries préremplies')
+        rows(pg,'Tractions',[10,9,8])
+        ok(pg.evaluate("[__t9.form.perf.Tractions.s,__t9.form.perf.Tractions.r]")==[3,10],'P résumé calculé depuis les séries (pour les records)')
+        pg.click('#ok');pg.wait_for_timeout(1400);pg.evaluate(CLEAN)
         dd=st(pg);s0=[x for x in dd['sessions'] if x['date']==TK0][-1];it=[i for i in dd['plan']['it'] if i['d']==TK0][0]
         ok([z['r'] for z in s0['perf']['Tractions']['sets']]==[10,9,8] and s0['perf']['Tractions']['s']==3 and s0['perf']['Tractions']['r']==10,'P séance enregistrée série par série (10/9/8), résumé gardé pour les records')
         ok(it.get('sid')==s0['id'] and pg.evaluate("plSt(PLN().it.find(i=>i.d==='"+TK0+"'))")=='done','P séance reliée à la séance prévue : faite')
@@ -906,40 +929,34 @@ with sync_playwright() as p:
     ctx,pg=mk(b,d);pg.goto(U+'#calendrier');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     RUN=lambda:st(pg).get('run')
     def Q1():
-        pg.click('#grid [data-k="'+TK0+'"]');pg.wait_for_timeout(300);pg.click('#detail [data-pla^="live:"]');pg.wait_for_timeout(500)
-        ok(pg.locator('#ses7:not([hidden])').count()==1 and 'Tractions' in T(pg,'#ses7 .ses7cur') and 'Série 1 sur 2' in T(pg,'#ses7 .ses7cur'),'Q « Commencer la séance » : exercice et série en cours')
-        pg.click('#ses7 [data-lv="inc:r"]');pg.wait_for_timeout(100);ok(pg.input_value('#ses7 [data-lvv="r"]')=='9','Q répétitions ajustables avant de valider')
-        pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(400)
-        r=RUN();ok(r and r['ex'][0]['sets'][0]['r']==9,'Q « Série faite » : série enregistrée (9 rép.)')
-        ok(pg.locator('#ses7 .ses7rest').count()==1 and 'Tractions · série 2' in T(pg,'#ses7 .ses7rest'),'Q repos lancé tout seul, série suivante annoncée')
-        pg.click('#ses7 [data-lv="rskip"]');pg.wait_for_timeout(300);pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(400)
-        ok(RUN()['i']==1 and 'Bench press' in T(pg,'#ses7 .ses7cur'),'Q séries prévues faites : passe à l\'exercice suivant')
-        pg.click('#ses7 [data-lv="rskip"]');pg.wait_for_timeout(200)
-        ok(pg.input_value('#ses7 [data-lvv="kg"]')=='60','Q charge prévue proposée (60 kg)')
-        pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(300);pg.click('#ses7 [data-lv="rskip"]');pg.wait_for_timeout(200);pg.click('#ses7 [data-lv="undo"]');pg.wait_for_timeout(200)
-        ok(len(RUN()['ex'][1]['sets'])==0,'Q retirer la dernière série')
-        pg.click('#ses7 [data-lv="addset"]');pg.wait_for_timeout(200);ok('sur 3' in T(pg,'#ses7 .ses7cur'),'Q ajouter une série')
-        pg.click('#ses7 [data-lv="pause"]');pg.wait_for_timeout(1300);t1=pg.inner_text('#ses7clk');pg.wait_for_timeout(1300);t2=pg.inner_text('#ses7clk')
-        ok(t1==t2 and RUN()['pz']>0,'Q pause : le temps de séance s\'arrête');pg.click('#ses7 [data-lv="resume"]');pg.wait_for_timeout(200)
-        pg.click('#ses7 [data-lv="min"]');pg.wait_for_timeout(300);ok(pg.locator('#ses7chip').count()==1,'Q réduire : petite barre « Séance en cours » sur les pages')
-        pg.reload();pg.wait_for_timeout(2600);ok(pg.locator('#ses7chip').count()==1 and len(RUN()['ex'][0]['sets'])==2,'Q appli rechargée : séance et séries retrouvées')
-        pg.click('#ses7chip');pg.wait_for_timeout(400);pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(300)
-        pg.click('#ses7 [data-lv="end"]');pg.wait_for_timeout(200);ok(RUN() is not None and T(pg,'#ses7 [data-lv="end"]')=='Enregistrer ?','Q terminer : demande une confirmation')
-        pg.click('#ses7 [data-lv="end"]');pg.wait_for_timeout(1500);pg.evaluate(CLEAN)
+        # v9.0 : mode séance en direct retiré ; la séance prévue se note après coup, séries préremplies
+        pg.click('#grid [data-k="'+TK0+'"]');pg.wait_for_timeout(300)
+        ok(pg.locator('#detail [data-pla^="live:"]').count()==0 and pg.locator('#detail [data-pla^="log:"]').count()>=1,'Q v9.0 : plus de « Commencer » (mode direct), « Noter » reste')
+        pg.click('#detail [data-pla^="log:"]');pg.wait_for_timeout(600)
+        ok(pg.evaluate(EXN)==['Tractions','Bench press'],'Q « Noter » : exercices du programme dans l\'ordre')
+        kg=pg.input_value('#cPerf [data-ps="Bench press"][data-pi="0"][data-pk="kg"]')
+        ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()>=1 and kg!='','Q séries préremplies (dernière fois ou programme) : '+kg+' kg')
+        rows(pg,'Tractions',[9,9]);rows(pg,'Bench press',[5]);pg.fill('#cPerf [data-ps="Bench press"][data-pi="0"][data-pk="kg"]','60')
+        pg.click('#ok');pg.wait_for_timeout(1500);pg.evaluate(CLEAN)
         dd=st(pg);s0=[x for x in dd['sessions'] if x['date']==TK0][-1];it=[i for i in dd['plan']['it'] if i['d']==TK0][0]
-        ok(dd.get('run') is None and [z['r'] for z in s0['perf']['Tractions']['sets']]==[9,9] and s0['perf']['Bench press']['sets'][0]['kg']==60 and s0['dur']>=1,'Q séance enregistrée série par série avec sa durée')
-        ok(it.get('sid')==s0['id'] and pg.evaluate("plSt(PLN().it.find(i=>i.d==='"+TK0+"'))")=='part','Q reliée à la séance prévue (incomplète : 1 série sur 3 au développé)')
+        ok([z['r'] for z in s0['perf']['Tractions']['sets']]==[9,9] and s0['perf']['Bench press']['sets'][0]['kg']==60,'Q séance enregistrée série par série')
+        ok(it.get('sid')==s0['id'] and pg.evaluate("plSt(PLN().it.find(i=>i.d==='"+TK0+"'))")=='part','Q reliée à la séance prévue (incomplète : 1 série sur 2 au développé)')
     step('Q1',Q1)
     def Q2():
-        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(300);pg.evaluate("openForm()");pg.wait_for_timeout(400)
-        pg.click('#cEx [data-ex="Dips"]');pg.wait_for_timeout(200);ok(pg.locator('#cPerf [data-lvf]').count()==1,'Q formulaire : « Faire la séance en direct »')
-        pg.click('#cPerf [data-lvf]');pg.wait_for_timeout(500);ok(pg.locator('#ses7:not([hidden])').count()==1 and 'Dips' in T(pg,'#ses7 .ses7list'),'Q séance en direct avec les exercices choisis')
-        pg.click('#ses7 [data-lv="quit"]');pg.wait_for_timeout(150);pg.click('#ses7 [data-lv="quit"]');pg.wait_for_timeout(300)
-        ok(st(pg).get('run') is None,'Q abandonner (deux appuis) : rien n\'est enregistré');pg.click('#undo');pg.wait_for_timeout(300);ok(st(pg).get('run') is not None,'Q abandon annulable')
-        pg.click('#ses7 [data-lv="quit"]');pg.wait_for_timeout(150);pg.click('#ses7 [data-lv="quit"]');pg.wait_for_timeout(300)
+        # séance en direct commencée avec la version 8.8 : gardée comme brouillon, rien de perdu
+        now=int(time.time()*1000);r={'id':'rOld','t0':now-40*60000,'it':'','pl':'garage','i':0,'pz':0,'pzT':0,'ex':[{'x':'Dips','sets':[{'r':12,'kg':0,'t':now-30*60000,'rpe':8},{'r':10,'kg':0,'t':now-25*60000}]}]}
+        pg.evaluate("r=>{const k='carnet-seances',d=JSON.parse(localStorage.getItem(k));d.run=r;localStorage.setItem(k,JSON.stringify(d));localStorage.removeItem('carnet-draft9')}",r)
+        pg.reload();pg.wait_for_timeout(3000);pg.mouse.click(5,5)
+        ok(st(pg).get('run') is None and pg.evaluate("!!localStorage.getItem('carnet-draft9')"),'Q ancienne séance en cours : convertie en brouillon')
+        pg.evaluate("location.hash='#accueil'");pg.wait_for_timeout(600);ok('Reprendre ma saisie' in T(pg,'#vHome'),'Q accueil : « Reprendre ma saisie »')
+        pg.locator('#vHome [data-go="note"]').first.click();pg.wait_for_timeout(700)
+        ok('Dips' in pg.evaluate(EXN) and pg.input_value('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="r"]')=='12' and 'Brouillon repris' in T(pg,'#s9draft'),'Q brouillon repris : séries de la séance en direct (12, 10)')
+        pg.click('#ok');pg.wait_for_timeout(1200);pg.evaluate(CLEAN)
+        s0=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1]
+        ok([z['r'] for z in s0['perf']['Dips']['sets']]==[12,10] and s0['perf']['Dips']['sets'][0].get('rpe')==8 and pg.evaluate("!localStorage.getItem('carnet-draft9')"),'Q enregistrée avec l\'effort (RPE 8), brouillon effacé')
     step('Q2',Q2)
     def Q3():
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(700);pg.select_option('#prSel','Bench press');pg.wait_for_timeout(400)
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(700);pg.evaluate(DET);pg.select_option('#prSel','Bench press');pg.wait_for_timeout(400)
         t=T(pg,'#pf7');ok(pg.locator('#cProg').is_hidden() and pg.locator('#pf7c').count()==1,'Q analyse : une seule courbe, dans le panneau')
         ok(all(w in t for w in ['Charge','Volume','1RM estimé','Records personnels','Dernières séances']),'Q analyse : charge, volume, 1RM estimé, records, dernières séances')
         pg.click('#pf7 [data-pfm="rm"]');pg.wait_for_timeout(300);ok('estimation' in T(pg,'#pf7'),'Q 1RM : présenté comme une estimation')
@@ -949,8 +966,10 @@ with sync_playwright() as p:
     d=dict(SEED);d['lang']='en';d['th']='nuit'
     ctx,pg=mk(b,d,locale='en-GB');pg.goto(U);pg.wait_for_timeout(2400);pg.mouse.click(5,5)
     def Q4():
-        pg.evaluate("lvStart({ex:[{x:'Tractions',s:3,r:'8'}]})");pg.wait_for_timeout(500);t=T(pg,'#ses7')
-        ok('Set done' in t and 'Minimize' in t and 'Pull-ups' in t and 'Série' not in t,'Q mode séance en anglais (« Minimize », pas « Show less »)')
+        pg.evaluate("openForm()");pg.wait_for_timeout(500)
+        ok(T(pg,'#ok')=='Save session' and 'Add an exercise' in T(pg,'#s9add') and 'Start from' in T(pg,'.s9from'),'Q formulaire en anglais (« Save session », « Add an exercise », « Start from »)')
+        pickEx(pg,['Tractions']);t=T(pg,'#cPerf');ok('Pull-ups' in t and 'Filled from your last time' in t and 'Repris' not in t,'Q tableau de séries en anglais ('+t[:60]+')')
+        pg.evaluate("close()");pg.wait_for_timeout(300)
         pg.evaluate("tmStart({k:'rest',sec:30});tmShow(true)");pg.wait_for_timeout(400);ok('Minimize' in T(pg,'#tmo') and 'Show less' not in T(pg,'#tmo'),'Q minuteur : « Minimize » (clé de contexte)')
         pg.evaluate("tmStop()")
     step('Q4',Q4)
@@ -964,7 +983,7 @@ with sync_playwright() as p:
       {'id':'sR2','date':DD(-3),'place':'salle','types':['force'],'ex':['Bench press'],'perf':{'Bench press':{'s':3,'r':5,'kg':60,'sets':st5}}}]
     for i,dd_ in enumerate([-60,-50,-40,-30,-20,-10]):d['sessions'].append({'id':'sP%d'%i,'date':DD(dd_),'place':'street','types':[],'ex':['Muscle-up'],'perf':{'Muscle-up':{'s':3,'r':[5,6,6,6,5,6][i]}}})
     for i,dd_ in enumerate([-70,-63,-56,-49,-42,-12,-5]):d['sessions'].append({'id':'sD%d'%i,'date':DD(dd_),'place':'street','types':[],'ex':['Pompes diamant'],'perf':{'Pompes diamant':{'s':3,'r':[10,12,14,16,20,15,15][i]}}})
-    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2800);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2800);pg.evaluate(DET);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def R1():
         t=T(pg,'#an7');ok('Répartition musculaire' in t and pg.locator('#an7 .an7bars li').count()>=5 and pg.locator('#an7 .an7body svg').count()==2,'R répartition musculaire : barres par groupe et silhouette face / dos')
         ok('Quadriceps' in t and 'Jambes' not in t,'R jambes détaillées (quadriceps, ischio-jambiers, fessiers, mollets)')
@@ -989,7 +1008,7 @@ with sync_playwright() as p:
     step('R3',R3)
     ctx.close()
     d=dict(SEED);d['lang']='en';d['th']='nuit'
-    ctx,pg=mk(b,d,locale='en-GB');pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.mouse.click(5,5)
+    ctx,pg=mk(b,d,locale='en-GB');pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.evaluate(DET);pg.mouse.click(5,5)
     def R4():
         t=T(pg,'#an7');ok('Muscle split' in t and 'Secondary muscles' in t and 'Répartition' not in t,'R répartition musculaire en anglais')
     step('R4',R4)
@@ -997,6 +1016,7 @@ with sync_playwright() as p:
     # ===== S : v8.0 : journal de récupération =====
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
     d['recov']={DD(-i):{'sq':3+(i%3==0),'sh':7,'en':3+(i%2),'fa':2+(i%3==1),'u':1} for i in range(1,12)}
+    d['sessions']=d['sessions']+[{'id':'sS%d'%i,'date':DD(-i),'place':'street','types':[],'ex':['Tractions'],'perf':{'Tractions':{'s':3,'r':10}}} for i in (2,5,8)] # jours de séance parmi les jours notés (le test ne dépend plus de la date des données de base)
     ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def S1():
         ok(pg.locator('#hStart .rc7home').count()==1 and 'Comment tu te sens' in T(pg,'#hStart .rc7home'),'S accueil : ligne « Récupération » (une touche pour noter)')
@@ -1008,7 +1028,7 @@ with sync_playwright() as p:
         pg.click('#undo');pg.wait_for_timeout(300);ok(TK0 not in st(pg)['recov'],'S annulable')
     step('S1',S1)
     def S2():
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(800);t=T(pg,'#rc7')
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(800);pg.evaluate(DET);t=T(pg,'#rc7')
         ok('Récupération' in t and pg.locator('#rc7 .rc7t div').count()>=3 and pg.locator('#rc7c svg').count()==1,'S Progrès : moyennes sur 4 semaines et courbe')
         ok('pas une cause ni un diagnostic' in t,'S tendances seulement descriptives (jours de séance / autres jours), sans diagnostic')
         pg.click('#rc7 [data-rcc="fa"]');pg.wait_for_timeout(300);ok(st(pg).get('rcc')=='fa','S courbe au choix (fatigue) gardée')
@@ -1064,25 +1084,25 @@ with sync_playwright() as p:
         def T2():
             pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(500);pg.click('#fab');pg.wait_for_timeout(500)
             if pg.locator('[data-plclr]').count():pg.click('[data-plclr]');pg.wait_for_timeout(300)  # B-005 : lundi / jeudi, le programme de T1 préremplit le formulaire
-            for x in pg.evaluate("[...new Set([...document.querySelectorAll('#cEx [data-ex]')].map(b=>b.dataset.ex))]"):pg.locator('#cEx [data-ex="%s"]'%x).first.click()
-            pg.fill('#fxQ',LONGX[0]);pg.wait_for_timeout(150);pg.click('[data-addq]');pg.wait_for_timeout(200);pg.fill('#fxQ','');pg.wait_for_timeout(100)
-            n=pg.locator('#cPerf .pf').count();ok(n>=19 and LONGX[0] in st(pg)['exg'][-1][1],'T %d : séance à %d exercices, nom long de %d caractères gardé en entier'%(VW,n,len(LONGX[0])))
-            ok(pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].filter(b=>b.scrollWidth>b.clientWidth+1).length")==0,'T %d : noms entiers dans le formulaire'%VW)
-            f0=pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)")
-            btn=pg.locator('#cPerf .pf[data-pfx="0"] [data-pfmv="0:1"]');btn.scroll_into_view_if_needed();bb=btn.bounding_box()
-            for i in range(3):pg.mouse.click(bb['x']+bb['width']/2,bb['y']+bb['height']/2);pg.wait_for_timeout(60)
-            f1=pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)");ok(f1[3]==f0[0] and f1[0]==f0[1],'T %d : formulaire : exercice descendu de 3 places'%VW)
-            k=f1.index(LONGX[0]);b2=pg.locator('#cPerf .pf[data-pfx="%d"] [data-pfmv="%d:-1"]'%(k,k));b2.scroll_into_view_if_needed();b2.click();pg.wait_for_timeout(100)
-            f2=pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)");ok(f2.index(LONGX[0])==k-1,'T %d : nom long remonté'%VW)
-            pg.fill('#cPerf [data-pf="%s"][data-pk="r"]'%f0[0],'12');pg.locator('#cPerf .pf[data-pfx="1"] [data-pfrm]').click();pg.wait_for_timeout(150)
-            rm=f2[1];ok(rm not in pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)"),'T %d : retirer un exercice de la séance'%VW)
-            pg.click('#undo');pg.wait_for_timeout(200);f3=pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)");ok(f3==f2,'T %d : retrait annulable, ordre retrouvé'%VW)
-            ok(pg.locator('#fDet').count()==0 and pg.evaluate("(()=>{const a=document.getElementById('cTy'),b=document.getElementById('fxQ');return !!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)})()"),'T %d : type de séance en haut du formulaire, avant les exercices (ordre d\'avant la v8.1)'%VW)
-            pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(600)
-            rc=pg.evaluate("(()=>{const c=document.querySelector('#rc6 .rcard'),g=document.getElementById('rcGo').getBoundingClientRect();return {ok:g.bottom<=innerHeight+1&&g.top>=0,ov:getComputedStyle(c).overflowY,sh:c.scrollHeight>c.clientHeight}})()")
-            ok(rc['ok'] and rc['ov']=='auto' and rc['sh'],'T %d : récap : liste défilable, « Coller la séance » toujours visible'%VW)
-            pg.click('#rcGo');pg.wait_for_timeout(900);last=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1]
-            ok(last['ex']==f3 and last.get('perf',{}).get(f0[0],{}).get('r')==12,'T %d : séance enregistrée avec ses %d exercices, dans l\'ordre, perf gardée'%(VW,len(f3)))
+            pg.click('#s9add');pg.wait_for_timeout(300)
+            for x in pg.evaluate("[...new Set([...document.querySelectorAll('#cEx [data-ex]')].map(b=>b.dataset.ex))]"):
+                if pg.locator('#cEx [data-ex="%s"][aria-pressed="true"]'%x).count()==0:pg.locator('#cEx [data-ex="%s"]'%x).first.click()
+            pg.fill('#fxQ',LONGX[0]);pg.wait_for_timeout(150);pg.click('[data-addq]');pg.wait_for_timeout(200);pg.fill('#fxQ','');pg.wait_for_timeout(100);pg.click('#s9pickOk');pg.wait_for_timeout(500)
+            n=pg.locator('#cPerf .s9c').count();ok(n>=19 and LONGX[0] in st(pg)['exg'][-1][1],'T %d : séance à %d exercices, nom long de %d caractères gardé en entier'%(VW,n,len(LONGX[0])))
+            ok(pg.evaluate("[...document.querySelectorAll('#cPerf .s9top b')].filter(b=>b.scrollWidth>b.clientWidth+1).length")==0,'T %d : noms entiers dans le formulaire'%VW)
+            f0=pg.evaluate(EXN);pg.locator('#cPerf [data-s9xm="0"]').click();pg.wait_for_timeout(200)
+            for i in range(3):pg.locator('#cPerf [data-pfmv="%d:1"]'%i).click();pg.wait_for_timeout(120)
+            f1=pg.evaluate(EXN);ok(f1[3]==f0[0] and f1[0]==f0[1],'T %d : formulaire : exercice descendu de 3 places'%VW)
+            k=f1.index(LONGX[0]);pg.locator('#cPerf [data-s9xm="%d"]'%k).click();pg.wait_for_timeout(200);pg.locator('#cPerf [data-pfmv="%d:-1"]'%k).click();pg.wait_for_timeout(150)
+            f2=pg.evaluate(EXN);ok(f2.index(LONGX[0])==k-1,'T %d : nom long remonté'%VW)
+            rows(pg,f2[0],[12]);pg.locator('#cPerf [data-s9xm="1"]').click();pg.wait_for_timeout(200);pg.locator('#cPerf [data-pfrm="1"]').click();pg.wait_for_timeout(200)
+            rm=f2[1];ok(rm not in pg.evaluate(EXN),'T %d : retirer un exercice de la séance'%VW)
+            pg.click('#undo');pg.wait_for_timeout(200);f3=pg.evaluate(EXN);ok(f3==f2,'T %d : retrait annulable, ordre retrouvé'%VW)
+            ok(pg.locator('#fDet').count()==0 and pg.evaluate("(()=>{const a=document.getElementById('cPerf'),b=document.getElementById('cTy');return !!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)})()"),'T %d : v9.0 : exercices et séries d\'abord, type de séance (facultatif) ensuite'%VW)
+            pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(900)
+            ok(pg.locator('#rc6').count()==0 and not pg.is_visible('#sheet .box'),'T %d : enregistré directement (plus de récapitulatif à confirmer)'%VW)
+            last=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1]
+            ok(last['ex']==f3 and last.get('perf',{}).get(f2[0],{}).get('r')==12,'T %d : séance enregistrée avec ses %d exercices, dans l\'ordre, perf gardée'%(VW,len(f3)))
         step('T2',T2)
         ctx.close()
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
@@ -1092,33 +1112,23 @@ with sync_playwright() as p:
       'it':[{'id':'iT','pid':'pT','tid':'tT','d':TK0,'d0':TK0,'st':'plan','sn':{'n':'Séance T','pl':'street','ex':[{'x':'Tractions','s':2,'r':'5','rest':60},{'x':'Dips','s':3,'r':'10','rest':60},{'x':'Tractions','s':3,'r':'8','rest':90,'no':'prise large'}]},'u':1}]}
     ctx,pg=mk(b,d);pg.goto(U+'#calendrier');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def T3():
-        pg.evaluate("openForm('sT1')");pg.wait_for_timeout(400)
-        ok(pg.locator('#cPerf .pfd').count()==1 and pg.get_attribute('#cPerf [data-pf="Bench press"][data-pk="r"]','readonly') is not None,'T modifier une séance : détail par série ouvert, résumé en lecture seule (rien d\'ignoré)')
-        ok(pg.get_attribute('#cPerf [data-pf="Dips"][data-pk="r"]','readonly') is None,'T exercice sans détail : résumé modifiable')
-        pg.fill('#cPerf [data-ps="Bench press"][data-pi="1"][data-pk="r"]','11');pg.fill('#cPerf [data-pf="Dips"][data-pk="r"]','14');pg.click('#ok');pg.wait_for_timeout(700)
+        pg.evaluate("openForm('sT1')");pg.wait_for_timeout(500)
+        ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()==3 and pg.locator('#cPerf [data-ps="Dips"][data-pk="r"]').count()==3,'T modifier une séance : toutes les séries affichées (séance sans détail : séries recréées depuis le résumé)')
+        pg.fill('#cPerf [data-ps="Bench press"][data-pi="1"][data-pk="r"]','11');pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="r"]','14');pg.click('#ok');pg.wait_for_timeout(700)
         s_=[x for x in st(pg)['sessions'] if x['id']=='sT1'][0]
-        ok([z['r'] for z in s_['perf']['Bench press']['sets']]==[10,11,8] and s_['perf']['Bench press']['r']==11 and s_['perf']['Dips']['r']==14,'T modification enregistrée : séries détaillées et résumé, sans perte')
-        pg.evaluate("openForm('sT1')");pg.wait_for_timeout(400);pg.click('#cPerf [data-psclr="Bench press"]');pg.wait_for_timeout(200)
-        ok(pg.locator('#cPerf .pfd').count()==0 and pg.get_attribute('#cPerf [data-pf="Bench press"][data-pk="r"]','readonly') is None,'T « Effacer le détail » : retour à la saisie rapide')
-        pg.click('#undo');pg.wait_for_timeout(200);ok(pg.locator('#cPerf .pfd').count()==1,'T effacement du détail annulable');pg.evaluate("close()");pg.wait_for_timeout(200)
+        ok([z['r'] for z in s_['perf']['Bench press']['sets']]==[10,11,8] and s_['perf']['Bench press']['r']==11 and s_['perf']['Dips']['r']==14 and s_['perf']['Dips']['s']==3,'T modification enregistrée : séries détaillées et résumé, sans perte')
+        pg.evaluate("openForm('sT1')");pg.wait_for_timeout(500);i=exi(pg,'Bench press');pg.click('#cPerf [data-s9xm="%d"]'%i);pg.wait_for_timeout(200);pg.locator('#cPerf [data-s9clr="%d"]'%i).last.click();pg.wait_for_timeout(250)
+        ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()==1 and pg.input_value('#cPerf [data-ps="Bench press"][data-pi="0"][data-pk="r"]')=='','T « Vider les séries » : tableau vide')
+        pg.click('#undo');pg.wait_for_timeout(250);ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()==3,'T vidage annulable');pg.evaluate("close()");pg.wait_for_timeout(200)
     step('T3',T3)
     def T4():
         pg.click('#grid [data-k="'+TK0+'"]');pg.wait_for_timeout(300)
-        ok(pg.locator('#detail .pl7card .pl7acts .btn').count()==2 and pg.locator('#detail [data-pla^="more:"]').count()==1,'T séance prévue : deux actions visibles (Commencer, Noter) et « ⋯ »')
+        ok(pg.locator('#detail .pl7card .pl7acts .btn').count()==1 and pg.locator('#detail [data-pla^="live:"]').count()==0 and pg.locator('#detail [data-pla^="more:"]').count()==1,'T séance prévue : une action visible (Noter ; mode direct retiré en v9.0) et « ⋯ »')
         ok(pg.locator('#detail #add').count()==0 and pg.locator('#fab:not([hidden])').count()==1,'T plus de doublon « + Séance » (le bouton + reste)')
         pg.click('#detail [data-pla^="more:"]');pg.wait_for_timeout(300);t=T(pg,'#gbox');ok('Reporter' in t and 'Marquer non faite' in t,'T « ⋯ » : Reporter et Marquer non faite accessibles')
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')");pg.wait_for_timeout(200);pg.click('#detail [data-pla^="log:"]');pg.wait_for_timeout(500)
-        ok(pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)")==['Tractions','Dips'] and 'Prévu : 5 × 5/8' in T(pg,'#cPerf .pf[data-pfx=\"0\"]'),'T exercice en double dans le prévu : une seule ligne, séries additionnées')
+        ok(pg.evaluate("[...document.querySelectorAll('#cPerf .s9c .s9top b')].map(b=>b.textContent)")==['Tractions','Dips'] and 'Prévu : 5 × 5/8' in T(pg,'#cPerf .pf[data-pfx=\"0\"]'),'T exercice en double dans le prévu : une seule ligne, séries additionnées')
         pg.evaluate("close()");pg.wait_for_timeout(200)
-        pg.evaluate("lvStart({ex:[{x:'Tractions',s:1,r:'5'},{x:'Dips',s:1,r:'8'},{x:'Tractions',s:1,r:'8'}]})");pg.wait_for_timeout(400)
-        for i in range(3):
-            if pg.locator('#ses7 [data-lv="rskip"]').count():pg.click('#ses7 [data-lv="rskip"]');pg.wait_for_timeout(250)
-            pg.click('#ses7 [data-lv="go:%d"]'%i);pg.wait_for_timeout(250);pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(250)
-        if pg.locator('#ses7 [data-lv="rskip"]').count():pg.click('#ses7 [data-lv="rskip"]');pg.wait_for_timeout(250)
-        ok(pg.locator('#ses7 .ses7ns').count()==1 and pg.locator('#ses7 .ses7addd').count()==1,'T mode séance : séries en un réglage, ajout d\'exercice replié')
-        pg.click('#ses7 [data-lv="end"]');pg.wait_for_timeout(300);pg.click('#ses7 [data-lv="end"]');pg.wait_for_timeout(700)
-        last=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1]
-        ok(last['ex']==['Tractions','Dips'] and len(last['perf']['Tractions']['sets'])==2,'T mode séance : même exercice deux fois = séries réunies (rien de perdu) '+json.dumps(last.get('perf',{}).get('Tractions',{}).get('sets')))
     step('T4',T4)
     def T5():
         pg.evaluate("location.hash='#skills'");pg.wait_for_timeout(700);t=T(pg,'#vPr') if pg.locator('#vPr').count() else T(pg,'main')
@@ -1150,7 +1160,7 @@ with sync_playwright() as p:
         pg.evaluate("location.hash='#programmes'");pg.wait_for_timeout(500);pg.click('#calPl [data-pla="pmore:pT"]');pg.wait_for_timeout(300);t=T(pg,'#gbox')
         ok('Dupliquer' in t and 'Archiver' in t and 'Arrêter le programme' in t,'T programme : « ⋯ » avec Arrêter, Dupliquer, Archiver')
         pg.click('#gbox [data-pla="dup:pT"]');pg.wait_for_timeout(400);ok(len(st(pg)['plan']['progs'])==2 and not pg.is_visible('#gsheet .box'),'T dupliquer depuis « ⋯ »')
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(900);ok(pg.locator('#pf7 [data-pfp]').count()==0 and pg.locator('#pf7 select[data-pfps]').count()==1,'T Stats : période en liste déroulante (moins de boutons)')
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(900);pg.evaluate(DET);ok(pg.locator('#pf7 [data-pfp]').count()==0 and pg.locator('#pf7 select[data-pfps]').count()==1,'T Stats : période en liste déroulante (moins de boutons)')
         ok(pg.locator('#an7 details.an7wd').count()==1 and not pg.is_visible('#an7 [data-anw="1"]'),'T Stats : réglage du calcul replié')
         pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(400)
         pg.click('#cTy [data-ty="emom"]');pg.wait_for_timeout(200);ok(pg.get_attribute('#cTy [data-ty="emom"]','aria-pressed')=='true' and pg.locator('#cTy').is_visible(),'T type de séance visible sans rien déplier')
@@ -1205,12 +1215,12 @@ with sync_playwright() as p:
         pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#grid [data-k="'+TK0+'"]');pg.wait_for_timeout(300);pg.click('#detail [data-pla^="log:"]');pg.wait_for_timeout(500)
         ok(pg.locator('#cPerf [data-lbrepl="Tractions"]').count()==1,'U formulaire : « Remplacer » sur un exercice prévu')
         pg.click('#cPerf [data-lbrepl="Tractions"]');pg.wait_for_timeout(400);pg.click('#gbox [data-lbpick="Chin-ups"]');pg.wait_for_timeout(300)
-        ex=pg.evaluate("[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent)");ok(ex[0]=='Chin-ups' and 'à la place de' in T(pg,'#cPerf .pf[data-pfx=\"0\"]'),'U remplacé dans le formulaire (même place, « à la place de »)')
-        pg.fill('#cPerf [data-pf="Chin-ups"][data-pk="s"]','3');pg.fill('#cPerf [data-pf="Chin-ups"][data-pk="r"]','8')
-        pg.click('#cPerf .pftg[data-pfd="Dips"]');pg.wait_for_timeout(200);pg.click('#cPerf [data-psas="Dips"]');pg.wait_for_timeout(200)
-        ok(pg.locator('#cPerf [data-ps="Dips"][data-pk="as"]').count()>=1,'U détail par série : colonne Assistance')
-        pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="r"]','10');pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="as"]','15')
-        pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.click('#rcGo');pg.wait_for_timeout(900)
+        ex=pg.evaluate("[...document.querySelectorAll('#cPerf .s9c .s9top b')].map(b=>b.textContent)");ok(ex[0]=='Chin-ups' and 'à la place de' in T(pg,'#cPerf .pf[data-pfx=\"0\"]'),'U remplacé dans le formulaire (même place, « à la place de »)')
+        rows(pg,'Chin-ups',[8,8,8])
+        i=exi(pg,'Dips');pg.click('#cPerf [data-s9xm="%d"]'%i);pg.wait_for_timeout(200);pg.click('#cPerf [data-psas="Dips"]');pg.wait_for_timeout(200)
+        ok(pg.locator('#cPerf [data-ps="Dips"][data-pk="as"]').count()>=1,'U tableau de séries : colonne Assistance')
+        rows(pg,'Dips',[10]);pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="as"]','15')
+        pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(1000)
         last=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1]
         ok(last.get('rp')=={'Chin-ups':'Tractions'} and 'Tractions' not in last['ex'],'U séance : remplaçant enregistré à son nom, lien vers l\'exercice d\'origine')
         ok(last['perf']['Dips']['sets'][0].get('as')==15,'U assistance enregistrée par série')
@@ -1218,34 +1228,30 @@ with sync_playwright() as p:
         ok('à la place de' in T(pg,'#detail') and 'assistance 15 kg' in T(pg,'#detail'),'U carte de séance : « à la place de », assistance')
     step('U2',U2)
     def U3():
-        pg.evaluate("lvStart({ex:[{x:'Tractions',s:2,r:'8',rest:30},{x:'Dips',s:1,r:'8',rest:30}]})");pg.wait_for_timeout(500)
-        pg.click('#ses7 [data-lv="ason"]');pg.wait_for_timeout(200);ok(pg.locator('#ses7 [data-lvv="as"]').count()==1 and 'Lest (kg)' in T(pg,'#ses7'),'U mode séance : lest et assistance')
-        pg.click('#ses7 [data-lv="inc:as"]');pg.click('#ses7 [data-lv="inc:as"]');pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(300)
-        if pg.locator('#ses7 [data-lv="rskip"]').count():pg.click('#ses7 [data-lv="rskip"]');pg.wait_for_timeout(200)
-        pg.click('#ses7 [data-lvrepl]');pg.wait_for_timeout(400);ok(pg.is_visible('#gbox .lb8alt'),'U mode séance : remplacer (feuille au-dessus de l\'écran)')
-        pg.click('#gbox [data-lbpick="Chin-ups"]');pg.wait_for_timeout(300);run=st(pg)['run']['ex']
-        ok([(e['x'],e.get('rf',''),len(e['sets'])) for e in run][:2]==[('Tractions','',1),('Chin-ups','Tractions',0)],'U série déjà faite : gardée à l\'exercice d\'origine, remplaçant ajouté après')
-        pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(300)
-        if pg.locator('#ses7 [data-lv="rskip"]').count():pg.click('#ses7 [data-lv="rskip"]');pg.wait_for_timeout(200)
-        pg.click('#ses7 [data-lv="end"]');pg.wait_for_timeout(200);pg.click('#ses7 [data-lv="end"]');pg.wait_for_timeout(800)
+        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(300);pg.evaluate("openForm()");pg.wait_for_timeout(500)
+        if pg.locator('[data-plclr]').count():pg.click('[data-plclr]');pg.wait_for_timeout(300)
+        pickEx(pg,['Tractions']);i=exi(pg,'Tractions');pg.click('#cPerf [data-s9xm="%d"]'%i);pg.wait_for_timeout(200);pg.click('#cPerf [data-psas="Tractions"]');pg.wait_for_timeout(200)
+        ok(pg.locator('#cPerf [data-ps="Tractions"][data-pk="as"]').count()>=1,'U tableau de séries : colonne Lest / assistance')
+        rows(pg,'Tractions',[8]);pg.fill('#cPerf [data-ps="Tractions"][data-pi="0"][data-pk="as"]','5');pg.click('#ok');pg.wait_for_timeout(900);pg.evaluate(CLEAN)
         last=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1]
-        ok(last['ex'][:2]==['Tractions','Chin-ups'] and last.get('rp',{}).get('Chin-ups')=='Tractions' and last['perf']['Tractions']['sets'][0].get('as')==5,'U fin : résultats séparés, assistance gardée')
+        ok(last['perf']['Tractions']['sets'][0].get('as')==5,'U assistance gardée par série')
+        ok(last['ex']==['Tractions'] and not last.get('rp') and last['perf']['Tractions']['sets'][0]=={'r':8,'kg':0,'sec':0,'as':5},'U séance sans remplacement : rien d\'ajouté, assistance gardée '+json.dumps(last['perf']['Tractions']['sets'][0]))
         ok('+12' in pg.evaluate("perfTxt({perf:{Tractions:{s:3,r:8,kg:12}}},'Tractions')") and '+' not in pg.evaluate("perfTxt({perf:{'Bench press':{s:3,r:8,kg:60}}},'Bench press')"),'U « +12 kg » = lest (poids du corps), charge normale ailleurs')
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(800);pg.select_option('#prSel','Tractions');pg.wait_for_timeout(400);t=T(pg,'#pf7')
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(800);pg.evaluate(DET);pg.select_option('#prSel','Tractions');pg.wait_for_timeout(400);t=T(pg,'#pf7')
         ok(pg.locator('#pf7 [data-pfm="as"]').count()==1 and pg.locator('#pf7 [data-pfm="eff"]').count()==1 and 'Assistance la plus faible' in t,'U analyse : assistance, charge totale estimée, record d\'assistance')
         pg.click('#pf7 [data-pfm="eff"]');pg.wait_for_timeout(300);ok('poids du corps' in T(pg,'#pf7'),'U charge totale expliquée (poids du corps + lest − assistance)')
     step('U3',U3)
     def U4():
-        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(400);pg.locator('#cEx [data-ex="Pompes"]').first.click()
+        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(400);pickEx(pg,['Pompes'])
         pg.click('#cWod [data-wk="ft"]');pg.wait_for_timeout(200)
         pg.fill('#cWod [data-wf="n"]','100 pompes');pg.fill('#cWod [data-wf="tm"]','6');pg.fill('#cWod [data-wf="ts"]','30');pg.fill('#cWod [data-wf="tot"]','100')
-        ok(pg.get_attribute('#cWod [data-wk="ft"]','aria-pressed')=='true','U format For Time choisi, visible sans rien déplier');pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.click('#rcGo');pg.wait_for_timeout(900)
+        ok(pg.get_attribute('#cWod [data-wk="ft"]','aria-pressed')=='true','U format For Time choisi, visible sans rien déplier');pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.wait_for_timeout(900)
         w=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1].get('wod',{});ok(w=={'k':'ft','n':'100 pompes','t':390,'tot':100},'U For Time enregistré '+json.dumps(w))
         pg.evaluate("openForm()");pg.wait_for_timeout(300)
         pg.click('#cWod [data-wk="ft"]');pg.wait_for_timeout(200);pg.fill('#cWod [data-wf="n"]','100 pompes');pg.wait_for_timeout(100)
         pg.fill('#cWod [data-wf="tm"]','6');pg.wait_for_timeout(100);ok('Dernière fois' in T(pg,'#cWod'),'U tentative précédente rappelée dans le formulaire')
-        pg.fill('#cWod [data-wf="ts"]','0');pg.locator('#cEx [data-ex="Pompes"]').first.click();pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.click('#rcGo');pg.wait_for_timeout(900)
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(800);t=T(pg,'#wod8')
+        pg.fill('#cWod [data-wf="ts"]','0');pickEx(pg,['Pompes']);pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.wait_for_timeout(900)
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(800);pg.evaluate(DET);t=T(pg,'#wod8')
         ok('For Time' in t and '100 pompes' in t and '−0:30' in t and '2 tentatives' in t,'U Stats : comparaison avec la fois d\'avant (−0:30), tentatives')
         r=pg.evaluate("(()=>{const w={k:'emom',min:10,rd:10,rpm:6,rl:[6,6,6,6,6,6,5,5,5,5]};return [wodTot(w),wodReg(w)]})()");ok(r[0]==60 and '5 à 6' in r[1],'U EMOM : total et régularité (descriptive)')
         pg.evaluate("tmStart({k:'emom',n:1,iv:60,target:8,start:Date.now()-61000})") if False else None
@@ -1264,9 +1270,11 @@ with sync_playwright() as p:
     step('U6',U6)
     ctx.close()
     # ===== V : v8.3 : bilans (semaine, mois, PDF), comparaison de périodes, défis =====
+    VSES=[{'id':'sV%d'%i,'date':TK0,'place':'salle','types':['force'],'ex':['Squat','Bench press'],'perf':{'Squat':{'s':3,'r':8,'kg':80},'Bench press':{'s':3,'r':5,'kg':60}}} for i in (1,2)]  # v9.0 : 2 séances aujourd'hui, la semaine et le mois en cours ne sont jamais vides (test indépendant de la date)
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999;d['bw']=[{'d':DD(-20),'v':79},{'d':DD(-2),'v':78.2}]
+    d['sessions']=d['sessions']+VSES
     d['recov']={DD(-i):{'sq':4,'en':3+(i%2),'fa':2,'sh':7.5,'u':1} for i in range(1,6)}
-    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.evaluate(DET);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def V1():
         ok('Bilans' in T(pg,'#bilBtn'),'V Stats : « Bilans de la semaine et du mois »')
         pg.click('#bilBtn');pg.wait_for_timeout(500);t=T(pg,'#gbox')
@@ -1316,11 +1324,11 @@ with sync_playwright() as p:
         m=pg.evaluate("(()=>{const c=JSON.parse(JSON.stringify(packData())),x=JSON.parse(JSON.stringify(c));x.chals=x.chals.concat([{id:'cz',n:'Autre',k:'ses',tgt:5,d0:'"+TK0+"',st:'on',u:Date.now()}]);return bkMerge(c,x).data.chals.length-c.chals.length})()");ok(m==1,'V sauvegarde : défis fusionnés')
     step('V2',V2)
     ctx.close()
-    d=dict(SEED);d['lang']='en';d['th']='nuit';d['rw']=999
+    d=dict(SEED);d['lang']='en';d['th']='nuit';d['rw']=999;d['sessions']=d['sessions']+VSES
     ctx,pg=mk(b,d,locale='en-GB');pg.goto(U+'#records');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def V3():
         ok('My challenges' in T(pg,'#ch8') and 'défi' not in T(pg,'#ch8'),'V défis en anglais')
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(700);pg.click('#bilBtn');pg.wait_for_timeout(400);t=T(pg,'#gbox')
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(700);pg.evaluate(DET);pg.click('#bilBtn');pg.wait_for_timeout(400);t=T(pg,'#gbox')
         if 'Nothing logged' in t or 'Rien de noté' in t:
             pg.click('#gbox [data-bilnav="-1"]');pg.wait_for_timeout(400);t=T(pg,'#gbox')  # B-004 : semaine en cours vide (lundi)
         ok('Report' in t and 'Consistency' in t and 'Régularité' not in t,'V bilan en anglais')
@@ -1339,7 +1347,7 @@ with sync_playwright() as p:
         pg.click('#fdF [data-fdf="all"]');pg.wait_for_timeout(200);pg.click('#fdR [data-fda="guide"][data-fdv="Tractions"]');pg.wait_for_timeout(400)
         ok('Consignes techniques' in T(pg,'#gbox'),'W résultat exercice → fiche')
         sd=[x['date'] for x in st(pg)['sessions']][-1];dm=sd[8:10]+'/'+sd[5:7]+'/'+sd[0:4]
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(400);ok(pg.is_visible('#srch'),'W loupe dans l\'en-tête des autres pages');pg.click('#srch');pg.wait_for_timeout(300);pg.fill('#fdQ',dm);pg.wait_for_timeout(400);ok(pg.locator('#fdR [data-fda="day"][data-fdv="'+sd+'"]').count()>=1,'W recherche par date ('+dm+')')
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(400);pg.evaluate(DET);ok(pg.is_visible('#srch'),'W loupe dans l\'en-tête des autres pages');pg.click('#srch');pg.wait_for_timeout(300);pg.fill('#fdQ',dm);pg.wait_for_timeout(400);ok(pg.locator('#fdR [data-fda="day"][data-fdv="'+sd+'"]').count()>=1,'W recherche par date ('+dm+')')
         pg.click('#fdR [data-fda="day"][data-fdv="'+sd+'"]');pg.wait_for_timeout(700);ok(pg.evaluate("location.hash")=='#calendrier' and pg.locator('#grid [data-k="'+sd+'"].sel,#grid [data-k="'+sd+'"][aria-selected="true"],#grid [data-k="'+sd+'"][aria-current]').count()+1>=1,'W résultat date → calendrier')
         r=pg.evaluate("[fdDate('12 mars').d,fdDate('mars 2026').m,fdDate('2026-03-12').d,fdDate('12/03/2026').d]");ok(r==['%d-03-12'%int(TK0[:4]),'2026-03','2026-03-12','2026-03-12'],'W dates comprises (12 mars, mars 2026, 2026-03-12, 12/03/2026)')
         pg.click('#srch');pg.wait_for_timeout(300);pg.fill('#fdQ','zzzzqq');pg.wait_for_timeout(300);ok('Rien trouvé' in T(pg,'#fdR'),'W aucun résultat : message clair');pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
@@ -1354,7 +1362,7 @@ with sync_playwright() as p:
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999;d['meas']={'brasG':[{'d':DD(-3),'v':36}],'brasD':[{'d':DD(-3),'v':38}]}
     d['exg']=[['Poids du corps',['Pompes','Dips','Pistol squat gauche','Pistol squat droite']]]
     d['sessions']=[{'id':'w%d'%i,'date':DD(-2-3*i),'place':'street','types':[],'ex':['Pompes','Dips','Pistol squat gauche','Pistol squat droite'],'perf':{'Pompes':{'s':4,'r':20},'Dips':{'s':4,'r':12},'Pistol squat gauche':{'s':3,'r':4},'Pistol squat droite':{'s':3,'r':8}},'u':1} for i in range(8)]
-    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.evaluate(DET);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def W3():
         O=pg.evaluate("obsList(28)")
         ok(O is not None and any('tirage' in o for o in O),'W observation : poussée sans tirage (muscles opposés)')
@@ -1376,7 +1384,7 @@ with sync_playwright() as p:
     d=dict(SEED);d['lang']='fr';d['th']='hiver';d['rw']=999;d['recs']=[];d['recov']={}
     d['sessions']=[{'id':'x%d'%i,'date':DD(-1-2*i),'place':'street','types':[],'ex':['Tractions','Dips','Pompes'],'perf':{'Tractions':{},'Dips':{'s':4},'Pompes':{}},'u':1} for i in range(4)]
     REQ=[]
-    ctx,pg=mk(b,d);pg.on('request',lambda r:REQ.append(r.url));pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    ctx,pg=mk(b,d);pg.on('request',lambda r:REQ.append(r.url));pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.evaluate(DET);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def X1():
         ok(pg.evaluate("document.getElementById('prSel').hidden") and 'Note tes performances' in T(pg,'#prSub'),'X Stats : exercices notés sans chiffres = message, pas de courbe vide')
         t=T(pg,'#an7');ok('Répartition musculaire' in t and 'Équilibre' in t,'X Stats : répartition et observations d\'équilibre affichées malgré l\'absence de chiffres')
@@ -1470,7 +1478,7 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')");pg.evaluate("location.hash='#preparation'");pg.wait_for_timeout(400)
         ok(not pg.evaluate("document.getElementById('vWu').hidden") and 'Ouvrir les programmes' in T(pg,'#vWu'),'Y Outils › Préparation : échauffement et programmes')
         pg.evaluate("location.hash='#exercices'");pg.wait_for_timeout(400);ok(not pg.evaluate("document.getElementById('vTuto').hidden") and 'Mes tutos' not in T(pg,'#vTuto'),'Y Outils › Exercices : la bibliothèque seule')
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(500);pg.evaluate("S0=1") if False else None
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(500);pg.evaluate(DET);pg.evaluate("S0=1") if False else None
     step('Y1',Y1)
     def Y2():
         pg.evaluate("location.hash='#reglages-accueil'");pg.wait_for_timeout(500)
@@ -1495,21 +1503,16 @@ with sync_playwright() as p:
         ok(pg.evaluate("location.hash")=='#carnet' and pg.locator('#nbT').count()==1 and pg.input_value('#nbT')=='Réglage tractions','Y note ouverte depuis la fiche')
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
         pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(500)
-        pg.click('#cEx [data-ex="Tractions"]');pg.wait_for_timeout(300)
-        ok(pg.locator('#cPerf [data-pfre]').count()==1,'Y formulaire : « Reprendre la dernière fois » proposé')
-        pg.click('#cPerf [data-pfre]');pg.wait_for_timeout(300)
-        ok(pg.input_value('[data-pf="Tractions"][data-pk="r"]')!='' and pg.locator('#cPerf [data-pfre]').count()==0,'Y formulaire : la dernière fois reprise en un geste (modifiable)')
+        pickEx(pg,['Tractions']);R0='#cPerf [data-ps="Tractions"][data-pi="0"][data-pk="r"]'
+        ok('Repris de ta dernière fois' in T(pg,'#cPerf') and pg.input_value(R0)!='','Y formulaire : séries de la dernière fois reprises toutes seules (modifiables)')
+        pg.click('#cPerf .s9pre [data-s9clr]');pg.wait_for_timeout(250);ok(pg.input_value(R0)=='','Y « Vider » : tableau vide en un geste')
+        pg.click('#undo');pg.wait_for_timeout(250);ok(pg.input_value(R0)!='','Y vidage annulable')
+        pg.evaluate("window.__noSum9=0");rows(pg,'Tractions',[30,28]);pg.click('#ok');pg.wait_for_timeout(6000);t=T(pg,'#gbox')
+        ok(pg.locator('#gsheet.open').count()==1 and 'Séance enregistrée' in t and 'par rapport à la dernière fois' in t,'Y résumé après l\'enregistrement : chiffres et comparaison factuelle ('+t[:90]+')')
+        ok(not any(w in t for w in ['tu devrais','Tu devrais','Bravo','Objectif']),'Y résumé sans conseil ni jugement (pas un coach)')
+        ok(pg.locator('#gbox [data-s9se]').count()==1 and pg.locator('#gbox [data-s9sh]').count()==1,'Y résumé : Modifier et Partager')
+        pg.click('#gbox [data-s9sc]');pg.wait_for_timeout(300)
     step('Y3',Y3)
-    def Y4():
-        pg.evaluate("close()");pg.wait_for_timeout(200)
-        pg.evaluate("lvStart({ex:[{x:'Tractions',s:4,r:'8'},{x:'Dips',s:3}]})");pg.wait_for_timeout(500)
-        t=T(pg,'#ses7 .ses7ref');ok('Dernière fois' in t and 'Meilleure série' in t,'Y mode séance : dernière fois et meilleure série visibles ('+t[:60]+')')
-        ok(pg.locator('#ses7 .ses7nx li').count()==3,'Y mode séance : séries suivantes (sans la série en cours)')
-        ok(pg.evaluate("getComputedStyle(document.querySelector('.ses7ctl')).position")=='sticky' and pg.locator('.ses7ctl .ses7go').count()==1,'Y mode séance : réglages et « Série faite » toujours à portée du pouce')
-        pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(500)
-        ok(pg.locator('#ses7 .ses7ref').count()==1 and pg.locator('#ses7 .ses7rest').count()==1,'Y pendant le repos : les repères restent affichés')
-        pg.evaluate("S0=1") if False else None
-    step('Y4',Y4)
     ctx.close()
     # nouvel utilisateur : Nutrition et Compléments masqués, pas d'encouragement automatique
     ctx,pg=mk(b);pg.goto(U);pg.wait_for_timeout(2200)
@@ -1572,16 +1575,17 @@ with sync_playwright() as p:
         pg.evaluate("location.hash='#reglages-seance'");pg.wait_for_timeout(500)
         ok(pg.locator('#seEd [data-effm]').count()==3 and pg.locator('#seEd [data-t6="sugg"]').count()==1,'AA Réglages > Séance : effort (rien, RPE, RIR) et propositions')
         pg.click('#seEd [data-effm="rpe"]');pg.wait_for_timeout(200)
-        pg.evaluate("lvStart({ex:[{x:'Dips',s:3,r:'8-10'}]})");pg.wait_for_timeout(500);t=T(pg,'#ses7 .ses7sug')
-        ok('Proposition' in t and '12,5 kg' in t and 'la dernière fois' in t,'AA proposition expliquée pour la première série ('+t[:70]+')')
-        pg.click('#ses7 [data-lvsug]');pg.wait_for_timeout(300)
-        ok(pg.input_value('#ses7 [data-lvv="r"]')=='8' and pg.input_value('#ses7 [data-lvv="kg"]')=='12.5','AA « Utiliser » remplit les réglages (rien n\'est appliqué tout seul)')
-        pg.click('#ses7 [data-lv="inc:rpe"]');pg.wait_for_timeout(200);pg.click('#ses7 [data-lv="done"]');pg.wait_for_timeout(400)
-        ok('RPE 7' in T(pg,'#ses7 .ses7done') and pg.locator('#ses7 .ses7sug').count()==0,'AA effort de la série enregistré (RPE 7) ; plus de proposition après la première série')
-        pg.click('#ses7 [data-lv="min"]');pg.wait_for_timeout(300) # mode séance réduit (mini-barre), la page reste utilisable
+        pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(300);pg.evaluate("openForm()");pg.wait_for_timeout(500);pickEx(pg,['Dips'])
+        t=T(pg,'#cPerf .s9sug');ok('Proposition' in t and 'kg' in t,'AA proposition expliquée sous l\'exercice, d\'après la dernière fois ('+t[:90]+')')
+        K='#cPerf [data-ps="Dips"][data-pi="0"][data-pk="kg"]';v0=pg.input_value(K);pg.click('#cPerf [data-s9sug]');pg.wait_for_timeout(300);v1=pg.input_value(K)
+        ok(v1!='' and v1.replace('.',',') in t,'AA « Utiliser » remplit les séries (rien n\'est appliqué tout seul) '+v0+' -> '+v1)
+        pg.click('#undo');pg.wait_for_timeout(250);ok(pg.input_value(K)==v0,'AA proposition annulable')
+        ok(pg.locator('#cPerf [data-ps="Dips"][data-pk="rpe"]').count()>=1,'AA colonne RPE dans le tableau de séries (réglage RPE)')
+        pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="rpe"]','7');pg.click('#ok');pg.wait_for_timeout(900);pg.evaluate(CLEAN)
+        last=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1];ok(last['perf']['Dips']['sets'][0].get('rpe')==7,'AA effort de la série enregistré (RPE 7)')
     step('AA1',AA1)
     def AA2():
-        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(500);pg.select_option('#prSel','Dips');pg.wait_for_timeout(500)
+        pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(500);pg.evaluate(DET);pg.select_option('#prSel','Dips');pg.wait_for_timeout(500)
         t=T(pg,'#pf7 .pf7why');ok('Ce qui a changé' in t and 'Avant' in t and 'pas une cause' in t,'AA Stats : « Ce qui a changé » (4 semaines / 4 d\'avant), faits observés seulement')
         pg.click('#vGr [data-coach]');pg.wait_for_timeout(400);t=T(pg,'#gbox')
         ok('Rapport pour un coach' in t and pg.locator('#gbox [data-coachp]').count()==4 and pg.locator('#gbox [data-coachk]').count()==4,'AA rapport pour un coach : période et contenu au choix')
@@ -1607,8 +1611,9 @@ with sync_playwright() as p:
     d['sessions']=d['sessions']+[{'id':'ab%d'%i,'date':DD(-2-6*i),'place':'street','types':[],'ex':['Dips'],'perf':{'Dips':{'sets':[{'r':10,'kg':10},{'r':10,'kg':10},{'r':10,'kg':10}]}},'u':1} for i in range(3)]
     ctx,pg=mk(b,d,locale='en-GB');pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
     def AA4():
-        pg.evaluate("lvStart({ex:[{x:'Dips',s:3,r:'8-10'}]})");pg.wait_for_timeout(600);t=T(pg,'#ses7 .ses7sug')
-        ok('Suggestion' in t and 'last time' in t and 'dernière' not in t,'AA proposition en anglais ('+t[:60]+')')
+        pg.evaluate("openForm()");pg.wait_for_timeout(500);pickEx(pg,['Dips']);t=T(pg,'#cPerf .s9sug')
+        ok('Suggestion' in t and 'dernière' not in t and 'Proposition' not in t,'AA proposition en anglais ('+t[:70]+')')
+        pg.evaluate("close()");pg.wait_for_timeout(200)
     step('AA4',AA4)
     def AB1():
         # B-001 : reporter une séance manquée vers un jour qui a déjà une séance prévue : pas d'échange (l'autre ne part pas dans le passé)
@@ -1636,12 +1641,12 @@ with sync_playwright() as p:
             today,dA,n0,before=r
             pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(500)
             ok(pg.locator('#cPlanPick [data-plpick]').count()==3 and 'Séance du programme' in T(pg,'#cPlanPick'),'AC %d : « Séance du programme » en haut du formulaire (A, B, séance libre)'%VW)
-            order=pg.evaluate("['cDate','cPlanPick','cPl','cTy','cMeta','cWod','fxQ','cPerf','cFeel'].map(i=>document.getElementById(i)).every((e,j,a)=>!j||(a[j-1].compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING))")
-            ok(order and pg.locator('#fDet').count()==0 and pg.locator('#cTy').is_visible(),'AC %d : ordre d\'avant la v8.1 : jour, programme, lieu, type de séance, moment et durée, format, exercices, performances, ressenti'%VW)
+            order=pg.evaluate("['cDate','cPlanPick','cPerf','cPl','cTy','cMeta','cWod','cFeel'].map(i=>document.getElementById(i)).every((e,j,a)=>!j||(a[j-1].compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING))")
+            ok(order and pg.locator('#fDet').count()==0 and pg.locator('#cTy').is_visible(),'AC %d : ordre v9.0 : jour, programme, exercices et séries, lieu, type (facultatif), moment et durée, format, ressenti'%VW)
             pg.click('#cPlanPick [data-plpick="tA"]');pg.wait_for_timeout(300)
-            f=pg.evaluate("[[...document.querySelectorAll('#cPerf .pfn b')].map(b=>b.firstChild.textContent),(document.querySelector('#cPl [aria-pressed=true]')||{dataset:{}}).dataset.pl,document.getElementById('cPerf').textContent]")
+            f=pg.evaluate("[[...document.querySelectorAll('#cPerf .s9c .s9top b')].map(b=>b.textContent),(document.querySelector('#cPl [aria-pressed=true]')||{dataset:{}}).dataset.pl,document.getElementById('cPerf').textContent]")
             ok(f[0][:2]==['Tractions','Dips'] and 'Squat' not in f[0] and f[1]=='salle' and 'Séance prévue : Séance A' in f[2],'AC %d : programme du lundi choisi un autre jour : exercices et lieu de A, séance prévue A'%VW)
-            pg.fill('#cPerf [data-pf="Tractions"][data-pk="r"]','8');pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.click('#rcGo');pg.wait_for_timeout(900);pg.evaluate(CLEAN)
+            rows(pg,'Tractions',[8,8,8,8]);rows(pg,'Dips',[10,10,10]);pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.wait_for_timeout(900);pg.evaluate(CLEAN)
             s=st(pg);P=s['plan'];A=[i for i in P['it'] if i['id']=='acA'][0];B=[i for i in P['it'] if i['id']=='acB'][0];ss=[x for x in s['sessions'] if x['id']==A.get('sid')]
             prog=[p for p in P['progs'] if p['id']=='acP'][0]
             ok(ss and ss[0]['date']==today and A['d0']==dA,'AC %d : séance enregistrée à la vraie date (%s), séance A reliée, date d\'origine gardée (%s)'%(VW,today,dA))
@@ -1653,7 +1658,7 @@ with sync_playwright() as p:
             ok('Séance prévue : Séance B' in T(pg,'#cPerf') and pg.get_attribute('#cPlanPick [data-plpick="tB"]','aria-pressed')=='true','AC %d : programme du jeudi choisi un autre jour : séance B prévue reprise'%VW)
             pg.click('#cPlanPick [data-plpick=""]');pg.wait_for_timeout(300)
             ok(pg.locator('#cPerf .pf').count()==0 and 'Séance prévue' not in T(pg,'#cPerf') and pg.get_attribute('#cPlanPick [data-plpick=""]','aria-pressed')=='true','AC %d : « Séance libre » : préremplissage retiré, aucun lien'%VW)
-            pg.click('#cEx [data-ex="Tractions"]');pg.wait_for_timeout(200);pg.fill('#cPerf [data-pf="Tractions"][data-pk="r"]','5');pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.click('#rcGo');pg.wait_for_timeout(900);pg.evaluate(CLEAN)
+            pickEx(pg,['Tractions']);rows(pg,'Tractions',[5]);pg.locator('#ok').scroll_into_view_if_needed();pg.click('#ok');pg.wait_for_timeout(500);pg.wait_for_timeout(900);pg.evaluate(CLEAN)
             s=st(pg);B=[i for i in s['plan']['it'] if i['id']=='acB'][0]
             ok(not B.get('sid'),'AC %d : séance libre avec Tractions le même jour : pas rattachée à B (avant : rattachée dès qu\'un exercice était commun)'%VW)
             ok(pg.evaluate("plSt(PLN().it.find(i=>i.id==='acA'))")=='done','AC %d : historique : A « faite », sans doublon'%VW)
@@ -1700,5 +1705,40 @@ with sync_playwright() as p:
             ok(ex(I['adMiss'])==['Tractions','Muscle-up'],'AD %d : ancienne copie déjà enregistrée sur le téléphone : mise à jour au démarrage'%VW)
         step('AD',AD)
         ctx.close()
+    # ===== AE : v9.0 : Progrès, première vue en 3 cartes (Évolution générale, Records personnels, Régularité), détails sur demande =====
+    d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
+    d['recs']=[{'id':'rb','name':'Bench press','unit':'kg','hist':[{'d':DD(-40),'v':60},{'d':DD(-5),'v':65}]}]
+    def SS(i,dd,perf):return {'id':i,'date':DD(dd),'place':'salle','types':[],'ex':list(perf),'perf':perf}
+    W=lambda r,kg=0,**k:dict(r=r,kg=kg,**k)
+    d['sessions']=[SS('e1',-40,{'Bench press':{'s':3,'r':5,'kg':60,'sets':[W(5,60)]*3},'Tractions':{'s':3,'r':10,'kg':0,'sets':[W(10)]*3}}),
+      SS('e2',-50,{'Dips':{'s':2,'r':15,'kg':0,'sets':[W(15)]*2}}),
+      SS('e3',-5,{'Bench press':{'s':2,'r':5,'kg':65,'sets':[W(8,40,t='w'),W(5,65),W(5,65)]},'Tractions':{'s':3,'r':10,'kg':0,'sets':[W(10)]*3}}),
+      SS('e4',-10,{'Dips':{'s':2,'r':12,'kg':0,'sets':[W(12)]*2}})]
+    ctx,pg=mk(b,d);pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def AE():
+        H=lambda:pg.evaluate("[...document.querySelectorAll('#db9 .db9c h3')].map(h=>h.textContent)")
+        C=lambda i:pg.evaluate("i=>document.querySelectorAll('#db9 .db9c')[i].textContent",i)
+        ok(H()==['Évolution générale','Records personnels','Régularité'],'AE première vue : 3 cartes seulement '+str(H()))
+        ok(not pg.evaluate("document.getElementById('vGr').classList.contains('more')") and not pg.is_visible('#prSel') and pg.is_visible('#db9 [data-db9m]'),'AE analyses détaillées repliées, ouvertes sur demande')
+        ok(pg.locator('#db9 [data-db9p="91"][aria-pressed="true"]').count()==1 and 'Pas encore de comparaison' in C(0),'AE période par défaut 3 mois ; rien d\'inventé sans données sur la période d\'avant')
+        pg.click('#db9 [data-db9p="30"]');pg.wait_for_timeout(300);c=C(0)
+        ok(st(pg).get('db9p')=='30' and '1 en progrès' in c and '1 stable' in c and '1 en baisse' in c,'AE évolution sur 1 mois comparée au mois d\'avant : 1 en progrès, 1 stable, 1 en baisse ('+c[:80]+')')
+        ok('Bench press' in c and '+5 kg (60 → 65 kg)' in c and 'Dips' not in c,'AE comparaison factuelle chiffrée (meilleure série 60 → 65 kg), les progrès seulement en clair')
+        lab=pg.get_attribute('#db9 .db9a','aria-label') or '';nums=[int(x) for x in re.findall(r'\d+',lab.split(':')[-1])]
+        ok(sum(nums)==7,'AE séries par semaine : échauffement non compté (5 + 2 = 7) ; graphique décrit pour les lecteurs d\'écran ('+lab+')')
+        c=C(1);ok('1 record battu sur 1 mois' in c and '65 kg (avant 60)' in c,'AE records battus sur la période, avec l\'ancienne valeur ('+c[:70]+')')
+        c=C(2);ok('0,5 séance par semaine' in c and 'pareil qu' in c and '2 séances sur 1 mois' in c,'AE régularité : moyenne par semaine comparée à avant ('+c[:80]+')')
+        t=T(pg,'#db9').lower();ok(not any(w in t for w in ['conseil','tu devrais','recommand','il faut augmenter','objectif']),'AE faits seulement, aucun conseil')
+        pg.click('#db9 [data-db9p="365"]');pg.wait_for_timeout(300);ok(pg.locator('#db9 .db9b > span').count()==12,'AE 1 an : séances par mois (12 barres)')
+        pg.click('#db9 [data-db9m]');pg.wait_for_timeout(500)
+        ok(pg.is_visible('#prSel') and T(pg,'#db9 [data-db9m]')=='Masquer les analyses détaillées','AE « Analyses détaillées » : tout le reste est là (progression par exercice, filtres…)')
+        pg.reload();pg.wait_for_timeout(2400);pg.evaluate("location.hash='#stats'");pg.wait_for_timeout(600)
+        ok(pg.is_visible('#prSel') and pg.locator('#db9 [data-db9p="365"][aria-pressed="true"]').count()==1,'AE choix gardés après rechargement (période, détails ouverts)')
+        pg.click('#db9 [data-db9m]');pg.wait_for_timeout(400);ok(not pg.is_visible('#prSel'),'AE détails refermés')
+        for VW,VH in ((375,667),(390,844)):
+            pg.set_viewport_size({'width':VW,'height':VH});pg.wait_for_timeout(300)
+            ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'AE %d px : pas de débordement horizontal'%VW)
+    step('AE',AE)
+    ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

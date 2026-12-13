@@ -1,4 +1,4 @@
-# Vérifie dans le CODE que chaque texte affiché a sa traduction EN et NL (v7.6).
+# Vérifie dans le CODE que chaque texte affiché a sa traduction EN (v7.6 ; néerlandais retiré en v9.0).
 #   python3 dev/tools/i18n_static.py                 -> liste les textes complets sans traduction
 #   python3 dev/tools/i18n_static.py --frag          -> ajoute les morceaux de phrase (texte collé à une variable)
 #   python3 dev/tools/i18n_static.py --json f.json   -> écrit {texte: ""} pour les textes manquants (à traduire puis i18n_set.py)
@@ -12,8 +12,7 @@ FILES=[SRC/'app.js']+sorted(p for p in list((SRC/'js').glob('*.js'))+list((SRC/'
 def load_dict():
     s=open(SRC/'js'/'94_dict.js',encoding='utf-8').read();dec=json.JSONDecoder()
     i0=s.index('const DICT_EN=')+len('const DICT_EN=');en,_=dec.raw_decode(s,i0)
-    j0=s.index('const DICT_NL=')+len('const DICT_NL=');nl,_=dec.raw_decode(s,j0)
-    return en,nl
+    return en
 KW={'return','typeof','case','in','of','new','delete','void','throw','else','do','instanceof'}
 def literals(src):
     """(début, fin, valeur brute) de chaque chaîne '...' ou "..." du code"""
@@ -133,10 +132,13 @@ def variants(v):
             out.extend(x.split('|'))
     return list(dict.fromkeys(out))
 def scan(frag=False):
-    en,nl=load_dict();W=wild_res(en);miss={}
+    en=load_dict();W=wild_res(en);miss={}
     for f in FILES:
         src=open(f,encoding='utf-8').read()
+        # v9.0 : zone /*i18n-off*/ … /*i18n-on*/ = chaînes jamais affichées (alias de recherche, par exemple)
+        OFF=[(m.start(),src.find('/*i18n-on*/',m.start()) if src.find('/*i18n-on*/',m.start())>=0 else len(src)) for m in re.finditer(re.escape('/*i18n-off*/'),src)]
         for a,b,raw in literals(src):
+            if any(x<=a<y for x,y in OFF):continue
             v=unesc(raw)
             j=b
             while j<len(src) and src[j] in ' \t':j+=1
@@ -149,7 +151,7 @@ def scan(frag=False):
                 if not is_ui(tt):continue
                 isfrag=(lo and left and t[:1] in ' :,') or (ro and right and t[-1:] in ' :,(') or (lo and left and not t[:1].isupper()) or (ro and right)
                 if isfrag and not frag:continue
-                if found(tt,en,W) and found(tt,nl,wild_res(nl) if W else []):continue
+                if found(tt,en,W):continue
                 line=src.count('\n',0,a)+1
                 miss.setdefault(tt,[]).append((f.name,line,'morceau' if isfrag else 'complet'))
     # v8.1 : body.html aussi (textes entre balises et attributs), sauf les blocs <script> et <style>
@@ -158,7 +160,7 @@ def scan(frag=False):
     for t,lo,ro in segments(hb2):
         tt=t.strip()
         if not is_ui(tt):continue
-        if found(tt,en,W) and found(tt,nl,wild_res(nl) if W else []):continue
+        if found(tt,en,W):continue
         k=hb2.find(t);line=hb2.count('\n',0,k)+1 if k>=0 else 0
         miss.setdefault(tt,[]).append(('body.html',line,'complet'))
     return miss

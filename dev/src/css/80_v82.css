@@ -33,14 +33,6 @@
 .pfs:has(.pfas){grid-template-columns:auto 1fr 1fr 1fr}
 .pfas{border-style:dashed!important}
 .pfash{margin:0;color:var(--mute);font-size:calc(12px*var(--fs,1))}
-/* mode séance */
-.ses7cx{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
-.ses7cx .tbtn{display:inline-flex;align-items:center;gap:6px}
-.ses7cx .ico{width:16px;height:16px}
-.ses7in2.as3{grid-template-columns:1fr 1fr 1fr}
-.ses7in2.as3 .ses7st>div{grid-template-columns:34px 1fr 34px;gap:4px}
-.ses7in2.as3 .ses7st input{font-size:calc(22px*var(--fs,1))}
-.ses7in2.as3 .ses7pm{font-size:22px}
 /* EMOM / AMRAP / For Time */
 .wod8f{display:grid;gap:4px;margin-top:8px}
 .wod8f .pl7f{margin:0}
@@ -53,7 +45,7 @@
 .wod8g{padding:12px 14px;border-radius:16px;background:var(--card2);display:grid;gap:4px}
 .wod8m{margin:0;color:var(--mute);font-size:calc(13px*var(--fs,1))}
 .wod8m b.up{color:var(--pl-done,#22c55e)}.wod8m b.down{color:var(--pl-miss,#ef4444)}
-@media (max-width:360px){.ses7in2.as3{grid-template-columns:1fr 1fr}.lb8f{grid-template-columns:1fr}}
+@media (max-width:360px){.lb8f{grid-template-columns:1fr}}
 /* mode séance ouvert : les feuilles (remplacer…) et les messages passent au-dessus */
 body.ses-on #gsheet{z-index:70}
 body.ses-on .snack,body.ses-on #toast{z-index:75}

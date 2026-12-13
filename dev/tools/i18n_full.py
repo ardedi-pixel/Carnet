@@ -37,7 +37,7 @@ AND='Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Ge
 IG='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 390.0.0.28.85'
 SAM='Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36'
 allT={}
-LOCALE={'fr':'fr-FR','en':'en-US','nl':'nl-NL'}.get(LANG,'fr-FR')
+LOCALE={'fr':'fr-FR','en':'en-US'}.get(LANG,'fr-FR')
 def mk(b,seed,ua=None):
     ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=bool(ua),user_agent=ua,locale=LOCALE) if ua else b.new_context(viewport={'width':390,'height':844},has_touch=True,locale=LOCALE)
     init='localStorage.setItem("carnet-info","x");localStorage.setItem("carnet-bkn",String(Date.now()));'+('localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(seed))+');localStorage.setItem("carnet-inst","1");' if seed else 'localStorage.setItem("carnet-lang","'+LANG+'");')

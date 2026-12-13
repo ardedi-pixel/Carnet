@@ -36,7 +36,6 @@ html.fs-s :is(input,select,textarea){--fs:1}
 body:has(> #onb) #gsheet{z-index:45}
 /* contrastes (audit axe-core) : plus d'opacité sur les petits textes discrets, couleurs d'état lisibles en thème clair */
 .wn{opacity:1}
-.ses7set{color:var(--hi)}
 .cmpr em.up{color:var(--hi)}
 [data-theme=light] .cmpr i.up{color:#17703f}
 [data-theme=light] .cmpr i.dn{color:#b42323}

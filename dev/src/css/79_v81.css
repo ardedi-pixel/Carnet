@@ -6,10 +6,7 @@
 @keyframes v81fl{0%{box-shadow:0 0 0 2px var(--lead)}100%{box-shadow:0 0 0 2px transparent}}
 html.rm .pl7er.fl,html.rm .pf.fl{animation:none;box-shadow:0 0 0 2px var(--lead)}
 
-/* ---- récap avant de coller : défilable, boutons collés en bas ---- */
-.rc6{padding:0}
-.rcard{box-sizing:border-box;max-height:calc(100vh - 12px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:0}
-.rcard .acts{position:sticky;bottom:0;margin:12px -16px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);z-index:2;box-shadow:0 -10px 16px -10px rgba(0,0,0,.35)}
+/* ---- récap avant de coller : défilable{padding:0}
 .rcl li{align-items:baseline}
 .rcl li b{min-width:0;overflow-wrap:anywhere}
 .rcl li i{flex:none;max-width:58%;text-align:right}
@@ -158,11 +155,4 @@ html.rm .pl7er.fl,html.rm .pf.fl{animation:none;box-shadow:0 0 0 2px var(--lead)
 .an7wd>summary span{flex:1}
 .an7wd>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px}
 .an7wd[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
-/* mode séance : séries en un réglage, ajout d'exercice replié */
-.ses7acts{align-items:center}
-.ses7ns{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 12px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:calc(13px*var(--fs,1));color:var(--mute)}
-.ses7ns b{min-width:18px;text-align:center;color:var(--ink);font:900 calc(16px*var(--fs,1)) var(--fd)}
-.ses7ns .ib{width:32px;height:32px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font:800 18px var(--ft)}
-.ses7addd>summary{list-style:none;cursor:pointer;display:inline-block;padding:8px 2px;color:var(--hi);font-weight:700;font-size:calc(14px*var(--fs,1))}
-.ses7addd>summary::-webkit-details-marker{display:none}
-.ses7addd[open]>summary{color:var(--mute)}
+/* mode séance : séries en un réglage{align-items:center}

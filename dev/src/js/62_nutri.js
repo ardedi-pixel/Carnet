@@ -61,13 +61,17 @@ function renderNut(){const v=$('vNut');if(!v)return;if(!nutD||nutD>TK)nutD=TK;co
    +(past?'<button type="button" class="nlink nc8b" data-nu="today">Revenir à aujourd\'hui</button>':'')+'</section>';
   h+='<section class="panel wide nl7 nl8"><h2 class="t">Journal</h2>'+(R.length?'<div class="nl7t"><div class="nl7h"><span>Aliment</span><span>Kcal</span><span>Prot</span></div>'
      +R.map(r=>{const vv=itv(r.it),q=itQty(r.it);return '<button type="button" class="nl7r" data-ne="'+r.m+':'+r.i+'"><span class="nl7n"><span>'+esc(itName(r.it))+'</span>'+(q?'<small>'+esc(q)+'</small>':'')+'</span><span>'+nfmt(vv.k)+'</span><span>'+gfmt(vv.p)+'</span></button>'}).join('')
-     +'<div class="nl7s"><span>Total</span><span>'+nfmt(x.k)+'</span><span>'+gfmt(x.p)+'</span></div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant. Un nom et des kcal suffisent, le reste est facultatif.')+'</p>')
-   +'<div class="nq7"><div class="nq7a"><label class="nq7f nq7n"><span>Aliment</span><input id="nqN" autocomplete="off" maxlength="60" placeholder="Œufs, riz, poulet…"></label><label class="nq7f nq7q"><span>Quantité</span><input id="nqQ" autocomplete="off" maxlength="30" placeholder="200 g"></label></div><div class="nq7s" id="nqS" hidden></div>'
-   +'<div class="nq7a"><label class="nq7f"><span>Kcal</span><input id="nqK" type="number" inputmode="decimal" min="0" step="1"></label><label class="nq7f"><span>Prot (g)</span><input id="nqP" type="number" inputmode="decimal" min="0" step="0.1"></label><button type="button" class="btn nq7b" data-nu="qadd">Ajouter</button></div></div>'
+     +'<div class="nl7s"><span>Total</span><span>'+nfmt(x.k)+'</span><span>'+gfmt(x.p)+'</span></div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant.')+'</p>')
+   +'<div id="nt9box">'+n9Html()+'</div>'
+   +'<details class="nt9man"'+(nManOpen()?' open':'')+'><summary>Saisie manuelle</summary><div class="nq7"><div class="nq7a"><label class="nq7f nq7n"><span>Aliment</span><input id="nqN" autocomplete="off" maxlength="60" placeholder="Œufs, riz, poulet…"></label><label class="nq7f nq7q"><span>Quantité</span><input id="nqQ" autocomplete="off" maxlength="30" placeholder="200 g"></label></div><div class="nq7s" id="nqS" hidden></div>'
+   +'<div class="nq7a"><label class="nq7f"><span>Kcal</span><input id="nqK" type="number" inputmode="decimal" min="0" step="1"></label><label class="nq7f"><span>Prot (g)</span><input id="nqP" type="number" inputmode="decimal" min="0" step="0.1"></label><button type="button" class="btn nq7b" data-nu="qadd">Ajouter</button></div></div></details>'
    +nutQuickHtml()+'</section>';
   h+=nutHistHtml();
   h+='<div class="nx7 nx8"><button type="button" class="btn ghost" data-nu="goal">'+ico('target')+'Mes objectifs</button><a class="btn ghost" href="#carnet" data-ncat="nut">'+ico('note')+'Carnet nutrition</a></div>';
   v.innerHTML=h;nq={f:null}}
+/* v9.0 : saisie manuelle repliée (texte libre en premier) ; l'état ouvert est retenu sur l'appareil */
+function nManOpen(){try{return localStorage.getItem('carnet-ntman')==='1'}catch(e){return false}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('nt9man')){try{localStorage.setItem('carnet-ntman',d.open?'1':'0')}catch(err){}}},true);
 /* jours précédents : une ligne par jour noté, avec l'objectif en repère */
 const nDayS=d=>parse(d).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
 function nutHistHtml(){const n=S.nut,days=[];for(let i=1;i<=nutHN;i++)days.push(key(add(parse(TK),-i)));const L=days.filter(dayHas);
@@ -97,7 +101,7 @@ function nutEdit(m,i){const it=arr(nDay(nutD)[m])[i];if(!it)return;const v=itv(i
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nu],[data-ne],[data-nh],[data-eq],[data-nqf],[data-nqk]');if(!b)return;const d=b.dataset;
   if(d.nu){const a=d.nu;
     if(a==='go'){S.ntab='meal';if(location.hash==='#nutrition')route();else location.hash='#nutrition';return}
-    if(a==='add'){nutD=TK;S.ntab='meal';if(location.hash==='#nutrition')renderNut();else location.hash='#nutrition';setTimeout(()=>{const i=$('nqN');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}},450);return}
+    if(a==='add'){nutD=TK;S.ntab='meal';if(location.hash==='#nutrition')renderNut();else location.hash='#nutrition';setTimeout(()=>{const i=$('nt9in');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}},450);return}
     if(a==='qadd'){nqAdd();return}
     if(a==='prev'){nutD=key(add(parse(nutD||TK),-1));renderNut();setHead();return}
     if(a==='next'){if(nutD<TK){nutD=key(add(parse(nutD),1));renderNut();setHead()}return}

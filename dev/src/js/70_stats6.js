@@ -45,7 +45,7 @@ function cmpCard(){const D=cmpData();if(!D.length)return '';return '<div class="
 function cmpPanel(){const v=$('vGr');if(!v)return;let p=$('cmp6p');if(!p){p=document.createElement('section');p.id='cmp6p';p.className='panel wide';const k=$('mK').closest('section');k.after(p)}const D=cmpData();
   p.hidden=!D.length; /* v8.1 : pas de panneau vide (moins d'informations à la fois) */
   p.innerHTML='<h2 class="t">Toi il y a 3 mois → aujourd\'hui</h2>'+(D.length?'<p class="findsub">Ta meilleure perf sur 30 jours, il y a 3 mois et maintenant.</p>'+cmpHtml(D):emptyArt('Pas encore assez d\'historique','Note tes perfs quelques semaines : la comparaison apparaîtra ici.','idle'))}
-function statsExtras(){[pr7Layout,car6,cmpPanel,typesDonut].forEach(f=>statSafe(f))} /* v7 : plus de mini-calendrier ici (doublon de l'onglet Calendrier) */
+function statsExtras(){[pr7Layout,car6,cmpPanel,typesDonut,db9Render].forEach(f=>statSafe(f))} /* v7 : plus de mini-calendrier ici (doublon de l'onglet Calendrier) */
 /* ---- v6.1 : types de séance en anneau ---- */
 function typesDonut(){const box=$('gTy');if(!box)return;const y=T.getFullYear(),m=T.getMonth(),from=key(new Date(y,m-2,1)),R=stats(fS().filter(s=>s.date>=from)),used=TY.filter(t=>R.t[t[0]]),tot=used.reduce((a,t)=>a+R.t[t[0]],0);if(!tot)return;
   const C=2*Math.PI*40;let acc=0,arcs='';used.forEach(t=>{const v=R.t[t[0]],len=C*v/tot;arcs+='<circle cx="50" cy="50" r="40" fill="none" stroke="'+t[3]+'" stroke-width="16" stroke-dasharray="'+Math.max(0,len-1.5).toFixed(2)+' '+C.toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'" transform="rotate(-90 50 50)"/>';acc+=len});

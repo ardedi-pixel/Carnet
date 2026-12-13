@@ -4,6 +4,13 @@
 
 ## Décisions depuis la v8.8.0
 
+### D-2026-12-13-refonte-9 Refonte 9.0 : simplification extrême, publiée en une fois [décision] [fait v9.0.0]
+- Diego (2026-12-13) : « les fonctionnalités intelligentes sont désormais conditionnelles à leur utilité ergonomique » ; préremplissage pour réduire l'encodage ; nutrition limitée aux calories et protéines ; Progrès = 3 indicateurs (Évolution générale, Records personnels, Régularité), détails sur demande ; l'appli n'est pas un coach ; protéger tout l'historique.
+- Réponses de Diego : langues « Français + anglais » ; mode direct « Retirer, garder minuteur » ; publication « Tout en une fois ».
+- Choix de Claude, à confirmer par Diego [envisagé] : un utilisateur réglé en néerlandais passe en **anglais** (et non en français comme écrit d'abord dans REFONTE-9.md), langue plus proche pour un néerlandophone.
+- Remplace en partie D-2026-11-30-jours-reperes : dans le formulaire, le tableau des séries vient juste après le jour et le choix de programme ; lieu, type de séance, moment et durée suivent (toujours visibles, pas repliés). Les jours du programme restent des repères (inchangé). À signaler à Diego.
+- Cahier : `dev/brain/REFONTE-9.md`. Notes de version : `dev/PLAN.md` (v9.0.0).
+
 ### D-2026-11-30-jours-reperes Jours du programme = repères ; formulaire dans l'ordre d'avant la v8.1 [décision] [fait v8.8.2]
 - Diego (2026-11-30, « PRIORITÉ ABSOLUE ») : les jours d'un programme sont des recommandations, pas des restrictions. On doit pouvoir faire A (prévue le lundi) un jeudi, B (prévue le jeudi) un samedi, depuis « Ajouter une séance ». Ne jamais modifier les jours habituels du programme ; enregistrer la vraie date ; pas de doublon ni de mauvaise attribution ; garder l'historique.
 - Diego (même message) : remettre l'encodage dans l'ordre d'avant la v8.1, avec le type de séance (« forces ») en haut, plus caché dans « Détails » en bas. Garder les améliorations utiles venues après ; pas de refonte graphique. Le planificateur reste indépendant de l'encodage libre.
@@ -51,7 +58,7 @@ Texte d'origine, décisions jusqu'à la v8.8.0.
 
 ### D-v8.6 Outils, glossaire, sections facultatives, messages, badges [décision]
 - v8.6 : Outils = Minuteurs, Exercices, Préparation, Ressources ; glossaire ; Nutrition et Compléments facultatifs (masqués pour les nouveaux) ; deux tons de messages (Sobre, Détendu), jamais d'émojis ni de série « d'affilée », pas de message automatique à l'ouverture, encouragements réglables ; 12 badges de progression seulement, plus de récompense surprise ni de perso musclé ; animations « Toujours » par défaut gardées (v6.3).
-- Code concerné : `84_gloss.mjs` (`glSheet`), `86_saisie.mjs` (`pfReprise`, `exNotesHtml`), `TABS6`, `S.suppOn`, `lvRef`, `badgeList`
+- Code concerné : `84_gloss.mjs` (`glSheet`), `86_saisie.mjs` (`pfReprise`, `exNotesHtml`), `TABS6`, `S.suppOn`, `lvRef`, `badgeList` [obsolète depuis v9.0.0 pour `lvRef` : mode séance retiré]
 
 ### D-v8.5 audit en 4 phases, retraits, accessibilité, aucune ressource externe [décision]
 - v8.5 (audit correctif en 4 phases) : publier chaque phase testée ; assistant de séance retiré ; compétition retirée (dépendait de claude.ai) ; badges : garder seulement la progression réelle (records, skills, défis, lieux, saisons), retirer fréquence, séries d'affilée et récompenses surprises (phase 2) ; Nutrition et Compléments masqués par défaut pour les nouveaux, activables (phase 2) ; sélection de texte seulement dans les textes à lire ; zoom autorisé ; aucune ressource externe ; contrastes WCAG AA dans tous les thèmes.
@@ -83,11 +90,11 @@ Texte d'origine, décisions jusqu'à la v8.8.0.
 
 ### D-v7.8 mode séance, analyse par exercice [décision]
 - v7.8 : mode séance plein écran avec repos automatique sur le minuteur indépendant, reprise après fermeture ; analyse par exercice dans Progrès > Stats (pas de nouvel onglet) ; 1RM toujours présenté comme une estimation.
-- Code concerné : `68_live.js` (`lvStart`, `lvDone`), `69_perf.js` (`pfPanel`, `pf1rm`)
+- Code concerné : `68_live.js` (`lvStart`, `lvDone`), `69_perf.js` (`pfPanel`, `pf1rm`) [obsolète depuis v9.0.0 pour `68_live.js` : mode séance retiré]
 
 ### D-v7.7 planificateur [décision]
 - v7.7 : planificateur dans le Calendrier (pas de nouvel onglet) ; le prévu n'est jamais remplacé par le réalisé ; reporter = propositions à valider, jamais automatique ; détail par série facultatif (la saisie rapide reste).
-- Code concerné : `67_plan.js` (`plProps`, `plSt`, `plSetRows`)
+- Code concerné : `67_plan.js` (`plProps`, `plSt`, `plSetRows`) [obsolète depuis v9.0.0 pour `plSetRows` : remplacé par le tableau de `61_seance9.js`]
 
 ### D-v7.6 évolution majeure par étapes, pas de cloud [décision]
 - v7.6 (« évolution majeure » en 14 parties) : avancer **par étapes**, fondations d'abord ; **publier chaque étape testée** (accord donné pour ce chantier) ; **pas de cloud pour l'instant** (sauvegardes sur le téléphone + fichier, fusion sans écraser) ; **pas de journal photo** ; messages de confirmation courts avec annulation ; animation d'entrée = une traction et demie ; l'appli analyse et propose, ne modifie jamais un programme ou une charge sans validation.

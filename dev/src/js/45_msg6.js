@@ -48,8 +48,9 @@ function helloPick(){const h=new Date().getHours(),ls=lastSess(),days=ls?Math.ro
 /* ---- message après l'ajout d'une séance ---- */
 function afterAdd(ss,beat,c){const gh=checkGoals();if(gh.length)save();v6Saved();
   /* v8.6 (audit) : sans « message d'encouragement » (Réglages > Messages), une simple confirmation, sans animation */
-  if(S.cheer===false){setTimeout(()=>snack(beat?'Séance enregistrée · nouveau record':'Séance enregistrée','Partager',()=>shareCard(ss.id)),250);return}
-  setTimeout(()=>snack('Séance enregistrée','Partager',()=>shareCard(ss.id)),2700);
+  /* v9.0 : résumé de la séance (exercices, séries, volume, records, comparaison avec la séance précédente), modifiable */
+  const recs=(autoRecs.all||[]).slice();if(S.cheer===false){setTimeout(()=>s9Sum(ss,recs),250);return}
+  setTimeout(()=>s9Sum(ss,recs),beat?4600:2700);
   const nb=badgeList().filter(b=>b.on),wk=monday(T).getTime(),inWeek=monday(parse(ss.date)).getTime()===wk,wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,goal=S.goal||3,ws=wStreak(),gap=c.last?Math.round((parse(ss.date)-parse(c.last.date))/864e5):0,run=noRestRun();let m;
   if(beat){celebrate(beat.name,beat.v,beat.unit,beat.prev);if(gh.length)setTimeout(()=>boomMsg(msg('aGoal'),goalTxt(gh[0])),4200);afterRewards();return}
   if(gh.length)m=[msg('aGoal'),goalTxt(gh[0])];

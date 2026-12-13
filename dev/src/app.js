@@ -178,13 +178,7 @@ function renderRecs(){
 /* ---------- formulaire ---------- */
 function favList(){const c={};S.sessions.forEach(s=>s.ex.forEach(x=>c[x]=(c[x]||0)+1));return Object.keys(c).filter(x=>S.exg.some(g=>g[1].includes(x))).sort((a,b)=>c[b]-c[a]).slice(0,6)}
 function lastPerfOf(x){const ed=form&&form.editId,L=S.sessions.filter(s=>s.id!==ed&&s.perf&&s.perf[x]).sort((a,b)=>a.date<b.date?1:-1);return L.length?L[0].perf[x]:null}
-function drawPerf(){const el=$('cPerf');if(!form||!form.ex.length){el.innerHTML='';return}const LB={s:'séries',r:'répétitions',sec:'secondes',kg:'kg'},N=form.ex.length;
-  /* v8.1 : nom en entier (plusieurs lignes), monter / descendre / retirer sur la ligne du nom ; résumé en lecture seule quand le détail par série est rempli */
-  el.innerHTML=(typeof plPerfHead==='function'?plPerfHead():'')+(form&&!form.editId&&typeof lvFromForm==='function'?'<button type="button" class="btn ghost sm lv7f" data-lvf="1">'+ico('play')+' Faire la séance en direct</button>':'')+'<h5>Tes performances</h5><p class="findsub" style="margin:-6px 0 10px;font-size:13px">Facultatif. En gris : ta dernière fois. Si tu bats un record, l\'appli le détecte toute seule.</p><div class="pfh"><span></span><span>Séries</span><span>Rép. / s</span><span>Kg</span></div><div class="perf">'+form.ex.map((x,xi)=>{const p=form.perf[x]||{},tm=isTimed(x),lp=lastPerfOf(x)||{},ro=Array.isArray(p.sets)&&p.sets.some(z=>+z.r||+z.kg||+z.sec);
-      const f=(k,ph,st)=>'<input type="number" inputmode="decimal" min="0" step="'+(st||'1')+'" placeholder="'+ph+'" value="'+(p[k]||'')+'" data-pf="'+esc(x)+'" data-pk="'+k+'" aria-label="'+esc(x)+' : '+LB[k]+'"'+(ro?' readonly':'')+'>';const ep=form.pl&&form.pl[x],pr=ep?{s:ep.s,r:ep.r,sec:ep.sec,kg:ep.kg}:lp; /* v7.7 : valeurs prévues en gris quand la séance vient du programme */
-    const lpOk=!ro&&!ep&&!(+p.s||+p.r||+p.kg||+p.sec)&&(+lp.s||+lp.r||+lp.kg||+lp.sec||(Array.isArray(lp.sets)&&lp.sets.length>0)); /* v8.6 : reprendre la dernière fois en un geste */
-    return '<div class="pf" data-pfx="'+xi+'"><div class="pfn"><b>'+esc(x)+(tm?'<small>en secondes</small>':'')+(lpOk?'<button type="button" class="pfre" data-pfre="'+xi+'">Reprendre la dernière fois</button>':'')+'</b><span class="pfmv">'+(N>1?'<button type="button" class="ib sm2" data-pfmv="'+xi+':-1" aria-label="Monter"'+(xi?'':' disabled')+'>'+ico('up')+'</button><button type="button" class="ib sm2" data-pfmv="'+xi+':1" aria-label="Descendre"'+(xi<N-1?'':' disabled')+'>'+ico('down')+'</button>':'')+'<button type="button" class="ib sm2" data-pfrm="'+xi+'" aria-label="Retirer de la séance">'+ico('close')+'</button></span></div>'
-      +'<span class="pfi">'+(typeof plPerfPlan==='function'?plPerfPlan(x):'')+'</span>'+f('s',pr.s||'–')+(tm?f('sec',pr.sec||'s'):f('r',pr.r||'–'))+f('kg',pr.kg?String(pr.kg).replace('.',','):'–','0.5')+(typeof plPerfExtra==='function'?plPerfExtra(x):'')+'</div>'}).join('')+'</div>'}
+function drawPerf(){s9Draw()} /* v9.0 : tableau de séries par exercice (61_seance9.js) */
 function drawForm(){
   $('cPl').innerHTML=PL.map(p=>'<button type="button" class="plc" data-pl="'+p[0]+'" aria-pressed="'+(form.place===p[0])+'">'+scene(p[0],form.date||sel)+'<span class="tagp">'+p[1]+'</span></button>').join('');
   $('cTy').innerHTML=TY.map(t=>'<button type="button" class="chip ty" data-ty="'+t[0]+'" style="--c:'+t[3]+'" aria-pressed="'+form.types.includes(t[0])+'">'+stk(t[0],' big')+'<span>'+esc(t[1])+(t[2]?'<small>'+esc(t[2])+'</small>':'')+'</span></button>').join('');
@@ -202,9 +196,9 @@ function openForm(eid){const es=eid?S.sessions.find(s=>s.id===eid):null,lastP=(l
     :{date:sel>TK?TK:sel,place:lastP||'street',types:[],ex:[],perf:{},tod:(sel===TK||sel>TK)?todNow():'',dur:'',feel:0,note:''};
   {const fd=$('fDet');if(fd)fd.open=!!(es&&(es.types.length||es.feel||(es.note||'').trim()||es.wod))}
   if(es){form.det={};Object.keys(form.perf).forEach(x=>{const p=form.perf[x];if(p&&Array.isArray(p.sets)&&p.sets.some(z=>+z.r||+z.kg||+z.sec))form.det[x]=true})} /* v8.1 : détail par série affiché (c'est lui qui compte) */
-  if(typeof plFormOpen==='function')plFormOpen(es);$('redo').hidden=!!es||!S.sessions.length;edit=false;$('ok').textContent=es?'Enregistrer':'Coller la séance';$('err').textContent='';$('plHint').hidden=true;$('cPl').classList.remove('need');$('fxQ').value='';drawForm();$('sheet').classList.add('open');$('sheet').querySelector('.box').scrollTop=0}
+  if(typeof plFormOpen==='function')plFormOpen(es);s9Open(es);edit=false;$('ok').textContent=form.editId?'Enregistrer':'Enregistrer la séance';$('err').textContent='';$('plHint').hidden=true;$('cPl').classList.remove('need');$('fxQ').value='';drawForm();$('sheet').classList.add('open');$('sheet').querySelector('.box').scrollTop=0}
 function toast(m){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=m;el.className='on';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',1900)} /* v7.6 : 1,9 s au lieu de 2,6 s */
-function close(){$('sheet').classList.remove('open');form=null;edit=false}
+function close(){const had=form&&!form.editId&&form.ex.length;$('sheet').classList.remove('open');form=null;edit=false;if(had)setTimeout(()=>{if(!form)render()},350)} /* v9.0 : l'accueil affiche « Reprendre ma saisie » s'il reste un brouillon */
 function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}
 
 /* v8.5 : enregistrement sur ce téléphone uniquement (l'ancienne synchronisation « compte Claude » et la compétition, jamais disponibles dans l'appli installée, sont retirées) ;
@@ -221,9 +215,9 @@ const lastSess=()=>S.sessions.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date
 function perfSets(p,x){const L=p.sets,kg=[...new Set(L.map(z=>+z.kg||0))],as=[...new Set(L.map(z=>+z.as||0))],pdc=x&&typeof lbTy==='function'&&lbTy(x)==='pdc',pl=pdc?'+':'';
   return L.map(z=>z.sec?z.sec+' s':(z.r||'–')).join('/')+(kg.some(Boolean)?' · '+pl+(kg.length===1?String(kg[0]).replace('.',','):L.map(z=>String(+z.kg||0).replace('.',',')).join('/'))+' kg':'')+(as.some(Boolean)?' · '+trS('assistance')+' '+(as.length===1?String(as[0]).replace('.',','):L.map(z=>String(+z.as||0).replace('.',',')).join('/'))+' kg':'')+(typeof effSum==='function'&&effSum(L)?' · '+effSum(L):'')} /* v8.2 : « +10 kg » = lest (poids du corps), assistance (élastique) ; v8.8 : effort (RPE / RIR) */
 function perfTxt(s,x){const p=s.perf&&s.perf[x];if(!p)return '';if(Array.isArray(p.sets)&&p.sets.length)return ' <i>'+esc(perfSets(p,x))+'</i>';let t='';if(p.sec)t+=' '+(p.s>1?p.s+'×':'')+p.sec+' s';else if(p.s&&p.r)t+=' '+p.s+'×'+p.r;else if(p.r)t+=' '+p.r+' rép.';else if(p.s)t+=' '+p.s+' série'+(p.s>1?'s':'');if(p.kg)t+=' · '+(typeof lbTy==='function'&&lbTy(x)==='pdc'?'+':'')+String(p.kg).replace('.',',')+' kg';return t?' <i>'+esc(t.trim())+'</i>':''}
-function autoRecs(perf,d){let beat=null;Object.entries(perf).forEach(([x,p])=>{let r=S.recs.find(q=>q.name===x);const unit=r?r.unit:(p.sec>0?'sec':p.kg>0?'kg':'reps'),v=unit==='kg'?p.kg:unit==='sec'?p.sec:p.r;if(!(v>0))return;
+function autoRecs(perf,d){let beat=null;const all=autoRecs.all=[];Object.entries(perf).forEach(([x,p])=>{let r=S.recs.find(q=>q.name===x);const unit=r?r.unit:(p.sec>0?'sec':p.kg>0?'kg':'reps'),v=unit==='kg'?p.kg:unit==='sec'?p.sec:p.r;if(!(v>0))return;
   if(!r){S.recs.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:x,unit,hist:[{d,v}]});return}
-  const prev=recMax(r);if(v>prev){r.beat=(r.beat||0)+1;const last=r.hist[r.hist.length-1];if(last.d===d)last.v=v;else r.hist.push({d,v});if(!beat||v-prev>0)beat={name:x,v,unit,prev}}});return beat}
+  const prev=recMax(r);if(v>prev){r.beat=(r.beat||0)+1;const last=r.hist[r.hist.length-1];if(last.d===d)last.v=v;else r.hist.push({d,v});all.push({name:x,v,unit,prev});if(!beat||v-prev>0)beat={name:x,v,unit,prev}}});return beat}
 function wStreakFrom(set,start){let n=0,d=new Date(start);while(set.has(key(d))){n++;d=add(d,-7)}return n}
 function wStreak(){const w=new Set(S.sessions.map(s=>wkOf(s.date)));let st=monday(T);if(!w.has(key(st)))st=add(st,-7);return wStreakFrom(w,st)}
 function bestWStreak(){const w=new Set(S.sessions.map(s=>wkOf(s.date)));let b=0;w.forEach(k=>{b=Math.max(b,wStreakFrom(w,parse(k)))});return b}
@@ -249,7 +243,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='8.8.3';
+const APP_V='9.0.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -456,16 +450,19 @@ function fDetSum(){const el=$('fDetS');if(!el||!form)return;const P=[];form.type
   el.innerHTML=P.length?P.map(x=>'<span>'+esc(x)+'</span>').join('<span> · </span>'):'<span>Type, moment, durée, ressenti, note</span>'}
 function ctxSnap(){const wk=monday(T).getTime(),on=badgeList().filter(b=>b.on);return {bad:on.length,badk:on.map(b=>b.k),wn:S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,last:lastSess()}}
 function submitForm(){if(!form)return;const d=form.date&&form.date<=TK?form.date:(sel<=TK?sel:TK);if(!form.place)form.place='street';clearDemo();
-  const perf={};form.ex.forEach(x=>{const p=form.perf[x];if(!p)return;const sets=(Array.isArray(p.sets)?p.sets:[]).map(z=>{const o={r:+z.r||0,kg:+z.kg||0,sec:+z.sec||0};if(+z.as>0)o.as=+z.as;return o}).filter(z=>z.r||z.kg||z.sec); /* v8.2 : as = assistance (kg) */
-    if(sets.length)perf[x]={s:sets.length,r:Math.max(...sets.map(z=>z.r)),kg:Math.max(...sets.map(z=>z.kg)),sec:Math.max(...sets.map(z=>z.sec)),sets}; /* v7.7 : détail par série (le résumé reste pour les records) */
-    else if(+p.s||+p.r||+p.kg||+p.sec)perf[x]={s:+p.s||0,r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}});
+  /* v9.0 (B-008) : l'effort (RPE / RIR) et le type de série (échauffement, dégressive, échec) sont gardés ; le résumé (records) ignore les échauffements */
+  const perf={};form.ex.forEach((x,xi)=>{const p=form.perf[x];if(!p)return;const sets=(Array.isArray(p.sets)?p.sets:[]).map(z=>{const o={r:+z.r||0,kg:+z.kg||0,sec:+z.sec||0};if(+z.as>0)o.as=+z.as;if(['w','d','f'].includes(z.t))o.t=z.t;if(+z.rpe>0)o.rpe=Math.min(10,+z.rpe);else if(z.rir!==undefined&&z.rir!==''&&z.rir!==null&&!isNaN(+z.rir))o.rir=Math.max(0,Math.min(10,+z.rir));return o}).filter(z=>z.r||z.kg||z.sec); /* v8.2 : as = assistance (kg) */
+    const W=sets.filter(z=>z.t!=='w'),B=W.length?W:sets;
+    if(sets.length)perf[x]={s:W.length||sets.length,r:Math.max(...B.map(z=>z.r)),kg:Math.max(...B.map(z=>z.kg)),sec:Math.max(...B.map(z=>z.sec)),sets}; /* v7.7 : détail par série (le résumé reste pour les records) */
+    else if(+p.s||+p.r||+p.kg||+p.sec)perf[x]={s:+p.s||0,r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0};
+    const n=String(p.n||'').trim().slice(0,300);if(n||(p.sup&&xi<form.ex.length-1)){perf[x]=perf[x]||{};if(n)perf[x].n=n;if(p.sup&&xi<form.ex.length-1)perf[x].sup=1}});
   const ss={id:form.editId||('s'+Date.now().toString(36)),date:d,place:form.place,types:form.types.filter(okT),ex:form.ex.slice(),u:Date.now()}; /* u : dernière modification (fusion de sauvegardes) */
   if(Object.keys(perf).length)ss.perf=perf;if(form.rp){const rp={};Object.keys(form.rp).forEach(y=>{if(ss.ex.includes(y)&&form.rp[y]&&form.rp[y]!==y)rp[y]=form.rp[y]});if(Object.keys(rp).length)ss.rp=rp} /* v8.2 : remplaçant -> exercice d'origine */
   if(typeof wodClean==='function'){const w=wodClean(form.wod);if(w)ss.wod=w}if(form.tod)ss.tod=form.tod;if(+form.dur>0)ss.dur=Math.min(600,Math.round(+form.dur));if(form.feel)ss.feel=form.feel;const nt=(form.note||'').trim();if(nt)ss.note=nt.slice(0,500);
   const c=ctxSnap(),wasEdit=!!form.editId;S.rest=S.rest.filter(k=>k!==d);
   if(wasEdit){const i=S.sessions.findIndex(s=>s.id===ss.id);if(i>=0)S.sessions[i]=ss;else S.sessions.push(ss)}else S.sessions.push(ss);
   if(typeof plOnSave==='function')plOnSave(ss,form); /* v7.7 : relie la séance à la séance prévue */
-  const beat=autoRecs(perf,d);sel=d;view=new Date(parse(d).getFullYear(),parse(d).getMonth(),1);close();render();if(typeof chSync==='function')chSync(1);save();
+  if(typeof s9DraftDel==='function')s9DraftDel();const beat=autoRecs(perf,d);sel=d;view=new Date(parse(d).getFullYear(),parse(d).getMonth(),1);close();render();if(typeof chSync==='function')chSync(1);save();
   if(wasEdit){const gh=checkGoals();if(beat)celebrate(beat.name,beat.v,beat.unit);else if(gh.length)boomMsg('Objectif atteint !',goalTxt(gh[0]));else toast('Séance modifiée ✓');return}
   afterAdd(ss,beat,c)}
 const goalTxt=g=>g.ex+' : '+fmtN(g.target)+' '+unitL(g.unit);
@@ -629,9 +626,9 @@ function tone(f,d,v,type,dl){if(!actx)return;try{const t=actx.currentTime+(dl||0
    (Eddy, Flo, Grandma, Reed, Sandy, Shelley…) existent dans plusieurs langues et la première trouvée était souvent l'allemande.
    Désormais : identifiant unique (voiceURI), seulement des voix de la langue de l'appli, meilleure voix choisie d'office. */
 const VOICE_ROBOT=/eloquence|novelty|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|bad news|good news)\b/i;
-const voiceLang=()=>({fr:'fr-FR',en:'en-GB',nl:'nl-BE'})[S.lang]||'fr-FR';
+const voiceLang=()=>({fr:'fr-FR',en:'en-GB'})[S.lang]||'fr-FR';
 function voiceList(){if(!('speechSynthesis' in window))return [];const lg=(S.lang||'fr').slice(0,2);let L=[];try{L=speechSynthesis.getVoices()}catch(e){}return L.filter(v=>String(v.lang||'').toLowerCase().replace('_','-').slice(0,2)===lg&&!VOICE_ROBOT.test(v.name+' '+v.voiceURI))}
-function voiceScore(v){const n=(v.name+' '+v.voiceURI).toLowerCase(),lc=String(v.lang||'').toLowerCase().replace('_','-'),P={fr:['fr-fr','fr-be','fr-ch','fr-ca'],en:['en-gb','en-us','en-ie','en-au'],nl:['nl-be','nl-nl']}[S.lang]||[],i=P.indexOf(lc);
+function voiceScore(v){const n=(v.name+' '+v.voiceURI).toLowerCase(),lc=String(v.lang||'').toLowerCase().replace('_','-'),P={fr:['fr-fr','fr-be','fr-ch','fr-ca'],en:['en-gb','en-us','en-ie','en-au']}[S.lang]||[],i=P.indexOf(lc);
   return (/premium|enhanced|amélioré|neural|natural|siri/.test(n)?40:0)+(/google/.test(n)?14:0)+(i>=0?(P.length-i)*3:0)+(v.localService?3:0)+(v.default?2:0)}
 function pickVoice(){const L=voiceList();if(!L.length)return null;if(S.voiceU){const v=L.find(x=>x.voiceURI===S.voiceU);if(v)return v}
   if(S.voiceN){const v=L.find(x=>x.name===S.voiceN);S.voiceU=v?v.voiceURI:'';S.voiceN='';save();if(v)return v} /* ancien réglage (par nom) : repris seulement dans la bonne langue */
@@ -963,17 +960,17 @@ document.addEventListener('click',async e=>{
   else if(t.id==='next'){calStep(1)}
   else if(t.id==='today'){view=new Date(T.getFullYear(),T.getMonth(),1);sel=TK;render()}
   else if(t.id==='add'||t.id==='fab')openForm();
-  else if(t.id==='redo'&&form){const l=lastSess();if(l){form.place=l.place;form.types=l.types.filter(okT);form.ex=l.ex.slice();form.perf=clone(l.perf||{});form.dur=l.dur||form.dur;drawForm();toast('Dernière séance reprise : modifie si besoin')}}
+  else if(t.id==='redo'&&form){const l=lastSess();if(l)s9Copy(l.id)}
   else if(t.dataset.fav!==undefined){S.fav=S.fav&&S.fav.length?S.fav:favList();toggle(S.fav,t.dataset.fav);t.setAttribute('aria-pressed',S.fav.includes(t.dataset.fav));save()}
   else if(t.dataset.onb!==undefined)onbGo(t.dataset.onb);
   else if(t.id==='onbAgain'){S.onb=false;showOnb(0)}
   else if(t.id==='rest'){clearDemo();isRest(sel)?S.rest=S.rest.filter(k=>k!==sel):S.rest.push(sel);render();save()}
-  else if(t.id==='cancel')close();
+  else if(t.id==='cancel')s9Cancel();
   else if(t.id==='clr'){clearDemo();render();save()}
   else if(t.dataset.del){delSession(t.dataset.del)}
   else if(form&&t.dataset.pl){form.place=t.dataset.pl;$('plHint').hidden=true;$('cPl').classList.remove('need');if($('err').textContent.includes('entraîné'))$('err').textContent='';drawForm()}
   else if(form&&t.dataset.ty){toggle(form.types,t.dataset.ty);drawForm()}
-  else if(form&&t.dataset.ex!==undefined){toggle(form.ex,t.dataset.ex);drawForm()}
+  else if(form&&t.dataset.ex!==undefined){const x=t.dataset.ex,on=!form.ex.includes(x);toggle(form.ex,x);if(on){form.s9new=1;const p=form.perf[x];if(p&&!s9Touched(x))delete form.perf[x];s9Fill(x)}drawForm();s9PickN()}
   else if(t.id==='edit'){edit=!edit;drawForm();if(!edit)save()}
   else if(t.dataset.rm){const[g,x]=t.dataset.rm.split('-').map(Number),nm=S.exg[g][1][x];S.exg[g][1].splice(x,1);form.ex=form.ex.filter(v=>v!==nm);drawForm();save()}
   else if(t.dataset.addx!==undefined){const g=Number(t.dataset.addx),inp=$('new'+g),v=inp.value.trim();if(v&&!S.exg.some(gr=>gr[1].includes(v))){S.exg[g][1].push(v);save()}drawForm();$('new'+g)?.focus()}
@@ -988,7 +985,7 @@ document.addEventListener('input',e=>{const t=e.target;if(form&&t.dataset&&t.dat
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='setName'){S.name=t.value.trim();save();setHead();return}
   if(t.id==='rEx'){$('rOther').hidden=t.value!=='__autre';if(t.value&&t.value!=='__autre')$('rUnit').value=isTimed(t.value)?'sec':isLoad(t.value)?'kg':'reps';return}
   if(t.dataset&&t.dataset.rset!==undefined){const v=parseFloat(String(t.value).replace(',','.'));if(!isNaN(v))setRec(S.recs[Number(t.dataset.rset)],v);return}if(t.dataset&&t.dataset.g!==undefined){const g=Number(t.dataset.g),x=Number(t.dataset.x),old=S.exg[g][1][x],v=t.value.trim();if(!v){t.value=old;return}S.exg[g][1][x]=v;if(form){const i=form.ex.indexOf(old);if(i>=0)form.ex[i]=v}save()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&form)close();if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('new')){e.preventDefault();document.querySelector('[data-addx="'+e.target.id.slice(3)+'"]')?.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&form){if(form.pick)s9Pick(0);else close()}if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('new')){e.preventDefault();document.querySelector('[data-addx="'+e.target.id.slice(3)+'"]')?.click()}});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 window.addEventListener('hashchange',route);
 

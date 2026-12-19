@@ -291,16 +291,6 @@
    "out": 0
   },
   {
-   "id": "js/60_form6.js::kbPos",
-   "label": "kbPos()",
-   "file": "js/60_form6.js::kbPos",
-   "layer": 1,
-   "line": 18,
-   "src": "js/60_form6.js",
-   "in": 1,
-   "out": 1
-  },
-  {
    "id": "js/60_form6.js::showRecap6",
    "label": "showRecap6()",
    "file": "js/60_form6.js::showRecap6",
@@ -1654,11 +1644,6 @@
   },
   {
    "s": "js/60_form6.js",
-   "t": "js/60_form6.js::kbPos",
-   "r": "appel"
-  },
-  {
-   "s": "js/60_form6.js",
    "t": "js/60_form6.js::showRecap6",
    "r": "appel"
   },
@@ -1690,11 +1675,6 @@
   {
    "s": "js/60_form6.js::feel6r",
    "t": "js/60_form6.js::feel6",
-   "r": "appel"
-  },
-  {
-   "s": "js/60_form6.js::kbPos",
-   "t": "js/60_form6.js::kbOpen",
    "r": "appel"
   },
   {

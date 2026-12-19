@@ -4,7 +4,9 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.1.0-essai.1)._ 
+_Aucun bug de l'appli ouvert connu au 2026-12-19 (v9.2.0)._
+
+_Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.1.0-essai.1). » [obsolète depuis v9.2.0]_ 
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.0.0). » [obsolète depuis v9.1.0-essai.1]_
 
@@ -12,6 +14,21 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 
 ## Corrigés
+
+### B-017 Répétitions d'un EMOM comptées comme record [corrigé v9.2.0] [test]
+- Où : `autoRecs`, `progData`, `pfRows0` (toute série comptait pour le record de répétitions), en 9.1.0.
+- Preuve : signalé par Diego (EMOM de 10 min à 81 rép. noté en série : record de dips passé de 25 à 81) ; reproduit par `dev/tools/mobile92/saisie92.py`.
+- Correction : formats d'exercice (`perf[x].fm`), `noMax` exclut EMOM et pyramide des records, de la progression et des propositions ; correction après coup « C'était un EMOM ou une pyramide ? » (`s9RecAsk`, `s9RecFix`). Après : record revenu à 25, EMOM noté à 81 sans toucher au record.
+
+### B-016 Le bouton flottant du clavier couvrait « Enregistrer la séance » [corrigé v9.2.0] [test]
+- Où : `#kbNext` (« Suivant › / OK ✓ », `60_form6.js`), fixé en bas à droite au-dessus du clavier, en 9.1.0.
+- Effet : il fallait fermer le clavier, toucher le bouton de l'appli, puis « Enregistrer » (signalé par Diego).
+- Correction : bouton retiré ; la touche du clavier du dernier champ devient « OK » (`enterkeyhint`), RIR/RPE et assistance sautés par Suivant (`tabindex`). Test : `saisie92.py` (bouton absent), t16.
+
+### B-015 Exercice ajouté par « Modifier la liste » impossible à cocher [corrigé v9.2.0] [test]
+- Où : sélecteur d'exercices du formulaire (`s9Pick`, `data-addx` dans `app.js`), en 9.1.0.
+- Preuve : signalé par Diego (« je suis obligé d'enregistrer la séance puis aller de remodifier la séance ») ; cause trouvée à la lecture : le mode « Modifier la liste » restait ouvert après « Terminé », la liste rouverte n'avait ni cases ni recherche.
+- Correction : le mode se ferme à la sortie du sélecteur, l'exercice créé est ajouté tout de suite à la séance, bouton « Valider la liste ». Test : `saisie92.py` (coché, puis cochable après réouverture).
 
 ### B-014 Saisie d'un nombre avec une virgule française [corrigé v9.1.0-essai.1] [test]
 - Où : champs `type="number"` de toute l'appli (séries, mesures, nutrition, programmes).

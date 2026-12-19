@@ -1,10 +1,11 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-13 (v9.1 en essai). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-19 (v9.2.0). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
-- Version publiée : **9.1.0** sur `main` le 2026-12-13 (mobile, éditeur fiable, français et anglais seulement ; demande de Diego : « publie tout »), https://ardedi-pixel.github.io/Carnet/ [fait v9.1.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari avant publication (choix de Diego)
+- Version publiée : **9.2.0** sur `main` le 2026-12-19 (EMOM qui s'arrête seul, formats Séries / EMOM / Pyramide / Test de max, records séparés, colonnes vides ; demande de Diego : « Modifie ça et poste le direct »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari
+- Version précédente : **9.1.0** sur `main` le 2026-12-13 (mobile, éditeur fiable, français et anglais seulement ; demande de Diego : « publie tout »), https://ardedi-pixel.github.io/Carnet/ [fait v9.1.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari avant publication (choix de Diego) [obsolète depuis 9.2.0]
 - Version d'essai : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », gardée en ligne, données séparées [fait v9.1.0-essai.2]
 - **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1] [obsolète depuis 9.1.0]
 - Version précédente : 9.0.0 (commit 00a8730, refonte « simplification extrême ») [obsolète depuis 9.1.0]
@@ -26,6 +27,11 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-19 : v9.2.0, EMOM, pyramide, records séparés, saisie allégée** (demande de Diego : « Modifie ça et poste le direct ») [fait v9.2.0]
+   - EMOM : arrêt tout seul, « Bien joué ! » et total, « N rép. faites sur T » à chaque intervalle, total ajustable, champ « Exercice », « Noter dans la séance » (`tmFin`, `finSum6`, `tmAdj`, `s9FromTimer`) [code]
+   - Formats d'exercice et records : `perf[x].fm` ; EMOM et pyramide hors records (`noMax`) ; « C'était un EMOM ou une pyramide ? » corrige un record (`s9RecFix`) ; F-formats92, D-2026-12-19-saisie-92, B-015 à B-017 [code]
+   - Saisie : colonnes vides, « + Série » recopie, touche OK du clavier, bouton flottant retiré ; exercice ajouté par « Modifier la liste » cochable tout de suite [code]
+   - Tests : ligne « Tests » de `dev/PLAN.md` v9.2.0 (t16, `dev/tools/mobile92/`, captures 4 saisons + Nuit + Minimal) [test]. Les 81 dips déjà enregistrés par Diego : il ouvre la séance, Dips, « Séries » → EMOM, Enregistrer (ou « C'était un EMOM ? » sur l'écran du record) [hypothèse : sa séance est bien notée en série dans ses données]
 1. **2026-12-13 : v9.1.0 publiée pour tous** (demande de Diego : « publie tout ») [fait v9.1.0]
    - Version aux 4 endroits ; `sw.js` n'efface plus que les anciens `carnet-v…` (contrôlé dans Chromium : `carnet-v9-0-0` et `carnet-v8-8-3` effacés, `carnet-ics` et caches de l'essai gardés) ; `dev/tools/essai.py` suit ce filtre [test]
    - `dev/t16.py` sur la version 9.1.0 : **745/745**, ERRORS [] ; `i18n_static.py` total 0 [test]
@@ -83,6 +89,8 @@
 
 ## En attente de Diego
 
+- Corriger ses 81 dips déjà enregistrés (séance → Dips → « Séries » → EMOM → Enregistrer) et dire si le record revient bien à 25 [demande en cours]
+- Retours sur la 9.2 au téléphone : colonnes vides, formats, fin de l'EMOM, clavier (touche OK) [demande en cours]
 - ~~Accord pour commiter~~ : donné le 2026-11-30 pour la branche de travail (D-2026-11-30-commit) [obsolète depuis le 2026-11-30]
 - ~~Donner à l'application GitHub de Claude l'accès au dépôt `cerveau`~~ fait le 2026-12-05 [obsolète depuis le 2026-12-05] (https://claude.ai/connect-github, ou github.com > Settings > Applications > Claude > Configure > Repository access), puis Claude pousse les commits locaux [demande en cours]
 - Installer watch-video depuis la carte affichée (pas encore installé le 2026-11-30 à 11 h 20) [demande en cours]

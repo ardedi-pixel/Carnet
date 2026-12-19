@@ -1,0 +1,11 @@
+# Tests 9.2 (EMOM, pyramide, saisie, records)
+
+À lancer depuis ce dossier, serveur local sur le port 8768 à la racine du dépôt, après `python3 dev/build.py`. Captures dans `out/` (non suivi par git).
+
+| Script | Ce qu'il vérifie |
+|---|---|
+| `saisie92.py` | colonnes vides à chaque séance, 81 dips notés en série puis corrigés depuis l'écran du record (le record revient à 25), EMOM noté directement (10 lignes, total 81, record inchangé), pyramide 1→5→1, ajout d'un exercice depuis « Modifier la liste » puis cochable, bouton flottant retiré, « + Série » recopie |
+| `emom92.py` | minuteur EMOM (horloge avancée) : total pendant la préparation, « 8 rép. faites sur 24 », dernier intervalle, arrêt tout seul, « Bien joué ! », total ajustable, « Noter dans la séance » |
+| `pyr92.py [fr|en]` | champ « Exercice » de l'EMOM, pyramide au minuteur notée dans la séance, 390 et 375 px |
+
+Toucher simulé par CDP dans Chromium : ni Safari ni un vrai téléphone.

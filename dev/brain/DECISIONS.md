@@ -4,6 +4,11 @@
 
 ## Décisions depuis la v8.8.0
 
+### D-2026-12-19-saisie-92 Version 9.2 : colonnes vides, formats d'exercice, records séparés, publiée directement [décision] [fait v9.2.0]
+- Demande de Diego (2026-12-19) : « Modifie ça et poste le direct » ; EMOM qui s'arrête tout seul avec « bien joué » et le total, répétitions à chaque intervalle ; « que tu saches faire la différence entre les répétitions d'un EMOM, d'une pyramide, et les répétitions d'une tentative de maximum de dips » (81 rép. en EMOM ne doit pas remplacer son record de 25) ; « toute la colonne de série, de répétition et de poids soit vide et qu'il n'y ait pas la donnée de la dernière fois » ; alléger clavier et « Enregistrer ».
+- Choix faits sans question (raison donnée à Diego) : une seule ligne vide au départ même avec un programme (le prévu reste en texte) ; « Dernière fois » gardé en une petite ligne, du même format seulement ; seuls « Séries » et « Test de max » comptent pour les records ; un EMOM est écrit en séries d'une minute (volume et anciens écrans inchangés) ; bouton flottant du clavier retiré. Code : `noMax`, `s9Fill`, `S9F`, `s9FmOut`, `s9RecFix`, `tmFin`, `finSum6`.
+- « Poste le direct » vaut accord de commit et de publication sur `main` pour cette version seulement ; pas de test sur vrais téléphones ni Safari.
+
 ### D-2026-12-13-publie-91 Publier la 9.1.0 pour tous [décision] [fait v9.1.0]
 - Demande de Diego (2026-12-13) : « publie tout ». La 9.1.0 part sur `main` sans attendre les tests sur vrais téléphones prévus par D-2026-12-13-essai-91 ; la version d'essai reste en ligne.
 

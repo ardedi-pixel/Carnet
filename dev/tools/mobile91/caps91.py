@@ -1,7 +1,7 @@
 # Captures 9.1 : 390x844 et 375x667, 4 saisons + Nuit + Minimal ; contrôle débordement et contraste WCAG AA (texte visible)
 import json,sys
 from playwright.sync_api import sync_playwright
-SEED=json.load(open('../../seed.json'));SEED['musSeen']=2;SEED['bilanSeen']=__import__('datetime').date.today().replace(day=1).isoformat()[:7]
+SEED=json.load(open('../../seed.json'));SEED['musSeen']=2;SEED['bilanSeen']=(__import__('datetime').date.today().replace(day=1)-__import__('datetime').timedelta(days=1)).isoformat()[:7] # 9.2 : mois précédent déjà vu (sinon le bilan du mois s'ouvre)
 import datetime
 DD=lambda n:(datetime.date.today()+datetime.timedelta(days=n)).isoformat()
 SEED['plan']={'progs':[{'id':'pA','n':'Force 2 jours','ds':'','d0':DD(-7),'wk':0,'act':True,'arch':False,'ts':[{'id':'tA','n':'Séance A','dow':[1,4],'pl':'salle','no':'','ex':[{'x':x,'s':3,'r':'8','kg':20,'rest':120} for x in ('Tractions','Dips','Développé couché','Squat','Rowing barre')]}]}],'it':[]}
@@ -38,7 +38,7 @@ with sync_playwright() as p:
                 ov=pg.evaluate("document.documentElement.scrollWidth>innerWidth+1")
                 bad=pg.evaluate(CON,pg.query_selector(sel)) if pg.query_selector(sel) else ['(pas trouvé '+sel+')']
                 res.append((tag,name,ov,bad))
-            pg.evaluate("openForm()");pg.wait_for_timeout(500);pg.click('#redo');pg.wait_for_timeout(500);shot('form','#sheet')
+            pg.evaluate("openForm();__t9.form.ex=[];__t9.form.perf={};drawForm()");pg.wait_for_timeout(500);pg.click('#redo');pg.wait_for_timeout(500);shot('form','#sheet')
             small.extend((tag,'form',x) for x in pg.evaluate(FS,pg.query_selector('#sheet')))
             if pg.locator('#s9add').count():
                 pg.click('#s9add');pg.wait_for_timeout(400);shot('picker','#sheet');small.extend((tag,'picker',x) for x in pg.evaluate(FS,pg.query_selector('#sheet')));pg.evaluate("s9Pick(0)");pg.wait_for_timeout(300)

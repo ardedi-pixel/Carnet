@@ -4,7 +4,8 @@ function tmLoop(){const c0=tmCk;tmLoop5();tm6Post();tmMiniSync();if(tmCk!==c0)tm
 function tm6Post(){const o=$('tmo');if(!o)return;if(!TM){o.dataset.ph='';return}const now=Date.now();let ph='work',s=99,nx='';
   if(TM.k==='rest'){s=Math.ceil(Math.max(0,TM.end-now)/1000);ph='rest'}
   else if(TM.k==='go')ph='go';
-  else if(TM.k==='emom'){const t=TM.pausedAt||now,el=t-TM.start;if(el<0){ph='prep';s=Math.ceil(-el/1000)}else{const r=Math.floor(el/(TM.iv*1000));s=Math.ceil((TM.iv*1000-(el-r*TM.iv*1000))/1000);ph='work';nx=r+1<TM.n?'Ensuite : intervalle '+(r+2)+'/'+TM.n:'Dernier intervalle !'}if(TM.pausedAt)ph='pause'}
+  else if(TM.k==='emom'){const t=TM.pausedAt||now,el=t-TM.start,g=+TM.target||0;if(el<0){ph='prep';s=Math.ceil(-el/1000);nx=g?g*TM.n+' rép. au total':''}else{const r=Math.min(TM.n-1,Math.floor(el/(TM.iv*1000)));s=Math.ceil((TM.iv*1000-(el-r*TM.iv*1000))/1000);ph='work';
+    nx=g?(r?(r*g)+' rép. faites sur '+(g*TM.n):(g*TM.n)+' rép. au total')+(r+1<TM.n?'':' · dernier intervalle'):(r+1<TM.n?'Ensuite : intervalle '+(r+2)+'/'+TM.n:'Dernier intervalle !')}if(TM.pausedAt)ph='pause'} /* v9.2 : répétitions déjà faites à chaque intervalle */
   else if(TM.k==='pyr'){const st=TM.steps,i=TM.i;if(TM.phase==='work'){ph='work';nx=i+1<st.length?'Ensuite : marche '+(i+2)+' · '+st[i+1]+' rép.':'Dernière marche !'}else{s=Math.ceil(Math.max(0,TM.end-now)/1000);ph='rest';nx=i+2<st.length?'Puis : marche '+(i+3)+' · '+st[i+2]+' rép.':''}}
   else if(TM.k==='fin')ph='fin';
   if(s<=3&&(ph==='rest'||ph==='work'||ph==='prep'))ph+=' last';
@@ -20,8 +21,13 @@ function stairs6(){const d=$('tDots');if(!d||!TM||TM.k!=='pyr')return;const st=T
 /* ---- M6 : résumé de fin ---- */
 function finSum6(){const r=tmRun,d=$('tDots');if(!r||!d)return;const dur=Math.round((Date.now()-r.start)/1000);let tot=0,rec=false,lab='';
   if(r.k==='pyr'&&r.steps){tot=r.steps.reduce((a,b)=>a+b,0);S.tmH=arr(S.tmH);const prev=S.tmH.filter(x=>x.k==='pyr'&&norm(x.name)===norm(r.name)).reduce((m,x)=>Math.max(m,x.t),0);rec=prev>0&&tot>prev;S.tmH.push({k:'pyr',name:r.name,t:tot,dur,d:TK});S.tmH=S.tmH.slice(-60);save();lab='répétitions'}
-  else if(r.k==='emom'){tot=r.target?r.target*r.n:0;lab='répétitions';S.tmH=arr(S.tmH);S.tmH.push({k:'emom',n:r.n,iv:r.iv,t:tot,dur,d:TK});S.tmH=S.tmH.slice(-60);save()}
+  else if(r.k==='emom'){const lg=TM&&TM.lg;tot=lg?lg.tot:r.target?r.target*r.n:0;S.tmH=arr(S.tmH);S.tmH.push({k:'emom',n:r.n,iv:r.iv,t:tot,dur,d:TK,ex:r.ex||''});S.tmH=S.tmH.slice(-60);if(lg)lg.hi=S.tmH.length-1;save();
+    d.dataset.k='fin';d.innerHTML='<div class="fsum"><div class="fadj"><span class="fadjr"><button type="button" class="ib" data-tmadj="-1" aria-label="Une répétition de moins">−</button><input id="tmTot" type="text" inputmode="numeric" autocomplete="off" value="'+(tot||'')+'" placeholder="0" aria-label="Répétitions au total"><button type="button" class="ib" data-tmadj="1" aria-label="Une répétition de plus">+</button></span><span>répétitions au total</span></div><div><b>'+mmss(dur)+'</b><span>durée</span></div></div><p class="fadjh">'+(tot?'Une de plus ou de moins ? Ajuste avant de noter.':'Écris ton total pour le noter dans ta séance.')+'</p>';return} /* v9.2 : total ajustable (ex. 81) */
   d.dataset.k='fin';d.innerHTML='<div class="fsum">'+(tot?'<div><b data-n="'+tot+'">'+tot+'</b><span>'+lab+'</span></div>':'')+'<div><b>'+mmss(dur)+'</b><span>durée</span></div>'+(rec?'<div class="rec"><b>'+ico('trophy')+'</b><span>record !</span></div>':'')+'</div>';countUp(d);if(rec)setTimeout(()=>{if(!rmOn())confetti()},300)}
+function tmAdj(v){const lg=TM&&TM.k==='fin'&&TM.lg;if(!lg)return;lg.tot=Math.max(0,Math.min(9999,Math.round(+v||0)));const i=$('tmTot');if(i&&document.activeElement!==i)i.value=lg.tot||'';
+  if(lg.hi!==undefined&&S.tmH&&S.tmH[lg.hi])S.tmH[lg.hi].t=lg.tot;if(lg.k==='emom')TM.sub=TM.sub.replace(/ · \d+ rép\. au total$/,'')+(lg.tot?' · '+lg.tot+' rép. au total':'');const ts=$('tSub');if(ts)ts.textContent=TM.sub;save()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tmadj]');if(!b||!TM||!TM.lg)return;tmAdj((+TM.lg.tot||0)+(+b.dataset.tmadj))});
+document.addEventListener('input',e=>{if(e.target.id==='tmTot')tmAdj(e.target.value)});
 if(!EXTRA.includes('tmH'))EXTRA.push('tmH');
 
 /* ===================== v7.4 : le minuteur vit indépendamment des écrans =====================
@@ -61,7 +67,7 @@ function tmMiniSync(){const p=$('tpill');if(!p||p.hidden||!TM)return;const now=D
   if(TM.k==='emom'){const el=(TM.pausedAt||now)-TM.start;
     if(el<0){const s=Math.ceil(-el/1000);L='EMOM';Sb='Départ dans '+s+' s';B=String(s)}
     else{const r=Math.min(TM.n-1,Math.floor(el/(TM.iv*1000))),rem=TM.iv*1000-(el-r*TM.iv*1000),left=TM.n-r-1;L='EMOM · '+(r+1)+'/'+TM.n;B=mmss(Math.max(0,Math.ceil(rem/1000)));
-      Sb=TM.pausedAt?'En pause':left?(left===1?'1 restant':left+' restants')+' · fin '+tmHM(TM.start+TM.n*TM.iv*1000):'Dernier intervalle'}
+      Sb=(TM.target?(r*TM.target)+'/'+(TM.n*TM.target)+' rép. · ':'')+(TM.pausedAt?'En pause':left?(left===1?'1 restant':left+' restants')+' · fin '+tmHM(TM.start+TM.n*TM.iv*1000):'Dernier intervalle')}
     a=TM.pausedAt?'resume':'pause';al=TM.pausedAt?'Reprendre':'Pause'}
   else if(TM.k==='rest'){L=TM.lab||'Repos';Sb=TM.next||'Récupère bien';B=mmss(Math.ceil(Math.max(0,TM.end-now)/1000));a='p15';al='Ajouter 15 secondes'}
   else if(TM.k==='pyr'){const st=TM.steps,i=TM.i;if(TM.phase==='work'){L=(TM.name||'Pyramide')+' · '+(i+1)+'/'+st.length;Sb=st[i]+' rép., puis « Fait »';B=String(st[i]);a='pdone';al='Fait'}

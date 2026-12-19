@@ -203,13 +203,6 @@
   "commit": "travail 2026-11-30 (après 9080e96)",
   "sha": "313889d8d267"
  },
- "js/60_form6.js::kbPos": {
-  "what": "Place le bouton « Suivant / OK » juste au-dessus du clavier.",
-  "why": "Le clavier ne doit jamais cacher le champ ni le bouton.",
-  "gotcha": "Rappelé à 350 et 800 ms : l'ouverture du clavier est animée sur iPhone.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "313889d8d267"
- },
  "js/87_effort.mjs": {
   "what": "Module isolé v8.8 : effort RPE / RIR facultatif, proposition expliquée pour la première série, « Ce qui a changé » dans Stats.",
   "why": "Décision de Diego : propositions toujours expliquées, jamais appliquées seules ; analyse = faits observés.",

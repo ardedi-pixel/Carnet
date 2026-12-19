@@ -33,8 +33,14 @@ Ordre depuis v8.8.2 (celui d'avant la v8.1) [obsolète depuis v9.0.0, voir F-sea
 - Progrès : glisser le doigt sur les petits graphiques affiche la semaine (ou le mois) et sa valeur. [code] `70_stats9.js` (`db9Pick`)
 - Zones tactiles 44 px (boutons petits, segments, liens, poignées), bilan du mois en 2 × 2 sur petit écran. [code] `86_v91.css`
 
+### F-formats92 Formats d'exercice : séries, EMOM, pyramide, test de max [fait v9.2.0]
+- Bouton sous le nom de chaque exercice du formulaire : « Séries » (par défaut), « EMOM » (minutes, rép. par min, total réel, lest), « Pyramide » (départ, sommet, pas, forme, aperçu des marches), « Test de max ». Données `perf[x].fm`, `perf[x].em` et le champ « py » de `perf[x]` ; séries écrites aussi (une par minute ou par marche). [code] `61_seance9.js` (`S9F`, `s9EmHtml`, `s9PyHtml`, `s9FmOut`, `s9FmTxt`)
+- Règle : EMOM et pyramide ne comptent jamais pour les records, la progression, les propositions ni l'analyse ; « Dernière fois » et la comparaison restent dans le même format. [code] `app.js` (`noMax`), `69_perf.js`, `s9Last`, `s9Delta`
+- Correction après coup : « C'était un EMOM ou une pyramide ? » sur l'écran du record et dans le résumé quand le saut dépasse +50 % ; changer le format d'une ancienne séance corrige aussi le record. [code] `s9RecAsk`, `s9RecFix`, `celebrate`
+- Saisie : colonnes vides, une ligne au départ ; « + Série » recopie la ligne d'avant ; touche OK du clavier sur le dernier champ. [code] `s9Fill`, `s9Draw`
+
 ### F-seance9 Séance après coup, tableau de séries [fait v9.0.0]
-Pensé pour remplir la séance après l'entraînement (`61_seance9.js`). Ordre : jour, « Séance du programme », puis tout de suite le tableau Série · Charge · Répétitions · RIR ; lieu, type, moment et durée suivent, visibles (D-2026-12-13-refonte-9, à confirmer par Diego). Ajouter, supprimer, dupliquer une série ; ajouter (`#s9add`, sélecteur `s9Pick`), retirer, réordonner les exercices ; préremplissage depuis la dernière fois ; « Partir de » une séance passée ; techniques avancées (lest, assistance, échauffement, dégressive, échec) repliées ; RPE / RIR facultatifs ; note par exercice ; brouillon automatique (`carnet-draft9`, « Reprendre ma saisie »). Les échauffements ne comptent pas dans le résumé (séries, répétitions, charge) ; RPE, RIR et type de série sont gardés à l'enregistrement (B-008). Résumé après enregistrement `s9Sum()` : faits seulement, jamais par-dessus un formulaire ouvert (B-011).
+Pensé pour remplir la séance après l'entraînement (`61_seance9.js`). Ordre : jour, « Séance du programme », puis tout de suite le tableau Série · Charge · Répétitions · RIR ; lieu, type, moment et durée suivent, visibles (D-2026-12-13-refonte-9, à confirmer par Diego). Ajouter, supprimer, dupliquer une série ; ajouter (`#s9add`, sélecteur `s9Pick`), retirer, réordonner les exercices ; préremplissage depuis la dernière fois [obsolète depuis v9.2.0 : colonnes vides, voir F-formats92] ; « Partir de » une séance passée ; techniques avancées (lest, assistance, échauffement, dégressive, échec) repliées ; RPE / RIR facultatifs ; note par exercice ; brouillon automatique (`carnet-draft9`, « Reprendre ma saisie »). Les échauffements ne comptent pas dans le résumé (séries, répétitions, charge) ; RPE, RIR et type de série sont gardés à l'enregistrement (B-008). Résumé après enregistrement `s9Sum()` : faits seulement, jamais par-dessus un formulaire ouvert (B-011).
 
 ### F-detail-serie Détail par série, lest et assistance [fait v7.7.0, v8.2.0]
 Séries une par une ; poids du corps, lest et assistance distingués (`plSetRows`, `plSum`, `perfSets`). [obsolète depuis v9.0.0 pour `plSetRows` : remplacé par le tableau de séries, voir F-seance9]
@@ -71,6 +77,7 @@ Cycles ON/OFF, routine, rappels, calendrier, historique, stock, agenda du télé
 
 ### F-minuteurs Minuteurs et minuteur indépendant [fait v7.4.0]
 EMOM et autres, mini-lecteur sur toutes les pages, reprise exacte (`80_timers6.js`, `tmShow`, `tmRestore`).
+- v9.2 : l'EMOM s'arrête tout seul, « Bien joué ! » et total ajustable, « N rép. faites sur T » à chaque intervalle, champ « Exercice », « Noter dans la séance » ajoute l'exercice au format EMOM ou pyramide (`tmFin`, `finSum6`, `tmAdj`, `s9FromTimer`) [fait v9.2.0]
 
 ### F-bibliotheque Bibliothèque d'exercices [fait v8.2.0]
 Fiches, variantes, matériel, renommage avec historique (`79_lib.js`, `lbCard`, `lbEdit`, `lbRename`).

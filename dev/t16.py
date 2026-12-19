@@ -935,7 +935,7 @@ with sync_playwright() as p:
         pg.click('#detail [data-pla^="log:"]');pg.wait_for_timeout(600)
         ok(pg.evaluate(EXN)==['Tractions','Bench press'],'Q « Noter » : exercices du programme dans l\'ordre')
         kg=pg.input_value('#cPerf [data-ps="Bench press"][data-pi="0"][data-pk="kg"]')
-        ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()>=1 and kg!='','Q séries préremplies (dernière fois ou programme) : '+kg+' kg')
+        ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()>=1 and kg=='','Q v9.2 : colonnes vides même avec un programme (demande de Diego), prévu rappelé en texte')
         rows(pg,'Tractions',[9,9]);rows(pg,'Bench press',[5]);pg.fill('#cPerf [data-ps="Bench press"][data-pi="0"][data-pk="kg"]','60')
         pg.click('#ok');pg.wait_for_timeout(1500);pg.evaluate(CLEAN)
         dd=st(pg);s0=[x for x in dd['sessions'] if x['date']==TK0][-1];it=[i for i in dd['plan']['it'] if i['d']==TK0][0]
@@ -968,7 +968,7 @@ with sync_playwright() as p:
     def Q4():
         pg.evaluate("openForm()");pg.wait_for_timeout(500)
         ok(T(pg,'#ok')=='Save session' and 'Add an exercise' in T(pg,'#s9add') and 'Start from' in T(pg,'.s9from'),'Q formulaire en anglais (« Save session », « Add an exercise », « Start from »)')
-        pickEx(pg,['Tractions']);t=T(pg,'#cPerf');ok('Pull-ups' in t and 'Filled from your last time' in t and 'Repris' not in t,'Q tableau de séries en anglais ('+t[:60]+')')
+        pickEx(pg,['Tractions']);t=T(pg,'#cPerf');ok('Pull-ups' in t and 'Last time' in t and 'Dernière' not in t and 'Repris' not in t,'Q tableau de séries en anglais ('+t[:60]+')')
         pg.evaluate("close()");pg.wait_for_timeout(300)
         pg.evaluate("tmStart({k:'rest',sec:30});tmShow(true)");pg.wait_for_timeout(400);ok('Minimize' in T(pg,'#tmo') and 'Show less' not in T(pg,'#tmo'),'Q minuteur : « Minimize » (clé de contexte)')
         pg.evaluate("tmStop()")
@@ -1504,9 +1504,8 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
         pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(500)
         pickEx(pg,['Tractions']);R0='#cPerf [data-ps="Tractions"][data-pi="0"][data-pk="r"]'
-        ok('Repris de ta dernière fois' in T(pg,'#cPerf') and pg.input_value(R0)!='','Y formulaire : séries de la dernière fois reprises toutes seules (modifiables)')
-        pg.click('#cPerf .s9pre [data-s9clr]');pg.wait_for_timeout(250);ok(pg.input_value(R0)=='','Y « Vider » : tableau vide en un geste')
-        pg.click('#undo');pg.wait_for_timeout(250);ok(pg.input_value(R0)!='','Y vidage annulable')
+        ok('Dernière fois' in T(pg,'#cPerf') and pg.input_value(R0)=='','Y v9.2 : colonnes vides, la dernière fois rappelée en petit (demande de Diego)')
+        ok(pg.locator('#cPerf .s9pre').count()==0 and pg.locator('#cPerf [data-ps="Tractions"][data-pk="r"]').count()==1,'Y v9.2 : une seule ligne vide, pas de bandeau « Repris de… »')
         pg.evaluate("window.__noSum9=0");rows(pg,'Tractions',[30,28]);pg.click('#ok');pg.wait_for_timeout(6000);t=T(pg,'#gbox')
         ok(pg.locator('#gsheet.open').count()==1 and 'Séance enregistrée' in t and 'par rapport à la dernière fois' in t,'Y résumé après l\'enregistrement : chiffres et comparaison factuelle ('+t[:90]+')')
         ok(not any(w in t for w in ['tu devrais','Tu devrais','Bravo','Objectif']),'Y résumé sans conseil ni jugement (pas un coach)')
@@ -1581,7 +1580,7 @@ with sync_playwright() as p:
         ok(v1!='' and v1.replace('.',',') in t,'AA « Utiliser » remplit les séries (rien n\'est appliqué tout seul) '+v0+' -> '+v1)
         pg.click('#undo');pg.wait_for_timeout(250);ok(pg.input_value(K)==v0,'AA proposition annulable')
         ok(pg.locator('#cPerf [data-ps="Dips"][data-pk="rpe"]').count()>=1,'AA colonne RPE dans le tableau de séries (réglage RPE)')
-        pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="rpe"]','7');pg.click('#ok');pg.wait_for_timeout(900);pg.evaluate(CLEAN)
+        pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="r"]','8');pg.fill('#cPerf [data-ps="Dips"][data-pi="0"][data-pk="rpe"]','7');pg.click('#ok');pg.wait_for_timeout(900);pg.evaluate(CLEAN)
         last=sorted(st(pg)['sessions'],key=lambda z:z.get('u',0))[-1];ok(last['perf']['Dips']['sets'][0].get('rpe')==7,'AA effort de la série enregistré (RPE 7)')
     step('AA1',AA1)
     def AA2():

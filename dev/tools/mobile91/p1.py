@@ -3,7 +3,7 @@ exec(open('common.py').read())
 src=open('audit.py').read();i=src.index('PROG=');PROG=eval(src[i+5:src.index('\n',i)])
 def T(pg,cdp,x,y,typ):cdp.send('Input.dispatchTouchEvent',{'type':typ,'touchPoints':[{'x':x,'y':y}] if typ!='touchEnd' and typ!='touchCancel' else []})
 def form_drag(p,b,dv,R,tg):
-    c,pg,cdp,errs=open_dev(p,b,dv,seed(PROG));pg.mouse.click(3,3);pg.evaluate("openForm()");pg.wait_for_timeout(600);tap(pg,cdp,'#redo',wait=700)
+    c,pg,cdp,errs=open_dev(p,b,dv,seed(PROG));pg.mouse.click(3,3);pg.evaluate("openForm();__t9.form.ex=[];__t9.form.perf={};drawForm()");pg.wait_for_timeout(600);tap(pg,cdp,'#redo',wait=700) # 9.2 : séance du programme prévue ce jour-là retirée d'abord (le test ne dépend plus du jour)
     ex0=pg.evaluate("__t9.form.ex.slice()");R['n_ex']=len(ex0)
     h=pg.locator('#cPerf [data-s9drag="0"]');h.scroll_into_view_if_needed();bb=h.bounding_box();vh=pg.evaluate('innerHeight');R['handle']=[round(bb['width']),round(bb['height'])]
     x=bb['x']+bb['width']/2;y=bb['y']+bb['height']/2

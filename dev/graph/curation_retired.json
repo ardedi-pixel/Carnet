@@ -222,5 +222,13 @@
   "commit": "travail 2026-11-30 (après 9080e96)",
   "sha": "590cdc79e2d7",
   "retire": "v9.0.0 (2026-12-13) : code retiré (mode séance en direct, récapitulatif avant enregistrement, détail par série du planificateur remplacé par 61_seance9.js)"
+ },
+ "js/60_form6.js::kbPos": {
+  "what": "Place le bouton « Suivant / OK » juste au-dessus du clavier.",
+  "why": "Le clavier ne doit jamais cacher le champ ni le bouton.",
+  "gotcha": "Rappelé à 350 et 800 ms : l'ouverture du clavier est animée sur iPhone.",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "313889d8d267",
+  "retire": "v9.2.0 (2026-12-19) : bouton flottant « Suivant / OK » retiré, il couvrait « Enregistrer la séance » (B-016) ; la touche du clavier du dernier champ devient « OK »"
  }
 }

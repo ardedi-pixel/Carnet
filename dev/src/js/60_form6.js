@@ -11,19 +11,15 @@ document.addEventListener('input',e=>{if(e.target.id!=='fFeel'||!form)return;con
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('#fFeel');if(r&&form&&!form.feel){form.feel=+r.value;setTimeout(()=>r.dispatchEvent(new Event('input',{bubbles:true})),0)}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fclr]')&&form){form.feel=0;feel6r();fDetSum()}});
 function feel6r(){const w=document.querySelector('.feel6');if(!w)return;const p=document.createElement('div');p.className='chips feel';w.replaceWith(p);feel6()}
-/* ---- S7 : le clavier ne cache jamais le champ + bouton Suivant ---- */
+/* ---- S7 : le clavier ne cache jamais le champ ; v9.2 : bouton flottant « Suivant / OK » retiré (demande de Diego : il cachait
+   « Enregistrer la séance » et doublait les touches du clavier) ---- */
 let kbEl=null;
 function kbFields(){const b=document.querySelector('#sheet.open .box');return b?[...b.querySelectorAll('input:not([type=range]):not([type=date]):not([type=search]):not([type=checkbox]),textarea')].filter(x=>x.offsetParent!==null):[]}
 function kbOpen(){const vv=window.visualViewport;return !!vv&&innerHeight-vv.height>120}
-function kbPos(){const n=$('kbNext');if(!n||!kbEl)return;const vv=window.visualViewport;const bottom=vv?vv.offsetTop+vv.height:innerHeight;n.style.top=(bottom-54)+'px';n.hidden=!kbOpen()}
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.closest||!t.closest('#sheet .box')||!t.matches('input,textarea')||t.type==='range'||t.type==='date'||t.type==='search')return;kbEl=t;
-  setTimeout(()=>{if(document.activeElement===t)t.scrollIntoView({block:'center',behavior:'smooth'})},320);
-  let n=$('kbNext');if(!n){n=document.createElement('button');n.type='button';n.id='kbNext';n.className='kbn';document.body.appendChild(n)}const L=kbFields(),i=L.indexOf(t);n.innerHTML=i>=0&&i<L.length-1?'Suivant '+ico('chev'):'OK '+ico('check');kbPos();setTimeout(kbPos,350);setTimeout(kbPos,800)});
-document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(!a||!a.closest||!a.closest('#sheet .box')||!a.matches('input,textarea')){const n=$('kbNext');if(n)n.hidden=true;kbEl=null}},120)});
-document.addEventListener('pointerdown',e=>{if(e.target.closest('#kbNext'))e.preventDefault()});
-document.addEventListener('click',e=>{if(!e.target.closest('#kbNext')||!kbEl)return;const L=kbFields(),i=L.indexOf(kbEl);if(i>=0&&i<L.length-1){L[i+1].focus();L[i+1].select&&L[i+1].select()}else{kbEl.blur();const n=$('kbNext');if(n)n.hidden=true}});
-if(window.visualViewport){visualViewport.addEventListener('resize',kbPos);visualViewport.addEventListener('scroll',kbPos)}
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!kbEl||kbEl.tagName==='TEXTAREA')return;const L=kbFields(),i=L.indexOf(kbEl);if(i>=0&&i<L.length-1){e.preventDefault();L[i+1].focus()}});
+  setTimeout(()=>{if(document.activeElement===t)t.scrollIntoView({block:'center',behavior:'smooth'})},320)});
+document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(!a||!a.closest||!a.closest('#sheet .box')||!a.matches('input,textarea'))kbEl=null},120)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!kbEl||kbEl.tagName==='TEXTAREA'||kbEl.matches('[enterkeyhint]'))return;const L=kbFields(),i=L.indexOf(kbEl);if(i>=0&&i<L.length-1){e.preventDefault();L[i+1].focus()}});
 /* ---- S8 : mini-récap avant d'enregistrer : retiré en v9.0 (le résumé vient après l'enregistrement, modifiable) ---- */
 /* ---- v8.1 : ordre des exercices de la séance (monter / descendre / retirer) ; la ligne déplacée reste sous le doigt ---- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pfmv],[data-pfrm]');if(!b||!form)return;const box=document.querySelector('#sheet .box');

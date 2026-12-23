@@ -4,6 +4,11 @@
 
 ## Décisions depuis la v8.8.0
 
+### D-2026-12-23-voix-921 Version 9.2.1 : test max corrigé, séance dictée, publication [décision] [fait v9.2.1]
+- Demande de Diego (2026-12-23) : test max du mois « ça supprime tout donc n'en laisse que un » ; « rajoute l'option de saisie vocal intelligente (la personne explique à voix haute les exos fait (les exos s'ajoute à la liste dexos si pas disponible dans propositions de base) dans l'ordre avec rep et set si nécessaire et ça le met tout seul) une fois tout ça de fait oui publie la 9.2.1 ».
+- Choix faits sans question : « n'en laisse que un » compris comme une seule rangée Tractions / Pompes / Dips ; la compréhension de la phrase se fait sur le téléphone, sans serveur ni IA payante ; un aperçu à cocher avant l'ajout (l'appli n'enregistre rien sans validation) ; un nom inconnu est signalé « nouveau » et créé à l'ajout ; l'échauffement est reconnu mais décoché.
+- Accord de commit et de publication sur `main` pour cette version seulement. Pas de test sur vrais téléphones ni Safari.
+
 ### D-2026-12-19-saisie-92 Version 9.2 : colonnes vides, formats d'exercice, records séparés, publiée directement [décision] [fait v9.2.0]
 - Demande de Diego (2026-12-19) : « Modifie ça et poste le direct » ; EMOM qui s'arrête tout seul avec « bien joué » et le total, répétitions à chaque intervalle ; « que tu saches faire la différence entre les répétitions d'un EMOM, d'une pyramide, et les répétitions d'une tentative de maximum de dips » (81 rép. en EMOM ne doit pas remplacer son record de 25) ; « toute la colonne de série, de répétition et de poids soit vide et qu'il n'y ait pas la donnée de la dernière fois » ; alléger clavier et « Enregistrer ».
 - Choix faits sans question (raison donnée à Diego) : une seule ligne vide au départ même avec un programme (le prévu reste en texte) ; « Dernière fois » gardé en une petite ligne, du même format seulement ; seuls « Séries » et « Test de max » comptent pour les records ; un EMOM est écrit en séries d'une minute (volume et anciens écrans inchangés) ; bouton flottant du clavier retiré. Code : `noMax`, `s9Fill`, `S9F`, `s9FmOut`, `s9RecFix`, `tmFin`, `finSum6`.

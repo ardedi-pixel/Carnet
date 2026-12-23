@@ -472,7 +472,11 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - Test : section AD de `t16.py` (iPhone 390 × 844, Android 375 × 667) ; sur le code de la 8.8.2, 6 vérifications échouent.
 - Version 8.8.3 (APP_V, APP6, version.json, cache `carnet-v8-8-3`).
 
-## v9.2.1 (23/12/2026) : tour complet de l'appli, bugs et finitions ; sur la branche de travail, PAS publiée (attend l'accord de Diego)
+## v9.2.1 (23/12/2026) : tour complet de l'appli, séance dictée, test max corrigé ; publiée sur demande de Diego (« une fois tout ça de fait oui publie la 9.2.1 »)
+- **Dicter sa séance** (demande de Diego) : bouton « Dicter » dans le formulaire (`61_voix.mjs`, vocabulaire `60_voixmots.mjs`, styles `89_voix.css`). Exercices dans l'ordre, séries, répétitions, charges, durées, EMOM, pyramide, tours ; exercice inconnu créé à la validation ; aperçu à cocher, « Annuler ». Analyse faite sur le téléphone, sans serveur ; écoute par le service vocal du téléphone, micro du clavier sinon. Confidentialité mise à jour (`16_priv.mjs`).
+- **Test max du mois** (B-022, signalé par Diego) : la saisie n'est plus effacée ; une seule rangée Tractions / Pompes / Dips, toucher une case montre sa courbe.
+- **Bandeau du bas** (B-023) : texte à la ligne au lieu d'être coupé sous le bouton.
+- Tests de ces ajouts : `voix921_an.py` 77/77 phrases, `voix921.py` 46/46, `capsvoix.py` (36 captures, 6 thèmes, 390 et 375 px, contraste et débordement) ; Chromium et faux micro, ni Safari ni vrai téléphone. Résultats de la batterie complète : `t16_par.py` 744/744, ERRORS [] (juste avant deux petites retouches des messages de la dictée, revérifiées par `voix921.py`) ; `tour921.py` 40/40, `saisie92.py` 14/14, `emom92.py` 8/8, `pyr92.py` 6/6 en français et en anglais (lancés tous ensemble, `tour921.py` et `saisie92.py` avaient échoué par surcharge, rejoués seuls : bons) ; `i18n_static.py` total 0.
 
 - Demande de Diego (23/12) : « refais un tour de l'appli voir si il n'y a pas des choses à améliorer/optimiser ». Corrigé sans question : les bugs certains. Les choix de design sont proposés, pas faits.
 - **Bugs** (détail dans `dev/brain/BUGS.md`, B-018 à B-021) : changement de jour (`dayTurn`), réseau muet (`sw.js`, `rep`), EMOM et pyramide hors objectifs, défis, bilans, PDF et image partagée (`noMax`, `shPerf`), record corrigé quand la séance est supprimée (`delSession`).

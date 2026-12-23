@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1 ; B-018 à B-021 restent présents en ligne tant que la 9.2.1 n'est pas publiée)._
+_Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-19 (v9.2.0). » [obsolète depuis v9.2.1]_
 
@@ -16,6 +16,16 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 
 ## Corrigés
+
+### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
+- Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.
+- Preuve : signalé par Diego avec une capture (13 / 50 / 25 tapés, puis effacés).
+- Cause : les boutons Tractions / Pompes / Dips sous les champs (choix de la courbe) redessinaient toute la carte avec les valeurs enregistrées.
+- Correction : une seule rangée de noms (« n'en laisse que un ») : toucher une case montre sa courbe (`tstCurve`) sans redessiner les champs ; ce qui est tapé est gardé jusqu'à l'enregistrement, même si l'appli se recharge (`tstKeep`). Test : `voix921.py`.
+
+### B-023 Bandeau du bas : texte coupé sous le bouton [corrigé v9.2.1] [test]
+- Où : `.snack` (`style.css`), en 9.2.0 et avant. « Pense à exporter une sauvegarde » passait sous « Exporter » sur 375 et 390 px.
+- Correction : le texte passe à la ligne (`89_voix.css`). Vu sur les captures de `capsvoix.py`.
 
 ### B-018 Appli restée ouverte la nuit : la séance était datée de la veille [corrigé v9.2.1] [test]
 - Où : `TK` (aujourd'hui), fixé une seule fois au démarrage dans `app.js`, en 9.2.0 et avant.

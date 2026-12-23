@@ -1,11 +1,11 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-23 (v9.2.1 prête, non publiée). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-23 (v9.2.1 publiée). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
-- **Version prête, PAS publiée : 9.2.1** sur la branche de travail (tour complet de l'appli : B-018 à B-021 et finitions). Publication sur `main` : attend l'accord de Diego ; les 4 numéros de version sont déjà à 9.2.1 [code]
-- Version publiée : **9.2.0** sur `main` le 2026-12-19 (EMOM qui s'arrête seul, formats Séries / EMOM / Pyramide / Test de max, records séparés, colonnes vides ; demande de Diego : « Modifie ça et poste le direct »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari
+- Version publiée : **9.2.1** sur `main` le 2026-12-23 (tour complet de l'appli, séance dictée, test max corrigé ; demande de Diego : « une fois tout ça de fait oui publie la 9.2.1 »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.1] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari
+- Version précédente : **9.2.0** sur `main` le 2026-12-19 (EMOM qui s'arrête seul, formats Séries / EMOM / Pyramide / Test de max, records séparés, colonnes vides ; demande de Diego : « Modifie ça et poste le direct »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari [obsolète depuis 9.2.1]
 - Version précédente : **9.1.0** sur `main` le 2026-12-13 (mobile, éditeur fiable, français et anglais seulement ; demande de Diego : « publie tout »), https://ardedi-pixel.github.io/Carnet/ [fait v9.1.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari avant publication (choix de Diego) [obsolète depuis 9.2.0]
 - Version d'essai : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », gardée en ligne, données séparées [fait v9.1.0-essai.2]
 - **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1] [obsolète depuis 9.1.0]
@@ -28,7 +28,10 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
-1. **2026-12-23 : v9.2.1, tour complet de l'appli** (demande de Diego : « refais un tour de l'appli voir si il n'y a pas des choses à améliorer/optimiser ») [test] [non publié]
+1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande de Diego : « oui publie la 9.2.1 ») [fait v9.2.1]
+   - « Dicter » dans le formulaire (F-voix921, D-2026-12-23-voix-921), test max (B-022), bandeau (B-023) [code]
+   - Tests : `dev/PLAN.md` v9.2.1 ; vérification en ligne : à compléter après la publication
+1. **2026-12-23 : v9.2.1, tour complet de l'appli** (demande de Diego : « refais un tour de l'appli voir si il n'y a pas des choses à améliorer/optimiser ») [test] [fait v9.2.1]
    - Bugs corrigés : B-018 (changement de jour), B-019 (réseau muet), B-020 (EMOM et pyramide hors objectifs, défis, bilans, image partagée), B-021 (record d'une séance supprimée) ; finitions visuelles dans `88_v921.css` [code]
    - Mesuré, rien à faire : démarrage, ouverture des écrans, mémoire (chiffres dans `dev/PLAN.md` v9.2.1) [test]
    - Tests : `dev/t16_par.py` (nouveau : `t16.py` en parties simultanées, environ 3 min au lieu de 12) ; `dev/tools/mobile92/tour921.py` (nouveau) ; le contrôle R4 avait vieilli (séances de `seed.json` hors des 4 semaines affichées, échec identique sur la 9.2.0), données de test corrigées [test]
@@ -96,8 +99,9 @@
 
 ## En attente de Diego
 
-- Accord pour publier la 9.2.1 sur `main` [demande en cours]
-- Choix : regrouper EMOM et pyramide à un seul endroit du formulaire ; saisie d'une séance en une phrase [envisagé]
+- ~~Accord pour publier la 9.2.1 sur `main`~~ : donné le 2026-12-23 [obsolète depuis v9.2.1]
+- Essayer « Dicter » sur son iPhone (appli installée) : est-ce que le bouton « Parler » écoute, ou faut-il le micro du clavier ? [demande en cours]
+- Choix : regrouper EMOM et pyramide à un seul endroit du formulaire [envisagé] ; ~~saisie d'une séance en une phrase~~ : fait [obsolète depuis v9.2.1]
 - Corriger ses 81 dips déjà enregistrés (séance → Dips → « Séries » → EMOM → Enregistrer) et dire si le record revient bien à 25 [demande en cours]
 - Retours sur la 9.2 au téléphone : colonnes vides, formats, fin de l'EMOM, clavier (touche OK) [demande en cours]
 - ~~Accord pour commiter~~ : donné le 2026-11-30 pour la branche de travail (D-2026-11-30-commit) [obsolète depuis le 2026-11-30]

@@ -37,6 +37,7 @@
 | `src/js/57_season7.js` | décor au trait des thèmes de saison (glyphes, liseré de la barre du bas), particules `#fx7`, `sea7Sync()` |
 | `src/js/58_foods.js` | base d'aliments (100 aliments, valeurs pour 100 g CIQUAL/USDA, portions) : aide à la saisie et lecture des anciennes entrées |
 | `src/js/62_nutri.js` | nutrition « carnet » (v7.2) |
+| `src/js/61_voix.mjs`, `src/js/60_voixmots.mjs` | **séance dictée (v9.2.1)** : écoute, analyse de la phrase sur le téléphone (`voxParse`), aperçu, ajout au formulaire ; vocabulaire à part (ignoré par `i18n_static.py`) ; styles `89_voix.css` |
 | `src/js/62_nutri9.js` | **nutrition v9.0** : kcal et protéines seulement ; saisie en texte libre d'abord (`#tNt9in`, quantités comprises, question si un aliment est ambigu, revue avant d'enregistrer), revue en grammes modifiables (`[data-nt9g]`) ; la saisie manuelle et les favoris restent dans `62_nutri.js` (saisie manuelle repliée `details.nt9man`, état `localStorage carnet-ntman`) |
 | `src/js/63_supp.js` | **compléments (moteur)** : données `S.supp` (champs décrits en tête), `SP()`, phases `spPh()` (modes, cycles `spCyc`, programmes `spProg`), prises `spDay()`/`spLog()`/`spSet()`, stats `spStats()`, stock `spStock()`, conflits `spConf()`, `spCycleSet()`, `spProgSet()`, `spPause()`/`spResume()` |
 | `src/js/63_suppn.js` | compléments : rappels `spTick()` (bandeau `spBanner()`, notification `spNotify()`), actions du service worker `spDrain()`, agenda `.ics` (`spIcs()`, `spIcsOpen()`, `spIcsState()`) |

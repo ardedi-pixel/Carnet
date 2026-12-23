@@ -780,12 +780,20 @@ function reward5(em,title,sub){const o=$('boom');if(!S.emo){em='<span class="bxo
 /* ---------- test max mensuel ---------- */
 const TESTS=['Tractions','Pompes','Dips'];
 let tstSel='Tractions';
-function renderTests(){const mk=TK.slice(0,7),cur=obj(S.tests[mk]),mn=mName(T.getFullYear(),T.getMonth(),'long'),done=Object.keys(cur).length,months=Object.keys(S.tests).filter(k=>S.tests[k]&&S.tests[k][tstSel]>0).sort();
-  $('tstBox').innerHTML='<h2 class="t">Test max du mois</h2><p class="findsub">Une fois par mois, fais le maximum de répétitions propres en une seule série, et note-le ici.'+(done?'':' <b>Pas encore fait en '+esc(mn)+'.</b>')+'</p><div class="tst">'+TESTS.map(x=>'<label>'+esc(x)+'<input type="text" inputmode="numeric" autocomplete="off" min="0" max="500" data-tst="'+esc(x)+'" value="'+(cur[x]||'')+'" placeholder="–"></label>').join('')+'</div><button type="button" class="btn" id="tstSave">Enregistrer pour '+esc(mn)+'</button>'
-   +'<div class="seg" style="margin-top:18px" role="group" aria-label="Courbe">'+TESTS.map(x=>'<button type="button" data-tsel="'+esc(x)+'" aria-pressed="'+(tstSel===x)+'">'+esc(x)+'</button>').join('')+'</div>'+(months.length?'<div class="chart sm" id="cTst"><svg></svg></div>':'<p class="note">Ta courbe apparaîtra après ton premier test.</p>');
+/* v9.2.1 : ce qui est tapé reste tapé (changer de courbe ou d'écran redessinait la carte et vidait les champs) ; oublié une fois enregistré */
+const tstD=()=>{try{const d=JSON.parse(sessionStorage.getItem('carnet-tst')||'null');if(d&&d.m===TK.slice(0,7)&&d.v)return d.v}catch(e){}return {}};
+function tstKeep(){const v={};document.querySelectorAll('[data-tst]').forEach(i=>{v[i.dataset.tst]=i.value});try{sessionStorage.setItem('carnet-tst',JSON.stringify({m:TK.slice(0,7),v}))}catch(e){}}
+function renderTests(){const dr=tstD(),mk=TK.slice(0,7),cur=obj(S.tests[mk]),mn=mName(T.getFullYear(),T.getMonth(),'long'),done=Object.keys(cur).length;
+  $('tstBox').innerHTML='<h2 class="t">Test max du mois</h2><p class="findsub">Une fois par mois, fais le maximum de répétitions propres en une seule série, et note-le ici.'+(done?'':' <b>Pas encore fait en '+esc(mn)+'.</b>')+'</p><div class="tst">'+TESTS.map(x=>'<label>'+esc(x)+'<input type="text" inputmode="numeric" autocomplete="off" min="0" max="500" data-tst="'+esc(x)+'" value="'+esc(dr[x]!==undefined?dr[x]:cur[x]||'')+'" placeholder="–"></label>').join('')+'</div><button type="button" class="btn" id="tstSave">Enregistrer pour '+esc(mn)+'</button>'
+   +'<div id="tstC"></div>';tstCurve()}
+/* v9.2.1 (Diego : « n'en laisse que un ») : une seule rangée de noms ; toucher une case montre sa courbe, sans redessiner les champs */
+function tstCurve(){const b=$('tstC');if(!b)return;const has=x=>Object.keys(S.tests).filter(k=>S.tests[k]&&S.tests[k][x]>0).sort(),any=TESTS.filter(x=>has(x).length),months=has(tstSel);
+  document.querySelectorAll('[data-tst]').forEach(i=>i.parentNode.classList.toggle('on',any.length>0&&i.dataset.tst===tstSel));
+  b.innerHTML=!any.length?'<p class="note">Ta courbe apparaîtra après ton premier test.</p>':'<p class="findsub tstn"><b>'+esc(tstSel)+'</b> <span>Touche une case pour voir sa courbe.</span></p>'+(months.length?'<div class="chart sm" id="cTst"><svg></svg></div>':'<p class="note">Pas encore de test pour cet exercice.</p>');
   if(months.length)vChart('cTst',months.map(k=>{const [y,m]=k.split('-').map(Number);return {v:S.tests[k][tstSel],l:mName(y,m-1),d:k}}),'rép.',{fmt:v=>fmtN(v)})}
+document.addEventListener('focusin',e=>{const x=e.target.dataset&&e.target.dataset.tst;if(x&&x!==tstSel){tstSel=x;tstCurve()}});
 function saveTests(){const mk=TK.slice(0,7),o={},perf={};document.querySelectorAll('[data-tst]').forEach(i=>{const v=parseInt(i.value,10);if(v>0){o[i.dataset.tst]=v;perf[i.dataset.tst]={s:1,r:v,kg:0,sec:0}}});if(!Object.keys(o).length){toast('Entre au moins un résultat');return}
-  S.tests[mk]=o;const beat=autoRecs(perf,TK),gh=checkGoals();save();renderTests();if(beat)celebrate(beat.name,beat.v,beat.unit);else if(gh.length)boomMsg('Objectif atteint ! 🎯',goalTxt(gh[0]));else boomMsg('Test max enregistré ! 📈',Object.entries(o).map(e=>e[0]+' '+e[1]).join(' · '))}
+  try{sessionStorage.removeItem('carnet-tst')}catch(e){}S.tests[mk]=o;const beat=autoRecs(perf,TK),gh=checkGoals();save();renderTests();if(beat)celebrate(beat.name,beat.v,beat.unit);else if(gh.length)boomMsg('Objectif atteint ! 🎯',goalTxt(gh[0]));else boomMsg('Test max enregistré ! 📈',Object.entries(o).map(e=>e[0]+' '+e[1]).join(' · '))}
 
 /* ---------- tutos et liens (YouTube, notes…) ---------- */
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:''};
@@ -910,7 +918,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.adv==='prog'){S.ptab='stats';location.hash='#stats';return}
   if(ds.sk){skTap(ds.sk);return}
   if(t.id==='tstSave'){saveTests();return}
-  if(ds.tsel){tstSel=ds.tsel;renderTests();return}
   if(ds.stp){const [k,dd]=ds.stp.split(':'),d=+dd,c=S.tmc;
     if(k==='goal'){S.goal=Math.min(7,Math.max(1,S.goal+d));save();renderSet2();renderStats()}
     else{if(k==='emN')c.emN=Math.min(60,Math.max(1,c.emN+d));else if(k==='pyStart')c.pyStart=Math.min(c.pyTop-1,Math.max(1,c.pyStart+d));else if(k==='pyTop')c.pyTop=Math.min(40,Math.max(c.pyStart+1,c.pyTop+d));else if(k==='pyFix')c.pyFix=Math.min(600,Math.max(5,c.pyFix+d*5));normR();save();renderTm()}return}
@@ -943,7 +950,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.lknew){const i=ds.lknew.indexOf(':');lkDraft={c:ds.lknew.slice(0,i),k:ds.lknew.slice(i+1)};closeSheet();goTo('tuto');return}
 });
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='fxQ'){if(form)drawForm();return}
+  if(t.id==='fxQ'){if(form)drawForm();return}if(t.dataset.tst!==undefined){tstKeep();return}
   if(form&&t.id==='fNote'){form.note=t.value;fDetSum();return}
   if(form&&t.id==='fDur'){form.dur=t.value?+t.value:'';$('cMeta').querySelectorAll('[data-dur]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dur===+form.dur)));fDetSum();return}
   if(t.id==='gxQ'){renderGuideList();return}

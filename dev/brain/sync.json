@@ -1,10 +1,10 @@
 {
- "date": "2026-12-23 00:37",
- "commit": "4d1d4bc",
- "code": "1a9f5f592750",
+ "date": "2026-12-23 01:04",
+ "commit": "8e8899b",
+ "code": "cfb54d03a915",
  "files": {
-  "dev/src/app.js": "3f966b9e9a60",
-  "dev/src/body.html": "7f8a7c505d74",
+  "dev/src/app.js": "c2e9d175f564",
+  "dev/src/body.html": "b57834c6d208",
   "dev/src/css/60_theme.css": "ccee39f7e563",
   "dev/src/css/61_ui.css": "5bd59f629a2a",
   "dev/src/css/62_feat.css": "4eee0aad3b09",
@@ -33,13 +33,14 @@
   "dev/src/css/86_v91.css": "c48c2b63138b",
   "dev/src/css/87_v92.css": "d2ce91bccf52",
   "dev/src/css/88_v921.css": "ffee8210686c",
+  "dev/src/css/89_voix.css": "4ebd4d79fe2c",
   "dev/src/head.html": "ff76f1569078",
-  "dev/src/js/10_core6.js": "9bc76218b142",
+  "dev/src/js/10_core6.js": "b74ff9c0beb0",
   "dev/src/js/11_valid.mjs": "0b93b70fb16f",
   "dev/src/js/12_plat.js": "7b0747ab07cb",
   "dev/src/js/13_exid.mjs": "dfda2ca34a55",
   "dev/src/js/15_backup.js": "0ce9a5715af7",
-  "dev/src/js/16_priv.mjs": "d90592e5557d",
+  "dev/src/js/16_priv.mjs": "9561008321cd",
   "dev/src/js/20_chars.js": "cb50ae384a57",
   "dev/src/js/25_icon6.js": "0e5462272f07",
   "dev/src/js/30_ui6.js": "e93279a0c612",
@@ -53,7 +54,9 @@
   "dev/src/js/58_foods.js": "44f4e65ca6b7",
   "dev/src/js/59_mobile9.js": "593ee3086594",
   "dev/src/js/60_form6.js": "56dc14ecb201",
-  "dev/src/js/61_seance9.js": "5c3137d648a2",
+  "dev/src/js/60_voixmots.mjs": "6d2598771d93",
+  "dev/src/js/61_seance9.js": "80f153a03c79",
+  "dev/src/js/61_voix.mjs": "907bde28f929",
   "dev/src/js/62_nutri.js": "4aaccd63cd71",
   "dev/src/js/62_nutri9.js": "db6312a583bc",
   "dev/src/js/63_supp.js": "a190facdcff9",
@@ -85,7 +88,7 @@
   "dev/src/js/88_coach.mjs": "0357ba74eba6",
   "dev/src/js/89_crypt.mjs": "afbd8132216c",
   "dev/src/js/90_settings6.js": "7151103331ec",
-  "dev/src/js/94_dict.js": "0591f3c77b6b",
+  "dev/src/js/94_dict.js": "7bedc43cc1a7",
   "dev/src/js/95_i18n.js": "88353b0d848e",
   "dev/src/js/99_boot6.js": "203c57bda70b",
   "dev/src/style.css": "88579129a6db",
@@ -94,7 +97,7 @@
   "sw.js": "ce61498ff69e",
   "version.json": "f71077f08947"
  },
- "memory": "f42620802470",
+ "memory": "9d9218b049da",
  "functions": {
   "dev/src/app.js": {
    "demo": "04abbad89a",
@@ -175,7 +178,7 @@
    "renderSet25": "57af6c9eda",
    "renderGuideList": "0f7ecd81f7",
    "shareFile": "88ac0f6414",
-   "exportCSV": "a01cafd6f7",
+   "exportCSV": "ab5fb4c373",
    "lkLab": "656f171b9f",
    "linkHtml": "66500fcd24",
    "lkKeys": "05a3ce1d4d",
@@ -273,7 +276,7 @@
    "bkNudge": "f4728df9a0"
   },
   "dev/src/js/16_priv.mjs": {
-   "pvHtml": "cb10b97886",
+   "pvHtml": "5ada69f143",
    "pvSheet": "a9b9e36d5b",
    "wipeSheet": "33e9487419",
    "wipeOk": "488725cc98",
@@ -446,6 +449,7 @@
    "kbFields": "3604dc5fb3",
    "kbOpen": "eb8698f167"
   },
+  "dev/src/js/60_voixmots.mjs": {},
   "dev/src/js/61_seance9.js": {
    "s9SetsOf": "7621cdb5d6",
    "s9Touched": "7fe9a1ec2c",
@@ -485,6 +489,25 @@
    "s9RecAsk": "8ad31ab600",
    "s9RecAs": "c0e7930ac9",
    "s9FromTimer": "196791681a"
+  },
+  "dev/src/js/61_voix.mjs": {
+   "lev": "b02474c575",
+   "index": "a4189ebd37",
+   "words": "033084aecc",
+   "tokens": "f0b04ebd95",
+   "glued": "5d6cedac2a",
+   "sets": "e0f5011b6b",
+   "voxParse": "37c5772270",
+   "voxJoin": "95f840ee82",
+   "sumT": "2f2919eb9c",
+   "draw": "b5233a168e",
+   "read": "a28d4151b0",
+   "voxOpen": "29271a04f9",
+   "halt": "b8e31ffe67",
+   "fail": "ead7cd5b10",
+   "quiet": "01245f7c85",
+   "listen": "ac03dabccc",
+   "addAll": "70644ee826"
   },
   "dev/src/js/62_nutri.js": {
    "nutOld": "80d0053a9e",

@@ -30,7 +30,7 @@
 
 1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande de Diego : « oui publie la 9.2.1 ») [fait v9.2.1]
    - « Dicter » dans le formulaire (F-voix921, D-2026-12-23-voix-921), test max (B-022), bandeau (B-023) [code]
-   - Tests : `dev/PLAN.md` v9.2.1 ; vérification en ligne : à compléter après la publication
+   - Tests : `dev/PLAN.md` v9.2.1 ; poussé sur `main` (commit fd185d8). Vérification en ligne (2026-12-23) : `version.json` 9.2.1, `index.html` identique à celui du dépôt, `sw.js` cache `carnet-v9-2-1`, essai toujours `9.1.0-essai.2` [test]. Pas de test sur vrais téléphones ni Safari
 1. **2026-12-23 : v9.2.1, tour complet de l'appli** (demande de Diego : « refais un tour de l'appli voir si il n'y a pas des choses à améliorer/optimiser ») [test] [fait v9.2.1]
    - Bugs corrigés : B-018 (changement de jour), B-019 (réseau muet), B-020 (EMOM et pyramide hors objectifs, défis, bilans, image partagée), B-021 (record d'une séance supprimée) ; finitions visuelles dans `88_v921.css` [code]
    - Mesuré, rien à faire : démarrage, ouverture des écrans, mémoire (chiffres dans `dev/PLAN.md` v9.2.1) [test]

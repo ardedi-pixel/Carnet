@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8e8899b2`
+- Built from commit: `fd185d80`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -372,16 +372,16 @@ Nodes (4): VX_CAT, VX_LINK, VX_QUAL, VX_STOP
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Modules importants` connect `skDetail` to `79_lib.js`, `63_supp.js`, `56_ill7.js`, `15_backup.js`, `74_install.js`, `20_chars.js`, `61_voix.mjs`, `81_bilan.js`, `70_stats6.js`, `save`, `85_share6.js`, `70_stats9.js`, `77_ana.js`, `61_seance9.js`, `25_icon6.js`, `Corrigés`, `Inventaire par onglet`, `59_mobile9.js`, `67_plan.js`, `pfPanel`, `badgeList`, `78_recov.js`, `drawForm`, `64_notes.js`, `loadExtra`, `60_form6.js`, `dataFix`, `render`, `ref_app`, `renderHome`, `afterAdd`, `60_form6.js`, `87_effort.mjs`?**
-  _High betweenness centrality (0.252) - this node is a cross-community bridge._
+  _High betweenness centrality (0.293) - this node is a cross-community bridge._
 - **Are the 170 inferred relationships involving `Modules importants` (e.g. with `badgeList()` and `loadExtra()`) actually correct?**
   _`Modules importants` has 170 INFERRED edges - model-reasoned connections that need verification._
 - **Should `brain.py` be split into smaller, more focused modules?**
   _Cohesion score 0.12653061224489795 - nodes in this community are weakly interconnected._
 - **Why does `Dernières tâches (plus récentes d'abord)` connect `67_plan.js` to `brain.py`, `drawForm`, `61_seance9.js`, `render`, `pickVoice`, `Corrigés`, `renderHome`?**
-  _High betweenness centrality (0.167) - this node is a cross-community bridge._
+  _High betweenness centrality (0.166) - this node is a cross-community bridge._
 - **Are the 83 inferred relationships involving `ico()` (e.g. with `boomMsg()` and `showOnb()`) actually correct?**
   _`ico()` has 83 INFERRED edges - model-reasoned connections that need verification._
 - **Should `63_supp.js` be split into smaller, more focused modules?**
   _Cohesion score 0.059514348785871966 - nodes in this community are weakly interconnected._
 - **Why does `main()` connect `brain.py` to `67_plan.js`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
+  _High betweenness centrality (0.162) - this node is a cross-community bridge._

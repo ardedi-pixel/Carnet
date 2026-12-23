@@ -472,6 +472,14 @@ Diego a envoyé un audit complet (architecture, ergonomie, mode séance, fonctio
 - Test : section AD de `t16.py` (iPhone 390 × 844, Android 375 × 667) ; sur le code de la 8.8.2, 6 vérifications échouent.
 - Version 8.8.3 (APP_V, APP6, version.json, cache `carnet-v8-8-3`).
 
+## v9.2.1 (23/12/2026) : tour complet de l'appli, bugs et finitions ; sur la branche de travail, PAS publiée (attend l'accord de Diego)
+
+- Demande de Diego (23/12) : « refais un tour de l'appli voir si il n'y a pas des choses à améliorer/optimiser ». Corrigé sans question : les bugs certains. Les choix de design sont proposés, pas faits.
+- **Bugs** (détail dans `dev/brain/BUGS.md`, B-018 à B-021) : changement de jour (`dayTurn`), réseau muet (`sw.js`, `rep`), EMOM et pyramide hors objectifs, défis, bilans, PDF et image partagée (`noMax`, `shPerf`), record corrigé quand la séance est supprimée (`delSession`).
+- **Finitions** (`88_v921.css`) : flèche « mois suivant » du calendrier dans le cadre (elle sortait en septembre, novembre, décembre) ; long bouton des Ressources dans sa carte ; « + » du bouton « Noter une séance » de la couleur du texte (il était gris) ; triangles de lecture centrés ; « 23 décembre » sans majuscule au mois ; « … » au lieu d'un mot coupé dans les champs ; flocon plus jamais seul sur sa ligne ; filtres « Muscles : tous » et titres entiers en 375 px ; halo du jour : quatre respirations puis repos (batterie) ; phrase périmée du formulaire vide remplacée.
+- **Mesures** (Chromium, processeur ralenti 4 fois) : premier affichage 0,2 s, 28 ou 600 séances ; écrans ouverts en 40 à 160 ms ; mémoire stable après 250 changements d'écran. Rien à optimiser là.
+- **Tests** : `dev/t16_par.py` lance `t16.py` en parties simultanées (mêmes tests, 2 min 46 au lieu de 12) : **744/744**, ERRORS [] ; le contrôle R4 échouait depuis le 23/12 sur la 9.2.0 aussi (séances de `seed.json` vieilles de 28 jours, hors des 4 semaines affichées) : données du test corrigées, pas l'appli. `dev/tools/mobile92/tour921.py` (nouveau) : **40/40** ; sa partie réseau lancée sur la 9.2.0 échoue bien (réseau muet et 503 : page blanche), la 9.2.1 s'ouvre en 2,2 s et 0,2 s. `saisie92` 14/14, `emom92` 8/8, `pyr92` 6/6 en français et en anglais. `i18n_static.py` total 0. Captures regardées : 4 saisons, Nuit, Minimal, en 390 × 844 et 375 × 667. Chromium simulé : **ni vrai téléphone ni Safari**.
+
 ## v9.2.0 (19/12/2026) : EMOM, pyramide, records séparés, saisie allégée ; publiée directement sur demande de Diego (« Modifie ça et poste le direct »)
 
 - Demande de Diego (19/12) : EMOM qui s'arrête tout seul avec « Bien joué » et le total ; le nombre de répétitions à chaque intervalle ; saisie plus facile ; un EMOM de 81 rép. ne doit plus devenir son record de dips (25) ; colonnes vides à chaque séance ; exercice ajouté à la liste qu'on ne pouvait pas cocher ; trop de touches pour fermer le clavier et enregistrer.

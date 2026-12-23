@@ -3,8 +3,7 @@
    - Par exercice, un tableau de séries toujours visible : Série · Kg (lest si poids du corps) · Rép. (ou secondes) · RIR ou RPE.
      Tout se modifie sur place ; « + Série » recopie la dernière ; toucher le numéro d'une série : type (échauffement,
      dégressive, échec), dupliquer, supprimer (avec annulation).
-   - Mémoire des exercices : un exercice ajouté reprend tout seul les séries de la dernière fois (sinon le prévu du programme).
-     Rien à régler ; « Vider » si ce n'est pas le cas.
+   - Colonnes vides à chaque séance (v9.2) : « Dernière fois » et le prévu du programme sont écrits à côté, jamais remplis d'office.
    - Exercices déplacés au doigt (poignée) ou par le menu de l'exercice ; superset avec l'exercice suivant ; assistance
      (élastique) ; note de l'exercice.
    - « Partir de » : dernière séance ou une séance passée (copie complète, tout reste modifiable).
@@ -97,7 +96,7 @@ function s9SuggHtml(x,xi,p){const g=s9Sugg(x,p);if(!g)return '';const tm=isTimed
   return '<p class="s9sug"><span>Proposition : <b>'+esc(t)+'</b> · '+esc(g.why)+'</span><button type="button" class="lnk" data-s9sug="'+xi+'">Utiliser</button></p>'}
 /* tout le bloc des exercices (appelé par drawPerf) */
 function s9Draw(){const el=$('cPerf');if(!el||!form)return;const N=form.ex.length;
-  el.innerHTML=(typeof plPerfHead==='function'?plPerfHead():'')+(N?form.ex.map((x,xi)=>s9Card(x,xi,N)).join(''):'<p class="findsub s9empty">Ajoute les exercices que tu as faits : leurs séries de la dernière fois se remplissent toutes seules.</p>');
+  el.innerHTML=(typeof plPerfHead==='function'?plPerfHead():'')+(N?form.ex.map((x,xi)=>s9Card(x,xi,N)).join(''):'<p class="findsub s9empty">Ajoute les exercices que tu as faits, puis note tes séries.</p>');
   const L=s9Inps();if(L.length)L[L.length-1].setAttribute('enterkeyhint','done');s9FromDraw();s9DraftSave()}
 /* « Partir de » : seulement pour une nouvelle séance encore vide */
 function s9FromDraw(){const r=$('redo'),p=$('s9past');if(!r||!p||!form)return;const show=!form.editId&&!form.ex.length&&S.sessions.length>0;r.hidden=!show;p.hidden=!show||S.sessions.length<2}

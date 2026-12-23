@@ -57,7 +57,7 @@ function anPlateauHtml(x){const p=anPlateau(x);if(!p)return '';
 /* ---- surcharge progressive : objectif prévu atteint deux fois de suite ---- */
 function anOver(){const P=PLN(),out=[];P.progs.filter(p=>p.act).forEach(p=>(p.ts||[]).forEach(t=>(t.ex||[]).forEach((e,j)=>{if(!e.s||isTimed(e.x))return;const top=parseInt(String(e.r||'').split('-').pop())||0;if(!top)return;
     const done=P.it.filter(i=>i.pid===p.id&&i.tid===t.id&&i.sid).map(i=>S.sessions.find(s=>s.id===i.sid)).filter(Boolean).sort((a,b)=>a.date<b.date?1:-1).slice(0,2);if(done.length<2)return;
-    const hit=done.every(s=>{const L=typeof plSets==='function'?plSets(s.perf&&s.perf[e.x]):[];return L.length>=e.s&&L.slice(0,e.s).every(z=>(+z.r||0)>=top&&(+z.kg||0)>=(+e.kg||0))});
+    const hit=done.every(s=>{const q=s.perf&&s.perf[e.x],L=noMax(q)?[]:typeof plSets==='function'?plSets(q):[];return L.length>=e.s&&L.slice(0,e.s).every(z=>(+z.r||0)>=top&&(+z.kg||0)>=(+e.kg||0))});
     if(hit&&!(p.ov||[]).includes(t.id+'|'+j+'|'+(e.kg||0)+'|'+e.r))out.push({p,t,e,j})})));return out}
 function anOverHtml(x){const L=anOver().filter(o=>!x||o.e.x===x);if(!L.length)return '';return L.map(o=>{const k=o.p.id+'~'+o.t.id+'~'+o.j,e=o.e;
   return '<div class="an7obs ov"><b><span>'+esc('Objectif atteint deux fois : '+o.e.x)+'</span>'+glQ('surch')+'</b><small>'+esc(o.t.n+' · '+plRx(e))+'</small><p>Si tu te sens prêt, tu pourrais essayer :</p><div class="an7ovb">'

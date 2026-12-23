@@ -9,7 +9,7 @@ function CH(){S.chals=Array.isArray(S.chals)?S.chals:[];return S.chals}
 const chU=c=>c.k==='man'?(c.un||''):((CHKD.find(z=>z[0]===c.k)||[])[2]||'');
 function chSets(p){const L=typeof plSets==='function'?plSets(p):[];return L.length?L:(p?[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}]:[])}
 function chCur(c){if(c.k==='man')return +c.cur||0;const end=c.d1&&c.d1<TK?c.d1:TK,L=fS().filter(s=>s.date>=(c.d0||'0000')&&s.date<=end);
-  if(c.k==='ses')return L.length;let best=0;L.forEach(s=>{const p=s.perf&&s.perf[c.x];if(!p)return;const z=chSets(p);
+  if(c.k==='ses')return L.length;let best=0;L.forEach(s=>{const p=s.perf&&s.perf[c.x];if(!p||(c.k==='max'&&noMax(p)))return; /* v9.2.1 : « en une série » ne compte pas un EMOM ni une pyramide */const z=chSets(p);
     const v=c.k==='tot'?(Array.isArray(p.sets)&&p.sets.length?z.reduce((a,q)=>a+(+q.r||0),0):(+p.s||1)*(+p.r||0)):c.k==='max'?Math.max(0,...z.map(q=>+q.r||0)):c.k==='kg'?Math.max(0,...z.filter(q=>(+q.r||0)>0||(+q.sec||0)>0).map(q=>+q.kg||0)):Math.max(0,...z.map(q=>+q.sec||0));if(v>best)best=v});return best}
 /* réussis : détectés après chaque séance notée (message sobre) */
 function chSync(msg){let won=null,ch=0;CH().forEach(c=>{if(c.st!=='on')return;if(c.d1&&c.d1<TK){const v=chCur(c);if(v>=c.tgt){c.st='done';c.dn=c.d1}else c.st='stop';c.u=Date.now();ch=1;return}if(chCur(c)>=c.tgt){c.st='done';c.dn=TK;c.u=Date.now();won=c;ch=1}});if(ch)save();if(won&&msg)setTimeout(()=>toast('Défi réussi : '+won.n),700);return won}

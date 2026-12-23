@@ -4,7 +4,9 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-19 (v9.2.0)._
+_Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1 ; B-018 à B-021 restent présents en ligne tant que la 9.2.1 n'est pas publiée)._
+
+_Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-19 (v9.2.0). » [obsolète depuis v9.2.1]_
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-13 (v9.1.0-essai.1). » [obsolète depuis v9.2.0]_ 
 
@@ -14,6 +16,26 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 
 ## Corrigés
+
+### B-018 Appli restée ouverte la nuit : la séance était datée de la veille [corrigé v9.2.1] [test]
+- Où : `TK` (aujourd'hui), fixé une seule fois au démarrage dans `app.js`, en 9.2.0 et avant.
+- Effet : sur iPhone, l'appli reste souvent en mémoire ; le lendemain, « Aujourd'hui », le calendrier, la nutrition et une nouvelle séance gardaient la date de la veille.
+- Preuve : trouvé au tour complet du 2026-12-23, horloge avancée de 26 h (date du formulaire inchangée).
+- Correction : `dayTurn` recharge la page au changement de jour (retour dans l'appli, ou contrôle chaque minute) ; jamais pendant un formulaire, une fenêtre, un champ actif ou un minuteur. Test : `tour921.py`.
+
+### B-019 Réseau qui ne répond pas : l'appli installée restait blanche [corrigé v9.2.1] [test]
+- Où : `sw.js`, réseau d'abord sans limite d'attente, en 9.2.0 et avant.
+- Effet : dans une salle ou un sous-sol (le réseau accepte la demande sans répondre), plus de 20 s de page blanche alors qu'une copie est sur le téléphone. Le mode avion marchait.
+- Correction : `rep` attend 2 s au plus puis sert la copie, mise à jour derrière ; une erreur 5xx du serveur sert aussi la copie. Test : `tour921.py` (réseau muet, 503, sans réseau).
+
+### B-020 EMOM et pyramide encore comptés hors des records [corrigé v9.2.1] [test]
+- Où : `goalCur` (objectifs), `chCur` (défi « répétitions en une série »), `bestIn` (il y a 3 mois), `bilBest` (bilans et PDF du coach), `anOver` (propositions du programme), image partagée, en 9.2.0. Suite de B-017.
+- Effet : un EMOM de 81 dips marquait un objectif « 50 dips » comme atteint et donnait « 81 rép., progrès » dans le bilan ; l'image partagée écrivait « 9 × 5 » pour une pyramide 1→5→1.
+- Correction : `noMax` partout où une meilleure série est cherchée ; `checkGoals` rouvre un objectif marqué atteint à tort ; `shPerf` écrit « EMOM 10 min · 81 rép. », « Pyramide 1→5→1 · 25 rép. », « 3 × 20–25 ». Un défi « total en une séance » compte toujours l'EMOM. Test : `tour921.py`.
+
+### B-021 Séance supprimée : son record restait [corrigé v9.2.1] [test]
+- Où : `delSession` (`app.js`), en 9.2.0 et avant.
+- Correction : le record venu de cette séance est corrigé (`s9RecFix`), « Annuler » remet la séance et le record. Test : `tour921.py`.
 
 ### B-017 Répétitions d'un EMOM comptées comme record [corrigé v9.2.0] [test]
 - Où : `autoRecs`, `progData`, `pfRows0` (toute série comptait pour le record de répétitions), en 9.1.0.

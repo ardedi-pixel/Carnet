@@ -50,7 +50,7 @@ Provenance : `[code]` vérifié, `[test]`, `[décision]` de Diego, `[demande]` (
 ```bash
 python3 dev/build.py                                    # génère index.html
 python3 -m http.server 8768 --bind 127.0.0.1            # à la racine, autre terminal
-cd dev && python3 t16.py                                # tests Playwright (~6 min)
+cd dev && python3 t16_par.py 6                          # tests Playwright (~3 min, 6 parties simultanées ; d'affilée : t16.py)
 ```
 Vérifier en 390 × 844 et 375 × 667, 4 saisons, Nuit et Minimal. Publier (seulement avec accord) : version à 4 endroits (`APP_V`, `APP6`, `version.json`, cache de `sw.js`), procédure complète dans ARCHITECTURE.md, « Publier ».
 

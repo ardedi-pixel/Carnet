@@ -24,9 +24,12 @@ function recordCard(name,prev,v,unit){sharePick('rec',{name,prev,v,unit})}
 function weekCard(wk){sharePick('week',wk)}
 function monthCard(mk){sharePick('month',mk)}
 /* ---- séance ---- */
+/* v9.2.1 : résultat d'un exercice sur l'image : « EMOM 10 min · 81 rép. », « Pyramide 1→5→1 · 25 rép. », « 3 × 8–12 » si les séries diffèrent */
+function shPerf(p,x){if(!p)return '';if(noMax(p))return trS(s9FmTxt(p,x));const W=(Array.isArray(p.sets)?p.sets:[]).filter(z=>z.t!=='w'),R=k=>{const L=W.map(z=>+z[k]||0).filter(v=>v>0),mn=Math.min(...L),mx=+p[k]||0;return L.length>1&&mn<mx?mn+'–'+mx:String(mx)};let r='';
+  if(p.sec)r=(p.s>1?p.s+' × ':'')+R('sec')+' s';else if(p.s&&p.r)r=p.s+' × '+R('r');else if(p.r)r=p.r+' rép.';else if(p.s)r=p.s+' série'+(p.s>1?'s':'');if(p.kg)r+=(r?' · ':'')+fmtN(p.kg)+' kg';return r}
 async function sessCard(id,fmt){const s=S.sessions.find(x=>x.id===id);if(!s)return;try{await document.fonts.ready}catch(e){}const F=FMT6[fmt],W=F[2],H=F[3],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),t=shTheme();shBase(g,W,H,t);
   const f=feelOf(s),meta=[plN[s.place],s.tod?todN[s.tod]:'',s.dur?fmtDur(s.dur):''].filter(Boolean).join(' · ')+(f?'   '+f[1]+' '+f[2]:''),sets=Object.values(s.perf||{}).reduce((a,p)=>a+(p.s||0),0),vol=sVol(s),stats=[[sets?String(sets):'–','séries'],[s.dur?fmtDur(s.dur):'–','durée'],[vol?fmtKg(vol):'–','soulevés']];
-  const exl=(s.ex.length?s.ex:['Séance notée']).map(n=>{const p=s.perf&&s.perf[n];let r='';if(p){if(p.sec)r=(p.s>1?p.s+' × ':'')+p.sec+' s';else if(p.s&&p.r)r=p.s+' × '+p.r;else if(p.r)r=p.r+' rép.';else if(p.s)r=p.s+' série'+(p.s>1?'s':'');if(p.kg)r+=(r?' · ':'')+fmtN(p.kg)+' kg'}return [n,r]});
+  const exl=(s.ex.length?s.ex:['Séance notée']).map(n=>[n,shPerf(s.perf&&s.perf[n],n)]);
   const dateL=parse(s.date).toLocaleDateString(LOC(),{weekday:'long'}).toUpperCase(),who=shownName()?'La séance de '+shownName():'Ma séance';
   if(fmt==='postale'){await drawScene(g,s.place,s.date,48,48,W*.46,H-96,34);g.save();g.translate(W*.46-120,96);g.rotate(.08);rrect(g,0,0,130,150,8);g.fillStyle='#fff';g.fill();g.fillStyle=t.a;g.fillRect(12,12,106,96);g.fillStyle='#16171b';g.font='900 26px '+t.F;g.fillText(fitTxt(g,(plN[s.place]||'').toUpperCase(),106),14,138);g.restore();
     const x0=W*.46+90;g.fillStyle=t.a;g.font='800 34px '+t.F;g.fillText(dateL,x0,150);g.fillStyle=t.ink;g.font='900 84px '+t.F;g.fillText(dLong(s.date),x0,240);g.fillStyle=t.mute;g.font='600 30px '+t.FT;g.fillText(fitTxt(g,meta,W-x0-60),x0,292);
@@ -96,7 +99,7 @@ async function sessAnim(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;
   if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)){toast('Vidéo impossible sur cet appareil : voici l\'image.');return sessCard(id,'story')}
   toast('Création de la vidéo…');try{await document.fonts.ready}catch(e){}
   const W=1080,H=1920,bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext('2d'),t=shTheme();shBase(g,W,H,t);await shHead(g,72,72,t,shownName()?'La séance de '+shownName():'Ma séance');
-  const ex=mainEx(s),fam=exFam(ex),A=CH_ANIM[fam],p=s.perf&&s.perf[ex];let pr='';if(p){if(p.sec)pr=(p.s>1?p.s+' × ':'')+p.sec+' s';else if(p.s&&p.r)pr=p.s+' × '+p.r;else if(p.r)pr=p.r+' rép.';if(p.kg)pr+=(pr?' · ':'')+fmtN(p.kg)+' kg'}
+  const ex=mainEx(s),fam=exFam(ex),A=CH_ANIM[fam],pr=shPerf(s.perf&&s.perf[ex],ex)
   g.fillStyle=t.a;g.font='800 34px '+t.F;g.fillText(parse(s.date).toLocaleDateString(LOC(),{weekday:'long'}).toUpperCase(),72,330);g.fillStyle=t.ink;g.font='900 110px '+t.F;g.fillText(dLong(s.date),72,440);
   g.font='900 56px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,ex||'Séance notée',W-144),72,540);if(pr){g.font='800 44px '+t.F;g.fillStyle=t.a;g.fillText(pr,72,600)}
   const sets=Object.values(s.perf||{}).reduce((a,q)=>a+(q.s||0),0),vol=sVol(s);statTiles(g,72,H-280,W-144,160,[[sets?String(sets):'–','séries'],[s.dur?fmtDur(s.dur):'–','durée'],[vol?fmtKg(vol):'–','soulevés']],t);shFoot(g,W,H,t);

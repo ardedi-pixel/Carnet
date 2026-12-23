@@ -9,6 +9,8 @@
 - Tout le JavaScript est dans **un seul bloc `{ … }`** : les `const`/`let` d'un module sont visibles des autres modules, mais pas depuis la console ou `page.evaluate` ; les déclarations `function` deviennent globales (testables depuis Playwright). Les `const` d'un module ne sont prêts qu'une fois ce module exécuté : à l'appel au chargement, attention à l'ordre des fichiers.
 - État : objet `S` dans `localStorage` (clé `carnet-seances`). Toute nouvelle clé doit être ajoutée à `EXTRA` (`src/js/10_core6.js`). Version des données `S.v` = 11 (migrations dans `v6Load`, `10_core6.js` ; v11 : message d'ouverture coupé, sections facultatives `suppOn`, encouragements `cheer`).
 - Service worker `sw.js` : cache `carnet-v8-8-0`, à changer à chaque version (le cache `carnet-ics`, fichier d'agenda des compléments, est gardé).
+- Service worker depuis v9.2.1 : réseau d'abord, mais 2 s d'attente au plus quand une copie est sur le téléphone (50 ms pendant les 30 s qui suivent un réseau muet), puis la copie, mise à jour derrière ; une erreur 5xx sert la copie (B-019).
+- Changement de jour (v9.2.1) : `dayTurn` (`dev/src/app.js`) recharge la page quand la date du téléphone n'est plus celle du démarrage, jamais pendant une saisie, une fenêtre ou un minuteur (B-018).
 - Polices (v8.5) : hébergées dans `fonts/` (woff2 latin, licence OFL), déclarées dans `src/css/83_v85.css` ; **aucune requête vers un service externe** (plus de Google Fonts). Ne pas réintroduire de ressource externe.
 - Onglets : Accueil · Calendrier (Mois, Semaine, Compléments ; page Programmes `#programmes`) · Nutrition (Repas, Compléments ; **facultative**, masquée pour un nouvel utilisateur) · Outils (v8.6 : Minuteurs, Exercices = bibliothèque, Préparation = échauffement + programmes, Ressources = conseils, glossaire, tutos et liens, carnet) · Progrès (Mesures, Stats, Records, Skills) + Carnet (`notes`, masqué par défaut, donc lien en haut d'Outils) (`TABS6`, `src/js/30_ui6.js`). Sections facultatives (Réglages > Accueil et onglets) : Nutrition (`S.tabs.off` contient `nut`) et Compléments (`S.suppOn`).
 
@@ -85,6 +87,7 @@
 ```bash
 python3 dev/build.py                                    # génère index.html
 python3 -m http.server 8768 --bind 127.0.0.1            # à la racine du dépôt, dans un autre terminal
+cd dev && python3 t16_par.py 6                          # mêmes tests en 6 parties simultanées (~3 min) ; une étape seule : t16_par.py 1 R4
 cd dev && python3 t16.py                                # tests Playwright (~6 min), voir le total dans dev/PLAN.md
 ```
 - Playwright (Python) : `pip install playwright` puis `playwright install chromium` si aucun Chrome n'est installé ; les outils utilisent `/usr/bin/google-chrome` s'il existe.

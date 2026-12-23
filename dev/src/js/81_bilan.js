@@ -8,7 +8,7 @@ const bilDays=(f,t)=>Math.round((parse(t)-parse(f))/864e5)+1;
 function bilLab(R){if(R.k==='m'){const d=parse(R.from);return (mName(d.getFullYear(),d.getMonth(),'long')+' '+d.getFullYear()).replace(/^./,c=>c.toUpperCase())}
   const a=parse(R.from),b=parse(R.to);return a.toLocaleDateString(LOC(),{day:'numeric',month:'short'})+' – '+b.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}
 /* meilleure valeur d'un exercice dans une séance (charge si elle existe, sinon secondes ou répétitions) */
-function bilBest(s,x){const p=s.perf&&s.perf[x];if(!p)return null;const L=typeof plSets==='function'?plSets(p):[];const S2=L.length?L:[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}];
+function bilBest(s,x){const p=s.perf&&s.perf[x];if(!p||noMax(p))return null; /* v9.2.1 : EMOM et pyramide hors des performances (bilans, PDF) */const L=typeof plSets==='function'?plSets(p):[];const S2=L.length?L:[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}];
   const kg=Math.max(0,...S2.map(z=>+z.kg||0)),sec=Math.max(0,...S2.map(z=>+z.sec||0)),r=Math.max(0,...S2.map(z=>+z.r||0));return kg>0?{v:kg,u:'kg'}:sec>0?{v:sec,u:'s'}:r>0?{v:r,u:'rép.'}:null}
 function bilData(from,to){const ss=fS().filter(s=>s.date>=from&&s.date<=to),D={from,to,n:ss.length,days:new Set(ss.map(s=>s.date)).size,dur:ss.reduce((a,s)=>a+sDur(s),0),vol:Math.round(ss.reduce((a,s)=>a+sVol(s),0))};
   const exc={};ss.forEach(s=>s.ex.forEach(x=>exc[x]=(exc[x]||0)+1));D.ex=Object.entries(exc).sort((a,b)=>b[1]-a[1]);

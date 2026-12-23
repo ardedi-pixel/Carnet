@@ -243,7 +243,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='9.2.0';
+const APP_V='9.2.1';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -475,7 +475,7 @@ let snackFn=null;
 function snackHide(){const el=$('snack');if(el.hidden)return;clearTimeout(el._t);el.classList.remove('on');el.classList.add('off');el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('off');snackFn=null},170)}
 function snack(m,label,fn,ms){const el=$('snack'),ub=$('undo'),lb=label||'Annuler',und=lb==='Annuler';$('snackT').textContent=m;ub.classList.toggle('notr',und);ub.textContent=und&&S.lang!=='fr'?trS('Annuler l\'action'):lb; /* « Annuler » d'un bandeau = Undo / Ongedaan maken (pas Cancel) */snackFn=fn||null;el.hidden=false;el.classList.remove('on','off');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(snackHide,ms||(fn?4000:3000))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#snackT'))snackHide()});
-function delSession(id){const i=S.sessions.findIndex(s=>s.id===id);if(i<0)return;const s=S.sessions[i],lk=typeof plOnDel==='function'?plOnDel(id):null;S.sessions.splice(i,1);render();save();snack('Séance supprimée','Annuler',()=>{S.sessions.splice(Math.min(i,S.sessions.length),0,s);if(lk)lk.forEach(it=>{it.sid=id});render();save();toast('Séance restaurée ✓')})}
+function delSession(id){const i=S.sessions.findIndex(s=>s.id===id);if(i<0)return;const s=S.sessions[i],lk=typeof plOnDel==='function'?plOnDel(id):null,rb=clone(S.recs);S.sessions.splice(i,1);if(typeof s9RecFix==='function')s9RecFix(s,null); /* v9.2.1 : le record venu de cette séance est corrigé */render();save();snack('Séance supprimée','Annuler',()=>{S.sessions.splice(Math.min(i,S.sessions.length),0,s);S.recs=rb;if(lk)lk.forEach(it=>{it.sid=id});render();save();toast('Séance restaurée ✓')})}
 
 /* ---------- calendrier : semaine, glisser, repos ---------- */
 function noRestRun(){let d=new Date(T);if(!sOf(key(d)).length)d=add(d,-1);let n=0;while(sOf(key(d)).length&&!isRest(key(d))&&n<60){n++;d=add(d,-1)}return n}
@@ -484,8 +484,8 @@ function calStep(dir){if(S.calMode==='w'){const d=add(parse(sel),7*dir);sel=key(
   g.addEventListener('touchend',e=>{const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;if(!window.__cdrag&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<800)calStep(dx<0?1:-1)},{passive:true})})();
 
 /* ---------- objectifs ---------- */
-function goalCur(g){const r=S.recs.find(q=>q.name===g.ex);let best=0;if(r&&r.unit===g.unit)best=recMax(r);S.sessions.forEach(s=>{const p=s.perf&&s.perf[g.ex];if(p){const v=g.unit==='kg'?p.kg:g.unit==='sec'?p.sec:p.r;if(v>best)best=v}});return best}
-function checkGoals(){const hit=[];S.goals.forEach(g=>{if(!g.done&&goalCur(g)>=g.target){g.done=TK;hit.push(g)}});return hit}
+function goalCur(g){const r=S.recs.find(q=>q.name===g.ex);let best=0;if(r&&r.unit===g.unit)best=recMax(r);S.sessions.forEach(s=>{const p=s.perf&&s.perf[g.ex];if(p&&!noMax(p)){const v=g.unit==='kg'?p.kg:g.unit==='sec'?p.sec:p.r;if(v>best)best=v}});return best}
+function checkGoals(){const hit=[];S.goals.forEach(g=>{if(g.done&&goalCur(g)<g.target)g.done=''; /* v9.2.1 : objectif marqué atteint à tort (EMOM, valeur corrigée) : il se rouvre */if(!g.done&&goalCur(g)>=g.target){g.done=TK;hit.push(g)}});return hit}
 function renderGoals(){$('goalList').innerHTML=S.goals.length?S.goals.map((g,i)=>{const c=goalCur(g),p=Math.min(1,c/g.target),u=unitL(g.unit),done=c>=g.target,days=g.by?Math.round((parse(g.by)-parse(TK))/864e5):null;
     return '<div class="goal'+(done?' done':'')+'"><div class="gh"><b>'+esc(g.ex)+' : '+fmtN(g.target)+' '+u+'</b><button type="button" class="ib sm2" data-gdel="'+i+'" aria-label="Supprimer l\'objectif">'+TRASH+'</button></div><span class="track big"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><p class="note">'+(done?'Objectif atteint ✓':fmtN(c)+' / '+fmtN(g.target)+' '+u+' · encore '+fmtN(g.target-c)+' '+u)+(days!==null&&!done?' · '+(days>0?'J-'+days:days===0?'échéance aujourd\'hui':'échéance passée'):'')+'</p></div>'}).join('')
    :'<p class="findsub">Aucun objectif pour l\'instant. Fixe-toi un défi, par exemple 20 tractions d\'ici mars.</p>';
@@ -855,6 +855,10 @@ async function shareCard5(id){const s=S.sessions.find(x=>x.id===id);if(!s)return
 let updShown=false;
 async function checkUpd(){if(updShown||!/^https?:/.test(location.protocol))return;try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V){updShown=true;const b=document.createElement('div');b.id='upd';b.className='upd';b.setAttribute('role','status');b.innerHTML='<span><b>'+emo('Nouvelle version disponible ! 🎉')+'</b>Touche « Mettre à jour » pour en profiter.</span><button type="button" id="updGo">Mettre à jour</button>';document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
+/* v9.2.1 : appli restée ouverte la nuit : TK (aujourd'hui) est fixé au démarrage, donc la page se recharge au changement de jour.
+   Jamais pendant une saisie (formulaire, fenêtre, champ actif) ni un minuteur : on réessaie à la minute suivante. */
+function dayTurn(){if(document.hidden||key(new Date())===TK||form||TM||document.querySelector('#sheet.open,#gsheet.open,#onb'))return false;const a=document.activeElement;if(a&&a.matches&&a.matches('input:not([type=range]):not([type=checkbox]),textarea,select'))return false;location.reload();return true}
+document.addEventListener('visibilitychange',dayTurn);addEventListener('pageshow',dayTurn);setInterval(dayTurn,60000);
 setInterval(checkUpd,30*60*1000);
 
 /* ---------- pas de zoom ---------- */

@@ -1008,6 +1008,7 @@ with sync_playwright() as p:
     step('R3',R3)
     ctx.close()
     d=dict(SEED);d['lang']='en';d['th']='nuit'
+    d['sessions']=d['sessions']+[{'id':'sR4','date':DD(-3),'place':'salle','types':['force'],'ex':['Bench press'],'perf':{'Bench press':{'s':3,'r':5,'kg':60}}}]  # séance récente : celles de seed.json sortent des 4 semaines affichées
     ctx,pg=mk(b,d,locale='en-GB');pg.goto(U+'#stats');pg.wait_for_timeout(2600);pg.evaluate(DET);pg.mouse.click(5,5)
     def R4():
         t=T(pg,'#an7');ok('Muscle split' in t and 'Secondary muscles' in t and 'Répartition' not in t,'R répartition musculaire en anglais')

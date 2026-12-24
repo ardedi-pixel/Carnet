@@ -1,0 +1,123 @@
+/* ===================== v9.3 : graphiques (68_graph.mjs) =====================
+   --gc : couleur des données (courbes, barres, silhouettes) ; en été la mer, l'accent brun y était terne (contraste 4,5 sur les cartes) */
+html{--gc:var(--acct)}html[data-season=summer]{--gc:var(--sea2)}
+.gr9{position:relative;margin:4px 0 0}
+.gr9r{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;min-height:calc(26px*var(--fs,1));margin:0 0 2px;font-size:calc(14px*var(--fs,1));color:var(--mute);font-variant-numeric:tabular-nums}
+.gr9r b{font:900 calc(20px*var(--fs,1))/1.2 var(--fd);color:var(--ink)}
+.gr9>svg{display:block;width:100%;height:calc(var(--h,200px)*(.6 + .4*var(--fs,1)));overflow:visible;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.gr9 text{font:600 calc(12px*var(--fs,1)) var(--ft);fill:var(--mute);font-variant-numeric:tabular-nums}
+.gr9 text.v{font:800 calc(13px*var(--fs,1)) var(--ft);fill:var(--ink);paint-order:stroke;stroke:var(--gb,var(--card));stroke-width:4px;stroke-linejoin:round}
+.gr9 text.g{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--gb,var(--card));stroke-width:4px;stroke-linejoin:round}
+.gr9 .gx{stroke:var(--line);stroke-width:1}
+.gr9 .gl{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4}
+.gr9 .ln,.gr9s .ln{fill:none;stroke:var(--gc);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.gr9 stop{stop-color:var(--gc);stop-opacity:.16}.gr9 stop+stop{stop-opacity:.02}
+.gr9 .dp{fill:var(--gc);stroke:var(--gb,var(--card));stroke-width:1.5}
+.gr9 .last,.gr9s .last{fill:var(--gc);stroke:var(--gb,var(--card));stroke-width:2}
+.gr9 .best{fill:var(--gb,var(--card));stroke:var(--gc);stroke-width:2.25}
+.gr9 .cur line{stroke:var(--mute);stroke-width:1}.gr9 .cur circle{fill:var(--gc);stroke:var(--gb,var(--card));stroke-width:2.5}
+.gr9 .ba{fill:var(--gc)}.gr9 .ba.lo{fill:color-mix(in srgb,var(--gc) 45%,var(--gb,var(--card)))}.gr9 .no{fill:var(--line)}
+.gr9 .sel .ba{opacity:.4}.gr9 .sel .ba.on{opacity:1}.gr9 .sel .no.on{fill:var(--mute)}
+.gr9s{display:block;flex:none;overflow:visible}
+.gr9 .in .ln{stroke-dasharray:1;animation:gr9l .6s ease-out both}.gr9 .in .ar{animation:gr9f .5s .25s both}
+.gr9 .in .ba{transform-box:fill-box;transform-origin:50% 100%;animation:gr9b .35s calc(var(--i,0)*12ms) ease-out both}
+.gr9 .in text.v,.gr9 .in .best,.gr9 .in .last,.gr9 .in .dp{animation:gr9f .25s .4s both}
+html.rm .gr9 .in *{animation:none!important;stroke-dasharray:none}
+html.rm .gr9 .gl{stroke-dasharray:5 4}
+@keyframes gr9l{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes gr9f{from{opacity:0}}@keyframes gr9b{from{transform:scaleY(0)}}
+/* ===== test max du mois : des boutons pour voir, des champs seulement pour noter ===== */
+.tstt{min-width:0;min-height:92px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);display:grid;align-content:center;justify-items:center;gap:3px;text-align:center;cursor:pointer;font-family:var(--ft)}
+.tstt[aria-pressed=true]{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 12%,var(--card))}
+.tstt span{font-weight:700;font-size:min(calc(14px*var(--fs,1)),3.8vw);color:var(--mute);overflow-wrap:anywhere}.tstt[aria-pressed=true] span{color:var(--ink)}
+.tstt b{font:900 calc(28px*var(--fs,1))/1.1 var(--fd)}.tstt small{text-wrap:balance;font-size:calc(12px*var(--fs,1));font-weight:600;line-height:1.25;color:var(--mute)}
+.tstb{width:100%;margin-top:12px}.tsta{display:flex;gap:10px}.tsta .btn{flex:1}
+/* plusieurs courbes sur la même échelle (bras gauche, droit) : pleine, tirets, grise ; légende du même dessin (.mz8lg) */
+.gr9 .ln.s1{stroke:var(--ink);stroke-dasharray:6 5!important}.gr9 .ln.s2{stroke:var(--mute)}
+.gr9 .dp.s1,.gr9 .last.s1{fill:var(--ink)}.gr9 .dp.s2,.gr9 .last.s2{fill:var(--mute)}
+/* ===== Progrès : une période, une liste, une fiche (70_prog, 71_fiche, 73_records) ===== */
+.mz8p button{height:auto;min-height:40px;padding:0 3px;font-size:min(calc(12.5px*var(--fs,1)),3.7vw)}.mz8m button{min-height:40px}
+.st9P{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.st9P .mz8p{margin:0}.st9P .mz8p button:not([aria-pressed=true]){color:var(--ink);background:var(--card)}
+.st9f.on{background:var(--lead);border-color:var(--lead);color:var(--on-lead,#101010)}
+.st9t{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0;font-size:calc(14px*var(--fs,1));color:var(--mute)}.st9t b{color:var(--ink)}.st9t .lnk{margin-left:auto;color:var(--acct);text-decoration:underline;text-underline-offset:3px}
+#vGr.none>*:not(#stN){display:none}#stN .btn{width:100%;margin-top:12px}
+#vGr .panel>.t,#rcP>.t{margin-bottom:6px}
+.st9n{margin:0;font-size:calc(14px*var(--fs,1));line-height:1.4;color:var(--mute);text-wrap:pretty}.mz8d{text-wrap:balance}.st9n+.btn{margin-top:12px}
+.st9k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.st9k button{display:grid;justify-items:start;align-content:start;gap:1px;padding:9px 10px;border-radius:14px;border:1.5px solid transparent;background:var(--card2);color:var(--ink);cursor:pointer;text-align:left;font-family:var(--ft)}
+.st9k b{font:900 calc(26px*var(--fs,1))/1.1 var(--fd)}.st9k span{font-size:min(calc(13px*var(--fs,1)),3.8vw);font-weight:600;color:var(--mute);overflow-wrap:anywhere}
+.st9k button[aria-pressed=true]{border-color:var(--hi)}.st9k button[aria-pressed=true] span{color:var(--ink)}.st9k button:disabled{cursor:default}.st9k button:disabled b{color:var(--mute)}
+.rw9{margin-top:8px}
+.rw9b{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(64px,auto) 16px;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font-family:var(--ft)}
+.rw9b:first-child{border-top:0}.rw9b:active{opacity:.6}
+.rw9n{min-width:0;grid-column:1}.rw9n b{display:block;font-weight:700;font-size:calc(16px*var(--fs,1));line-height:1.25;overflow-wrap:anywhere}
+.rw9n small,.rw9d small{display:block;margin-top:2px;font-size:calc(13px*var(--fs,1));font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.rw9d{grid-column:3;text-align:right}.rw9d b{font-weight:800;font-size:calc(15px*var(--fs,1));white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}.rw9d.up b{color:var(--acct)}.rw9d.dn b,#stC .rw9d b,#rList .rw9d b{color:var(--ink)}
+.rw9b>.ico{grid-column:4;width:16px;height:16px;color:var(--mute)}
+.st9m{display:block;width:100%;min-height:44px;margin-bottom:-8px;border:0;border-top:1px solid var(--line);background:none;color:var(--acct);font:700 calc(15px*var(--fs,1)) var(--ft);cursor:pointer}
+.st9h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.st9h .t{margin:0}.st9h>b{font:900 calc(26px*var(--fs,1))/1 var(--fd)}
+.st9b{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:4px 0 12px;font-size:calc(15px*var(--fs,1));color:var(--mute)}
+.st9b b{font:900 calc(34px*var(--fs,1))/1.1 var(--fd);color:var(--ink)}.st9b em{flex-basis:100%;font-style:normal;font-weight:700}.st9b em.up{color:var(--acct)}.st9b em.dn{color:var(--ink)}
+#stR .mz8m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}#stR .mz8m button{padding:0 2px;font-size:min(calc(13.5px*var(--fs,1)),4vw)}html.fs-l #stR .mz8m{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:359px){#stR .mz8m{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* repère de l'objectif, dans la phrase sous les barres (le mot posé sur la ligne se faisait couvrir par les barres) */
+.gr9k{display:inline-block;width:20px;margin-right:7px;border-top:2px dashed var(--mute);vertical-align:.28em}
+.mu9{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;margin:12px 0}.mu9 .an7body{display:grid;gap:10px;margin:0;align-content:start}
+.mu9 figure{margin:0;text-align:center}.mu9 figure svg{width:100%;height:auto;display:block}.mu9 figcaption{font-size:calc(12px*var(--fs,1));color:var(--mute)}
+.mu9l{list-style:none;margin:0;padding:0;display:grid;gap:9px;align-content:start}
+.mu9l li{display:grid;grid-template:"n v" auto "b b" auto/minmax(0,1fr) auto;gap:4px 8px;font-size:calc(14px*var(--fs,1));line-height:1.2}
+.mu9l li>span{grid-area:n;font-weight:600}.mu9l li>b{grid-area:v;font-weight:800;font-variant-numeric:tabular-nums}.mu9l em{font-style:normal;color:var(--mute)}
+.mu9l li>i{grid-area:b;height:5px;border-radius:5px;background:var(--card2);overflow:hidden}.mu9l li>i>i{display:block;height:100%;min-width:3px;border-radius:5px;background:var(--gc)}
+.mu9+.st9n{margin-bottom:10px}.sk8x .st9n{margin:0 0 10px}.sk8x .mz8m{margin-bottom:12px}.sk8x .h5:first-child{margin-top:4px}.sk8x .mu9l{margin-bottom:12px}
+.ob9{margin:0 0 10px;padding-left:18px;display:grid;gap:7px;font-size:calc(14px*var(--fs,1));line-height:1.4}
+.st9L>.sk8x:first-child{border-top:0}
+.st9r{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:800 calc(15px*var(--fs,1)) var(--ft);text-align:left;cursor:pointer}
+.st9r>span{flex:1}.st9r::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);margin:0 6px 0 4px}
+/* fiche d'un exercice */
+.fx9h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}#gbox .fx9h h3{margin:0 0 2px}
+.fx9 .mz8m{margin-bottom:8px}.fx9 .mz8p{margin:10px 0 0}.fx9e{display:grid;align-content:center;min-height:120px;text-align:center}
+.fx9d{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:14px 0 0;font-size:calc(15px*var(--fs,1));color:var(--mute)}.fx9d b{font:900 calc(20px*var(--fs,1))/1.2 var(--fd);color:var(--ink)}.fx9d b::first-letter{text-transform:uppercase}.fx9d.up b{color:var(--acct)}.fx9d+.st9n{margin-top:8px}.fx9 .an7obs{margin-top:14px}
+.fx9l{list-style:none;margin:0;padding:0}.fx9l li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:calc(15px*var(--fs,1))}.fx9l li:first-child{border-top:0;padding-top:0}
+.fx9l small{display:block;margin-top:1px;font-size:calc(13px*var(--fs,1));color:var(--mute)}.fx9l b{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fx9t{width:100%;border-collapse:collapse;margin:8px 0;font-size:calc(14px*var(--fs,1))}.fx9t th{font-weight:600;color:var(--mute)}.fx9t th,.fx9t td{padding:8px 0;text-align:right;border-top:1px solid var(--line)}.fx9t thead th{border-top:0;padding-top:0}.fx9t th:first-child,.fx9t td:first-child{text-align:left}
+.fx9 .rv{margin:4px 0 10px}.fx9 .sk8x .btn{margin-bottom:12px}
+#rForm{margin-top:12px}.addf+.msg:empty{display:none}
+/* Mesures */
+.mz8tip{margin-top:12px}.mz8r small{min-width:3.4em;text-align:right}.mz8c .mz8p{margin:10px 0 0}.mz8h .st9m{margin-top:0}.mz8h.no2 .mz8hh,.mz8h.no2 .mz8r{grid-template-columns:minmax(0,1fr) auto}
+html.fs-l .mu9{grid-template-columns:minmax(0,1fr)}html.fs-l .mu9 .an7body{grid-template-columns:96px 96px;justify-content:center}
+@media(max-width:350px){.mu9{grid-template-columns:84px minmax(0,1fr);gap:12px}}
+@media(min-width:760px){.st9P .mz8p{max-width:480px}}
+/* nom d'exercice très long, sans espace : il passe à la ligne, la feuille ne s'élargit pas */
+.box h3,.gcard span,.ch8m,.exl span,.gh b{overflow-wrap:anywhere;min-width:0}
+/* un titre de feuille ne touche ni le premier champ ni les suggestions */
+.box h3+.pl7f,.box h3+.pl7pls{margin-top:12px}.ch8s{margin-bottom:14px}
+/* page qui n'a pas pu s'afficher : les cartes restées vides sont cachées, celles qui sont remplies restent */
+#pageErr~[data-vide]{display:none}
+/* rapport d'erreurs (Réglages > Mes données) */
+/* petits écrans (320 px) et texte agrandi : les sélecteurs et les boutons longs restent dans l'écran, un mot n'est jamais coupé */
+.btn{min-width:min-content}html.fs-l .st9k button{padding:9px 8px}
+@media(max-width:350px){.trb>span:first-child{flex-basis:100%}.trg .mini b{min-width:36px}.st9k button{padding:9px 8px}.st9k span{font-size:calc(12px*var(--fs,1))}.seg:not(.full) button{padding-left:6px;padding-right:6px}.seg.full button{padding-left:3px;padding-right:3px}#plusSeg button{font-size:calc(12px*var(--fs,1));padding:8px 2px}main .btn,.box .btn{white-space:normal;max-width:100%}}
+.bk7err{display:grid;justify-items:start;gap:8px;padding-top:12px;border-top:1px solid var(--line)}.bk7err .note{margin:0}
+/* un mot ne sort jamais de sa tuile, même en grand texte sur petit écran : la tuile s'élargit ou passe à la ligne */
+.pfplh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0 0 10px}
+.pl7d{font-size:min(calc(12.5px*var(--fs,1)),3.6vw)}html[data-season] .pl7top h2::after{display:none}
+/* page Programmes : titre, « i » et bouton sur une seule ligne ; sur un très petit écran, le bouton ne garde que son « + » (le mot reste lu à voix haute) */
+@media(max-width:410px){.pl7top{gap:8px}.pl7top h2.t{font-size:min(calc(17px*var(--fs,1)),4.4vw)}.pl7top h2 .hlpb{margin:-8px -14px -8px -6px}.pl7top .btn.sm{padding-left:10px;padding-right:10px}}
+html.fs-l .pl7top h2.t{font-size:min(calc(17px*var(--fs,1)),6.2vw)}html.fs-l .pl7top .btn.sm{font-size:0;gap:0;padding:0 13px}.pl7top .btn.sm svg{width:18px;height:18px}
+@media(max-width:370px){.pl7top h2.t,html.fs-l .pl7top h2.t{font-size:min(calc(17px*var(--fs,1)),5.5vw)}.pl7top .btn.sm{font-size:0;gap:0;padding:0 13px}}
+.sp7tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(88px*var(--fs,1))),1fr))}
+.icg{grid-template-columns:repeat(auto-fill,minmax(max(calc(62px*var(--fs,1)),21%),1fr))}#apEd .thg .thc{flex-basis:calc(70px*var(--fs,1))}
+.tsta,#sndBox{flex-wrap:wrap}#sndBox{display:flex}#sndBox button{flex:1 1 auto;padding:0 8px}
+html.fs-l .sp7rb{flex-wrap:wrap}html.fs-l .sp7rs{max-width:100%;margin-left:auto}html.fs-l h2.t::after,html.fs-l #month::after{display:none}
+/* très grand texte : la petite courbe laisse sa place au nom, le bouton « Valider » passe dessous, les trois compteurs se rangent à la ligne */
+html.fs-l .rw9b{grid-template-columns:minmax(0,1fr) auto 16px;gap:8px}html.fs-l .rw9b .gr9s{display:none}html.fs-l .rw9d{grid-column:2}html.fs-l .rw9b>.ico{grid-column:3}
+@media(max-width:350px){.rw9b{grid-template-columns:minmax(0,1fr) auto 16px;gap:8px}.rw9b .gr9s{display:none}.rw9d{grid-column:2}.rw9b>.ico{grid-column:3}.s9top .s9h{margin-right:-14px}}
+html.fs-l .st9k{display:flex;flex-wrap:wrap}html.fs-l .st9k button{flex:1 1 auto}html.fs-l .st9k span{white-space:nowrap}
+html.fs-l .sk8s li.next{flex-wrap:wrap}html.fs-l .sk8s li.next .sk8st{flex-basis:70%}html.fs-l .sk8s li.next .btn{margin-left:48px}
+/* un libellé et ses boutons sur la même ligne : en grand texte ou sur un écran très étroit, le libellé passe au-dessus (il glissait sous le bouton voisin) */
+html.fs-l .stp,html.fs-l .sp7snz{flex-wrap:wrap}html.fs-l .stp>span,html.fs-l .sp7snz>span,html.fs-l div.arow>span{flex-basis:100%}html.fs-l .stp b{flex:1}
+@media(max-width:350px){.ordr{flex-wrap:wrap;justify-content:flex-end}.ordr b{flex-basis:calc(100% - 60px)}.stp{flex-wrap:wrap}.stp>span,div.arow>span{flex-basis:100%}.stp b{flex:1}}
+html.fs-l .ordr{flex-wrap:wrap;justify-content:flex-end}html.fs-l .ordr b{flex-basis:calc(100% - 60px)}
+/* chiffres de l'accueil : en grand texte, les deux petits dessins laissent la place aux mots */
+html.fs-l .h72fi{display:none}html.fs-l .h72f{padding:0 8px}html.fs-l .w72k{letter-spacing:.02em}
+html.fs-l .calhead{min-height:min(13.7vw,60px)}html.fs-l #hStart .btn.big::after{display:none}@media(max-width:430px){html[data-season] #month::after{display:none}}
+/* défi : en grand texte, l'étiquette (« En pause ») passe sous le nom au lieu de le couper */
+html.fs-l .ch8h{flex-wrap:wrap}html.fs-l .ch8h>div{flex-basis:calc(100% - 60px)}html.fs-l .ch8h .pl7chip{order:1}

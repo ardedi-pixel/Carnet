@@ -1,7 +1,5 @@
-/* v9.2.1 : test max du mois, une seule rangée de noms */
-.tst label.on{color:var(--hi)}.tst label.on input{border-color:var(--hi)}.tstn{margin:18px 0 8px}.tstn b{color:var(--ink);margin-right:6px}
 /* v9.2.1 : dicter sa séance */
-.s9adds{display:flex;gap:8px;margin:2px 0 14px}.s9adds .btn{margin:0;border-style:dashed}.s9adds .s9addx{flex:1;width:auto;min-width:0}
+.s9adds{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}.s9adds .btn{margin:0;border-style:dashed}.s9adds .s9addx{flex:1 1 auto;width:auto}
 .s9vox{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--hi)}.s9vox .ico,.vxb .ico{width:20px;height:20px;flex:none}
 .vxx{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:calc(14px*var(--fs,1));line-height:1.45}
 .vxb{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px}.vxb[hidden]{display:none}.vxb span{color:inherit}

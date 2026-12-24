@@ -1,4 +1,15 @@
 </script>
+<script>
+/* v9.3 : écran de secours : si l'appli n'a pas fini de démarrer (donnée inattendue, mise à jour incomplète), réessayer ou récupérer ses données. Ne dépend de rien d'autre. */
+if(!window.CARNET_OK)(function(){var en=false;try{en=(localStorage.getItem('carnet-lang')||navigator.language||'fr').slice(0,2)!=='fr'}catch(e){}
+var t=en?['Carnet could not open','Your data is still on this phone.','Try again','Save my data']:['Carnet n\'a pas pu s\'ouvrir','Tes données sont toujours sur ce téléphone.','Réessayer','Récupérer mes données'],
+d=document.createElement('div'),x=function(n,s,c){var e=document.createElement(n);e.textContent=s;e.style.cssText=c;d.appendChild(e);return e},bt='font:700 16px/1 system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:12px;cursor:pointer;border:1px solid #f3f3f1;';
+d.id='secours';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;justify-items:stretch;gap:14px;padding:24px;text-align:center;background:#0b0b0c;color:#f3f3f1;font:16px/1.5 system-ui,sans-serif';
+x('b',t[0],'font-size:22px;line-height:1.2');x('p',t[1],'margin:0 0 8px');x('button',t[2],bt+'background:#f3f3f1;color:#0b0b0c').onclick=function(){location.reload()};
+x('button',t[3],bt+'background:none;color:#f3f3f1').onclick=function(){var r='',o;try{r=localStorage.getItem('carnet-seances')||''}catch(e){}try{o=JSON.stringify({app:'carnet-de-seances',format:1,exported:new Date().toISOString(),data:JSON.parse(r)})}catch(e){o=r}
+var f=new File([o],'carnet-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click()}};
+x('small',window.CARNET_E0||'','color:#9b9ba1;overflow-wrap:anywhere;max-width:32ch;justify-self:center');document.body.appendChild(d)})();
+</script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

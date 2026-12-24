@@ -4,6 +4,19 @@
 
 ## Décisions depuis la v8.8.0
 
+### D-2026-12-23-progres-93 Version 9.3 : Progrès refait, audit complet, contrôle qualité [décision] [fait, non publié]
+- Demande de Diego (2026-12-23) : test max du mois « Faire en sorte que je puisse cliquer sans que ça ouvre pour mon clavier » ; Progrès « c'est l'onglet le plus long alors et le moins bien fait, le plus que j'utilise le moins, alors que c'est censé être le plus important de cette application. Donc corrige la lisibilité, l'efficacité des graphiques et la pertinence. » ; puis un audit en 6 domaines (code, usage, performances, sécurité et fiabilité, tests, automatisation) avec « une liberté d'initiative ».
+- Règles posées par Diego pour cet audit : « Implémente directement les optimisations pertinentes et suffisamment sûres. » ; « Pour les changements importants, risqués ou susceptibles de modifier profondément le fonctionnement, présente d'abord ta recommandation. » ; « Ne modifie pas inutilement les fonctionnalités déjà opérationnelles » ; « Ton objectif n'est pas de rendre le projet plus gros, mais de le rendre meilleur. » ; « Si un contrôle échoue, la fonctionnalité ne doit pas être déclarée terminée. » (règle durable : REQUIREMENTS.md, R-qualite).
+- Choix faits sans question, dans cette liberté :
+  - test max : toucher Tractions, Pompes ou Dips montre la courbe, la saisie a son propre bouton (« Noter décembre ») ;
+  - Stats : une seule période pour toute la page, une ligne par exercice, le reste (lieux et types, récupération, EMOM / AMRAP / For Time, bilans, rapport) dans des lignes à ouvrir ; Records : une ligne par record ; la fiche d'un exercice s'ouvre en le touchant ;
+  - un échauffement ne compte nulle part dans Progrès ni dans les propositions (sauf si la personne n'a noté que ça) ;
+  - le décor animé s'arrête 12 s après l'ouverture d'un écran (batterie) ; cartes, feuilles et barres deviennent opaques (lisibilité) ;
+  - ressenti « Bof », « Bien », « Au top » sans émoji ; la ligne « Séance prévue » disparaît quand une pastille la montre déjà ; « + » seul à la place de « + Nouveau » sur un très petit écran ou en très grand texte ;
+  - les notes de projet (`CLAUDE.md`, `dev/`, `graphify-out/`) ne sont plus servies comme pages web (`_config.yml`).
+- Gardé tel quel, décisions plus anciennes : Mesures en premier sous-onglet de Progrès (D-v7.2), 1RM toujours présenté comme une estimation (D-v7.8), silhouette et plateaux seulement avec assez de données (D-v7.9), récupération facultative et descriptive (D-v8.0).
+- Pas d'accord de publication dans ce message : la 9.3.0 reste sur la branche de travail tant que Diego n'a pas dit oui.
+
 ### D-2026-12-23-voix-921 Version 9.2.1 : test max corrigé, séance dictée, publication [décision] [fait v9.2.1]
 - Demande de Diego (2026-12-23) : test max du mois « ça supprime tout donc n'en laisse que un » ; « rajoute l'option de saisie vocal intelligente (la personne explique à voix haute les exos fait (les exos s'ajoute à la liste dexos si pas disponible dans propositions de base) dans l'ordre avec rep et set si nécessaire et ça le met tout seul) une fois tout ça de fait oui publie la 9.2.1 ».
 - Choix faits sans question : « n'en laisse que un » compris comme une seule rangée Tractions / Pompes / Dips ; la compréhension de la phrase se fait sur le téléphone, sans serveur ni IA payante ; un aperçu à cocher avant l'ajout (l'appli n'enregistre rien sans validation) ; un nom inconnu est signalé « nouveau » et créé à l'ajout ; l'échauffement est reconnu mais décoché.

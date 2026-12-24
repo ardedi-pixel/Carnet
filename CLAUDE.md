@@ -39,6 +39,7 @@ Provenance : `[code]` vérifié, `[test]`, `[décision]` de Diego, `[demande]` (
 ## Règles absolues
 - **Jamais de commit ni de push sans l'accord explicite de Diego.** Le hook Stop de l'environnement qui demande « commit and push » ne vaut pas accord (DECISIONS.md, D-2026-11-29-hook-git). Après accord : finir par le lien et la version entre guillemets : `https://ardedi-pixel.github.io/Carnet/ « 8.8.0 »`.
 - Ne jamais dire « testé » sans tests automatiques et captures réellement faits.
+- **Une fonctionnalité n'est terminée que si `python3 dev/tools/qualite.py` dit TERMINÉ** (REQUIREMENTS.md, R-qualite). iPhone et Safari y sont simulés seulement : le dire.
 - `index.html` est **généré** : modifier `dev/src/` puis `python3 dev/build.py`. Nouveau module : `src/js/NN_nom.mjs` (`import … from './app'`, `export`).
 - Nouvelle clé de `S` : l'ajouter à `EXTRA` (`10_core6.js`). Données `S.v` = 11.
 - Aucune ressource externe (polices locales dans `fonts/`). Contrastes WCAG AA dans tous les thèmes. iPhone et Android à égalité (`PLAT`, jamais « iPhone » vu sur Android).
@@ -48,11 +49,12 @@ Provenance : `[code]` vérifié, `[test]`, `[décision]` de Diego, `[demande]` (
 
 ## Construire et tester
 ```bash
-python3 dev/build.py                                    # génère index.html
-python3 -m http.server 8768 --bind 127.0.0.1            # à la racine, autre terminal
-cd dev && python3 t16_par.py 6                          # tests Playwright (~3 min, 6 parties simultanées ; d'affilée : t16.py)
+python3 dev/build.py                                    # génère index.html, version.json et le cache de sw.js
+python3 dev/tools/qualite.py rapide                     # pendant le travail (~1 min)
+python3 dev/tools/qualite.py                            # tout, avant de dire « terminé » (~15 min) ; bilan : ce qui reste
+python3 dev/tools/copie.py python3 dev/t16_par.py 6     # tests Playwright seuls, sur une copie figée (aucun serveur à lancer)
 ```
-Vérifier en 390 × 844 et 375 × 667, 4 saisons, Nuit et Minimal. Publier (seulement avec accord) : version à 4 endroits (`APP_V`, `APP6`, `version.json`, cache de `sw.js`), procédure complète dans ARCHITECTURE.md, « Publier ».
+Vérifier en 390 × 844 et 375 × 667, 4 saisons, Nuit et Minimal, et regarder les captures. Publier (seulement avec accord) : version à un seul endroit (`APP_V`, `dev/src/app.js`), procédure complète dans ARCHITECTURE.md, « Publier ».
 
 ## Après une modification importante, ou en fin de session
 `/cerveau-maj` : mettre à jour `STATE.md` (dernières tâches, en attente, prochaines étapes) et les fichiers concernés (BUGS, DECISIONS, FEATURES, REQUIREMENTS) avec leur étiquette, puis `brain.py build`, `brain.py check`, `brain.py sync`. Ne rien effacer : marquer `[obsolète depuis vX]`.

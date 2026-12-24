@@ -230,5 +230,70 @@
   "commit": "travail 2026-11-30 (après 9080e96)",
   "sha": "313889d8d267",
   "retire": "v9.2.0 (2026-12-19) : bouton flottant « Suivant / OK » retiré, il couvrait « Enregistrer la séance » (B-016) ; la touche du clavier du dernier champ devient « OK »"
+ },
+ "app.js::lastPerfOf": {
+  "what": "Performance de la dernière séance (par date) qui contient cet exercice, en ignorant la séance en cours de modification.",
+  "why": "Valeurs grises du formulaire, « Reprendre la dernière fois », valeurs proposées du mode séance.",
+  "gotcha": "Trie toutes les séances à chaque appel (coût linéaire) ; renvoie l'objet perf brut (résumé ou détail par série).",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "949df84eb4e8",
+  "retire": "v9.3.0 (2026-12-23) : plus aucun appelant depuis le retrait de « Reprendre la dernière fois » (le tableau de séries affiche la dernière fois avec s9Last)"
+ },
+ "app.js::fDetSum": {
+  "what": "Résumé d'une ligne des anciens détails repliés (type, moment, durée, format, ressenti, note).",
+  "why": "Servait à voir ce qui était rempli sans déplier « Détails ».",
+  "gotcha": "Code mort : depuis v8.8.2 le bloc « Détails » (#fDet, #fDetS) n'existe plus ; la fonction sort tout de suite. Encore appelée à plusieurs endroits, sans effet : à retirer avec ses appels lors d'un prochain nettoyage.",
+  "issue": "dead",
+  "commit": "v8.8.2 (2026-11-30)",
+  "sha": "949df84eb4e8",
+  "retire": "v9.3.0 (2026-12-23) : code mort depuis v8.8.2, retiré avec le bloc #fDet"
+ },
+ "js/60_form6.js::kbOpen": {
+  "what": "Vrai quand le clavier du téléphone est ouvert (zone visible réduite de plus de 120 px).",
+  "why": "Afficher le bouton « Suivant » seulement avec le clavier.",
+  "gotcha": "Repose sur visualViewport ; sans lui, toujours faux.",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "313889d8d267",
+  "retire": "v9.3.0 (2026-12-23) : code mort depuis le retrait du bouton flottant du clavier (v9.2.0)"
+ },
+ "js/87_effort.mjs::effOf": {
+  "what": "Texte de l'effort d'une série : « RPE 8 » ou « RIR 2 », vide si rien n'est noté.",
+  "why": "Liste des séries faites en mode séance.",
+  "gotcha": "RIR 0 est une vraie valeur (ne pas tester avec un simple « si »).",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "9a24c79dc38b",
+  "retire": "v9.3.0 (2026-12-23) : servait au mode séance, retiré en v9.0.0"
+ },
+ "js/86_saisie.mjs::pfReprise": {
+  "what": "Copie dans le brouillon les séries, rép. (ou secondes) et la charge de la dernière fois pour cet exercice.",
+  "why": "Un geste au lieu de trois champs à taper.",
+  "gotcha": "Avec un détail par série, ce sont les valeurs de la 1re série qui sont copiées dans le résumé ; renvoie false sans dernière fois.",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "c3d982bdb4c2",
+  "retire": "v9.3.0 (2026-12-23) : bouton jamais affiché depuis la v9.0.0 (colonnes vides, « Dernière fois » en texte)"
+ },
+ "js/69_perf.js::PFP": {
+  "what": "Périodes de l'analyse en jours (7, 30, 91, 182, 365, 0 = tout).",
+  "why": "",
+  "gotcha": "La clé '90' vaut 91 jours, '180' vaut 182.",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "fea37babed72",
+  "retire": "v9.3.0 (2026-12-23) : périodes par exercice remplacées par une seule période pour la page (prPer, 70_prog.mjs)"
+ },
+ "js/69_perf.js::PFPL": {
+  "what": "Libellés des périodes (7 j, 30 j, 3 mois, 6 mois, 1 an, Tout).",
+  "why": "",
+  "gotcha": "",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "fea37babed72",
+  "retire": "v9.3.0 (2026-12-23) : idem PFP"
+ },
+ "js/69_perf.js::pfPanel": {
+  "what": "Panneau complet de l'analyse d'un exercice : mesures, période, courbe, moyenne comparée, « Ce qui a changé », plateau, propositions de surcharge, records et dernières séances.",
+  "why": "Analyse par exercice dans Stats (pas de nouvel onglet, décision v7.8).",
+  "gotcha": "Les records notés à la main comptent aussi. Pour l'assistance, plus bas = mieux (couleur inversée).",
+  "commit": "travail 2026-11-30 (après 9080e96)",
+  "sha": "fea37babed72",
+  "retire": "v9.3.0 (2026-12-23) : remplacé par la fiche d'un exercice (exSheet, fxDraw, 71_fiche.mjs)"
  }
 }

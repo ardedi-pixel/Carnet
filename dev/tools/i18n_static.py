@@ -164,9 +164,21 @@ def scan(frag=False):
         k=hb2.find(t);line=hb2.count('\n',0,k)+1 if k>=0 else 0
         miss.setdefault(tt,[]).append(('body.html',line,'complet'))
     return miss
+MOIS='janvier février mars avril mai juin juillet août septembre octobre novembre décembre janv févr avr juil sept oct nov déc lundi mardi mercredi jeudi vendredi samedi dimanche lun mar mer jeu ven sam dim'.split()
+def impossibles(D):
+    """Clé à trous qui garde un chiffre, un mois ou un jour en toutes lettres : le texte affiché est d'abord mis en forme ({0}, {M0}, {D0}),
+    la phrase resterait donc en français (v9.3, trouvé par le robot : « Fréquence : … 3 jours par semaine ou plus »)."""
+    out=[]
+    for k in D:
+        nu=re.sub(r'\{[A-Z]?\d*\*?\}',' ',k)
+        if nu!=k and (re.search(r'\d',nu) or any(m.lower() in MOIS for m in re.findall(r'[^\W\d_]+',nu))):out.append(k)
+    return out
 if __name__=='__main__':
     frag='--frag' in sys.argv
-    miss=scan(frag)
+    miss=scan(frag);IMP=impossibles(load_dict())
+    if IMP:
+        print('== Clés de traduction impossibles',len(IMP))
+        for k in IMP:print('  %r'%k)
     full={k:v for k,v in miss.items() if any(x[2]=='complet' for x in v)}
     part={k:v for k,v in miss.items() if k not in full}
     for title,grp in (('Textes complets sans traduction',full),('Morceaux de phrase (collés à une variable)',part)):
@@ -175,4 +187,4 @@ if __name__=='__main__':
         for k,v in sorted(grp.items(),key=lambda x:(x[1][0][0],x[1][0][1])):print('  %s:%d  %r'%(v[0][0],v[0][1],k))
     if '--json' in sys.argv:
         out=sys.argv[sys.argv.index('--json')+1];json.dump({k:'' for k in miss},open(out,'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-    print('total',len(miss))
+    print('total',len(miss)+len(IMP))

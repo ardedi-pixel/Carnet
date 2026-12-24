@@ -31,9 +31,9 @@ function lbTips(x){const o=lbOf(x);if(o&&Array.isArray(o.tk)&&o.tk.length)return
 function lbDif(x){const o=lbOf(x);return o&&o.dif>=1&&o.dif<=3?o.dif:0}
 function lbSet(x,patch){const o=Object.assign({},lbOf(x)||{},patch,{u:Date.now()});Object.keys(o).forEach(k=>{if(o[k]===''||(Array.isArray(o[k])&&!o[k].length)||o[k]===null||o[k]===undefined)delete o[k]});LB()[x]=o;return o}
 /* dernier résultat et meilleur (pour la fiche) */
-function lbHist(x){const L=fS().filter(s=>s.ex.includes(x)).sort((a,b)=>a.date<b.date?1:-1);return {n:L.length,last:L[0]||null}}
+function lbHist(x){const L=S.sessions.filter(s=>s.ex.includes(x)).sort((a,b)=>a.date<b.date?1:-1);return {n:L.length,last:L[0]||null}}
 /* ---- remplacements : même muscle, même mouvement, matériel disponible, même type, préférences (fréquence) ---- */
-function lbFreq(){const c={};fS().forEach(s=>s.ex.forEach(x=>c[x]=(c[x]||0)+1));return c}
+function lbFreq(){const c={};S.sessions.forEach(s=>s.ex.forEach(x=>c[x]=(c[x]||0)+1));return c}
 function lbAlts(x,n,ok){const M=lbMus(x),fam=(dbOf(x)||[])[3],ty=lbTy(x),E=ok||(Array.isArray(S.eqOk)&&S.eqOk.length?S.eqOk:null),F=lbFreq(),pre=lbPar(x);
   return allEx().filter(y=>y!==x).map(y=>{const m=lbMus(y),r=[];let s=0;const shP=m.mp.filter(g=>M.mp.includes(g)),shS=m.mp.concat(m.ms).filter(g=>M.mp.concat(M.ms).includes(g));
     if(shP.length){s+=3*shP.length;r.push(['mus',shP[0]])}else if(shS.length)s+=1;
@@ -121,7 +121,7 @@ function lbMore(x){openSheet('<h3 class="notr">'+esc(x)+'</h3><div class="pl7opt
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lbedit],[data-lbnew],[data-lbmore],[data-lbdup],[data-lbdel],[data-lba],[data-lbstats],[data-lbadd]');if(!b)return;const d=b.dataset;
   if(d.lbedit!==undefined){lbEdit(d.lbedit);return}if(d.lbnew!==undefined){lbEdit('',d.lbnew);return}if(d.lbadd!==undefined){lbEdit('');return}if(d.lbmore!==undefined){lbMore(d.lbmore);return}
   if(d.lba==='cancel'){const x=lbE&&lbE.x;lbE=null;if(x)showGuide(x);else closeSheet();return}if(d.lba==='save'){lbSave();return}
-  if(d.lbstats!==undefined){closeSheet();progSel=d.lbstats;location.hash='#stats';setTimeout(()=>{const s=$('prSel');if(s&&[...s.options].some(o=>o.value===d.lbstats)){s.value=d.lbstats;s.dispatchEvent(new Event('change',{bubbles:true}))}},350);return}
+  if(d.lbstats!==undefined){exSheet(d.lbstats);return} /* v9.3 : la fiche s'ouvre sur place (avant : changement de page puis liste déroulante) */
   if(d.lbdup!==undefined){const x=d.lbdup;let n=x+' (copie)',k=2;while(allEx().includes(n))n=x+' (copie '+(k++)+')';const g=S.exg.find(g=>g[1].includes(x))||S.exg[0];g[1].splice(g[1].indexOf(x)+1,0,n);if(lbOf(x))LB()[n]=Object.assign({},lbOf(x),{u:Date.now()});save();lbEdit(n);return}
   if(d.lbdel!==undefined){const x=d.lbdel,gi=S.exg.findIndex(g=>g[1].includes(x));if(gi<0){closeSheet();return}const i=S.exg[gi][1].indexOf(x);S.exg[gi][1].splice(i,1);save();closeSheet();try{renderGuideList()}catch(er){}
     snack('Exercice retiré de ta liste','Annuler',()=>{if(!S.exg[gi])return;S.exg[gi][1].splice(Math.min(i,S.exg[gi][1].length),0,x);save();try{renderGuideList()}catch(er){}});return}});

@@ -36,7 +36,7 @@ const spHM=ms=>{const d=new Date(+ms);return pad(d.getHours())+':'+pad(d.getMinu
 function spRow(k,it,o){o=o||{};const e=spLog(k,it.key),now=Date.now(),s=e?e.s:(k<spToday()||(k===spToday()&&spAt(k,it.t)<=now)?'due':'todo'),tk=spTaken(e),x=it.x;
   const meta=[it.q!==null&&it.q!==undefined?spS(spU(it.q,x.u)):spS('Dose à préciser','sp7miss'),x.r==='jeun'||x.r==='repas'?spS(SPR[x.r].toLowerCase()):x.r==='autre'&&x.rn?'<span class="notr">'+esc(x.rn)+'</span>':'',
     o.time||(x.tk[it.i]&&x.tk[it.i].t&&it.m!=='a')?spS(it.t):'',spIsRes(x,k)?spS('reprise','sp7res'):''];
-  const ck=o.ro?'':'<button type="button" class="sp7ck" data-spk="'+k+'~'+esc(it.key)+'" aria-pressed="'+tk+'" aria-label="'+esc(trS(tk?'Annuler':'Marquer comme pris')+' : '+x.n)+'">'+ico('check')+'</button>';
+  const ck=o.ro?'':'<button type="button" class="sp7ck" data-spk="'+k+'~'+esc(it.key)+'" aria-pressed="'+tk+'" aria-label="'+esc(trS((tk?'Annuler':'Marquer comme pris')+' : '+x.n))+'">'+ico('check')+'</button>';
   return '<div class="sp7r s-'+s+(o.ro?' ro':'')+'">'+ck+'<button type="button" class="sp7rb" data-spm="'+k+'~'+esc(it.key)+'"><i class="sp7dot" style="--c:'+spCol(x)+'"></i><span class="sp7rn">'+spNm(x)+'<small>'+spJ(meta)+'</small></span><span class="sp7rs">'+spStLab(k,it,e,now)+'</span></button></div>'}
 /* groupe d'un moment (Matin · 08:00), avec « Tout pris » */
 function spGroupHtml(k,g,o){o=o||{};const left=g.L.filter(it=>!spDone(spLog(k,it.key)));
@@ -48,7 +48,7 @@ function spTodayV(){const s=SP(),k=spToday(),now=Date.now(),R=spDay(k),G=spGroup
   let sub='';if(!R.length)sub=spS('Aucune prise prévue aujourd\'hui');else if(!left.length)sub=spS('Tout est fait pour aujourd\'hui');
   else if(late.length)sub=spJ([spS(late.length===1?'1 prise en retard':late.length+' prises en retard','sp7lt'),nx?spJ([spS('Prochaine'),spS(SPM[nx.m][0]),spS(nx.t)]):''])
   else if(nx)sub=spJ([spS('Prochaine'),spS(SPM[nx.m][0]),spS(nx.t)]);
-  let h='<section class="panel wide sp7hero"><div class="sp7hd"><div><p class="kick">'+esc(spDL(k))+'</p><h2 class="t">'+(R.length?spS(tk+' sur '+R.length+' prises'):spS('Aujourd\'hui'))+'</h2><p class="sp7sub">'+sub+'</p></div>'
+  let h='<section class="panel wide sp7hero"><div class="sp7hd"><div><p class="kick">'+esc(spDL(k))+'</p><h2 class="t">'+(R.length?spS(tk+' sur '+R.length+' prise'+(R.length>1?'s':'')):spS('Aujourd\'hui'))+'</h2><p class="sp7sub">'+sub+'</p></div>'
    +'<span class="sp7ring"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" class="t"/><circle cx="25" cy="25" r="21" class="p" stroke-dasharray="'+(C*pc).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 25 25)"/></svg><b>'+(R.length?Math.round(pc*100)+'%':'—')+'</b></span></div>'
    +'<div class="sp7ha"><button type="button" class="btn sm" data-sp="add">'+ico('add')+'<span>Ajouter</span></button><button type="button" class="btn sm ghost" data-spt="cal">'+ico('cal')+'<span>Calendrier</span></button></div></section>';
   h+=spAlerts(k);G.forEach(g=>{h+=spGroupHtml(k,g)});
@@ -136,4 +136,4 @@ function spHome(){if(!S.supp||S.suppOn===false)return '';const s=SP();if(!s.list
     b='<p class="h72spm">'+spS('Rien à prendre aujourd\'hui')+'</p>'+(N[0]?'<p class="h72sps">'+spJ([spS(spDl(N[0].d)),'<span class="notr">'+esc(N[0].x.n)+'</span>',spEvL(N[0])])+'</p>':'')}
   else if(!g)b='<p class="h72spm">'+ico('check','okic')+spS('Tout est pris pour aujourd\'hui')+'</p>';
   else b='<div class="h72spg"><span class="sp7gi">'+ico(SPMI[g.m]||'clock')+'</span><b>'+esc(SPM[g.m][0])+'</b><span class="sp7gt">'+esc(g.t)+'</span>'+(g.L.filter(it=>spAt(k,it.t)<=now&&!spDone(spLog(k,it.key))).length?'<span class="sp7lt">'+spS('à prendre')+'</span>':'')+'</div>'+g.L.slice(0,4).map(it=>spRow(k,it,{})).join('')+(g.L.length>4?'<p class="h72sps">'+spS('+'+(g.L.length-4)+' autres')+'</p>':'');
-  return '<section class="h72sp"><div class="h72wh"><b>Compléments</b><span class="h72spc">'+(R.length?spS(tk+'/'+R.length):'')+'</span><a href="#complements" data-spgo="1">Tout voir</a></div>'+b+'</section>'}
+  return '<section class="h72sp"><div class="h72wh"><b>Compléments</b><span class="h72spc">'+(R.length?spS(tk+'/'+R.length):'')+'</span><a href="#complements">Tout voir</a></div>'+b+'</section>'}

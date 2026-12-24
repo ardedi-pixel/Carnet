@@ -1,13 +1,14 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-23 (v9.2.1 publiée). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-24 (v9.3.0 prête, pas publiée ; en ligne : 9.2.1). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
+- **Version prête : 9.3.0** sur la branche `claude/determined-hawking-qaqngc` (Progrès refait, test max au toucher, audit complet, contrôle qualité), D-2026-12-23-progres-93 [fait, non publié]. `python3 dev/tools/qualite.py bilan` dit si elle est terminée. Publier : seulement après un « oui » de Diego, étapes dans ARCHITECTURE.md, « Publier », puis `python3 dev/tools/qualite.py en-ligne`
 - Version publiée : **9.2.1** sur `main` le 2026-12-23 (tour complet de l'appli, séance dictée, test max corrigé ; demande de Diego : « une fois tout ça de fait oui publie la 9.2.1 »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.1] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari
 - Version précédente : **9.2.0** sur `main` le 2026-12-19 (EMOM qui s'arrête seul, formats Séries / EMOM / Pyramide / Test de max, records séparés, colonnes vides ; demande de Diego : « Modifie ça et poste le direct »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari [obsolète depuis 9.2.1]
 - Version précédente : **9.1.0** sur `main` le 2026-12-13 (mobile, éditeur fiable, français et anglais seulement ; demande de Diego : « publie tout »), https://ardedi-pixel.github.io/Carnet/ [fait v9.1.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari avant publication (choix de Diego) [obsolète depuis 9.2.0]
-- Version d'essai : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », gardée en ligne, données séparées [fait v9.1.0-essai.2]
+- Version d'essai : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », gardée en ligne, données séparées [fait v9.1.0-essai.2] [obsolète depuis v9.3.0 : devient « 9.1.0-essai.3 », sa suppression des données effaçait aussi la vraie appli, B-048 ; périmée, retrait proposé à Diego]
 - **Version 9.1 en essai** (mobile, éditeur fiable) : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », données séparées, bandeau « ESSAI » ; l'appli normale reste en 9.0.0. Publication pour tous seulement après les retours de Diego sur vrais téléphones (D-2026-12-13-essai-91, fiche `ESSAI-9-1.md`, notes `dev/PLAN.md` v9.1.0) [fait v9.1.0-essai.1] [obsolète depuis 9.1.0]
 - Version précédente : 9.0.0 (commit 00a8730, refonte « simplification extrême ») [obsolète depuis 9.1.0]
 - Version précédente : 8.8.3 (commit 31e3f9a, programme modifié pris en compte partout, B-007) [obsolète depuis 9.0.0]
@@ -20,7 +21,7 @@
 - Cerveau central personnel : dépôt privé `ardedi-pixel/cerveau` poussé le 2026-12-05 (commits 2c769d5, d0fe0ed, db83e06), vue https://claude.ai/artifact/DLpYMjH9HeKby9JZzCSAS1 (carte des idées) [fait]
 - Bugs ouverts : aucun connu (B-001, B-002, B-006 corrigés le 2026-11-30, B-003 était un faux défaut) : voir `BUGS.md`
 - Tests : `t16.py` 738/738 le 2026-11-30 (dont sections AC et AD, iPhone et Android) [test] [obsolète depuis 9.0.0 : voir la ligne v9.0.0 de `dev/PLAN.md`]
-- Refonte 9.0 : cahier `REFONTE-9.md`, décision D-2026-12-13-refonte-9, bugs B-008 à B-011, modules `61_seance9.js`, `62_nutri9.js`, `70_stats9.js`, `85_v90.css` [code]
+- Refonte 9.0 : cahier `REFONTE-9.md`, décision D-2026-12-13-refonte-9, bugs B-008 à B-011, modules `61_seance9.js`, `62_nutri9.js`, `70_stats9.js`, `85_v90.css` [code] [obsolète depuis v9.3.0 : `70_stats9.js` remplacé par `70_prog.mjs`]
 - Scripts de vérification de la refonte (migration réelle 8.8.3 → 9.0, deux comptes, captures, avant/après) : dans le dossier temporaire de la session, non gardés ; la méthode est décrite dans `dev/PLAN.md` v9.0.0 [hypothèse : à recréer si besoin]
 - Prochaine tâche proposée : sécuriser l'accès GitHub au dépôt `cerveau` (« Only select repositories »), puis pousser le cerveau central et reprendre son développement [obsolète depuis le 2026-12-05]
 - Projet JARVIS (assistant personnel, hors de Carnet) : audit, architecture et console 3D v0 dans le dépôt `cerveau` (`jarvis/`), console https://claude.ai/artifact/Kfeec3AQkX8v1T7mTSdKMS [fait, non poussé tant que Diego n'a pas dit oui]
@@ -28,6 +29,11 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-24 : v9.3.0, Progrès refait, audit complet, contrôle qualité** (demande de Diego : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », puis « Sois autonome, critique et exigeant ») [test] [fait, non publié]
+   - Test max du mois au toucher, sans clavier (F-testmax93) ; Progrès : Stats, Records, fiche d'exercice, un seul moteur de graphiques (F-progres93) [code]
+   - Bugs corrigés : B-024 à B-051 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés [code]
+   - Contrôle qualité : `dev/tools/qualite.py`, 17 contrôles ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) [code]
+   - Tests, mesures et limites : `dev/PLAN.md` v9.3.0 [test]. Chromium simulé, ni Safari ni vrai téléphone
 1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande de Diego : « oui publie la 9.2.1 ») [fait v9.2.1]
    - « Dicter » dans le formulaire (F-voix921, D-2026-12-23-voix-921), test max (B-022), bandeau (B-023) [code]
    - Tests : `dev/PLAN.md` v9.2.1 ; poussé sur `main` (commit fd185d8). Vérification en ligne (2026-12-23) : `version.json` 9.2.1, `index.html` identique à celui du dépôt, `sw.js` cache `carnet-v9-2-1`, essai toujours `9.1.0-essai.2` [test]. Pas de test sur vrais téléphones ni Safari
@@ -57,7 +63,7 @@
    - Séance notée après coup (tableau de séries, préremplissage, « Partir de », brouillon), nutrition kcal + protéines en texte libre, Progrès à 3 cartes, mode direct et néerlandais retirés ; détail : `dev/PLAN.md` v9.0.0, `FEATURES.md` (F-seance9, F-nutrition9, F-progres9).
    - Bugs corrigés : B-008 (effort RPE / RIR perdu en 8.8.3), B-009, B-010, B-011.
    - Tests : voir la ligne « Tests » de `dev/PLAN.md` v9.0.0 [test].
-   - Publiée : commit b32ba08 poussé sur `main` le 2026-12-13 à 03 h 37 (UTC) ; en ligne à 03 h 38 : `version.json` renvoie 9.0.0, `APP_V` et `APP6` 9.0.0, cache `carnet-v9-0-0` [test].
+   - Publiée : commit b32ba08 poussé sur `main` le 2026-12-13 à 03 h 37 (UTC) ; en ligne à 03 h 38 : `version.json` renvoie 9.0.0, `APP_V` et `APP6` 9.0.0, cache `carnet-v9-0-0` [test]. [obsolète depuis v9.3.0 : `APP6` n'existe plus, la version est à un seul endroit, `APP_V`]
    - Mise à jour d'un vrai appareil vérifiée (navigateur Chromium, profil gardé entre deux ouvertures, vraie 8.8.3 en ligne avant la publication avec 30 séances, une séance en direct en cours et le néerlandais) : à la réouverture, 9.0.0 chargée, 30 séances gardées, anglais, séance en cours reprise en brouillon (« Resume my entry »), cache hors ligne 9.0.0 : 4/4 [test]. Pas testé sur un vrai iPhone ni un vrai Android.
 1. **2026-12-05 : analyse CoachOS (« TNF Coaching App »)** : page lue en entier, comparaison avec Carnet, 5 recommandations (démarrage guidé sans coach, bilan de fin de séance, consignes de kiné, feuille de route, autorégulation proposée) dans `CONCURRENCE.md` ; aucune modification de l'application [envisagé]
 1. **2026-12-05 : projet JARVIS (dépôt `cerveau`, pas Carnet)** : 7 captures d'inspiration ajoutées comme fiches, audit, architecture, persona, console 3D publiée ; tests Playwright de la console à 1280, 390 et 720 px ; non testé : `sample`, voix et `db` réels dans claude.ai, vrais appareils [fait]
@@ -67,7 +73,7 @@
    - Jours du programme = repères : bloc « Séance du programme » en haut du formulaire (A, B… avec leur jour habituel, « Séance libre ») ; A faite un jeudi = vraie date, séance prévue A la plus proche marquée faite, `d0` gardé, jours `dow` inchangés, pas de doublon (`plPick`, `plOnSave`). Voir DECISIONS.md, D-2026-11-30-jours-reperes.
    - Formulaire dans l'ordre d'avant la v8.1 : type de séance juste après le lieu, plus de « Détails » repliés en bas.
    - B-006 corrigé : une séance libre était rattachée à la séance prévue du jour dès qu'un exercice était commun.
-   - Piège trouvé : l'identifiant `cProg` existait déjà (panneau Progrès des stats) ; conteneur nommé `cPlanPick`.
+   - Piège trouvé : l'identifiant `cProg` existait déjà (panneau Progrès des stats) ; conteneur nommé `cPlanPick`. [obsolète depuis v9.3.0 : le panneau `cProg` n'existe plus]
    - Tests : `t16.py` 726/726 ; captures 390 × 844 et 375 × 667, thèmes Nuit, Minimal, Craie [test].
 1. **2026-11-30 : v8.8.1 publiée** (accord de Diego : « fais toutes ces étapes ») : B-001, branche de travail fusionnée dans `main` [fait v8.8.1]
    - En ligne : https://ardedi-pixel.github.io/Carnet/version.json renvoie 8.8.1 (vérifié) [test].
@@ -99,6 +105,8 @@
 
 ## En attente de Diego
 
+- Accord pour publier la 9.3.0 sur `main` [demande en cours]
+- Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) [demande en cours]
 - ~~Accord pour publier la 9.2.1 sur `main`~~ : donné le 2026-12-23 [obsolète depuis v9.2.1]
 - Essayer « Dicter » sur son iPhone (appli installée) : est-ce que le bouton « Parler » écoute, ou faut-il le micro du clavier ? [demande en cours]
 - Choix : regrouper EMOM et pyramide à un seul endroit du formulaire [envisagé] ; ~~saisie d'une séance en une phrase~~ : fait [obsolète depuis v9.2.1]
@@ -119,12 +127,14 @@
 
 ## Prochaines étapes proposées
 
+- Après publication de la 9.3.0 : `python3 dev/tools/qualite.py en-ligne`, puis vérifier que `CLAUDE.md` et `dev/` ne s'ouvrent plus sur le site (B-036) [demande]
+- Recommandé, pas fait (audit du 2026-12-23) : ouvrir Progrès directement sur Stats (aujourd'hui Mesures, décision D-v7.2) ; isoler peu à peu les anciens modules `.js` en `.mjs` ; trier environ 800 traductions anglaises qui ne servent peut-être plus ; retirer la version d'essai 9.1 du site (plus ancienne que la version publiée) ; dépôt public : `CLAUDE.md` et `dev/brain/` restent lisibles sur github.com [envisagé]
 0. Après les retours sur la version d'essai : corriger, régénérer l'essai (`python3 dev/tools/essai.py 2 9.1.0`), puis, au feu vert, publier la 9.1.0 pour tous (4 endroits de version ; `sw.js` de production : n'effacer que les caches `carnet-v…` pour garder ceux de l'essai) [demande]
 1. ~~8.8.1 sur `main`~~ (fait) ; 8.8.2 publiée le 2026-11-30 [obsolète depuis 8.8.2]
 4. Cerveau central : accès GitHub limité aux dépôts choisis, push des commits locaux, reprise du développement [demande]
 2. ~~Corriger B-001~~ et ~~retirer le code mort~~ : faits le 2026-11-30 [obsolète depuis le 2026-11-30]
 3. À chaque modification : `/cerveau-maj` puis, pour une version, `dev/PLAN.md` [décision]
-6. Graphe curé « Séances » (`dev/graph/`) : relire `app.js`, `60_form6.js`, `67_plan.js`, `87_effort.mjs` (modifiés en 9.0) et décrire `61_seance9.js` en lisant le code ; `brain.py check` le signale [demande]
+6. Graphe curé « Séances » (`dev/graph/`) : ~~relire `app.js`, `60_form6.js`, `67_plan.js`, `87_effort.mjs`~~ (fait le 2026-12-23) ; décrire `61_seance9.js` et les nouveaux modules de Progrès en lisant le code [demande]
 5. Retours de Diego et de ses testeurs sur la 9.0 (saisie après coup, phrase de nutrition, 3 cartes) ; ajuster sans réintroduire ce qui a été retiré [demande]
 
 ## Envisagé, jamais fait (non décidé)

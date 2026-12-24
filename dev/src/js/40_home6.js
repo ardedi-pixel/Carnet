@@ -14,7 +14,6 @@ function mascState(){const td=sOf(TK).length>0,h=new Date().getHours(),wm=monday
   if(isRest(TK)||h>=22||h<6)return['sleep','sleep','mSleep'];if(h<11)return['wave','grin','mWave'];return['idle','neutral','mIdle']}
 /* D3 : décor derrière le perso selon l'heure (matin : lever de soleil ; soir et nuit : ciel étoilé ; journée : disque d'origine) */
 function mascScene(){const h=new Date().getHours();return h>=5&&h<10?'morning':h>=17&&h<21?'evening':h>=21||h<5?'night':''}
-function mascHtml(){if(S.masc==='off')return '';const m=mascState(),sc=mascScene();return '<button type="button" class="masc m-'+m[0]+(S.masc==='mini'?' mini':'')+(sc?' scn':'')+'" id="masc" data-say="'+m[2]+'" aria-label="Ton personnage">'+(sc?'<span class="msc sc-'+sc+'" aria-hidden="true"></span>':'')+'<span class="mgr7" aria-hidden="true">'+illGround()+'</span>'+charSvg(myChar({pose:m[0],ex:m[1]}))+'</button>'}
 /* v7.3 : toucher le perso de la scène = une répétition de son exercice (animation SMIL préparée par illScene, rep = 1) ; sinon petit saut */
 function mascRep(b){const A=b.querySelectorAll('animate,animateTransform');if(!A.length||rmOn())return false;if(b.classList.contains('rep'))return true;const g=b.querySelector('.who7'),d=(+(g&&g.dataset.rd)||1.4)*1000;
   b.classList.add('rep');A.forEach(a=>{try{a.beginElement()}catch(e){}});clearTimeout(mascRep._t);mascRep._t=setTimeout(()=>b.classList.remove('rep'),d+80);return true}
@@ -28,7 +27,6 @@ function hdr6(){const v=curV,hc=v==='home';const h=$('hLogo');if(h&&hc&&!h.first
   if(v==='set'&&S.setSub&&typeof SETSUB==='object'&&SETSUB[S.setSub]){$('hKick').textContent='Réglages';$('hello').textContent=SETSUB[S.setSub][0]}
   animRings()}
 /* ---- accueil ---- */
-function relDay2(k){return relDay(k)}
 function hcard(attrs,ic,kick,title,sub,extra){return '<button type="button" class="hc"'+attrs+'>'+ic+'<div>'+(kick?'<p class="kick">'+kick+'</p>':'')+(title?'<b>'+title+'</b>':'')+(sub?'<p>'+sub+'</p>':'')+(extra||'')+'</div>'+ico('chev','hcv')+'</button>'}
 const icBox=(k,txt)=>'<span class="hcic">'+(txt?esc(txt):ico(k))+'</span>';
 /* message du jour (ton choisi dans Réglages > Messages) */
@@ -40,7 +38,7 @@ function renderHome(){const ls=lastSess(),mk=TK.slice(0,7),tdone=Object.keys(obj
   const one=k=>{let h='';
     if(k==='defi'&&typeof chalCard==='function')h=chalCard();
     else if(k==='recap'&&typeof recapCard==='function')h=recapCard();
-    else if(k==='last'&&ls){const f=feelOf(ls);h='<button type="button" class="hc" data-goday="'+ls.date+'"><span class="hcpic">'+scene(ls.place,ls.date,{who:1,fam:i7fam([ls],ls.place)})+'</span><div><p class="kick">Dernière séance · '+esc(relDay(ls.date))+'</p><b>'+(ls.ex.length?ls.ex.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join(', ')+(ls.ex.length>3?' +'+(ls.ex.length-3):''):esc(plN[ls.place]||'Séance'))+'</b><p>'+esc([plN[ls.place],ls.tod?todN[ls.tod]:'',ls.dur?fmtDur(ls.dur):''].filter(Boolean).join(' · '))+(f?' · '+f[1]+' '+f[2]:'')+'</p></div>'+ico('chev','hcv')+'</button>'}
+    else if(k==='last'&&ls){const f=feelOf(ls);h='<button type="button" class="hc" data-goday="'+ls.date+'"><span class="hcpic">'+scene(ls.place,ls.date,{who:1,fam:i7fam([ls],ls.place)})+'</span><div><p class="kick">Dernière séance · '+esc(relDay(ls.date))+'</p><b>'+(ls.ex.length?ls.ex.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join(', ')+(ls.ex.length>3?' +'+(ls.ex.length-3):''):esc(plN[ls.place]||'Séance'))+'</b><p>'+esc([plN[ls.place],ls.tod?todN[ls.tod]:'',ls.dur?fmtDur(ls.dur):''].filter(Boolean).join(' · '))+(f?' · '+f:'')+'</p></div>'+ico('chev','hcv')+'</button>'}
     else if(k==='tip'){const tp=TIPS[Math.floor((T-new Date(T.getFullYear(),0,0))/864e5)%TIPS.length];h=hcard(' data-go="'+tp[2]+'"',icBox('bulb'),'Astuce du jour · '+esc(tp[0]),'',esc(tp[1]),'').replace('<p>','<p class="tipt">')}
     else if(k==='test'&&!tdone)h=hcard(' data-go="tests"',icBox('','MAX'),'Test max de '+esc(mName(T.getFullYear(),T.getMonth(),'long')),'Pas encore fait','Tractions, pompes et dips : note ton maximum du mois. 📈');
     else if(k==='deload'&&dl.n>=6&&!dl.on)h=hcard(' data-go="adv"',icBox('','−50%'),'Semaine d\'allègement',dl.n+' semaines depuis la dernière','Environ 50 % de volume en moins, même charge.');
@@ -52,4 +50,4 @@ function renderHome(){const ls=lastSess(),mk=TK.slice(0,7),tdone=Object.keys(obj
   const onK=S.cards.filter(c=>c.on).map(c=>c.k),UNE=[T.getDate()<=12?'test':'',dl.n>=6&&!dl.on?'deload':'',S.chal||T.getDate()<=7?'defi':'','objectif','skills','last','tip'].filter(k=>k&&!onK.includes(k));
   S.cards.filter(c=>c.on&&!W72.includes(c.k)&&c.k!=='perso').forEach(c=>{let h='';if(c.k==='une'){for(const k of UNE){h=one(k);if(h)break}if(h)h=h.replace(/^<(button|div|section) class="/,'<$1 class="une7 ')}else h=one(c.k);if(h)cards.push(h)});
   home72(cards.join(''))}
-document.addEventListener('click',e=>{const b=e.target.closest('#masc');if(b){mascSay();return}const g=e.target.closest('[data-go6]');if(g){location.hash='#reglages-'+g.dataset.go6}});
+document.addEventListener('click',e=>{if(e.target.closest('#masc'))mascSay()});

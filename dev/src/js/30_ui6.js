@@ -1,7 +1,7 @@
 /* ===================== v6 : navigation, onglets, animations ===================== */
 const TABS6={home:['#accueil','Accueil','home','tHome'],cal:['#calendrier','Calendrier','cal','tCal'],nut:['#nutrition','Nutrition','nut','tNut'],tools:['#outils','Outils','tools','tTools'],pr:['#progres','Progrès','chart','tPr'],notes:['#carnet','Carnet','note','tNotes']}; /* v7.2 : Carnet, masqué par défaut (accessible depuis l'accueil, la nutrition et Outils) */ /* v7 : Nutrition remplace Plus (fusionné dans Outils) */
 function renderTabs(){const nav=document.querySelector('nav.tabs');if(!nav)return;const vis=S.tabs.order.filter(k=>!S.tabs.off.includes(k));
-  const html=S.tabs.order.map(k=>{const t=TABS6[k],h=S.tabs.off.includes(k);return '<a href="'+t[0]+'" id="'+t[3]+'"'+(h?' hidden':'')+' aria-current="'+(curV===k?'page':'false')+'">'+ico(t[2])+'<span>'+t[1]+'</span></a>'}).join('')+'<a href="#competition" id="tCo" hidden style="display:none">Compétition</a>';
+  const html=S.tabs.order.map(k=>{const t=TABS6[k],h=S.tabs.off.includes(k);return '<a href="'+t[0]+'" id="'+t[3]+'"'+(h?' hidden':'')+' aria-current="'+(curV===k?'page':'false')+'">'+ico(t[2])+'<span>'+t[1]+'</span></a>'}).join('');
   if(nav._h!==html){nav.innerHTML=html;nav._h=html}nav.style.setProperty('grid-template-columns','repeat('+vis.length+',1fr)','important')}
 /* ---- ordre des vues pour le sens des transitions ---- */
 let prevKey='',prevIdx=0;
@@ -15,7 +15,7 @@ function route(){const h=location.hash.slice(1);if(h==='noter'){history.replaceS
   const k=viewKey(),i=viewIdx();
   if(prevKey&&k!==prevKey&&!rmOn()){const dir=i>=prevIdx?'r':'l';
     document.querySelectorAll('main>div:not([hidden])').forEach(el=>{if(el.classList.contains('pbar'))return;el.classList.remove('vin-r','vin-l');void el.offsetWidth;el.classList.add('vin-'+dir)})}
-  prevKey=k;prevIdx=i;seasonSync();miniSync();plxTick()}
+  prevKey=k;prevIdx=i;ambGo();miniSync();plxTick()}
 /* ---- N3 : grand titre qui se réduit en défilant ---- */
 function miniSync(){let m=$('mini');if(!m){m=document.createElement('div');m.id='mini';m.setAttribute('aria-hidden','true');m.innerHTML='<span id="miniT"></span>';document.body.appendChild(m)}
   $('miniT').textContent=$('hello').textContent;const th=(document.querySelector('.top')||{}).offsetHeight||120;m.classList.toggle('on',scrollY>th-56)}
@@ -26,7 +26,7 @@ function plxTick(){const H=innerHeight;document.querySelectorAll('.hcpic,.sess .
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* ---- A4 : feuilles à tirer vers le bas ---- */
 function sheetDrag(sheet,onClose,canClose){const box=sheet.querySelector('.box');if(!box||box._dr)return;box._dr=1;let y0=0,dy=0,t0=0,on=false;
-  box.addEventListener('touchstart',e=>{if(box.scrollTop>2||e.touches.length>1)return;const tg=e.target;if(tg.closest('input,textarea,select,.perf,canvas,[data-nodrag],[data-s9drag],[data-pldrag],[data-db9g]')||(typeof R9!=='undefined'&&R9))return;y0=e.touches[0].clientY;t0=Date.now();dy=0;on=true;box.style.transition='none'},{passive:true});
+  box.addEventListener('touchstart',e=>{if(box.scrollTop>2||e.touches.length>1)return;const tg=e.target;if(tg.closest('input,textarea,select,.perf,canvas,[data-nodrag],[data-s9drag],[data-pldrag]')||(typeof R9!=='undefined'&&R9))return;y0=e.touches[0].clientY;t0=Date.now();dy=0;on=true;box.style.transition='none'},{passive:true});
   box.addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0){box.style.transform='';return}if(box.scrollTop>2){on=false;box.style.transform='';return}e.preventDefault();box.style.transform='translateY('+(dy*.9)+'px)'},{passive:false});
   box.addEventListener('touchend',()=>{if(!on)return;on=false;const v=dy/Math.max(1,Date.now()-t0);box.style.transition='transform .28s cubic-bezier(.2,.9,.3,1)';
     if((dy>110||v>.65&&dy>40)&&(!canClose||canClose())){box.style.transform='translateY(110%)';setTimeout(()=>{box.style.transition='';box.style.transform='';onClose()},230)}

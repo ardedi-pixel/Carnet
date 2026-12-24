@@ -17,7 +17,7 @@ with sync_playwright() as p:
             ctx.add_init_script('window.__dt=0;{const n=Date.now.bind(Date);Date.now=()=>n()+window.__dt}')
             ctx.add_init_script('window.__noSum9=1;if(!sessionStorage.getItem("seeded")){localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(d))+');localStorage.setItem("carnet-info","x");localStorage.setItem("carnet-inst","1");localStorage.setItem("carnet-bkn",String(Date.now()));sessionStorage.setItem("seeded","1")}')
             pg=ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
-            pg.goto('http://127.0.0.1:8768/');pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.wait_for_timeout(300)
+            pg.goto(os.environ.get('CARNET','http://127.0.0.1:8768/'));pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.wait_for_timeout(300)
             tag='%s_%dx%d_%s'%(LANG,W,H,th)
             def shot(name,sel):
                 pg.screenshot(path='out/%s_%s.png'%(tag,name),full_page=False)

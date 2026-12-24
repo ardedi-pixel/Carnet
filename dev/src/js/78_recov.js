@@ -13,7 +13,7 @@ let rcK='';
 function rcSheet(k){rcK=k||TK;const r=Object.assign({},rcDay(rcK)||{}),mu=r.mu||[];
   const row=(f,l)=>'<div class="rc7r"><span>'+l+'</span><div class="rc7n" role="group" aria-label="'+esc(l)+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="rc7b'+(r[f]===n?' on':'')+'" data-rcf="'+f+':'+n+'" aria-pressed="'+(r[f]===n)+'">'+n+'</button>').join('')+'</div></div>';
   openSheet('<h3>Récupération</h3><p class="findsub">'+esc(rcK===TK?'Aujourd\'hui':fmtDay(parse(rcK)))+'<span> · </span><span>1 = très bas, 5 = très haut. Tout est facultatif.</span></p>'
-    +'<label class="pl7f"><small>Durée du sommeil (heures)</small><input type="text" inputmode="decimal" autocomplete="off" min="0" max="16" step="0.25" id="rcSh" value="'+(r.sh||'')+'" placeholder="7,5"></label>'
+    +'<label class="pl7f"><small>Durée du sommeil (heures)</small><input type="text" inputmode="decimal" autocomplete="off" min="0" max="16" step="0.25" class="pl7in" id="rcSh" value="'+String(r.sh||'').replace('.',DEC())+'" placeholder="7,5"></label>'
     +RCF.map(z=>row(z[0],z[1])).join('')
     +'<h5 class="h5">Groupes musculaires fatigués</h5><div class="rc7mu">'+(typeof ANG!=='undefined'?ANG:[]).map(g=>'<button type="button" class="chip sm'+(mu.includes(g)?' on':'')+'" data-rcm="'+esc(g)+'" aria-pressed="'+mu.includes(g)+'">'+esc(g)+'</button>').join('')+'</div>'
     +'<div class="acts">'+(rcDay(rcK)?'<button type="button" class="btn ghost" data-rca="del">Effacer ce jour</button>':'')+'<button type="button" class="btn" data-rca="ok">Enregistrer</button></div>')}
@@ -30,18 +30,20 @@ function rcRefresh(){try{if(!$('vHome').hidden&&typeof renderHome==='function')r
 /* ---- accueil : ligne « Récupération » (une touche pour noter) ---- */
 function rcHome(){const r=rcDay(TK);return '<button type="button" class="rc7home" data-rcopen="'+TK+'"><span class="rc7hi">'+ico('moon')+'</span><span><b>Récupération</b><small>'+esc(r?spJn([r.sq?'Sommeil '+r.sq+'/5':'',r.sh?fmtN(r.sh)+' h':'',r.en?'Énergie '+r.en+'/5':'',r.fa?'Fatigue '+r.fa+'/5':'']):'Comment tu te sens aujourd\'hui ?')+'</small></span><span class="chev">›</span></button>'}
 /* ---- Progrès > Stats : courbes et tendances descriptives ---- */
-function rcPanel(){const box=$('rc7');if(!box)return;const R=RC(),days=Object.keys(R).sort(),last=days.filter(k=>k>=key(add(T,-27)));
-  if(!days.length){box.innerHTML='<h2 class="t">Récupération</h2><p class="note">Note ton sommeil, ton énergie et ta fatigue (1 à 5) : leur évolution apparaîtra ici, à côté de ton entraînement.</p><button type="button" class="btn sm" data-rcopen="'+TK+'">Noter aujourd\'hui</button>';return}
-  const avg=(L,f)=>{const v=L.map(k=>R[k][f]).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
-  const tiles=[['sq','Sommeil'],['en','Énergie'],['fa','Fatigue'],['rc','Récupération']].map(z=>{const a=avg(last,z[0]);return a===null?'':'<div><b>'+fmtN(a)+'</b><span>'+z[1]+'</span></div>'}).join('')+(avg(last,'sh')!==null?'<div><b>'+fmtN(avg(last,'sh'))+' h</b><span>Sommeil (durée)</span></div>':'');
+/* v9.3 : dans une ligne à ouvrir de Progrès > Stats, avec la moyenne de sommeil en résumé ; même moteur de graphique que le reste */
+function rcPanel(){const box=$('rc7'),sm=$('stVs');if(!box)return;const R=RC(),days=Object.keys(R).sort(),last=days.filter(k=>k>=key(add(T,-27)));
+  if(!days.length){if(sm)sm.textContent='à noter';box.innerHTML='<p class="st9n">Note ton sommeil, ton énergie et ta fatigue (1 à 5) : leur évolution apparaîtra ici, à côté de ton entraînement.</p><button type="button" class="btn sm" data-rcopen="'+TK+'">Noter aujourd\'hui</button>';return}
+  const avg=(L,f)=>{const v=L.map(k=>R[k][f]).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null},F=[['sq','Sommeil'],['en','Énergie'],['fa','Fatigue'],['rc','Récupération']];
+  const tiles=F.map(z=>{const a=avg(last,z[0]);return a===null?'':'<div><b>'+fmtN(a)+'</b><span>'+z[1]+'</span></div>'}).join('')+(avg(last,'sh')!==null?'<div><b>'+fmtN(avg(last,'sh'))+' h</b><span>Sommeil (durée)</span></div>':'');
+  if(sm){const a=avg(last,'sq');sm.textContent=a===null?'':'Sommeil '+fmtN(a)+' / 5'}
   /* tendance descriptive : jours de séance vs jours sans, et séances après une nuit notée basse / haute */
-  const sd=new Set(fS().map(s=>s.date)),noted=days.filter(k=>R[k].en||R[k].fa||R[k].sq),trainD=noted.filter(k=>sd.has(k)),restD=noted.filter(k=>!sd.has(k));
+  const sd=new Set(S.sessions.map(s=>s.date)),noted=days.filter(k=>R[k].en||R[k].fa||R[k].sq),trainD=noted.filter(k=>sd.has(k)),restD=noted.filter(k=>!sd.has(k));
   let obs='';if(noted.length>=5&&trainD.length>=3&&restD.length>=2){const e1=avg(trainD,'en'),e0=avg(restD,'en'),f1=avg(trainD,'fa'),f0=avg(restD,'fa');
     obs='<div class="an7obs"><b>Ce que disent tes notes</b>'+(e1!==null&&e0!==null?'<small>'+esc('Énergie moyenne : '+fmtN(e1)+' les jours de séance, '+fmtN(e0)+' les autres jours')+'</small>':'')+(f1!==null&&f0!==null?'<small>'+esc('Fatigue moyenne : '+fmtN(f1)+' les jours de séance, '+fmtN(f0)+' les autres jours')+'</small>':'')+'<p>Ce sont des moyennes de tes notes, pas une cause ni un diagnostic.</p></div>'}
-  const pts=f=>last.filter(k=>R[k][f]>0).map(k=>({d:k,v:R[k][f],l:dShort(k)}));
-  box.innerHTML='<h2 class="t">Récupération</h2><p class="note">Moyennes sur 4 semaines, d\'après tes notes (1 à 5).</p><div class="rc7t">'+tiles+'</div>'
-    +'<div class="rc7m">'+[['sq','Sommeil'],['en','Énergie'],['fa','Fatigue'],['rc','Récupération']].map(z=>'<button type="button" class="chip sm" data-rcc="'+z[0]+'" aria-pressed="'+((S.rcc||'sq')===z[0])+'">'+z[1]+'</button>').join('')+'</div><div class="chart sm" id="rc7c"><svg></svg></div>'+obs
+  const k=S.rcc||'sq',P=last.filter(d=>R[d][k]>0).map(d=>({d,v:+R[d][k],a:fmtN(+R[d][k])+' / 5',b:dLong(d)}));
+  box.innerHTML='<p class="st9n">Moyennes sur 4 semaines, d\'après tes notes (1 à 5).</p><div class="rc7t">'+tiles+'</div>'
+    +'<div class="mz8m" role="group" aria-label="Mesure">'+F.map(z=>'<button type="button" data-rcc="'+z[0]+'" aria-pressed="'+(k===z[0])+'">'+z[1]+'</button>').join('')+'</div><div id="rc7c"></div>'+obs
     +'<button type="button" class="btn ghost sm" data-rcopen="'+TK+'">'+(R[TK]?'Modifier aujourd\'hui':'Noter aujourd\'hui')+'</button>';
-  const P=pts(S.rcc||'sq');if(P.length>1)vChart('rc7c',P,'/5',{fmt:v=>fmtN(v)});else $('rc7c').innerHTML='<p class="note">Au moins deux jours notés pour voir la courbe.</p>'}
+  if(P.length>1)grLine('rc7c',P,{h:150,int:1,lab:F.find(z=>z[0]===k)[1]});else $('rc7c').innerHTML='<p class="st9n">Au moins deux jours notés pour voir la courbe.</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rcc]');if(!b)return;S.rcc=b.dataset.rcc;save();rcPanel()});
 if(!EXTRA.includes('rcc'))EXTRA.push('rcc');

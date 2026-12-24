@@ -1,25 +1,4 @@
 /* ===================== v6 : récompenses ===================== */
-/* ---- R11 : récompenses surprises (4 semaines d'objectif d'affilée) ---- */
-const REWARDS=[['theme:or','Thème Or','gift'],['theme:aurore','Thème Aurore','gift']]; /* v6.3 : robot et ninja retirés */
-function goalBlocks(){const w=weekCounts(),g=S.goal||3,ks=Object.keys(w).filter(k=>w[k]>=g).sort();let blocks=0,run=0,prev=null;
-  ks.forEach(k=>{if(prev&&key(add(parse(prev),7))===k)run++;else{blocks+=Math.floor(run/4);run=1}prev=k});blocks+=Math.floor(run/4);
-  return blocks}
-const rwEarned=()=>Math.min(REWARDS.length,goalBlocks());
-const rwHas=it=>{const i=REWARDS.findIndex(r=>r[0]===it);return i>=0&&i<rwEarned()};
-const thOk=k=>!!THEMES[k]; /* v8.6 (audit) : plus de récompense surprise liée à la fréquence : tous les thèmes sont disponibles */
-function rwReveal(i){const r=REWARDS[i];if(!r)return;const isCh=r[0].startsWith('char:'),k=r[0].split(':')[1];let o=$('rw6');if(o)o.remove();o=document.createElement('div');o.id='rw6';o.className='rec6 rwv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
-  const prev=isCh?charSvg(charOf(k,{pose:'cheer',bg:0})):'<span class="thprev" style="--a:'+THEMES[k].acc+';--b:'+THEMES[k].v.bg+'"><i style="background:'+THEMES[k].top+'"></i><b></b><b></b></span>';
-  o.innerHTML='<div class="recin"><div class="gbox"><span class="lid"></span><span class="bxb"></span></div><div class="rwgot">'+prev+'</div><p class="kick">Récompense surprise</p><h2>'+esc(r[1])+'</h2><p class="rws">4 semaines d\'objectif d\'affilée : c\'est débloqué.</p><div class="acts"><button type="button" class="btn ghost" data-rw="close">Plus tard</button><button type="button" class="btn" data-rw="'+esc(r[0])+'">L\'utiliser</button></div></div>';
-  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));setTimeout(()=>{o.classList.add('open');if(!rmOn())confetti();sWin()},900)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(!b)return;const v=b.dataset.rw,o=$('rw6');if(o)o.remove();if(v==='close')return;const [t,k]=v.split(':');
-  if(t==='theme'){S.th=k;S.accX='';applyAcc();applyIcon()}else{S.icon=k;S.useP=false;applyIcon()}save();route();toast('C\'est appliqué ✓')});
-/* D10 : écran « Ton perso prend du muscle » quand la série passe 4 puis 12 semaines */
-function musCheck(){const L=musLvl();if(typeof S.musSeen!=='number')S.musSeen=0;if(L<S.musSeen){S.musSeen=L;save();return false}if(L===S.musSeen)return false;S.musSeen=L;save();
-  let o=$('rw6');if(o)o.remove();o=document.createElement('div');o.id='rw6';o.className='rec6 on';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
-  o.innerHTML='<div class="recin"><div class="recch">'+charSvg(myChar({pose:'flex',ex:'grin'}))+'</div><p class="kick">'+wStreak()+' semaines d\'affilée</p><h2>'+(L>1?'Ton perso est encore plus musclé':'Ton perso prend du muscle')+'</h2><p class="rws">'+(L>1?'Ta régularité paie. Garde ta série pour le rester.':'Ta régularité se voit. Continue : à 12 semaines, il sera encore plus costaud.')+'</p><div class="acts"><button type="button" class="btn" data-rw="close">Continuer</button></div></div>';
-  document.body.appendChild(o);setTimeout(()=>{if(!rmOn())confetti();sWin()},300);return true}
-function afterRewards(){} /* v8.6 (audit) : plus de récompense surprise ni de « perso plus musclé » selon la série de semaines */
-function reward(em,title,sub){reward5(em,title,sub);afterRewards()}
 /* ---- R1 : écran « Nouveau record » ---- */
 function celebrate(name,v,unit,prev,sid){const u=unitL(unit),hasP=prev!==undefined&&prev>0&&prev<v,odd=sid&&unit==='reps'&&hasP&&v>=prev*1.5; /* v9.2 : saut énorme, peut-être un EMOM noté comme une série */let o=$('rec6');if(o)o.remove();o=document.createElement('div');o.id='rec6';o.className='rec6';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Nouveau record');
   o.innerHTML='<div class="recin"><p class="kick">'+emo(S.emo?'Nouveau record ! 🏆':'Nouveau record')+'</p><h2>'+esc(name)+'</h2><div class="rba">'+(hasP?'<span class="rb">'+fmtN(prev)+'</span><span class="rarr">'+ico('chev')+'</span>':'')+'<span class="ra" data-n="'+v+'" data-d="'+(v%1?1:0)+'">'+fmtN(v)+'</span><small>'+esc(u)+'</small></div>'+(hasP?'<p class="rws">+'+fmtN(Math.round((v-prev)*10)/10)+' '+esc(u)+' par rapport à ton ancien record</p>':'')+(odd?'<button type="button" class="lnk s9fxl" data-s9rf="'+esc(sid)+'" data-s9rx="'+esc(name)+'">C\'était un EMOM ou une pyramide ?</button>':'')+'<div class="recch">'+charSvg(myChar({pose:'flex',ex:'grin'}))+'</div><div class="acts"><button type="button" class="btn ghost" id="recX">Fermer</button><button type="button" class="btn" id="recS">'+ico('share')+' Partager</button></div></div>';
@@ -38,7 +17,6 @@ function maybeRecap(){const wk=recapWeek();if(!wk||S.recapW===wk||S.pops==='neve
   document.body.appendChild(o);countUp(o);o.addEventListener('click',e=>{if(e.target===o||e.target.id==='heyOk'||e.target.closest('[data-shw]')){o.classList.add('out');setTimeout(()=>o.remove(),280)}});return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-shw]');if(b&&typeof weekCard==='function')weekCard(b.dataset.shw)});
 /* ---- R8 : défi du mois ---- */
-const CHAL_N=n=>({n:'séances',dur:'minutes'})[n]||'';
 function chalProg(c){if(!c)return 0;const ss=S.sessions.filter(s=>s.date.startsWith(c.m));if(c.k==='n')return ss.length;if(c.k==='dur')return ss.reduce((a,s)=>a+sDur(s),0);
   return ss.reduce((a,s)=>{const p=s.perf&&s.perf[c.ex];if(!p)return a;return a+(p.sec?(p.s||1)*p.sec:(p.r?(p.s||1)*p.r:0))},0)}
 function chalSync(){const mk=TK.slice(0,7);if(S.chal&&S.chal.m!==mk){const c=S.chal;S.chalH.push({m:c.m,k:c.k,ex:c.ex,t:c.t,done:chalProg(c)>=c.t});S.chal=null;save()}}

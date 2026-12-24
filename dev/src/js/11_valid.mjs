@@ -31,7 +31,10 @@ export function dataFix(){const bad=[];
   S.goals=arr(S.goals).filter(vdObj);S.links=arr(S.links).filter(vdObj);
   if(vdObj(S.notes))Object.keys(S.notes).forEach(k=>{if(typeof S.notes[k]!=='string')delete S.notes[k]});
   /* v8.7 : défis et journal de récupération (entrées vides ou abîmées écartées, sinon leurs panneaux restaient vides) */
-  if(S.chals!==undefined)S.chals=arr(S.chals).filter(vdObj);
+  if(S.chals!==undefined)S.chals=arr(S.chals).filter(vdObj).map(c=>{['d0','d1','dn'].forEach(k=>{if(c[k]&&!vdDate(c[k]))c[k]=''});return c});
+  if(vdObj(S.nut)&&vdObj(S.nut.days)){const D=S.nut.days;Object.keys(D).forEach(k=>{if(!vdObj(D[k])){delete D[k];return}Object.keys(D[k]).forEach(m=>{if(Array.isArray(D[k][m]))D[k][m]=D[k][m].filter(vdObj)})})}
+  /* v9.3 : programmes (une liste abîmée empêchait l'appli de démarrer) */
+  if(S.plan!==undefined){if(!vdObj(S.plan))S.plan={};const P=S.plan;P.it=arr(P.it).filter(vdObj);P.progs=arr(P.progs).filter(vdObj).map(p=>{p.ts=arr(p.ts).filter(vdObj).map(t=>{t.ex=arr(t.ex).filter(vdObj);if(t.dow!==undefined)t.dow=arr(t.dow);return t});return p})}
   if(S.recov!==undefined){if(!vdObj(S.recov))S.recov={};else Object.keys(S.recov).forEach(k=>{if(!vdDate(k)||!vdObj(S.recov[k]))delete S.recov[k]})}
   if(S.carnet!==undefined)S.carnet=arr(S.carnet).filter(vdObj);
   S.bad=arr(S.bad).concat(bad);if(!S.bad.length)delete S.bad;return bad.length}

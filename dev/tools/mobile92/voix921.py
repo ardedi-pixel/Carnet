@@ -3,7 +3,7 @@ import json,sys,os,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 os.makedirs('out',exist_ok=True)
-U='http://127.0.0.1:8768/';L=[]
+U=os.environ.get('CARNET','http://127.0.0.1:8768/');L=[]
 def ok(c,m,d=''):L.append(bool(c));print(('OK   ' if c else 'FAIL ')+m+('' if c or d=='' else ' : '+str(d)))
 S=json.load(open('../../seed.json'));S.update(musSeen=2,bilanSeen=(dt.date.today().replace(day=1)-dt.timedelta(days=1)).isoformat()[:7],tests={})
 FAKE='''window.__sr=[];window.SpeechRecognition=class{constructor(){__sr.push(this)}start(){this.st=1;if(!window.__muet)setTimeout(()=>this.onstart&&this.onstart(),20)}stop(){this.st=0;const f=this.onend;setTimeout(()=>f&&f(),20)}abort(){this.st=0}};
@@ -15,20 +15,22 @@ def opn(b,sr=1,w=390,h=844,**k):
     g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)));g.goto(U);g.wait_for_timeout(2300);return c,g
 def form(g):g.evaluate('__t9.openForm()');g.wait_for_timeout(400);g.locator('#s9vox').scroll_into_view_if_needed();g.tap('#s9vox');g.wait_for_timeout(450)
 def testmax(b):
-    c,g=opn(b);g.goto(U+'#records');g.wait_for_timeout(700)
-    g.evaluate("document.querySelectorAll('[data-sv=\"rec\"],[data-ptab=\"rec\"]').forEach(e=>e.click())");g.wait_for_timeout(500);g.evaluate("renderTests()")
-    val=lambda:g.evaluate("[...document.querySelectorAll('[data-tst]')].map(i=>i.value)")
+    # v9.3 : toucher une case montre la courbe sans jamais ouvrir le clavier ; on ne tape qu'après « Noter » ou « Modifier »
+    av=(dt.date.today().replace(day=1)-dt.timedelta(days=1)).isoformat()[:7];c,g=opn(b,tests={av:{'Tractions':12,'Pompes':45,'Dips':22}});g.goto(U+'#records');g.wait_for_timeout(700)
+    clav=lambda:g.evaluate("/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)");val=lambda:g.evaluate("[...document.querySelectorAll('[data-tst]')].map(i=>i.value)")
+    ok(g.locator('[data-tstv]').count()==3 and g.locator('#tstBox .seg').count()==0 and g.locator('[data-tst]').count()==0,'test max : une seule rangée de noms, aucun champ avant de vouloir noter')
+    for x in('Pompes','Dips','Tractions'):
+        g.tap('[data-tstv=%s]'%x);g.wait_for_timeout(120);ok(not clav() and g.get_attribute('[data-tstv=%s]'%x,'aria-pressed')=='true','test max : toucher %s ne sort pas le clavier'%x)
+    g.tap('[data-tsta=ed]');g.wait_for_timeout(150);ok(clav() and g.locator('[data-tst]').count()==3,'test max : « Noter » ouvre les trois champs')
     g.evaluate("(v=>document.querySelectorAll('[data-tst]').forEach((i,k)=>{i.value=v[k];i.dispatchEvent(new Event('input',{bubbles:true}))}))(['13','50','25'])")
     for x in('Pompes','Dips','Tractions'):
-        g.evaluate("x=>{document.activeElement.blur();document.querySelector('[data-tst=\"'+x+'\"]').focus()}",x)
-        ok(val()==['13','50','25'],'test max : saisie gardée, courbe '+x,val())
-    g.evaluate("renderAll&&renderAll()") if g.evaluate("typeof renderAll==='function'") else None
-    g.reload();g.wait_for_timeout(2300);g.evaluate("renderTests()");ok(val()==['13','50','25'],'test max : gardée après un rechargement',val())
+        g.tap('[data-tst=%s]'%x);g.wait_for_timeout(80);ok(val()==['13','50','25'],'test max : saisie gardée en touchant '+x,val())
+    g.reload();g.wait_for_timeout(2300);ok(val()==['13','50','25'],'test max : gardée après un rechargement',val())
     g.evaluate("document.querySelector('[data-tst]').value='';document.querySelector('[data-tst]').dispatchEvent(new Event('input',{bubbles:true}));renderTests()");ok(val()[0]=='','test max : un champ vidé reste vide',val())
-    g.evaluate("(i=>{i.value='14';i.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('[data-tst]'));document.getElementById('tstSave').click()");g.wait_for_timeout(500)
-    ok(g.evaluate("Object.values(__t9.S.tests)[0]")=={'Tractions':14,'Pompes':50,'Dips':25},'test max : enregistré',g.evaluate("__t9.S.tests"))
-    ok(g.locator('#tstBox .seg').count()==0 and g.locator('#cTst').is_visible(),'test max : une seule rangée de noms, courbe affichée')
-    g.tap('[data-tst=Dips]');g.wait_for_timeout(200);ok('Dips' in g.inner_text('.tstn b') and g.evaluate("document.activeElement.dataset.tst")=='Dips','test max : toucher une case montre sa courbe');g.locator('#tstBox').screenshot(path='out/tst.png')
+    g.fill('[data-tst=Tractions]','14');g.tap('#tstSave');g.wait_for_timeout(500);g.evaluate("document.querySelectorAll('#boom').forEach(e=>e.classList.remove('on'))")
+    ok(g.evaluate("k=>__t9.S.tests[k]",dt.date.today().isoformat()[:7])=={'Tractions':14,'Pompes':50,'Dips':25},'test max : enregistré',g.evaluate("__t9.S.tests"))
+    g.evaluate("document.querySelector('[data-tstv=Dips]').click()");g.wait_for_timeout(200);ok(not clav() and g.locator('#cTst').is_visible() and g.evaluate("document.getElementById('cTst')._g.P.map(p=>p.v)")==[22,25],'test max : la courbe des dips a les deux tests');g.locator('#tstBox').screenshot(path='out/tst.png')
+    ok('25' in g.inner_text('[data-tstv=Dips] b') and '+3' in g.inner_text('[data-tstv=Dips] small'),'test max : dernier résultat et écart',g.inner_text('[data-tstv=Dips]'))
     ok(g.evaluate("sessionStorage.getItem('carnet-tst')")is None,'test max : brouillon oublié après enregistrement');ok(not g.er,'test max : aucune erreur',g.er);c.close()
 def dictee(b):
     c,g=opn(b);form(g);ok(g.locator('#vxB').is_visible() and g.locator('#vxOk').is_disabled(),'dictée : panneau ouvert, rien à ajouter')

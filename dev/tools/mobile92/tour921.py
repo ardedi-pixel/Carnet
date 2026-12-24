@@ -2,7 +2,7 @@
 import sys,json,datetime as dt,threading,http.server,functools,time,os
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
-RAC=os.environ.get('RAC') or os.path.abspath('../../..');U='http://127.0.0.1:8768/';L=[]
+RAC=os.environ.get('RAC') or os.path.abspath('../../..');U=os.environ.get('CARNET','http://127.0.0.1:8768/');L=[]
 def ok(c,m,d=''):L.append(bool(c));print(('OK   ' if c else 'FAIL ')+m+(' : '+str(d) if d!='' else ''))
 def D(n):return (dt.date.today()+dt.timedelta(days=n)).isoformat()
 SEED=json.load(open('../../seed.json'));SEED.update(musSeen=2,bilanSeen=(dt.date.today().replace(day=1)-dt.timedelta(days=1)).isoformat()[:7],lastSeen=int(time.time()*1000))

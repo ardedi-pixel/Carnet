@@ -39,7 +39,7 @@ const msgBank=k=>(MSG[S.tone]||MSG.sobre)[k]||MSG.sobre[k]||['']; /* v8.6 (audit
 const msg=(k,o)=>{const v=pick(msgBank(k));return Array.isArray(v)?v.map(x=>msgFill(x,o)):msgFill(v,o)};
 const msg2=(k,o)=>{const v=pick(msgBank(k));return msgFill(v,o).split('|')};
 /* ---- pop-up « bon retour » ---- */
-function helloPick(){const h=new Date().getHours(),ls=lastSess(),days=ls?Math.round((parse(TK)-parse(ls.date))/864e5):-1,ws=wStreak(),wm=monday(T).getTime(),wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wm).length,goal=S.goal||3,c=[];
+function helloPick(){const h=new Date().getHours(),ls=lastSess(),days=ls?Math.round((parse(TK)-parse(ls.date))/864e5):-1,wm=monday(T).getTime(),wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wm).length,goal=S.goal||3,c=[];
   if(!ls)return msg('first');if(days>=4)return msg('back',{d:days});
   if(T.getDate()<=3&&!Object.keys(obj(S.tests[TK.slice(0,7)])).length)c.push(msg('month'));
   if(wn>=goal)c.push(msg('goalDone'));else if(wn>0)c.push(msg('goalLeft',{g:goal-wn}));
@@ -51,8 +51,8 @@ function afterAdd(ss,beat,c){const gh=checkGoals();if(gh.length)save();v6Saved()
   /* v9.0 : résumé de la séance (exercices, séries, volume, records, comparaison avec la séance précédente), modifiable */
   const recs=(autoRecs.all||[]).slice();if(S.cheer===false){setTimeout(()=>s9Sum(ss,recs),250);return}
   setTimeout(()=>s9Sum(ss,recs),beat?4600:2700);
-  const nb=badgeList().filter(b=>b.on),wk=monday(T).getTime(),inWeek=monday(parse(ss.date)).getTime()===wk,wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,goal=S.goal||3,ws=wStreak(),gap=c.last?Math.round((parse(ss.date)-parse(c.last.date))/864e5):0,run=noRestRun();let m;
-  if(beat){celebrate(beat.name,beat.v,beat.unit,beat.prev,ss.id);if(gh.length)setTimeout(()=>boomMsg(msg('aGoal'),goalTxt(gh[0])),4200);afterRewards();return}
+  const nb=badgeList().filter(b=>b.on),wk=monday(T).getTime(),inWeek=monday(parse(ss.date)).getTime()===wk,wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,goal=S.goal||3,gap=c.last?Math.round((parse(ss.date)-parse(c.last.date))/864e5):0,run=noRestRun();let m;
+  if(beat){celebrate(beat.name,beat.v,beat.unit,beat.prev,ss.id);if(gh.length)setTimeout(()=>boomMsg(msg('aGoal'),goalTxt(gh[0])),4200);return}
   if(gh.length)m=[msg('aGoal'),goalTxt(gh[0])];
   else if(nb.length>c.bad)m=[msg('aBadge'),nb.filter(b=>!c.badk||!c.badk.includes(b.k)).map(b=>b.t).pop()||nb[nb.length-1].t];
   else if(run>=7)m=msg2('aRun',{k:run});
@@ -65,4 +65,4 @@ function afterAdd(ss,beat,c){const gh=checkGoals();if(gh.length)save();v6Saved()
   else if(ss.tod==='matin')m=msg2('aMorn');
   else if(inWeek&&wn<goal)m=msg2('aLeft',{g:goal-wn});
   else m=msg2('aGen');
-  boomMsg(m[0],m[1]||'',sessArt(ss));afterRewards()}
+  boomMsg(m[0],m[1]||'',sessArt(ss))}

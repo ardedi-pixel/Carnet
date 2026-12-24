@@ -11,12 +11,12 @@ def one(a):
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium');c=b.new_context(viewport={'width':W,'height':H},locale='fr-FR')
         c.add_init_script('window.SpeechRecognition=class{start(){}stop(){}};window.__noSum9=1;localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(dict(S,th=th)))+');["carnet-info","carnet-inst","carnet-bkn"].forEach(x=>localStorage.setItem(x,"1"))')
-        g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto('http://127.0.0.1:8768/');g.wait_for_timeout(2600);g.mouse.click(5,5)
+        g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(os.environ.get('CARNET','http://127.0.0.1:8768/'));g.wait_for_timeout(2600);g.mouse.click(5,5)
         def shot(n,sel):
             g.wait_for_timeout(350);g.screenshot(path='out/%s_%d_%s.png'%(n,W,th));e=g.query_selector(sel);R.append((th,W,n,g.evaluate("document.documentElement.scrollWidth>innerWidth+1"),g.evaluate(CON,e)))
         g.evaluate("__t9.openForm()");g.wait_for_timeout(400);shot('f','#sheet .s9adds')
         g.click('#s9vox');g.wait_for_timeout(300);g.fill('#vxT','4 séries de 12 dips à 10 kilos, tirage menton 8 8 7, échauffement 5 minutes');g.evaluate("document.activeElement.blur()");shot('v','#gbox')
-        g.click('[data-vx="close"]');g.evaluate("close()");g.goto('http://127.0.0.1:8768/#records');g.wait_for_timeout(900);g.evaluate("document.getElementById('tstBox').scrollIntoView({block:'center'})");shot('t','#tstBox')
+        g.click('[data-vx="close"]');g.evaluate("close()");g.goto(os.environ.get('CARNET','http://127.0.0.1:8768/')+'#records');g.wait_for_timeout(900);g.evaluate("document.getElementById('tstBox').scrollIntoView({block:'center'})");shot('t','#tstBox')
         b.close()
     return R,er
 with ThreadPoolExecutor(4) as x:A=list(x.map(one,[(t,s) for s in((390,844),(375,667)) for t in TH]))

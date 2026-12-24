@@ -1,7 +1,7 @@
 # Outils communs aux audits / tests mobiles 9.1 (toucher réel via CDP)
-import json,datetime as dt
+import os,json,datetime as dt
 from playwright.sync_api import sync_playwright
-U='http://127.0.0.1:8768/'
+U=os.environ.get('CARNET','http://127.0.0.1:8768/')
 TK=dt.date.today().isoformat()
 def DD(n):return (dt.date.today()+dt.timedelta(days=n)).isoformat()
 LONG=['Développé couché incliné prise serrée avec haltères','Tractions australiennes pronation avec gilet lesté de 10 kg','Squat bulgare','Rowing haltère','Élévations latérales à la poulie basse unilatérales']

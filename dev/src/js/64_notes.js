@@ -36,9 +36,6 @@ function noteSave(){if(!nEd)return;const ti=$('nbT'),bi=$('nbB');if(!ti||!bi)ret
 function notesRefresh(){if(curV==='notes')renderNotes();if(curV==='home')renderHome()}
 /* fermeture de la feuille (bouton, toucher à côté, glisser) : on enregistre ce qui a été écrit */
 (()=>{const g=$('gsheet');if(!g)return;new MutationObserver(()=>{if(!g.classList.contains('open')&&nEd){clearTimeout(noteSave._t);noteSave();nEd=null;notesRefresh()}}).observe(g,{attributes:true,attributeFilter:['class']})})();
-/* carte de l'accueil actuel */
-function notesCard(){const L=S.carnet.slice().sort((a,b)=>(b.pin-a.pin)||(b.u-a.u)),n=L.length+exNotes().length;
-  return '<div class="h7c nb7"><a class="nb7m" href="#carnet"><span class="hcic">'+ico('note')+'</span><span class="h7b"><span class="kick">Carnet</span><b>'+(L.length?esc(L[0].t||'Sans titre'):'Tes notes personnelles')+'</b><span class="nb7s">'+(n?n+' note'+(n>1?'s':''):'Nutrition, entraînement, observations')+'</span></span></a><button type="button" class="ib pw7a" data-nb="new" aria-label="Nouvelle note">'+ico('add')+'</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nb],[data-nbc],[data-nbo],[data-nbe],[data-nbs],[data-nbx],[data-ncat]');if(!b)return;const d=b.dataset;
   if(d.ncat!==undefined){ncat=d.ncat;nbQ='';if(location.hash==='#carnet')renderNotes();return}
   if(d.nb==='new'){noteOpen('');return}

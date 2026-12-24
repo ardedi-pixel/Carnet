@@ -16,10 +16,12 @@ html=(ROOT/'index.html').read_text(encoding='utf-8')
 m=re.search(r"const APP_V='([^']+)'",html);base=m.group(1);V='%s-essai.%d'%(sys.argv[2] if len(sys.argv)>2 else base,n)
 # 1. stockage séparé (pas les noms de fichiers ni l'identifiant des sauvegardes)
 html,k=re.subn(r"""(['"`])carnet-(?!de-seances|seances-|sauvegarde-|rapport-|bilan-|essai-)""",r"\1carnet-essai-",html)
+# « Supprimer toutes mes données » : les clés de l'essai seulement (v9.3 : il effaçait aussi celles de la vraie appli)
+html,w=re.subn(r'/\^carnet/i','/^carnet-essai-/i',html);assert w==1 and not re.search(r'/\^carnet(?!-essai-)',html),'suppression : clés de la vraie appli visées'
 # 2. images, polices et icônes : celles de l'appli, un dossier au-dessus
 html,a=re.subn(r"""(["'(])(fonts/|icon-|apple-touch-icon|splash-|preview\.webp|sc-(?:plus|emom|pyr)\.png|screen-\d)""",r"\1../\2",html)
-# 3. version propre à l'essai (APP_V, APP6) : la mise à jour est proposée à chaque nouvel essai
-html=html.replace("const APP_V='%s'"%base,"const APP_V='%s'"%V).replace("APP6='%s'"%base,"APP6='%s'"%V)
+# 3. version propre à l'essai (APP_V) : la mise à jour est proposée à chaque nouvel essai
+html=html.replace("const APP_V='%s'"%base,"const APP_V='%s'"%V)
 # 4. titre et bandeau
 html=re.sub(r'<title>([^<]*)</title>',r'<title>ESSAI · \1</title>',html,count=1)
 html=re.sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*"',r'\1Carnet essai"',html)

@@ -23,7 +23,7 @@ for x in blocs:
 SALE=frozenset(sale)
 agit=lambda n:id(n) not in DEF and not isinstance(n,(ast.Import,ast.ImportFrom)) and bool(NOM(n)&SALE)
 if len(sys.argv)>2:
-    seul={i for i,x in enumerate(blocs) if any(seg(n).startswith("step('%s',"%sys.argv[2]) for n in x)}
+    seul={i for i,x in enumerate(blocs) if any("step('%s',"%sys.argv[2] in seg(n) for n in x)}
     if not seul:sys.exit('étape inconnue : '+sys.argv[2])
     N=1
 else:seul=None
@@ -33,7 +33,7 @@ for i in sorted(range(len(blocs)),key=lambda i:-poids[i]):
     k=tot.index(min(tot));part[i]=k;tot[k]+=poids[i]
 def run(k):
     corps=[W.body[0]]+[n for i,x in enumerate(blocs) for n in x if part[i]==k or not agit(n)]+fin
-    m=ast.Module(body=[ast.With(items=W.items,body=corps) if n is W else n for n in TR.body],type_ignores=[]);f=H+'/.t16_p%d.py'%k
+    m=ast.Module(body=[ast.With(items=W.items,body=corps) if n is W else n for n in TR.body],type_ignores=[]);f=H+'/.t16_%d_p%d.py'%(os.getpid(),k)
     open(f,'w',encoding='utf-8').write(ast.unparse(ast.fix_missing_locations(m)))
     try:return subprocess.run([sys.executable,f],cwd=H,capture_output=True,text=True)
     finally:os.remove(f)

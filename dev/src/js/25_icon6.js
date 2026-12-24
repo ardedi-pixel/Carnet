@@ -1,5 +1,4 @@
 /* ===================== v6 : icône de l'appli, avatar, photo ===================== */
-const spUnl=k=>!!CH_SP[k]&&(!CH_SP[k].lock||rwHas('char:'+k));
 /* D10 : le perso se muscle avec la série de semaines (4 puis 12, comme les badges) ; D1 : tenue selon le thème de saison */
 const musLvl=()=>0; /* v8.6 (audit) : l'apparence du perso ne dépend plus de la fréquence d'entraînement */
 const seaOf=()=>{const s=seaNow();return s==='winter'?'hiver':s==='summer'?'ete':''}; /* tenue de saison : suit la saison active (56_ill7.js) */
@@ -11,7 +10,7 @@ const myChar=extra=>charOf(S.icon,extra);
 const iconSvg=k=>charSvg(k===S.icon||!k?myChar({pose:'icon',bg:1}):charOf(k,{pose:'icon',bg:1,sh:''}));
 const myIconHtml=()=>S.useP&&S.photo?'<img class="phi" src="'+S.photo+'" alt="">':iconSvg(S.icon);
 function iconDoc(k){if(S.useP&&S.photo)return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200"><image href="'+S.photo+'" xlink:href="'+S.photo+'" width="200" height="200" preserveAspectRatio="xMidYMid slice"/></svg>';return iconSvg(k||S.icon)}
-const iconTiles=()=>CH_ORDER.map(k=>{const ok=spUnl(k);return '<button type="button" class="ict'+(ok?'':' lk')+'" data-icon="'+k+'" aria-pressed="'+(!S.useP&&S.icon===k)+'"'+(ok?'':' aria-disabled="true"')+'><span class="itile">'+iconSvg(k)+(ok?'':'<i class="lki">'+ico('lock')+'</i>')+'</span><span>'+esc(CH_SP[k].n)+'</span></button>'}).join('')+(S.photo?'<button type="button" class="ict" data-icon="photo" aria-pressed="'+S.useP+'"><span class="itile"><img class="phi" src="'+S.photo+'" alt=""></span><span>Ma photo</span></button>':'');
+const iconTiles=()=>CH_ORDER.filter(k=>CH_SP[k]).map(k=>'<button type="button" class="ict" data-icon="'+k+'" aria-pressed="'+(!S.useP&&S.icon===k)+'"><span class="itile">'+iconSvg(k)+'</span><span>'+esc(CH_SP[k].n)+'</span></button>').join('')+(S.photo?'<button type="button" class="ict" data-icon="photo" aria-pressed="'+S.useP+'"><span class="itile"><img class="phi" src="'+S.photo+'" alt=""></span><span>Ma photo</span></button>':'');
 /* image PNG d'une icône (canvas) */
 async function iconPng(size){const im=await svgImg(iconDoc(S.icon));if(!im)return '';const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.drawImage(im,0,0,size,size);try{return c.toDataURL('image/png')}catch(e){return ''}}
 const isDefIcon=()=>!S.useP&&!S.char.sh&&!obj(S.char.col)[S.icon]&&!obj(S.char.hsp)[S.icon]&&!S.char.hs&&!S.char.hc&&!S.accX&&S.th==='nuit';

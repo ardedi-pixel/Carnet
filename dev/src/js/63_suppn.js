@@ -81,7 +81,7 @@ function spIcsData(from){const s=SP(),td=from||spToday(),days=[];
       if(!cur||cur.k!==pk){if(cur&&cur.k)ph.push(cur);cur={x,k:pk,a:k,b:k,len:p.len}}else cur.b=k}if(cur&&cur.k)ph.push(cur)}
     spNext(x,td,SP_HZ-1).forEach(e=>{if(e.k==='res'||e.k==='start'||e.k==='dose'||e.k==='end'||e.k==='back')ph.push({x,k:e.k,a:e.d,b:e.d,q:e.q,len:e.len,one:1})})});
   return {runs,ph}}
-function spIcs(){const s=SP(),{runs,ph}=spIcsData(),now=new Date(),st=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),U=APP_URL+'#complements',L=[];
+function spIcs(){const {runs,ph}=spIcsData(),now=new Date(),st=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),U=APP_URL+'#complements',L=[];
   const push=(...a)=>a.forEach(l=>L.push(spFold(l)));
   push('BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Carnet de seances//Complements//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+spIcsEsc(trS('Compléments alimentaires')),'X-WR-CALDESC:'+spIcsEsc(trS('Rappels de prise préparés par Carnet de séances. Outil d\'organisation : il ne remplace pas l\'avis d\'un professionnel de santé.')));
   runs.forEach(r=>{const one=r.L.length===1,lab=trS(spMomL(r.L[0].m)),items=r.L.map(it=>it.x.n+(it.q!==null&&it.q!==undefined?' — '+trS(spU(it.q,it.x.u)):'')+(it.x.r==='jeun'||it.x.r==='repas'?' ('+trS(SPR[it.x.r].toLowerCase())+')':''));

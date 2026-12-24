@@ -1,5 +1,5 @@
 # 9.2.1 : phrases dictées -> exercices et séries (analyse seule, environ 10 s)
-import json,sys
+import os,json,sys
 from playwright.sync_api import sync_playwright
 P=json.load(open('voix921_phrases.json',encoding='utf-8'));SEED=json.load(open('../../seed.json'));n=0
 def txt(L):
@@ -14,7 +14,7 @@ def txt(L):
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium')
     for lg in('fr','en'):
-        c=b.new_context();c.add_init_script('localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(dict(SEED,lang=lg)))+')');g=c.new_page();g.goto('http://127.0.0.1:8768/');g.wait_for_timeout(1500)
+        c=b.new_context();c.add_init_script('localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(dict(SEED,lang=lg)))+')');g=c.new_page();g.goto(os.environ.get('CARNET','http://127.0.0.1:8768/'));g.wait_for_timeout(1500)
         for l,t,w in P:
             if l!=lg:continue
             r=txt(g.evaluate('t=>__t9.voxParse(t)',t));n+=r==w

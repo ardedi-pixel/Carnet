@@ -10,7 +10,7 @@ function bilLab(R){if(R.k==='m'){const d=parse(R.from);return (mName(d.getFullYe
 /* meilleure valeur d'un exercice dans une séance (charge si elle existe, sinon secondes ou répétitions) */
 function bilBest(s,x){const p=s.perf&&s.perf[x];if(!p||noMax(p))return null; /* v9.2.1 : EMOM et pyramide hors des performances (bilans, PDF) */const L=typeof plSets==='function'?plSets(p):[];const S2=L.length?L:[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}];
   const kg=Math.max(0,...S2.map(z=>+z.kg||0)),sec=Math.max(0,...S2.map(z=>+z.sec||0)),r=Math.max(0,...S2.map(z=>+z.r||0));return kg>0?{v:kg,u:'kg'}:sec>0?{v:sec,u:'s'}:r>0?{v:r,u:'rép.'}:null}
-function bilData(from,to){const ss=fS().filter(s=>s.date>=from&&s.date<=to),D={from,to,n:ss.length,days:new Set(ss.map(s=>s.date)).size,dur:ss.reduce((a,s)=>a+sDur(s),0),vol:Math.round(ss.reduce((a,s)=>a+sVol(s),0))};
+function bilData(from,to){const ss=S.sessions.filter(s=>s.date>=from&&s.date<=to),D={from,to,n:ss.length,days:new Set(ss.map(s=>s.date)).size,dur:ss.reduce((a,s)=>a+sDur(s),0),vol:Math.round(ss.reduce((a,s)=>a+sVol(s),0))};
   const exc={};ss.forEach(s=>s.ex.forEach(x=>exc[x]=(exc[x]||0)+1));D.ex=Object.entries(exc).sort((a,b)=>b[1]-a[1]);
   D.rest=arr(S.rest).filter(k=>k>=from&&k<=to).length;
   /* records battus pendant la période (records notés, historique) */
@@ -27,12 +27,12 @@ function bilData(from,to){const ss=fS().filter(s=>s.date>=from&&s.date<=to),D={f
   const mz=(L,lab,u)=>{const M=arr(L).filter(m=>m.d>=from&&m.d<=to).sort((a,b)=>a.d<b.d?-1:1);return M.length?{lab,u,a:M[0].v,b:M[M.length-1].v,n:M.length}:null};
   D.mz=[mz(S.bw,'Poids','kg'),mz(obj(S.meas).taille,'Tour de taille','cm'),mz(obj(S.meas).brasG,'Tour de bras gauche','cm'),mz(obj(S.meas).brasD,'Tour de bras droit','cm')].filter(Boolean);
   /* performances : meilleur de la période comparé au meilleur d'avant (même mesure) */
-  const prev=fS().filter(s=>s.date<from);D.prog=[];
+  const prev=S.sessions.filter(s=>s.date<from);D.prog=[];
   Object.keys(exc).forEach(x=>{let b=null;ss.forEach(s=>{const v=bilBest(s,x);if(v&&(!b||v.u===b.u&&v.v>b.v||(b.u!=='kg'&&v.u==='kg')))b=v});if(!b)return;let p=null;prev.forEach(s=>{const v=bilBest(s,x);if(v&&v.u===b.u&&(!p||v.v>p.v))p=v});
     D.prog.push({x,b,p,st:!p?'new':b.v>p.v?'up':b.v===p.v?'same':'down'})});
   D.wod=ss.filter(s=>s.wod&&s.wod.k).length;return D}
 /* ---- affichage dans l'appli ---- */
-let bilK='w',bilRef='',bilCmp=null;
+let bilK='w',bilRef='';
 function bilKpi(v,l){return '<div><b>'+v+'</b><span>'+esc(l)+'</span></div>'}
 function bilHtml(D,R){const P=[],mus=Object.entries(D.mus||{}).filter(e=>e[1].v>0).sort((a,b)=>b[1].v-a[1].v),mx=mus.length?mus[0][1].v:1;
   if(!D.n&&!D.rest&&!D.rc.n&&!D.mz.length)return '<p class="note">Rien de noté sur cette période.</p>';
@@ -47,7 +47,7 @@ function bilHtml(D,R){const P=[],mus=Object.entries(D.mus||{}).filter(e=>e[1].v>
   if(D.rc.n)P.push('<h5 class="h5">Récupération</h5><p class="bil8p">'+[D.rc.sq!==null?'Sommeil '+fmtN(D.rc.sq)+'/5':'',D.rc.sh!==null?fmtN(D.rc.sh)+' h de sommeil':'',D.rc.en!==null?'Énergie '+fmtN(D.rc.en)+'/5':'',D.rc.fa!==null?'Fatigue '+fmtN(D.rc.fa)+'/5':''].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('<span> · </span>')+'</p><p class="note">'+esc('Moyennes de '+D.rc.n+' jour'+(D.rc.n>1?'s':'')+' noté'+(D.rc.n>1?'s':''))+'</p>');
   if(D.mz.length)P.push('<h5 class="h5">Mensurations</h5><ul class="bil8l">'+D.mz.map(m=>{const d=Math.round((m.b-m.a)*10)/10;return '<li><span>'+esc(m.lab)+'</span><b>'+esc(fmtN(m.b)+' '+m.u)+'</b><small>'+esc(m.n>1?(d>0?'+':d<0?'−':'')+fmtN(Math.abs(d))+' '+m.u+' sur la période':'Une seule mesure')+'</small></li>'}).join('')+'</ul>');
   return P.join('')}
-function bilSheet(k,ref){bilK=k||bilK||'w';bilRef=ref||bilRef||TK;bilCmp=null;bilDraw()}
+function bilSheet(k,ref){bilK=k||bilK||'w';bilRef=ref||bilRef||TK;bilDraw()}
 function bilDraw(){const R=bilRange(bilK,bilRef),D=bilData(R.from,R.to),cur=bilRange(bilK,TK);
   openSheet('<h3>Bilan</h3><div class="seg bil8s" role="group" aria-label="Période">'+['w','m'].map(k=>'<button type="button" data-bilk="'+k+'" aria-pressed="'+(bilK===k)+'">'+BILK[k]+'</button>').join('')+'</div>'
     +'<div class="bil8n"><button type="button" class="ib" data-bilnav="-1" aria-label="Période précédente">'+ico('chev','flip')+'</button><b>'+esc(bilLab(R))+'</b><button type="button" class="ib" data-bilnav="1" aria-label="Période suivante"'+(R.from>=cur.from?' disabled':'')+'>'+ico('chev')+'</button></div>'
@@ -114,7 +114,7 @@ function cmpDraw(keep){if(!keep){const v=id=>($(id)||{}).value||'';const af=v('c
   const tr=r=>{const f=r[3],va=r[1],vb=r[2],has=va!==null&&va!==undefined&&vb!==null&&vb!==undefined;return '<tr><th>'+esc(r[0])+'</th><td>'+(va===null||va===undefined?'–':esc(f?f(va):fmtN(va)))+'</td><td>'+(vb===null||vb===undefined?'–':esc(f?f(vb):fmtN(vb)))+'</td><td class="d">'+(has?esc(cmpD(va,vb,f)):'–')+'</td></tr>'};
   const G=ANG.filter(g=>(A.mus[g]&&A.mus[g].v)||(B.mus[g]&&B.mus[g].v)),mx=Math.max(1,...G.map(g=>Math.max(A.mus[g].v,B.mus[g].v)));
   const common=A.prog.filter(p=>B.prog.some(q=>q.x===p.x&&q.b.u===p.b.u)).map(p=>({x:p.x,u:p.b.u,a:p.b.v,b:B.prog.find(q=>q.x===p.x).b.v})).slice(0,10);
-  const lab=r=>parse(r.from).toLocaleDateString(LOC(),{day:'numeric',month:'short'})+' – '+parse(r.to).toLocaleDateString(LOC(),{day:'numeric',month:'short'});
+  const jr=d=>parse(d).toLocaleDateString(LOC(),{day:'numeric',month:'short'}).replace(/ /g,'\u00a0'),lab=r=>jr(r.from)+' – '+jr(r.to); /* la ligne ne se coupe qu'entre les deux dates */
   openSheet('<h3>Comparer deux périodes</h3><div class="pl7pls cmp8p">'+[['m','Ce mois et le mois d\'avant'],['4w','4 semaines et les 4 d\'avant'],['w','Cette semaine et celle d\'avant']].map(z=>'<button type="button" class="chip sm" data-cmpp="'+z[0]+'">'+esc(z[1])+'</button>').join('')+'</div>'
     +'<details class="sk8x"><summary><span>Choisir les dates</span></summary><div class="cmp8f"><b>A</b><input type="date" id="cmpAf" value="'+cmpA.from+'" max="'+TK+'"><input type="date" id="cmpAt" value="'+cmpA.to+'"><b>B</b><input type="date" id="cmpBf" value="'+cmpB.from+'" max="'+TK+'"><input type="date" id="cmpBt" value="'+cmpB.to+'"></div><button type="button" class="btn sm" data-cmpgo="1">Comparer</button></details>'
     +'<table class="cmp8t"><thead><tr><th></th><th>A<small>'+esc(lab(cmpA))+'</small></th><th>B<small>'+esc(lab(cmpB))+'</small></th><th>Écart</th></tr></thead><tbody>'+rows.map(tr).join('')+'</tbody></table>'

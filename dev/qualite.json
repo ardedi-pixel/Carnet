@@ -1,0 +1,104 @@
+{
+ "abime": {
+  "date": "2026-12-24T10:56",
+  "detail": "graine 739974 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 16 s",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "chiffres": {
+  "date": "2026-12-24T10:56",
+  "detail": "CHIFFRES : 24 carnets au hasard (graine 7399740), 7146 comparaisons, 0 différence(s)",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "code": {
+  "date": "2026-12-24T10:54",
+  "detail": "6125 lignes vérifiées",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "construit": {
+  "date": "2026-12-24T11:50",
+  "detail": "1.47 Mo · 16 modules isolés · version 9.3.0",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "images": {
+  "date": "2026-12-24T11:01",
+  "detail": "IMAGES : 169 images, 0 problème(s), 21 s",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "iphone": {
+  "date": "2026-12-24T10:54",
+  "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "lisible": {
+  "date": "2026-12-24T11:00",
+  "detail": "LISIBLE : 12 thèmes, 37 écrans, 0 problème(s), 215 s",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "majour": {
+  "date": "2026-12-24T10:55",
+  "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 8 / 8",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "mobile": {
+  "date": "2026-12-24T11:13",
+  "detail": "voix921_an 77/77 · voix921 51/51 · emom92 8/8 · pyr92 fr 6/6 · pyr92 en 6/6 · tour921 40/40 · saisie92 14/14",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "regressions": {
+  "date": "2026-12-24T11:15",
+  "detail": "769 / 769",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "robot": {
+  "date": "2026-12-24T11:11",
+  "detail": "1308 touchers, graine 739974",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "securite": {
+  "date": "2026-12-24T11:50",
+  "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "style": {
+  "date": "2026-12-24T10:54",
+  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 252468",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "surete": {
+  "date": "2026-12-24T10:55",
+  "detail": "31 / 31",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "textes": {
+  "date": "2026-12-24T10:54",
+  "detail": "total 0",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ },
+ "version": {
+  "date": "2026-12-24T10:54",
+  "detail": "appli 9.3.0, version.json 9.3.0, cache 9.3.0, absente de dev/PLAN.md",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": false
+ },
+ "vitesse": {
+  "date": "2026-12-24T10:57",
+  "detail": "VITESSE : démarrage 0.9 s · écran le plus lent stats 170 ms · enregistrement 38 ms · 468 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
+  "empreinte": "6f15a48fd9171a0d",
+  "ok": true
+ }
+}

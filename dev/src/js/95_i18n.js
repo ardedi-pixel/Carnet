@@ -33,13 +33,19 @@ function trS0(t,D,dp){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),core=m[2];if(!cor
     const o=fillT(val.replace(/\{\*(\d?)\}/g,(x,n)=>'\u0002'+(n?+n-1:i++)+'\u0002'),sh[1],sh[2]).replace(/\u0002(\d+)\u0002/g,(x,n)=>caps[+n]!==undefined?caps[+n]:'');
     return m[1]+o+m[3]}
   if(dp<3&&core.includes(' · ')){const ps=core.split(' · '),tr=ps.map(x=>trS0(x,D,dp+1));if(tr.some((x,i)=>x!==ps[i]))return m[1]+tr.join(' · ')+m[3]} /* « A · B » : chaque partie à part */
+  /* v9.3 : « · raison » (suite d'une ligne) : le point ne fait pas partie du texte ; « Squat, Soulevé de terre, Tractions +2 » : une liste
+     de noms est traduite nom par nom (tous commencent par une majuscule, au moins un est connu ; le nom d'un exercice à soi reste tel quel) */
+  if(dp<3&&/^·\s/.test(core)){const q=core.replace(/^·\s+/,''),r=trS0(q,D,dp+1);if(r!==q)return m[1]+'· '+r+m[3]}
+  if(core.includes(', ')&&core.length<500){const z=/^([\s\S]*?)(\s\+\d+|…)?$/.exec(core),ps=z[1].split(', ');
+    if(ps.every(x=>/^[\p{Lu}\d]/u.test(x)&&x.length<60)){const tr=ps.map(x=>{const y=trK(D,x);return y===undefined?x:y});if(tr.some((x,i)=>x!==ps[i]))return m[1]+tr.join(', ')+(z[2]||'')+m[3]}}
   return t}
 /* trou d'un modèle : nom d'exercice écrit en minuscules (« 120 secondes de gainage ») -> cherché aussi avec une majuscule */
 function trCap(g,D,dp){const r=trS0(g,D,dp);if(r!==g||!/^\p{Ll}/u.test(g))return r;const u=g[0].toUpperCase()+g.slice(1),r2=trS0(u,D,dp);return r2!==u?r2[0].toLowerCase()+r2.slice(1):r}
+const EN0=/(^|[^\d.,])0 (set|session|step|exercise|rep|day|week|month|record|result|value|badge|skill|interval|measurement|dose|note|item|challenge|capsule|tablet)(?![a-z])/g;
 function trS(t){if(S.lang==='fr'||!t)return t;const D=DICT[S.lang];if(!D)return t;t=String(t);
   const ck=S.lang+(S.emo?1:0),C=TRC[ck]||(TRC[ck]=new Map()),c=C.get(t);if(c!==undefined)return c;
-  const r=trS0(t,D,0);if(C.size>6000)C.clear();C.set(t,r);return r}
-const NOTR='SCRIPT,STYLE,TEXTAREA,CODE,R-N,R-C';
+  let r=trS0(t,D,0);if(r!==t)r=r.replace(EN0,(m,a,w)=>a+'0 '+w+'s'); /* v9.3 : zéro est au pluriel en anglais (« 0 sets »), au singulier en français (« 0 série ») */
+  if(C.size>6000)C.clear();C.set(t,r);return r}
 function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(!p||p.closest&&p.closest('textarea,script,style,.notr,.snote,code'))return;const o=n.data,v=trS(o);if(v!==o)n.data=v;return}
   if(n.nodeType!==1)return;if(n.dataset&&n.dataset.tri){trTri(n);return}if(n.matches&&n.matches('textarea,script,style,.notr,.snote,code')){if(n.tagName==='TEXTAREA')['placeholder','aria-label','title'].forEach(a=>{if(n.hasAttribute(a)){const o=n.getAttribute(a),v=trS(o);if(v!==o)n.setAttribute(a,v)}});return} /* v7.4 : le texte d'aide des zones de texte se traduit aussi (jamais leur contenu) */
   ['placeholder','aria-label','title','alt'].forEach(a=>{if(n.hasAttribute&&n.hasAttribute(a)){const o=n.getAttribute(a),v=trS(o);if(v!==o)n.setAttribute(a,v)}});

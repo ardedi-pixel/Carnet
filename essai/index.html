@@ -3229,7 +3229,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='9.1.0-essai.2';
+const APP_V='9.1.0-essai.3';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -4435,7 +4435,7 @@ function wipeSheet(){openSheet('<h3>Supprimer toutes mes données</h3><p class="
 function wipeOk(v){const n=norm(String(v||'')).trim().toUpperCase();return !!n&&(n===norm('SUPPRIMER').toUpperCase()||n===norm(trS('SUPPRIMER')).toUpperCase())}
 /* efface tout ce que Carnet a mis sur ce téléphone, puis relance l'appli (accueil d'un nouvel utilisateur) ; plus aucune écriture ensuite */
 function wipeAll(){window.CARNET_WIPED=1;try{if(typeof TM==='object'&&TM&&TM.int)clearInterval(TM.int)}catch(e){}
-  try{Object.keys(localStorage).filter(k=>/^carnet/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}try{sessionStorage.clear()}catch(e){}
+  try{Object.keys(localStorage).filter(k=>/^carnet-essai-/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}try{sessionStorage.clear()}catch(e){}
   try{Storage.prototype.setItem=function(){}}catch(e){}
   const shut=new Promise(ok=>{try{if(!bkDbP){ok();return}bkDbP.then(db=>{try{db.close()}catch(e){}ok()},()=>ok())}catch(e){ok()}}); /* connexion fermée d'abord, sinon la suppression attend */
   return shut.then(()=>{const P=['carnet-essai-bk','carnet-essai-sw'].map(n=>new Promise(ok=>{try{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>ok()}catch(e){ok()}}));

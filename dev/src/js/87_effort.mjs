@@ -2,14 +2,12 @@
    - Effort facultatif (Réglages > Séance) : RPE (1 à 10) ou RIR (0 à 5) par série, en mode séance et dans le détail par série.
    - Proposition pour la première série d'un exercice, à partir de la dernière fois et du programme, toujours avec sa raison ;
      « Utiliser » remplit les réglages, rien n'est appliqué tout seul. Pas de proposition quand les données ne suffisent pas.
-   - « Ce qui a changé » (Progrès > Stats) : 4 dernières semaines comparées aux 4 précédentes, faits observés seulement. */
-import { S, EXTRA, $, esc, fmtN, isTimed, lbTy, pfRows, key, add, T, save, tgl, RC } from './app'
+   - « Ce qui a changé » (fiche d'un exercice, 71_fiche.mjs) : 4 dernières semaines comparées aux 4 précédentes, faits observés seulement. */
+import { S, EXTRA, $, esc, fmtN, isTimed, lbTy, pfRows, pfMain, key, add, T, save, tgl, RC } from './app'
 if(!EXTRA.includes('eff'))EXTRA.push('eff');if(!EXTRA.includes('sugg'))EXTRA.push('sugg');
 /* réglage : '' (rien), 'rpe' ou 'rir'. v9.0 : RIR par défaut (colonne du tableau de séries) ; « Ne pas noter » reste possible */
 export function effMode(){return S.eff===''?'':S.eff==='rpe'?'rpe':'rir'}
 export function effLab(m){return m==='rpe'?'RPE':'RIR'}
-/* texte d'une série : « RPE 8 » / « RIR 2 » (vide si rien noté) */
-export function effOf(z){if(!z)return '';if(+z.rpe>0)return 'RPE '+fmtN(+z.rpe);if(z.rir!==undefined&&z.rir!==''&&z.rir!==null&&!isNaN(+z.rir))return 'RIR '+fmtN(+z.rir);return ''}
 /* résumé d'un ensemble de séries : « RPE 7–9 » */
 export function effSum(L){const r=(L||[]).map(z=>+z.rpe).filter(v=>v>0),i=(L||[]).filter(z=>z&&z.rir!==undefined&&z.rir!==''&&z.rir!==null&&!isNaN(+z.rir)).map(z=>+z.rir);
   const f=(lab,A)=>{const a=Math.min(...A),b=Math.max(...A);return lab+' '+(a===b?fmtN(a):fmtN(a)+'–'+fmtN(b))};return r.length?f('RPE',r):i.length?f('RIR',i):''}
@@ -33,9 +31,9 @@ export function lvSugg(e){if(S.sugg===false||!e)return null;const R=pfRows(e.x);
   return null}
 /* ---- « Ce qui a changé » : 4 dernières semaines et les 4 d'avant, faits observés ---- */
 export function pfWhy(x){const R=pfRows(x);if(R.length<4)return '';const a=key(add(T,-27)),b=key(add(T,-55)),cur=R.filter(r=>r.d>=a),prev=R.filter(r=>r.d>=b&&r.d<a);if(cur.length<2||prev.length<2)return '';
-  const tm=isTimed(x),kgOn=R.some(r=>r.kg>0),u=tm?' s':kgOn?' kg':' rép.',best=L=>Math.max(...L.map(r=>tm?r.sec:kgOn?r.kg:r.r)),sets=L=>L.reduce((s,r)=>s+(r.n||0),0);
+  const m=pfMain(x,R),u=m==='sec'?' s':m==='kg'?' kg':' rép.',best=L=>Math.max(...L.map(r=>r[m])),sets=L=>L.reduce((s,r)=>s+(r.n||0),0);
   const rows=[['Meilleure série',fmtN(best(prev))+u,fmtN(best(cur))+u],['Séances',String(prev.length),String(cur.length)],['Séries au total',String(sets(prev)),String(sets(cur))]];
   const rc=typeof RC==='function'?RC():{},avg=(f,t,k)=>{const L=Object.keys(rc).filter(d=>d>=f&&d<t).map(d=>+rc[d][k]).filter(v=>v>0);return L.length>=3?Math.round(L.reduce((s,v)=>s+v,0)/L.length*10)/10:null};
   [['sq','Sommeil (qualité)'],['fa','Fatigue']].forEach(z=>{const p=avg(b,a,z[0]),c=avg(a,'9999',z[0]);if(p!==null&&c!==null)rows.push([z[1],fmtN(p)+' / 5',fmtN(c)+' / 5'])});
-  return '<div class="pf7why"><b>Ce qui a changé</b><small>4 dernières semaines, comparées aux 4 précédentes</small><table><thead><tr><th></th><th>Avant</th><th>Maintenant</th></tr></thead><tbody>'
-    +rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b></td></tr>').join('')+'</tbody></table><p>Des faits observés sur tes données, pas une cause ni un diagnostic.</p></div>'}
+  return '<h5 class="h5">Ce qui a changé</h5><p class="st9n">4 dernières semaines, comparées aux 4 précédentes.</p><table class="fx9t"><thead><tr><th></th><th>Avant</th><th>Maintenant</th></tr></thead><tbody>'
+    +rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b></td></tr>').join('')+'</tbody></table><p class="st9n">Des faits observés sur tes données, pas une cause ni un diagnostic.</p>'}

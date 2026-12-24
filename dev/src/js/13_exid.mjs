@@ -12,9 +12,6 @@ export function exIdSync(){if(!isObj(S.exid))S.exid={};const M=S.exid,used=new S
   S.sessions.forEach(s=>(s.ex||[]).forEach(x=>N.add(x)));(S.recs||[]).forEach(r=>N.add(r.name));if(isObj(S.lib))Object.keys(S.lib).forEach(x=>N.add(x));
   if(isObj(S.plan))(S.plan.progs||[]).forEach(p=>(p.ts||[]).forEach(t=>(t.ex||[]).forEach(e=>{if(e)N.add(e.x)})));
   let n=0;N.forEach(x=>{if(typeof x==='string'&&x&&!M[x]){M[x]=newId(used);n++}});return n}
-export function exId(x){return isObj(S.exid)?S.exid[x]||'':''}
-/* nom actuel d'un identifiant (ou '') */
-export function exById(id){if(!isObj(S.exid))return '';for(const k in S.exid)if(S.exid[k]===id)return k;return ''}
 /* fusion : un exercice de la sauvegarde dont l'identifiant correspond ici à un autre nom est renommé comme ici, partout dans la sauvegarde */
 export function exIdAlign(inc){const L=isObj(S.exid)?S.exid:{},I=inc&&isObj(inc.exid)?inc.exid:null;if(!I)return inc;const byId={};Object.keys(L).forEach(n=>{byId[L[n]]=n});
   const ren=Object.keys(I).filter(n=>byId[I[n]]&&byId[I[n]]!==n).map(n=>[n,byId[I[n]]]);if(!ren.length)return inc;

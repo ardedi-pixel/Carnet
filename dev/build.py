@@ -93,5 +93,16 @@ if ERR:
 js=pre+'\n'.join(mods)+post
 css=R('style.css')+''.join(R('css/'+f) for f in sorted(os.listdir(D+'css')) if f.endswith('.css'))
 out=R('head.html')+'<style>'+css+R('body.html')+js+R('tail.html')
-open(sys.argv[1] if len(sys.argv)>1 else os.path.join(H,'..','index.html'),'w',encoding='utf-8').write(out)
-print('built',len(out),'·',sum(1 for f in files if f.endswith('.mjs')),'modules isolés')
+# v9.3 : la version s'écrit à un seul endroit, APP_V dans src/app.js ; version.json (« nouvelle version disponible ») et le nom du cache
+# de sw.js suivent tout seuls. Avec une adresse de sortie en argument, seul ce fichier est écrit.
+V=re.search(r"^const APP_V='(\d+\.\d+\.\d+)';",R('app.js'),re.M)
+RAC=os.path.join(H,'..');SW=open(os.path.join(RAC,'sw.js'),encoding='utf-8').read();SWC=re.findall(r"^const C='carnet-v[\d-]+';",SW,re.M)
+if not V or len(SWC)!=1:
+    print('ERREUR de construction : version introuvable (APP_V dans src/app.js) ou cache introuvable (const C dans sw.js)');sys.exit(1)
+def ecr(p,t):
+    if not os.path.exists(p) or open(p,encoding='utf-8').read()!=t:open(p,'w',encoding='utf-8').write(t)
+if len(sys.argv)>1:ecr(sys.argv[1],out)
+else:
+    ecr(os.path.join(RAC,'index.html'),out);ecr(os.path.join(RAC,'version.json'),'{"v":"%s"}'%V.group(1))
+    ecr(os.path.join(RAC,'sw.js'),SW.replace(SWC[0],"const C='carnet-v%s';"%V.group(1).replace('.','-')))
+print('built',len(out),'·',sum(1 for f in files if f.endswith('.mjs')),'modules isolés · version',V.group(1))

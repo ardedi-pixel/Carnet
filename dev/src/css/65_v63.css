@@ -15,25 +15,12 @@ html.glow .btn:not(.ghost){box-shadow:0 0 18px color-mix(in srgb,var(--lead) 40%
 html.rm #hStart .hmsg.say{animation:none}
 #hStart .masc::before{border:2px solid color-mix(in srgb,var(--lead) 30%,transparent);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--lead) 30%,transparent),color-mix(in srgb,var(--lead) 9%,transparent) 70%)}
 #hStart .masc .msc{border:2px solid color-mix(in srgb,var(--lead) 30%,transparent)}
-#hStart .wdot i{border:2px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:none}
-#hStart .wdot.on i{border-color:transparent;box-shadow:none}
-#hStart .wdot.td:not(.on) i{border-width:2px}
 /* Outils et icônes des cartes : une seule couleur, celle de l'appli */
-.qt .qtb>span{background:color-mix(in srgb,var(--lead) 13%,var(--card2));border:0;box-shadow:none}
-.qt .qtb>span .ico{color:var(--acct);stroke-width:2}
 #hCards .hcic{background:color-mix(in srgb,var(--lead) 13%,var(--card2));color:var(--acct);border:0;box-shadow:none}
 #hCards .hcic .ico{color:var(--acct)}
 #hCards .hc.chal.won .hcic{background:color-mix(in srgb,#d9b04a 20%,var(--card2));color:#d9b04a}
 /* Médailles, carte des skills, pastilles du mois : sans contour noir */
 .bd6 .bd.on .bdm{border:0;box-shadow:none}
-.mcount6 span::before{border:0}
-.mnode{border:2px solid color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:0 3px 10px rgba(0,0,0,.22)}
-.mnode:active{transform:scale(.95);box-shadow:none}
-.mpn.lock .mnode{box-shadow:none}
-.mpn.done .mnode,.mpn.next .mnode{border-color:transparent}
-.mgc.on{border:0;box-shadow:none}
-.tyc i{border:0}
-.mchar svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
 /* Fin de séance, objectif, récompenses : carte nette, coche au lieu du smiley */
 .boom .bx{border:0;border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop6 .32s cubic-bezier(.2,.9,.3,1) both}
 @keyframes pop6{from{transform:scale(.92);opacity:0}}
@@ -60,7 +47,7 @@ html.rm .hey .rcpop .hem svg{animation:none}
 .boom .bt,.boom .bs{color:var(--on-lead,#101010)}
 .bxok{background:var(--on-lead,#111114);color:var(--hi)}
 /* Écrans sur fond sombre (record, récompenses) : accent lisible même si la couleur de l'appli est sombre (thème Minimal) */
-.rec6 .kick,.rba .rarr .ico,.rba .ra{color:var(--lead-dk,var(--lead))}
-.rba .ra{text-shadow:0 0 30px color-mix(in srgb,var(--lead-dk,var(--lead)) 45%,transparent)}
+.rec6 .kick,.rba .rarr .ico,.rba .ra{color:color-mix(in srgb,var(--lead-dk,var(--lead)) 60%,#fff)}
+.rec6 .acts .btn:not(.ghost){background:color-mix(in srgb,var(--lead-dk,var(--lead)) 60%,#fff);color:#0b0b0d}
 html .rec6 .btn.ghost,html .rec6 .btn.ghost:hover{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
 .rec6 .acts{background:none;position:static;padding:0}

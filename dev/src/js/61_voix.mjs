@@ -4,7 +4,7 @@
      installée), le même champ se remplit avec le micro du clavier ou au clavier. Carnet n'enregistre aucun son.
    - Compréhension (voxParse) : faite ici, sur le téléphone, sans serveur. Rien n'est inventé : un nombre non compris n'est pas ajouté.
    - Aperçu avant l'ajout ; un exercice absent de la liste est marqué « nouveau » et créé seulement à l'ajout ; « Annuler » remet tout. */
-/* module isolé : seuls voxParse, voxJoin et voxOpen sont visibles ailleurs */
+/* module isolé : seuls les noms exportés sont visibles ailleurs */
 import { S, $, esc, ico, norm, allEx, addExercise, isTimed, lbTy, trS, form, drawForm, openSheet, closeSheet, snack, toast, clone, save, perfSets, noMax, s9FmOut, s9FmTxt, s9PyFrom, s9Has, PLAT, LOC, VX_CAT, VX_QUAL, VX_STOP, VX_LINK } from './app'
 const U1={zero:0,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,two:2,three:3,four:4,five:5,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
 const U10={vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60,septante:70,huitante:80,octante:80,nonante:90,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
@@ -82,7 +82,7 @@ function sets(N,x,tm){const o={sets:[],fm:'',note:[]},has=k=>N.some(t=>t.t===k),
     if(q.t==='rir'&&r.t!=='n'){G.forEach(h=>h.v.forEach(z=>{if(z.rir===undefined&&t.v<=10)z.rir=t.v}));i++;continue}
     if(q.t==='kg'){wgt(t.v);i++;continue}if(q.t==='km'){o.note.push(String(t.v).replace('.',',')+' km');i++;continue}
     if(q.t==='set'||(q.t==='x'&&r.t!=='n')){if(g&&g.v.length===1&&!g.s&&!g.x&&!(r.t==='n'||(r.t==='sep'&&N[i+3]&&N[i+3].t==='n')))g.s=t.v;else{const k=g&&!g.v.length&&!g.s?g.kg:null;if(!(g&&!g.v.length&&!g.s))nw();g.s=t.v;if(k!==null)g.kg=k}i++;continue}
-    if(q.t==='x'){const u=N[i+3]?N[i+3].t:'',k=g&&!g.v.length&&!g.s?g.kg:null;if(!(g&&!g.v.length&&!g.s))nw();g.s=t.v;if(k!==null)g.kg=k;i++;continue}
+    if(q.t==='x'){const k=g&&!g.v.length&&!g.s?g.kg:null;if(!(g&&!g.v.length&&!g.s))nw();g.s=t.v;if(k!==null)g.kg=k;i++;continue}
     if(q.t==='min'){let s=t.v*60;i++;if(N[i+1]&&N[i+1].t==='n'&&(N[i+2]&&N[i+2].t==='sec'||(N[i+1].v>=5&&N[i+1].v<60&&(!N[i+2]||N[i+2].t==='sep')))){s+=N[i+1].v;i+=N[i+2]&&N[i+2].t==='sec'?2:1}val({sec:Math.round(s)});continue}
     if(q.t==='sec'){val({sec:t.v});i++;continue}
     const L=q.t==='rep'?[t.v]:glued(t.v);L.filter(v=>v>0&&v<=(tm?7200:1000)).forEach(v=>val(tm&&q.t!=='rep'?{sec:v}:{r:v}));if(q.t==='rep')i++}
@@ -106,7 +106,7 @@ export function voxParse(text){const O=tokens(text),L=[];let rnd=0;for(let i=1;i
     it.n=q.note.join(' · ');const o=R.find(r=>keyOf(r.x)===keyOf(it.x));if(o&&!o.em&&!o.py&&!it.em&&!it.py){o.sets=o.sets.concat(it.sets);if(it.n)o.n=[o.n,it.n].filter(Boolean).join(' · ');if(o.sets.length>1)o.fm='';if(it.on)o.on=true}else if(!o)R.push(it);else if(!o.sets.some(s9Has)&&!o.em&&!o.py)Object.assign(o,it)});
   const K=R.filter(i=>!i.ig).slice(0,30);if(rnd>1)K.forEach(i=>{if(i.sets.length===1&&s9Has(i.sets[0]))i.sets=Array.from({length:Math.min(30,rnd)},()=>Object.assign({},i.sets[0]))});return K}
 /* résultats de l'écoute -> texte (Android répète parfois tout le début à chaque résultat) */
-export function voxJoin(L){const o=[];L.forEach(t=>{t=String(t||'').trim();if(!t)return;const k=norm(t),p=o.length?norm(o[o.length-1]):'';if(p&&k.startsWith(p))o[o.length-1]=t;else if(!(p&&p.startsWith(k)&&k.length>12))o.push(t)});return o.join(', ')}
+function voxJoin(L){const o=[];L.forEach(t=>{t=String(t||'').trim();if(!t)return;const k=norm(t),p=o.length?norm(o[o.length-1]):'';if(p&&k.startsWith(p))o[o.length-1]=t;else if(!(p&&p.startsWith(k)&&k.length>12))o.push(t)});return o.join(', ')}
 
 /* ---- écran ---- */
 const SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -122,7 +122,7 @@ function draw(){if(!live())return;const L=V.L,n=L.filter(i=>i.on).length,el=$('v
   const b=$('vxOk');b.disabled=!n;b.textContent=n?'Ajouter à ma séance ('+n+')':'Ajouter à ma séance';const m=$('vxB');m.setAttribute('aria-pressed',!!V.on);m.innerHTML=ico(V.on?'stop':'mic')+'<span>'+(V.on?'Arrêter':V.txt.trim()?'Continuer à parler':'Parler')+'</span>'}
 function read(){const old=new Map(V.L.map(i=>[i.x,i]));V.L=voxParse(V.txt);V.L.forEach(i=>{const o=old.get(i.x);if(o&&o.tch){i.on=o.on;i.tch=1}});V.L.forEach(i=>{const a=V.alt[i.x];if(a){i.x=a;i.neu=false;i.alt='';i.tm=isTimed(a)?1:0}});keep={t:V.txt,f:form};draw()}
 const setT=t=>{V.txt=t;const a=$('vxT');if(a&&a.value!==t){a.value=t;a.scrollTop=a.scrollHeight}read()};
-export function voxOpen(){if(!form)return;halt();V={on:false,L:[],txt:keep.f===form?keep.t:'',alt:{}};
+function voxOpen(){if(!form)return;halt();V={on:false,L:[],txt:keep.f===form?keep.t:'',alt:{}};
   openSheet('<h2 class="t">Dicte ta séance</h2><p class="findsub">Dis tes exercices dans l\'ordre, avec séries et répétitions si tu veux.</p><p class="vxx">« 4 séries de 12 dips à 10 kilos, puis tractions 8, 8 et 7, et 50 pompes »</p>'
    +'<button type="button" class="btn vxb" id="vxB" data-vx="mic" aria-pressed="false"></button><p class="vxm" id="vxM" role="status"></p>'
    +'<textarea id="vxT" rows="3" maxlength="1500" autocomplete="off" autocapitalize="sentences" placeholder="Ce que tu dis s\'écrit ici. Tu peux corriger." aria-label="Texte de ta séance"></textarea><div id="vxL" aria-live="polite"></div>'

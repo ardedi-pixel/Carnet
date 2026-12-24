@@ -2,7 +2,7 @@
    Le fichier de sauvegarde peut être protégé par un mot de passe : AES-GCM 256 bits, clé dérivée du mot de passe
    (PBKDF2, SHA-256, 310 000 tours, sel aléatoire). Tout se fait sur le téléphone (WebCrypto) ; le mot de passe n'est
    gardé nulle part : oublié = fichier illisible. À l'import, le mot de passe est demandé puis l'aperçu habituel s'affiche. */
-import { $, esc, openSheet, closeSheet, toast, trS, TK, packData, APP_V, shareFile, bkParseA, bkPreview, bkLs, bkRender } from './app'
+import { $, esc, openSheet, closeSheet, toast, trS, TK, packData, APP_V, shareFile, bkParse, bkPreview, bkLs, bkRender } from './app'
 const IT=310000;
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -10,11 +10,11 @@ function kdf(pw,salt,it){return crypto.subtle.importKey('raw',new TextEncoder().
 /* texte → enveloppe JSON chiffrée ; enveloppe + mot de passe → texte (erreur si mot de passe faux) */
 export function ckEnc(text,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   return kdf(pw,salt,IT).then(k=>crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(text))).then(ct=>JSON.stringify({app:'carnet-de-seances',format:1,enc:{v:1,alg:'AES-GCM',kdf:'PBKDF2-SHA256',it:IT,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))},exported:new Date().toISOString(),appV:APP_V}))}
-export function ckDec(env,pw){const e=env&&env.enc;if(!e||!e.ct)return Promise.reject(new Error('format'));
+function ckDec(env,pw){const e=env&&env.enc;if(!e||!e.ct)return Promise.reject(new Error('format'));
   return kdf(pw,unb64(e.salt),+e.it||IT).then(k=>crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(e.iv)},k,unb64(e.ct))).then(b=>new TextDecoder().decode(b))}
 export function ckIsEnc(j){return !!(j&&j.app==='carnet-de-seances'&&j.enc&&j.enc.ct)}
 /* exporter avec un mot de passe */
-export function ckSheet(){openSheet('<h3>Exporter avec un mot de passe</h3><p class="findsub">Le fichier sera chiffré : sans le mot de passe, personne ne peut le lire. Il n\'est gardé nulle part : s\'il est oublié, le fichier ne pourra plus être ouvert.</p>'
+function ckSheet(){openSheet('<h3>Exporter avec un mot de passe</h3><p class="findsub">Le fichier sera chiffré : sans le mot de passe, personne ne peut le lire. Il n\'est gardé nulle part : s\'il est oublié, le fichier ne pourra plus être ouvert.</p>'
   +'<label class="fld ck8f"><span>Mot de passe (8 caractères ou plus)</span><input id="ckP1" type="password" autocomplete="new-password" minlength="8"></label>'
   +'<label class="fld ck8f"><span>Confirmer le mot de passe</span><input id="ckP2" type="password" autocomplete="new-password"></label><p class="note ck8e" id="ckE" role="alert"></p>'
   +'<div class="acts"><button type="button" class="btn ghost" data-ckno="1">Annuler</button><button type="button" class="btn" data-ckgo="1">Exporter</button></div>')}
@@ -30,4 +30,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ckgo],[dat
       .then(t=>{closeSheet();shareFile(new Blob([t],{type:'application/json'}),'carnet-sauvegarde-chiffree-'+TK+'.json');try{bkLs('carnet-bkx',Date.now());setTimeout(bkRender,300)}catch(er){}})
       .catch(()=>{b.disabled=false;err('Chiffrement impossible sur ce téléphone.')});return}
   if(d.ckopen!==undefined){const pw=($('ckP')||{}).value||'';if(!pw||!ckEnv)return;b.disabled=true;
-    ckDec(ckEnv,pw).then(t=>bkParseA(t)).then(p=>{if(!p){err('Fichier illisible.');b.disabled=false;return}ckEnv=null;closeSheet();setTimeout(()=>bkPreview(p),250)}).catch(()=>{b.disabled=false;err('Mot de passe incorrect.')})}});
+    ckDec(ckEnv,pw).then(t=>bkParse(t)).then(p=>{if(!p){err('Fichier illisible.');b.disabled=false;return}ckEnv=null;closeSheet();setTimeout(()=>bkPreview(p),250)}).catch(()=>{b.disabled=false;err('Mot de passe incorrect.')})}});

@@ -1,1 +1,1 @@
-Version d'essai de Carnet (9.1.0-essai.2), produite par dev/tools/essai.py : ne pas modifier à la main.
+Version d'essai de Carnet (9.1.0-essai.3), produite par dev/tools/essai.py : ne pas modifier à la main.

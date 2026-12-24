@@ -1,11 +1,11 @@
 /* ===================== v8.8 (audit, phase 4) : rapport pour un coach =====================
    Un PDF créé sur ce téléphone, limité à ce que la personne choisit (période et contenu). Rien n'est envoyé :
    c'est elle qui décide à qui le transmettre (partage du téléphone). Données notées seulement, rien d'inventé. */
-import { S, $, esc, openSheet, toast, trS, fmtN, fmtDur, fmtKg, unitL, dLong, key, add, T, TK, fS, plN, perfTxt, bilData, bilLab, pdfDoc, pdfCol, curAcc, shareFile } from './app'
+import { S, $, esc, openSheet, toast, trS, fmtN, fmtDur, fmtKg, unitL, dLong, key, add, T, TK, plN, perfTxt, bilData, bilLab, pdfDoc, pdfCol, curAcc, shareFile } from './app'
 const CP={'28':['4 semaines',28],'91':['3 mois',91],'182':['6 mois',182],'365':['1 an',365]};
 let cO={p:'28',ses:true,mz:false,rc:false,no:false};
 const opt=(k,t,sub)=>'<button type="button" class="tglrow" data-coachk="'+k+'" aria-pressed="'+!!cO[k]+'"><span><b>'+esc(t)+'</b>'+esc(sub)+'</span><i></i></button>';
-export function coachSheet(){openSheet('<h3>Rapport pour un coach</h3><p class="findsub">Un PDF créé sur ce téléphone, avec seulement ce que tu choisis. C\'est toi qui décides à qui l\'envoyer.</p>'
+function coachSheet(){openSheet('<h3>Rapport pour un coach</h3><p class="findsub">Un PDF créé sur ce téléphone, avec seulement ce que tu choisis. C\'est toi qui décides à qui l\'envoyer.</p>'
   +'<h5 class="h5">Période</h5><div class="chips" role="group" aria-label="Période">'+Object.keys(CP).map(k=>'<button type="button" class="chip" data-coachp="'+k+'" aria-pressed="'+(cO.p===k)+'">'+esc(CP[k][0])+'</button>').join('')+'</div>'
   +'<h5 class="h5">Contenu</h5><p class="note">Toujours : résumé, régularité, exercices, performances et records de la période.</p>'
   +opt('ses','Séances détaillées','Date, lieu, exercices, séries et charges')+opt('mz','Mensurations','Poids et tours, première et dernière mesure')+opt('rc','Récupération','Moyennes du journal (sommeil, énergie, fatigue)')+opt('no','Notes des séances','Ce que tu as écrit dans tes séances')
@@ -27,7 +27,7 @@ export function coachPdf(R,o){const D=bilData(R.from,R.to),P=pdfDoc(),A=pdfCol(t
   if(D.recs.length){sec('Records battus');D.recs.forEach(r=>row(r.x,fmtN(r.v)+' '+unitL(r.u),dLong(r.d)))}
   if(o.mz&&D.mz.length){sec('Mensurations');D.mz.forEach(m=>row(m.lab,fmtN(m.b)+' '+m.u,m.n>1?'Première mesure de la période : '+fmtN(m.a)+' '+m.u:'Une seule mesure'))}
   if(o.rc&&D.rc.n){sec('Récupération');if(D.rc.sq!==null)row('Qualité du sommeil',fmtN(D.rc.sq)+' / 5');if(D.rc.sh!==null)row('Durée du sommeil',fmtN(D.rc.sh)+' h');if(D.rc.en!==null)row('Énergie',fmtN(D.rc.en)+' / 5');if(D.rc.fa!==null)row('Fatigue',fmtN(D.rc.fa)+' / 5')}
-  if(o.ses){sec('Séances');fS().filter(s=>s.date>=R.from&&s.date<=R.to).sort((a,b)=>a.date<b.date?-1:1).forEach(s=>{
+  if(o.ses){sec('Séances');S.sessions.filter(s=>s.date>=R.from&&s.date<=R.to).sort((a,b)=>a.date<b.date?-1:1).forEach(s=>{
     const ex=s.ex.map(x=>x+String(perfTxt(s,x)||'').replace(/<[^>]+>/g,'')).join(' ; ');row(dLong(s.date)+' · '+(plN[s.place]||s.place),s.dur?fmtDur(s.dur):'',ex+(o.no&&s.note?' · '+s.note:''))})}
-  else if(o.no){const L=fS().filter(s=>s.date>=R.from&&s.date<=R.to&&s.note);if(L.length){sec('Notes des séances');L.forEach(s=>row(dLong(s.date),'',s.note))}}
+  else if(o.no){const L=S.sessions.filter(s=>s.date>=R.from&&s.date<=R.to&&s.note);if(L.length){sec('Notes des séances');L.forEach(s=>row(dLong(s.date),'',s.note))}}
   return P.blob()}

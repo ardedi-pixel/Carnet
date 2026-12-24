@@ -29,7 +29,6 @@ const CK='#1b1b1f',COL=2.8;let CHOL=COL;
 const chPt=p=>f2(p[0])+' '+f2(p[1]);
 const chLn=pts=>'M'+pts.map(chPt).join(' L');
 const chSt=(d,w,c,x)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+f2(w)+'" stroke-linecap="round" stroke-linejoin="round"'+(x||'')+'/>';
-const chTube=(pts,w,c)=>{const d=chLn(pts);return chSt(d,w+CHOL*2,CK)+chSt(d,w,c)};
 const chP=(d,fill,sw,x)=>'<path d="'+d+'" fill="'+fill+'"'+(sw===0?'':' stroke="'+CK+'" stroke-width="'+(sw||CHOL)+'" stroke-linejoin="round"')+(x||'')+'/>';
 const chC=(x,y,r,fill,sw,ex)=>'<circle cx="'+f2(x)+'" cy="'+f2(y)+'" r="'+f2(r)+'" fill="'+fill+'"'+(sw===0?'':' stroke="'+CK+'" stroke-width="'+(sw||CHOL)+'"')+(ex||'')+'/>';
 const chE=(x,y,rx,ry,fill,sw,ex)=>'<ellipse cx="'+f2(x)+'" cy="'+f2(y)+'" rx="'+f2(rx)+'" ry="'+f2(ry)+'" fill="'+fill+'"'+(sw===0?'':' stroke="'+CK+'" stroke-width="'+(sw||CHOL)+'"')+(ex||'')+'/>';

@@ -10,7 +10,6 @@
 const M9V=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 function m9En(){try{return S&&S.lang==='en'}catch(e){return false}}
 const m9Show=v=>{v=v===null||v===undefined?'':String(v);return m9En()?v.replace(',','.'):v.replace('.',',')};
-const m9Num=v=>{const n=parseFloat(String(v===null||v===undefined?'':v).replace(/\s+/g,'').replace(',','.'));return isNaN(n)?0:n};
 function m9Dec(el){if(el.__m9||!M9V||!M9V.get)return;el.__m9=1;const raw=M9V.get.call(el);
   Object.defineProperty(el,'value',{configurable:true,get(){return M9V.get.call(this).replace(/\s+/g,'').replace(',','.')},set(v){M9V.set.call(this,m9Show(v))}});
   if(raw&&/[.,]/.test(raw))M9V.set.call(el,m9Show(raw))}

@@ -1,19 +1,19 @@
 /* v9.2.1 : finitions (tour complet de l'appli, décembre 2026) */
 /* calendrier : la flèche « mois suivant » sortait du cadre quand le mois passe sur deux lignes ; en français, le mois garde sa minuscule */
-.calhead h2{flex:1;min-width:0;font-size:min(calc(26px*var(--fs,1)),6.4vw)}
-@media (max-width:340px){.calhead h2{font-size:min(calc(26px*var(--fs,1)),5.2vw)}}
+.calhead h2{flex:1;min-width:0;font-size:min(calc(26px*var(--fs,1)),4.6vw)} /* v9.3 : le mois tient sur une ligne, la grille ne saute plus d'un mois à l'autre */
+@media (max-width:340px){.calhead h2,html.fs-l .calhead h2{font-size:5vw}}
 .calhead>.ib,.calhead .nav,.calhead .nav .ib{flex:none}
-.calhead h2,.dh h3,.hr .mo,.box h3,.rcb h3,.sp7wdh,.sp7wdh b,.sp7hdh b{text-transform:none}
-.calhead h2::first-letter,.dh h3::first-letter,.hr .mo::first-letter,.box h3::first-letter,.rcb h3::first-letter,.sp7wdh b::first-letter,.sp7hdh b::first-letter{text-transform:uppercase}
+.calhead h2,.dh h3,.box h3,.sp7wdh,.sp7wdh b,.sp7hdh b{text-transform:none}
+#hello::first-letter,.nd8d b::first-letter,.calhead h2::first-letter,.dh h3::first-letter,.box h3::first-letter,.sp7wdh b::first-letter,.sp7hdh b::first-letter{text-transform:uppercase}
 /* bouton principal : le « + » a la couleur du texte (il héritait du gris des sous-titres) ; triangles de lecture centrés */
-.btn .pl6{color:inherit}.pl6 .plus{position:relative;top:-2px}
+.btn .pl6{color:inherit}.pl6 .plus{position:relative;top:-1px}
 /* flocon (feuille, fleur…) des titres : ne passe plus seul à la ligne */
-html[data-season] h2.t::after{margin-right:-1.3em}
+html[data-season] h2.t::after{margin-right:-1.19em}
 .btn>svg{vertical-align:-.2em}
 /* long bouton des Ressources : passe à la ligne au lieu de sortir de la carte */
 .adv .btn{white-space:normal;max-width:100%;height:auto;min-height:44px;padding-top:8px;padding-bottom:8px;line-height:1.25;text-align:left}
 /* indication trop longue dans un champ : « … » au lieu d'un mot coupé */
-input{text-overflow:ellipsis}input::placeholder{text-overflow:ellipsis}
+input{text-overflow:ellipsis}::placeholder{color:var(--mute);opacity:1;text-overflow:ellipsis}
 /* halo du jour : quatre respirations à l'affichage puis repos (il repeignait la case sans fin, même sous l'écran) */
 .day.today{animation-iteration-count:4}
 /* petits téléphones : le « i » d'un titre reste sur sa ligne ; filtres de la bibliothèque lisibles en entier */

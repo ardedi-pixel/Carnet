@@ -34,7 +34,8 @@ function plRegen(p){plDrop(p.id,false);if(p.act)plGen()}
 function plActivate(id){const P=PLN();P.progs.forEach(p=>{if(p.act&&p.id!==id){p.act=false;plDrop(p.id,true)}});const p=plProg(id);if(!p)return;p.act=true;p.arch=false;if(!p.d0||p.d0<TK&&!P.it.some(i=>i.pid===p.id))p.d0=TK;p.u=Date.now();plGen()}
 function plStop(id){const p=plProg(id);if(!p)return;p.act=false;p.u=Date.now();plDrop(p.id,true)}
 /* ---- séances faites ---- */
-function plSets(p){if(!p)return [];if(Array.isArray(p.sets)&&p.sets.length)return p.sets;const n=+p.s||0;return n?Array.from({length:n},()=>({r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0})):[]}
+/* v9.3 : les séries de travail. Un échauffement ne compte dans aucun calcul (meilleure série, volume, nombre de séries, prévu / fait, plateau, propositions, bilans) : même règle que le résumé enregistré avec la séance (submitForm). Que des échauffements : on les garde. */
+function plSets(p){if(!p)return [];if(Array.isArray(p.sets)&&p.sets.length){const W=p.sets.filter(z=>z&&z.t!=='w');return W.length?W:p.sets}const n=+p.s||0;return n?Array.from({length:n},()=>({r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0})):[]}
 function plExDone(e,s){if(!s)return 0;let x=e.x;if(!s.ex.includes(x)){const y=Object.keys(s.rp||{}).find(k=>s.rp[k]===x&&s.ex.includes(k));if(!y)return 0;x=y} /* v8.2 : remplaçant */const p=s.perf&&s.perf[x];if(!p)return 2;const n=plSets(p).length;return !e.s||!n||n>=e.s?2:1} /* 2 fait, 1 partiel, 0 non fait */
 function plSt(i){if(i.st==='skip')return 'skip';const s=i.sid?S.sessions.find(x=>x.id===i.sid):null;if(s){const ex=(i.sn&&i.sn.ex)||[];return ex.every(e=>plExDone(e,s)===2)?'done':'part'}
   if(i.d<TK)return 'miss';return i.d!==i.d0?'post':'plan'}
@@ -65,7 +66,7 @@ function plProps(i){const base=i.d<TK?key(add(T,-1)):i.d,a=plNextFree(base,14),w
 /* ---- calendrier : marques des séances prévues ---- */
 function plCell(k){const L=plOn(k);if(!L.length)return '';const st=L.map(plSt),top=st.includes('miss')?'miss':st.includes('plan')||st.includes('post')?'plan':st.includes('part')?'part':st.includes('done')?'done':'skip';
   return top==='done'?'':'<span class="pl7c st-'+top+'" aria-hidden="true"></span>'}
-function plCellLab(k){const L=plOn(k);return L.length?', '+L.map(i=>(i.sn&&i.sn.n||'Séance prévue')+' : '+PLST[plSt(i)].toLowerCase()).join(', '):''}
+function plCellLab(k){const L=plOn(k);return L.length?', '+L.map(i=>(i.sn&&i.sn.n||trS('Séance prévue'))+', '+trS(PLST[plSt(i)]).toLowerCase()).join(', '):''} /* v9.3 : lu par les lecteurs d'écran (calendrier) */
 function plWeekRow(k){const L=plOn(k).filter(i=>!i.sid);if(!L.length)return '';const i=L[0],st=plSt(i),ex=(i.sn&&i.sn.ex||[]).map(e=>trS(e.x));
   return '<span class="pl7w st-'+st+'"><b>'+esc(i.sn&&i.sn.n||'Séance prévue')+'</b><span class="pl7chip st-'+st+'">'+PLST[st]+'</span><small>'+esc(ex.slice(0,3).join(', ')+(ex.length>3?' +'+(ex.length-3):''))+'</small></span>'}
 /* ---- détail du jour : séance prévue (prévu / réalisé, actions) ---- */
@@ -84,7 +85,7 @@ function plStrip(){const p=plAct();if(!p)return '<button type="button" class="pl
   return '<button type="button" class="pl7strip" data-pla="page">'+ico('cal')+'<span><b>'+esc(p.n)+'</b><small>'+esc(spJn([p.wk?'Semaine '+Math.min(wk,p.wk)+' sur '+p.wk:wk?'Semaine '+wk:'',nx?'Prochaine : '+(nx.d===TK?'aujourd\'hui':dLong(nx.d))+' · '+(nx.sn&&nx.sn.n||''):'']))+'</small>'+(miss?'<small class="pl7miss">'+esc(miss===1?'1 séance manquée cette semaine':miss+' séances manquées cette semaine')+'</small>':'')+'</span><span class="chev">›</span></button>'}
 /* ---- page « Programmes » (dans l'onglet Calendrier) ---- */
 function plPage(){const P=PLN(),L=P.progs.filter(p=>!p.arch),A=P.progs.filter(p=>p.arch);
-  const card=p=>{const nd=new Set((p.ts||[]).flatMap(t=>t.dow||[])).size,ne=(p.ts||[]).reduce((a,t)=>a+(t.ex||[]).length,0),done=P.it.filter(i=>i.pid===p.id&&['done','part'].includes(plSt(i))).length;
+  const card=p=>{const nd=new Set((p.ts||[]).flatMap(t=>t.dow||[])).size,done=P.it.filter(i=>i.pid===p.id&&['done','part'].includes(plSt(i))).length;
     return '<div class="pl7p'+(p.act?' on':'')+'"><div class="pl7ph"><div><b>'+esc(p.n)+'</b><small>'+esc(spJn([nd?nd+' jour'+(nd>1?'s':'')+' par semaine':'',p.wk?p.wk+' semaine'+(p.wk>1?'s':''):'Sans fin',done?done+' séance'+(done>1?'s':'')+' faite'+(done>1?'s':''):'']))+'</small></div>'+(p.act?'<span class="pl7chip st-done">Actif</span>':'')+'</div>'
       +(p.ds?'<p class="pl7ds notr">'+esc(p.ds)+'</p>':'')
       +'<ul class="pl7tl">'+(p.ts||[]).map(t=>'<li><b class="notr">'+esc(t.n||'Séance')+'</b><span>'+esc(plDaysTxt(t.dow))+'</span><small>'+esc((t.ex||[]).map(e=>trS(e.x)).join(', '))+'</small></li>').join('')+'</ul>'
@@ -125,7 +126,7 @@ function plEdDraw(){const p=plEd,used=new Set(p.ts.flatMap(t=>t.dow||[])),rest=[
     +'<details class="pl7more"'+(t.no?' open':'')+'><summary>Consignes de la séance</summary><input class="pl7in" value="'+esc(t.no||'')+'" data-plt="no" placeholder="Échauffement, objectif… (facultatif)" maxlength="200"></details></div>'};
   openSheet('<h3>'+(p._new?'Nouveau programme':'Modifier le programme')+'</h3>'+(p._dr?'<p class="s9dr"><span>'+esc('Modification non enregistrée reprise ('+new Date(p._dr).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')')+'</span><button type="button" class="lnk" data-pla="fresh:'+(p._new?'':p.id)+'">Recommencer à zéro</button></p>':'')
     +'<label class="pl7f"><small>Nom</small><input class="pl7in" id="plN" value="'+esc(p.n)+'" placeholder="Ex. Force 3 jours" maxlength="40"></label>'
-    +'<div class="pl7f2"><label class="pl7f"><small>Début</small><input type="date" id="plD0" value="'+esc(p.d0||TK)+'"></label><label class="pl7f"><small>Durée</small><select id="plWk">'+[0,4,6,8,10,12,16].map(w=>'<option value="'+w+'"'+(+p.wk===w?' selected':'')+'>'+(w?w+' semaines':'Sans fin')+'</option>').join('')+'</select></label></div>'
+    +'<div class="pl7f2"><label class="pl7f"><small>Début</small><input type="date" class="pl7in" id="plD0" value="'+esc(p.d0||TK)+'"></label><label class="pl7f"><small>Durée</small><select id="plWk">'+[0,4,6,8,10,12,16].map(w=>'<option value="'+w+'"'+(+p.wk===w?' selected':'')+'>'+(w?w+' semaines':'Sans fin')+'</option>').join('')+'</select></label></div>'
     +'<details class="pl7more"'+(p.ds?' open':'')+'><summary>Description</summary><textarea id="plDs" rows="2" maxlength="300" placeholder="Objectif, niveau, remarques… (facultatif)">'+esc(p.ds||'')+'</textarea></details>'
     +'<h5 class="h5">Séances</h5><div class="pl7ts">'+p.ts.map(tBlock).join('')+'</div><button type="button" class="btn ghost sm" data-pla="addt">'+ico('plus')+' Ajouter une séance</button>'
     +'<p class="pl7rest">'+(rest.length?'<span>Jours de repos</span> · <b>'+esc(plDaysTxt(rest))+'</b>':'<span>Aucun jour de repos dans la semaine</span>')+'</p>'
@@ -169,7 +170,7 @@ function plPrevShow(L){const b=$('plPrev');if(!b)return;const n=plEd.act?PLN().i
     +'<p>'+esc(n?(n>1?n+' séances prévues à venir seront mises à jour.':'1 séance prévue à venir sera mise à jour.'):'Le calendrier à venir suivra ces changements.')+' '+esc('Les séances déjà faites ne changent pas.')+'</p>'
     +'<div class="pl9pa"><button type="button" class="btn ghost sm" data-pla="prevx">Continuer à modifier</button><button type="button" class="btn sm" data-pla="save2">Confirmer</button></div></div>';
   hap9(8);b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-function plSave(){if(!plEd||!once9('plsave'))return;plRead();const p=plEd;let dup=0;p.ts.forEach(t=>{if(t._add&&plAddX(t,t._add)<0)dup++;t._add=''});
+function plSave(){if(!plEd||!once9('plsave'))return;plRead();const p=plEd;p.ts.forEach(t=>{if(t._add)plAddX(t,t._add);t._add=''});
   p.ts=p.ts.filter(t=>t.n||t.ex.length||(t.dow||[]).length);p.ts.forEach(t=>{t.ex=t.ex.filter(e=>e&&e.x)});if(!p.ts.length)p.ts.push({id:plId(),n:'Séance A',dow:[],pl:'',no:'',ex:[]});
   const bad=(m,sel)=>{plEdDraw();const err=$('plErr'),el=sel?document.querySelector(sel):null;err.textContent=m;toast(m);const tg=el||err;tg.scrollIntoView({block:'center',behavior:'smooth'});if(el&&el.tagName==='INPUT')setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},350)};
   if(!p.n){bad('Donne un nom au programme.','#plN');return}if(!p.ts.some(t=>(t.dow||[]).length)){bad('Choisis au moins un jour pour une séance.','#gbox .pl7dw');return}
@@ -227,7 +228,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data
     if(inp&&y0!==null&&rr>=0)$('gbox').scrollTop+=inp.getBoundingClientRect().top-y0; /* v9.1 : le champ « Ajouter » reste à la même place, la liste grandit au-dessus */
     if(rr<0){toast('Déjà dans cette séance');const ex=t.ex.find(e=>norm(e.x)===norm(String(v).trim().replace(/\s+/g,' ')));if(ex)plKeep(ex._k,null,'open')}else if(inp){try{inp.focus({preventScroll:true})}catch(e){}if(rr>0){const L=document.querySelectorAll('#gbox .pl7t[data-t="'+id+'"] .pl7er'),r=L[L.length-1];if(r){r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),650)}hap9(6)}}return}
   if(a==='act'){if(b.closest('#gbox'))closeSheet();plActivate(id);save();plRefresh();toast('Programme commencé ✓');return}
-  if(a==='stop'){if(b.closest('#gbox'))closeSheet();const p=plProg(id);plStop(id);save();plRefresh();snack('Programme arrêté','Annuler',()=>{plActivate(id);save();plRefresh()});return}
+  if(a==='stop'){if(b.closest('#gbox'))closeSheet();plStop(id);save();plRefresh();snack('Programme arrêté','Annuler',()=>{plActivate(id);save();plRefresh()});return}
   if(a==='dup'){if(b.closest('#gbox'))closeSheet();const p=plProg(id);if(!p)return;const c=JSON.parse(JSON.stringify(p));c.id=plId();c.n=(p.n+' (copie)').slice(0,40);c.act=false;c.ts.forEach(t=>t.id=plId());P.progs.push(c);save();plRefresh();toast('Programme dupliqué ✓');return}
   if(a==='arch'){if(b.closest('#gbox'))closeSheet();const p=plProg(id);if(!p)return;if(p.act)plStop(id);p.arch=true;save();plRefresh();snack('Programme archivé','Annuler',()=>{p.arch=false;save();plRefresh()});return}
   if(a==='unarch'){const p=plProg(id);if(p){p.arch=false;save();plRefresh()}return}
@@ -273,10 +274,10 @@ function plPick(tid){const p=plAct();if(!form||!p)return;const prev=Object.keys(
   drawForm()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-plpick]');if(!b||!form)return;plPick(b.dataset.plpick)});
 /* résumé d'un exercice depuis ses séries (le nombre de séries = séries remplies, les valeurs = les meilleures) */
-function plSum(x){const p=form.perf[x];if(!p||!Array.isArray(p.sets))return;const L=p.sets.filter(z=>+z.r||+z.kg||+z.sec);p.s=L.length||'';p.r=L.length?Math.max(...L.map(z=>+z.r||0))||'':'';p.kg=L.length?Math.max(...L.map(z=>+z.kg||0))||'':'';p.sec=L.length?Math.max(...L.map(z=>+z.sec||0))||'':'';
-  ['s','r','kg','sec'].forEach(k=>{const i=document.querySelector('#cPerf [data-pf="'+CSS.escape(x)+'"][data-pk="'+k+'"]');if(!i)return;if(document.activeElement!==i)i.value=p[k]||'';i.readOnly=L.length>0})} /* v8.1 : le résumé suit le détail (lecture seule) */
+function plSum(x){const p=form.perf[x];if(!p||!Array.isArray(p.sets))return;const L=p.sets.filter(z=>+z.r||+z.kg||+z.sec);p.s=L.length||'';p.r=L.length?Math.max(...L.map(z=>+z.r||0))||'':'';p.kg=L.length?Math.max(...L.map(z=>+z.kg||0))||'':'';p.sec=L.length?Math.max(...L.map(z=>+z.sec||0))||'':'';}
 function plPerfPlan(x){const e=form&&form.pl&&form.pl[x],rf=form&&form.rp&&form.rp[x];return (e?'<span class="pfpl">'+esc('Prévu : '+(plRx(e)||'—'))+'</span>':'')+(rf?'<span class="pfpl rp8"><span>à la place de</span> <span>'+esc(rf)+'</span></span>':'')+(e&&!rf?'<button type="button" class="pfrep" data-lbrepl="'+esc(x)+'">Remplacer</button>':'')} /* v8.2 : remplacer un exercice prévu */
-function plPerfHead(){if(!form||!form.plan||!form.plPre)return '';const it=PLN().it.find(i=>i.id===form.plan);return it?'<p class="pfplh"><span>'+esc('Séance prévue : '+(it.sn&&it.sn.n||''))+'</span><button type="button" class="btn ghost sm" data-plclr="1">Ne pas l\'utiliser</button></p>':''}
+function plPerfHead(){if(!form||!form.plan||!form.plPre)return '';const it=PLN().it.find(i=>i.id===form.plan);if(!it||plPickTs().some(t=>t.id===it.tid))return ''; /* v9.3 : la pastille choisie le dit déjà, et « Séance libre » fait la même chose */
+  return '<p class="pfplh"><span>'+esc('Séance prévue : '+(it.sn&&it.sn.n||''))+'</span><button type="button" class="btn ghost sm" data-plclr="1">Ne pas l\'utiliser</button></p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-psas],[data-plclr]');if(!b||!form)return;
   if(b.dataset.psas!==undefined){const q=form.perf[b.dataset.psas]=form.perf[b.dataset.psas]||{};q.asOn=1;form.s9xm=-1;drawPerf();return}
   if(b.dataset.plclr){plFormClear();return}});

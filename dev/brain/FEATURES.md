@@ -30,7 +30,7 @@ Ordre depuis v8.8.2 (celui d'avant la v8.1) [obsolète depuis v9.0.0, voir F-sea
 - Champs de nombres : clavier décimal, virgule française acceptée et affichée (« 72,5 »), touche Suivant d'un champ à l'autre, toucher ailleurs ferme le clavier, feuille ajustée au-dessus du clavier (le champ actif et le bouton Enregistrer restent visibles). [code] `59_mobile9.js` (`m9Dec`, `kb9`)
 - Enregistrement : double toucher sans doublon (`once9`), séance relue après l'écriture (`m9Saved`, message si le téléphone n'a pas pu l'écrire), message d'erreur « Ta saisie n'est pas perdue ». [code] `app.js` (`submitForm`)
 - Éditeur de programme : le champ « Ajouter » ne saute plus (0 px au lieu de 92 à 110), brouillon gardé 14 jours (`carnet-pldraft9`, « Reprendre » dans Programmes), « Avant d'enregistrer » liste les changements importants et le nombre de séances à venir touchées (« Les séances déjà faites ne changent pas »), « Annuler » après abandon. [code] `67_plan.js` (`plDiff`, `plPrevShow`, `plDrSave`)
-- Progrès : glisser le doigt sur les petits graphiques affiche la semaine (ou le mois) et sa valeur. [code] `70_stats9.js` (`db9Pick`)
+- Progrès : glisser le doigt sur les petits graphiques affiche la semaine (ou le mois) et sa valeur. [code] `70_stats9.js` (`db9Pick`) [obsolète depuis v9.3.0 : graphiques touchables et lisibles au clavier : `68_graph.mjs`]
 - Zones tactiles 44 px (boutons petits, segments, liens, poignées), bilan du mois en 2 × 2 sur petit écran. [code] `86_v91.css`
 
 ### F-formats92 Formats d'exercice : séries, EMOM, pyramide, test de max [fait v9.2.0]
@@ -53,13 +53,13 @@ Pensé pour remplir la séance après l'entraînement (`61_seance9.js`). Ordre :
 Séries une par une ; poids du corps, lest et assistance distingués (`plSetRows`, `plSum`, `perfSets`). [obsolète depuis v9.0.0 pour `plSetRows` : remplacé par le tableau de séries, voir F-seance9]
 
 ### F-reprise « Reprendre la dernière fois » [fait v8.6.0]
-Copie la dernière performance d'un exercice dans le formulaire en un geste (`pfReprise`).
+Copie la dernière performance d'un exercice dans le formulaire en un geste (`pfReprise`). [obsolète depuis v9.3.0 : `pfReprise` retiré, plus appelé ; les séries reprises sont dans `61_seance9.js` (`s9Fill`, « Partir d'une séance passée »)]
 
 ### F-live Mode séance [fait v7.8.0, repères v8.6.0, zone de commande v8.8.0] [obsolète depuis v9.0.0 : retiré, décision de Diego « Retirer, garder minuteur » ; une séance en cours devient un brouillon du formulaire]
 Série par série, repos automatique sur le minuteur indépendant, reprise après fermeture (`68_live.js`, `lvStart`, `lvDone`, `lvFinish`, `lvRef`). [obsolète depuis v9.0.0 : fichier supprimé]
 
 ### F-effort Effort RPE / RIR [fait v8.8.0]
-Facultatif, par série (`effMode`, `effOf`, `effSum`, `renderSeEd`).
+Facultatif, par série (`effMode`, `effOf`, `effSum`, `renderSeEd`). [obsolète depuis v9.3.0 : seulement pour `effOf`, jamais appelé, retiré]
 
 ### F-propositions Propositions de charge [fait v7.9.0, v8.8.0]
 Surcharge progressive à valider (`anOver`) ; proposition expliquée pour la première série en mode séance (`lvSugg`, `lvSuggHtml`). Jamais appliquées seules. [obsolète depuis v9.0.0 pour `lvSugg` : retiré avec le mode séance ; le préremplissage depuis la dernière fois le remplace]
@@ -98,14 +98,20 @@ Bloc-notes par catégories (`64_notes.js`, `noteOpen`) ; notes liées à un exer
 ### F-mesures Mesures [fait v7.2.0, nouvelles mensurations v7.4.0]
 Poids, tour de taille, bras G/D, distance claviculaire, taille (`66_mesures.js`, `mzFields`, `bwSheet`).
 
+### F-progres93 Progrès : une page courte, un seul moteur de graphiques [fait, non publié]
+Stats (`70_prog.mjs`, `renderStatsPage`) : une seule période pour toute la page (`S.db9p`), puis Évolution (une ligne par exercice, `prEvo`), Records battus, Régularité, Muscles ; le reste (lieux et types, récupération, EMOM / AMRAP / For Time, bilans, rapport) dans des lignes à ouvrir. Toucher un exercice ouvre sa fiche (`71_fiche.mjs`, `exSheet` : valeur, courbe, période, écart, plateau, records à ajuster, dernières séances). Records (`73_records.mjs`) : une ligne par record. Graphiques : `68_graph.mjs`, règles de lecture en tête du fichier. Règles de calcul : en tête de `dev/tools/chiffres.py`. Faits seulement, jamais de conseil ; 1RM toujours « ≈ ».
+
+### F-testmax93 Test max du mois : voir sans clavier [fait, non publié]
+`72_tests.mjs` (`renderTests`) : toucher Tractions, Pompes ou Dips montre la courbe ; « Noter décembre » ou « Modifier décembre » ouvre la saisie ; ce qui est tapé reste tapé jusqu'à l'enregistrement. Demande de Diego (2026-12-23), D-2026-12-23-progres-93.
+
 ### F-progres9 Progrès : 3 indicateurs [fait v9.0.0]
-Premier écran (`70_stats9.js`, `#vGr`) : Évolution générale (exercices en progrès, stables, en baisse ; séries par semaine, échauffements exclus), Records personnels (battus sur la période, avant / après), Régularité (séances par semaine, comparaison avec la période d'avant). Période 1 mois, 3 mois, 1 an (`S.db9p`). Faits seulement, aucun conseil. Le reste (Stats, analyse par exercice, répartition, récupération, bilans…) est dans « Analyses détaillées » replié (`db9More`, `carnet-db9m`).
+Premier écran (`70_stats9.js`, `#vGr`) : Évolution générale (exercices en progrès, stables, en baisse ; séries par semaine, échauffements exclus), Records personnels (battus sur la période, avant / après), Régularité (séances par semaine, comparaison avec la période d'avant). Période 1 mois, 3 mois, 1 an (`S.db9p`). Faits seulement, aucun conseil. Le reste (Stats, analyse par exercice, répartition, récupération, bilans…) est dans « Analyses détaillées » replié (`db9More`, `carnet-db9m`). [obsolète depuis v9.3.0 : remplacé par F-progres93]
 
 ### F-stats Stats [fait, robuste v8.5.0]
-Panneaux isolés : une erreur ne vide plus les autres (`statSafe`, `renderStatsPage5`, `progList`, `progData`).
+Panneaux isolés : une erreur ne vide plus les autres (`statSafe`, `renderStatsPage5`, `progList`, `progData`). [obsolète depuis v9.3.0 : la page est dessinée par `70_prog.mjs` ; `statSafe` existe toujours]
 
 ### F-analyse Analyse par exercice [fait v7.8.0, « Ce qui a changé » v8.8.0]
-Mesure, période, courbe, records, 1RM estimé (`pfPanel`, `pfRows`, `pf1rm`, `pfWhy`).
+Mesure, période, courbe, records, 1RM estimé (`pfPanel`, `pfRows`, `pf1rm`, `pfWhy`). [obsolète depuis v9.3.0 : `pfPanel` remplacé par la fiche d'exercice `exSheet` (`71_fiche.mjs`) ; les calculs restent dans `69_perf.js`]
 
 ### F-repartition Répartition musculaire et observations d'équilibre [fait v7.9.0, v8.4.0]
 Silhouette, pondération des secondaires, observations descriptives (`anVol`, `anPanel`, `anBody`, `obsList`). Plateaux prudents (`anPlateau`).
@@ -134,8 +140,11 @@ PDF créé sur le téléphone, période et contenu choisis (`88_coach.mjs`, `coa
 ### F-sauvegarde Sauvegarde, import, fusion, chiffrement [fait v7.6.0, chiffrée v8.8.0]
 Sauvegardes automatiques IndexedDB, fichier, aperçu, fusion sans écraser (`15_backup.js`, `bkSnap`, `bkMerge`, `bkPreview`, `bkApply`) ; export avec mot de passe (`89_crypt.mjs`, `ckEnc`, `ckDec`).
 
+### F-surete93 Ne rien perdre : deux fenêtres, données illisibles, erreurs [fait, non publié]
+`14_sur.mjs` : deux fenêtres ouvertes réunies avant d'écrire, données illisibles mises de côté au lieu d'être écrasées, journal des 8 dernières erreurs sans donnée personnelle (Réglages > Mes données, à copier). Écran de secours si l'appli ne démarre pas (`tail.html`, `#secours`). Tout supprimer dans une fenêtre : les autres repartent de zéro (`fini`, marque `carnet-gen`). Connexion aux sauvegardes automatiques rouverte seule si le téléphone la coupe ; « Remplacer » dit si la sauvegarde d'avant est impossible (`15_backup.js`). Bugs B-024, B-025, B-048 à B-051 ; contrôle `surete` (31 vérifications).
+
 ### F-donnees Validation des données et identifiants d'exercices [fait v8.5.0, v8.7.0]
-`dataFix`, `vdClean`, `S.bad` ; `exIdSync`, `exId`, `S.exid`.
+`dataFix`, `vdClean`, `S.bad` ; `exIdSync`, `exId`, `S.exid`. [obsolète depuis v9.3.0 : seulement pour `exId`, jamais appelé, retiré]
 
 ### F-confidentialite Confidentialité et suppression complète [fait v8.5.0]
 `16_priv.mjs`, `pvSheet`, `wipeSheet`, `wipeAll`.
@@ -147,10 +156,11 @@ Sauvegardes automatiques IndexedDB, fichier, aperçu, fusion sans écraser (`15_
 `instShow`, `instKind`, `appShare`, `PLAT`, `isStandalone`, `12_plat.js`.
 
 ### F-accessibilite Accessibilité [fait v8.5.0]
-Zoom, champs 16 px, grand texte (`html.fs-l`), graphiques décrits (`chartAria`), textes à lire sélectionnables (`.rdx`).
+Zoom, champs 16 px, grand texte (`html.fs-l`), graphiques décrits (`chartAria`), textes à lire sélectionnables (`.rdx`). [obsolète depuis v9.3.0 : `chartAria` remplacé par la description écrite dans chaque graphique de `68_graph.mjs`]
+Depuis la 9.3 (non publiée) : texte agrandi jusqu'à 150 % sans mot coupé ni libellé caché (classe `fs-l`, `grandTxt`), séances prévues annoncées (`plCellLab`), description des graphiques lue par VoiceOver et TalkBack, contrastes mesurés à l'écran dans les 12 thèmes (`dev/tools/lisible.py`). [fait, non publié]
 
 ### F-persos Persos « Athlète » et illustrations de saison [fait v6.3.0, v7.1.0]
-`20_chars.js`, `charSvg`, `charAnim`, `56_ill7.js`, `illScene`, `illGround`.
+`20_chars.js`, `charSvg`, `charAnim`, `56_ill7.js`, `illScene`, `illGround`. [obsolète depuis v9.3.0 : seulement pour `illGround`, jamais appelé, retiré]
 
 ### F-voix Voix du minuteur [fait v7.2.0]
 `pickVoice` (jamais par le nom de la voix).
@@ -174,7 +184,7 @@ Zoom, champs 16 px, grand texte (`html.fs-l`), graphiques décrits (`chartAria`)
 - `illTile('train'|'rest',{place,fam})` : scène portrait 48 x 88 des cases du calendrier, servie en `<img>` (data URL mise en cache par clé saison | type | lieu | exercice | perso).
 - `illDay(k)` : séance → entraînement (tractions, dips, squat ; **salle = développé couché**, pose `CH_POSE.bench`) ; repos → transat (été), **pique-nique** (printemps), couverture et feuilles (automne), sac de couchage près d'un bonhomme de neige (hiver), avec « Zzz » ; jour vide → rien.
 - Accueil (v7.3) : **toucher le perso = une répétition** de l'exercice montré (`illScene(…,{rep:1})`, `mascRep()` dans `40_home6.js`) : traction, dips, squat, développé couché (barre à la poitrine) ; perso « Femme » à la salle : **hip thrust** (`i7hip()`, aussi dans le calendrier). `.who7` porte `data-ex` et `data-rd`. Dans Chrome chaque `<svg>` imbriqué a sa propre horloge SMIL (pour figer une image : pause + heure sur chaque `<svg>`).
-- `illGround()` (sol du perso de l'accueil), `i7bandSvg()` (paysage coloré au-dessus de la barre d'onglets, variable CSS `--sband`).
+- `illGround()` (sol du perso de l'accueil), `i7bandSvg()` (paysage coloré au-dessus de la barre d'onglets, variable CSS `--sband`). [obsolète depuis v9.3.0 : seulement pour `illGround`, retiré]
 - Règle : **aucun dessin ne dépend de la date de la séance** ; tout passe par `seaNow()`. Chaque élément porte `data-sea` (utilisé par les tests).
 - Printemps varié (demande de Diego) : pommiers en fleurs, arbres verts, tulipes, papillons, pas seulement des cerisiers.
 - L'attribut `html[data-season]` n'existe qu'avec un thème de saison (jamais vide : les règles CSS testent sa présence).

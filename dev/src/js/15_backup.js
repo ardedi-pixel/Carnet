@@ -8,11 +8,12 @@
       « Fusionner » (rien n'est supprimé ; si un élément existe des deux côtés avec des contenus différents, on garde le plus
       récent quand on le sait, sinon celui du téléphone) ou « Remplacer » (sauvegarde automatique juste avant, annulable).
    La langue choisie sur le téléphone est toujours conservée. bkMerge() servira aussi à une future synchronisation.
-   Fonctions visibles des tests : bkSnap(), bkList(), bkGet(), bkMerge(), bkDiff(), bkCount(), bkParse(), bkApply(). */
+   Fonctions visibles des tests : bkList(), bkGet(), bkMerge(), bkDiff(), bkCount() ; __t9.bkSnap(), __t9.bkParse(), __t9.bkApply(). */
 Object.assign(ICO,{dl:'<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',ul:'<path d="M12 16V5"/><path d="M7 10l5-5 5 5"/><path d="M5 20h14"/>'});
 const BK_DB='carnet-bk',BK_GAP=3*3600e3;let bkDbP=null,bkPend=null,bkErr='';
-function bkDb(){if(window.CARNET_WIPED)return Promise.reject(new Error('wiped'));if(bkDbP)return bkDbP;bkDbP=new Promise((res,rej)=>{try{const r=indexedDB.open(BK_DB,1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('snap'))db.createObjectStore('snap',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});bkDbP.catch(()=>{bkDbP=null});return bkDbP}
-function bkTx(mode,fn){return bkDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('snap',mode),st=tx.objectStore('snap');let rq;try{rq=fn(st)}catch(e){rej(e);return}tx.oncomplete=()=>res(rq&&'result' in rq?rq.result:undefined);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)}))}
+function bkDb(){if(window.CARNET_WIPED||fini())return Promise.reject(new Error('wiped'));if(bkDbP)return bkDbP;bkDbP=new Promise((res,rej)=>{try{const r=indexedDB.open(BK_DB,1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('snap'))db.createObjectStore('snap',{keyPath:'id'})};r.onsuccess=()=>{const db=r.result;db.onclose=()=>{bkDbP=null};db.onversionchange=()=>{db.close();bkDbP=null};res(db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}});bkDbP.catch(()=>{bkDbP=null});return bkDbP}
+/* v9.3 : l'iPhone coupe parfois la connexion quand l'appli passe en arrière-plan ; sans la rouvrir, plus aucune sauvegarde automatique jusqu'au prochain démarrage */
+function bkTx(mode,fn,re){return bkDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('snap',mode),st=tx.objectStore('snap');let rq;try{rq=fn(st)}catch(e){rej(e);return}tx.oncomplete=()=>res(rq&&'result' in rq?rq.result:undefined);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})).catch(e=>{if(re||window.CARNET_WIPED)throw e;bkDbP=null;return bkTx(mode,fn,1)})}
 const bkLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,String(v))}catch(e){return null}};
 /* ---- compter ce que contient une sauvegarde (aperçu, historique) ---- */
 function bkCount(d){d=d||{};const ss=Array.isArray(d.sessions)?d.sessions:[],ds=ss.map(s=>s.date).filter(Boolean).sort(),meas=d.meas&&typeof d.meas==='object'?Object.values(d.meas).reduce((a,L)=>a+(Array.isArray(L)?L.length:0),0):0,
@@ -21,8 +22,7 @@ function bkCount(d){d=d||{};const ss=Array.isArray(d.sessions)?d.sessions:[],ds=
 /* ---- sauvegardes automatiques (IndexedDB) ---- */
 function bkZip(s){try{if(window.CompressionStream){const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'));return new Response(cs).arrayBuffer().then(b=>new Uint8Array(b)).catch(()=>null)}}catch(e){}return Promise.resolve(null)}
 function bkUnzip(u){const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return new Response(ds).text()}
-function bkSnap(k,why){return bkSnapA(k||'auto',why||'')}
-async function bkSnapA(k,why){try{if(k==='auto'&&Date.now()-(+bkLs('carnet-bkt')||0)<BK_GAP)return null;const data=JSON.parse(JSON.stringify(packData()));if(k==='auto'&&!data.sessions.length&&!(data.recs||[]).length&&!(data.bw||[]).length)return null;
+async function bkSnap(k='auto',why=''){try{if(k==='auto'&&Date.now()-(+bkLs('carnet-bkt')||0)<BK_GAP)return null;const data=JSON.parse(JSON.stringify(packData()));if(k==='auto'&&!data.sessions.length&&!(data.recs||[]).length&&!(data.bw||[]).length)return null;
     const s=JSON.stringify(data),z=await bkZip(s),t=Date.now(),o={id:'b'+t,t,k,why,n:bkCount(data),sz:s.length,v:APP_V,z:!!z,d:z||s};
     await bkTx('readwrite',st=>st.put(o));if(k==='auto')bkLs('carnet-bkt',t);await bkPrune();bkRender();return o.id}catch(e){return null}}
 function bkList(){return bkTx('readonly',st=>st.getAll()).then(L=>(L||[]).map(o=>({id:o.id,t:o.t,k:o.k,why:o.why,n:o.n,sz:o.sz,v:o.v})).sort((a,b)=>b.t-a.t)).catch(()=>[])}
@@ -42,8 +42,7 @@ function bkSaveFail(e){if(bkErr)return;bkErr=String(e&&e.name||'err');bkRender()
 function bkFile(){return new Blob([JSON.stringify({app:'carnet-de-seances',format:1,exported:new Date().toISOString(),appV:APP_V,data:JSON.parse(JSON.stringify(packData()))})],{type:'application/json'})}
 function bkExport(){shareFile(bkFile(),'carnet-sauvegarde-'+TK+'.json');bkLs('carnet-bkx',Date.now());setTimeout(bkRender,300)}
 /* lire un fichier, un code de transfert (CARNET6…) ou un ancien code JSON ; renvoie {data, src} ou null */
-function bkParse(txt){return bkParseA(txt)}
-async function bkParseA(txt){txt=String(txt||'').trim();if(!txt)return null;let v=null,meta={};
+async function bkParse(txt){txt=String(txt||'').trim();if(!txt)return null;let v=null,meta={};
   try{if(txt.startsWith('CARNET6'))v=await unpackCode(txt);else{const j=JSON.parse(txt);if(ckIsEnc(j))return {enc:j}; /* v8.8 : sauvegarde chiffrée, mot de passe demandé (89_crypt.mjs) */if(j&&j.app==='carnet-de-seances'&&j.data){v=j.data;meta={at:j.exported,v:j.appV}}else v=j}}catch(e){return null}
   if(!v||typeof v!=='object'||!Array.isArray(v.sessions))return null;vdClean(v);return {data:v,meta}}
 /* même nettoyage qu'au démarrage (anciennes versions mises à jour), sans toucher aux données de ce téléphone */
@@ -58,7 +57,7 @@ function bkById(A,B,R,lab){const out=(A||[]).map(x=>x),idx={};out.forEach((x,i)=
 function bkByDate(A,B,R,lab){const out=(A||[]).map(x=>x),idx={};out.forEach((x,i)=>{if(x)idx[x.d]=i});
   (B||[]).forEach(y=>{if(!y||!y.d)return;const i=idx[y.d];if(i===undefined){out.push(y);idx[y.d]=out.length-1;R.add[lab]=(R.add[lab]||0)+1}else if(bkJ(out[i])!==bkJ(y))R.kept[lab]=(R.kept[lab]||0)+1});
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
-const bkUnion=(A,B)=>{const o=(A||[]).slice();(B||[]).forEach(x=>{if(!o.some(y=>bkJ(y)===bkJ(x)))o.push(x)});return o};
+const bkUnion=(A,B)=>{const o=(A||[]).slice(),h=new Set(o.map(bkJ));(B||[]).forEach(x=>{const j=bkJ(x);if(!h.has(j)){h.add(j);o.push(x)}});return o};
 function bkMerge(cur,inc){const R={add:{},upd:{},kept:{}},m=JSON.parse(JSON.stringify(cur)),b=JSON.parse(JSON.stringify(inc));
   m.sessions=bkById(m.sessions,b.sessions,R,'s');m.rest=bkUnion(m.rest,b.rest).filter(k=>!m.sessions.some(s=>s.date===k));
   /* records : même id, sinon même nom et unité ; historiques réunis par date (même jour = la plus grande valeur) */
@@ -96,8 +95,7 @@ function bkMerge(cur,inc){const R={add:{},upd:{},kept:{}},m=JSON.parse(JSON.stri
 function bkDiff(cur,inc){const o={nw:0,same:0,dif:0},ids={};(cur.sessions||[]).forEach(s=>{ids[s.id]=bkJ(s)});(inc.sessions||[]).forEach(s=>{const x=ids[s.id];if(x===undefined)o.nw++;else if(x===bkJ(s))o.same++;else o.dif++});
   o.gone=(cur.sessions||[]).filter(s=>!(inc.sessions||[]).some(y=>y.id===s.id)).length;return o}
 /* ---- appliquer : fusionner ou remplacer (sauvegarde automatique avant, annulable) ---- */
-function bkApply(mode,inc){return bkApplyA(mode,inc)}
-async function bkApplyA(mode,inc){const cur=JSON.parse(JSON.stringify(packData())),lang=S.lang;await bkSnapA('safe',mode);
+async function bkApply(mode,inc,fait){const cur=JSON.parse(JSON.stringify(packData())),lang=S.lang;if(!fait)await bkSnap('safe',mode);
   let data,rep=null;if(mode==='merge'){inc=exIdAlign(inc);const r=bkMerge(cur,inc);data=r.data;rep=r.rep} /* v8.7 : un exercice renommé ailleurs est reconnu par son identifiant */else data=JSON.parse(JSON.stringify(inc));
   data.lang=lang;data.onb=true;load(data);S.lang=lang;await save();bkAfterLoad();
   const nS=rep?(rep.add.s||0):0,msg=mode==='merge'?(nS?'Fusion terminée : '+nS+' séance'+(nS>1?'s':'')+' ajoutée'+(nS>1?'s':''):'Fusion terminée'):'Données remplacées';
@@ -113,7 +111,7 @@ function bkRender(){const el=$('bk7');if(!el)return;const x=+bkLs('carnet-bkx')|
     +'<small class="'+(cnt.s>=5&&(days<0||days>=30)?'bk7old':'')+'">'+(x?'Dernier fichier exporté : '+(days===0?'aujourd\'hui':days===1?'hier':'il y a '+days+' jours'):'Aucun fichier exporté pour l\'instant')+'</small></div></div>'
     +'<p class="note bk7tip">Un fichier de sauvegarde garde tout (séances, records, mesures, notes, nutrition, compléments, réglages). Range-le dans Fichiers, iCloud Drive ou Google Drive pour le retrouver sur un autre appareil.</p>'
     +'<div class="row bk7acts"><button type="button" class="btn" data-bk="exp">'+ico('dl')+' Exporter</button><button type="button" class="btn ghost" data-bk="imp">'+ico('ul')+' Importer</button></div><button type="button" class="btn ghost sm bk7enc" data-ckexp="1">Exporter avec un mot de passe</button>'
-    +'<details class="bk7h" id="bk7h"'+(el._open?' open':'')+'><summary>Historique des sauvegardes</summary><div id="bk7l"><p class="note">Chargement…</p></div><button type="button" class="btn ghost sm" data-bk="now">Créer une sauvegarde maintenant</button></details>';
+    +'<details class="bk7h" id="bk7h"'+(el._open?' open':'')+'><summary>Historique des sauvegardes</summary><div id="bk7l"><p class="note">Chargement…</p></div><button type="button" class="btn ghost sm" data-bk="now">Créer une sauvegarde maintenant</button></details>'+errHtml();
   if(el._open)bkHist()}
 function bkHist(){const box=$('bk7l');if(!box)return;bkList().then(L=>{if(!L.length){box.innerHTML='<p class="note">Aucune sauvegarde automatique pour l\'instant : la première sera faite après ta prochaine modification.</p>';return}
   box.innerHTML='<div class="bk7list">'+L.map(o=>'<div class="bk7row"><div><b>'+esc(bkWhen(o.t))+'</b><small>'+esc(o.k==='safe'?(BKW[o.why]||BKK.safe):(BKK[o.k]||BKK.auto))+'</small><small>'+esc(bkNTxt(o.n))+'</small></div>'
@@ -131,8 +129,8 @@ function bkPreview(p,srcLab){const inc=bkNorm(p.data);if(!inc){toast('Sauvegarde
 function bkImport(){openSheet('<h3>Importer une sauvegarde</h3><p class="findsub">Choisis un fichier de sauvegarde (.json) ou colle un code de transfert. Tu verras ce qu\'il contient avant que quoi que ce soit change.</p>'
   +'<button type="button" class="btn big" data-bk="file">'+ico('ul')+' Choisir un fichier</button><p class="bk7or"><span>ou</span></p><textarea id="bk7c" rows="3" spellcheck="false" placeholder="Colle ici un code de transfert" aria-label="Code de transfert"></textarea>'
   +'<div class="acts"><button type="button" class="btn ghost" data-bk="paste">Coller</button><button type="button" class="btn" data-bk="code">Continuer</button></div>')}
-function bkPick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(f.size>40e6){toast('Fichier trop volumineux pour une sauvegarde de Carnet');return} /* v8.5 */const r=new FileReader();r.onload=async()=>{const p=await bkParseA(r.result);if(!p){toast('Ce fichier n\'est pas une sauvegarde de Carnet');return}if(p.enc){ckAsk(p.enc);return}bkPreview(p)};r.readAsText(f)};i.click()}
-async function bkFromText(t,srcLab){const p=await bkParseA(t);if(!p){toast('Code de transfert invalide');return false}if(p.enc){ckAsk(p.enc);return true}bkPreview(p,srcLab);return true}
+function bkPick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(f.size>40e6){toast('Fichier trop volumineux pour une sauvegarde de Carnet');return} /* v8.5 */const r=new FileReader();r.onload=async()=>{const p=await bkParse(r.result);if(!p){toast('Ce fichier n\'est pas une sauvegarde de Carnet');return}if(p.enc){ckAsk(p.enc);return}bkPreview(p)};r.readAsText(f)};i.click()}
+async function bkFromText(t,srcLab){const p=await bkParse(t);if(!p){toast('Code de transfert invalide');return false}if(p.enc){ckAsk(p.enc);return true}bkPreview(p,srcLab);return true}
 async function bkRestore(id){const d=await bkGet(id);if(!d){toast('Sauvegarde illisible');return}bkPreview({data:d,meta:{}},'Restaurer une sauvegarde');const m=document.querySelector('[data-bkm="replace"]');if(m)m.click()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk],[data-bkm],[data-bkr],[data-bkx]');if(!b)return;const a=b.dataset.bk;
   if(b.dataset.bkm){document.querySelectorAll('.bk7opt').forEach(x=>x.classList.toggle('on',x===b));const g=$('bkGo');if(g){g.dataset.mode=b.dataset.bkm;g.textContent=b.dataset.bkm==='merge'?'Fusionner':'Remplacer';delete g.dataset.sure}return}
@@ -141,16 +139,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk],
   if(a==='exp'){bkExport();const w=$('bkWarn');if(w&&w.classList.contains('soft'))w.remove();return}if(a==='imp'){bkImport();return}if(a==='file'){bkPick();return}if(a==='close'){closeSheet();if(bkOnbBack&&!S.onb){bkOnbBack=0;showOnb(0)}return}if(a==='wx'){const w=$('bkWarn');if(w)w.remove();return}
   if(a==='paste'){try{$('bk7c').value=await navigator.clipboard.readText()}catch(_){toast('Appuie longuement dans la case puis « Coller »')}return}
   if(a==='code'){bkFromText(($('bk7c')||{}).value);return}
-  if(a==='now'){const id=await bkSnapA('man','');toast(id?'Sauvegarde créée ✓':'Sauvegarde impossible sur ce téléphone');return}
-  if(a==='go'){if(!bkIn)return;const mode=b.dataset.mode||'merge';if(mode==='replace'&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer le remplacement';return}const inc=bkIn;bkIn=null;closeSheet();await bkApplyA(mode,inc);return}});
+  if(a==='now'){const id=await bkSnap('man','');toast(id?'Sauvegarde créée ✓':'Sauvegarde impossible sur ce téléphone');return}
+  if(a==='go'){if(!bkIn)return;const mode=b.dataset.mode||'merge';if(mode==='replace'&&!b.dataset.sure){b.disabled=true;const sv=await bkSnap('safe','replace');b.disabled=false;b.dataset.sure='1';b.textContent=sv?'Confirmer le remplacement':'Remplacer sans sauvegarde';if(!sv)toast('Sauvegarde impossible sur ce téléphone');return}const inc=bkIn;bkIn=null;closeSheet();await bkApply(mode,inc,mode==='replace');return}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='bk7h'){const el=$('bk7');if(el)el._open=e.target.open;if(e.target.open)bkHist()}},true);
 /* au démarrage : sauvegarde automatique si la dernière est ancienne ; données introuvables mais sauvegarde présente = proposer de la restaurer */
-function bkBoot(hadLocal){setTimeout(bkNudge,6000);if(!window.indexedDB)return;setTimeout(()=>{const last=+bkLs('carnet-bkt')||0;if(Date.now()-last>=BK_GAP)bkSnap('auto')},4000);
-  if(hadLocal||S.sessions.length)return;bkList().then(L=>{const o=L.find(x=>x.n&&x.n.s>0);if(!o)return;const ob=$('onb');if(ob){ob.remove();bkOnbBack=1}const ins=$('inst');if(ins){ins.remove();bkOnbBack=1}
+function bkBoot(hadLocal,illis){setTimeout(bkNudge,6000);if(!window.indexedDB)return;setTimeout(()=>{const last=+bkLs('carnet-bkt')||0;if(Date.now()-last>=BK_GAP)bkSnap('auto')},4000);
+  if((hadLocal&&!illis)||S.sessions.length)return;bkList().then(L=>{const o=L.find(x=>x.n&&x.n.s>0);if(!o&&!illis)return;const ob=$('onb');if(ob){ob.remove();bkOnbBack=1}const ins=$('inst');if(ins){ins.remove();bkOnbBack=1}if(!o){abimeSheet();return}
     openSheet('<h3>Données retrouvées</h3><p class="findsub">'+esc('Sauvegarde automatique · '+bkWhen(o.t))+'</p><p class="bk7nb">'+esc(bkNTxt(o.n))+'</p><p class="note">Ce téléphone n\'a plus tes données (stockage vidé ?). Tu peux les remettre maintenant.</p><div class="acts"><button type="button" class="btn ghost" data-bk="close">Plus tard</button><button type="button" class="btn" data-bkr="'+o.id+'">Voir et restaurer</button></div>')})}
 /* rappel discret (au plus une fois par mois, à partir de 10 séances) d'exporter un fichier : sans cloud, c'est la copie de
    sécurité hors du téléphone. Petit message en bas (6 s), jamais par-dessus une autre fenêtre ; sinon on réessaie plus tard. */
 function bkNudge(tr){const n=S.sessions.length,x=+bkLs('carnet-bkx')||0,r=+bkLs('carnet-bkn')||0,now=Date.now();if(n<10||now-x<30*864e5||now-r<30*864e5)return;
-  const busy=$('onb')||$('inst')||$('hey')||$('bil')||$('rec6')||$('rw6')||!$('snack').hidden||$('gsheet').classList.contains('open')||$('sheet').classList.contains('open');
+  const busy=$('onb')||$('inst')||$('hey')||$('bil')||$('rec6')||!$('snack').hidden||$('gsheet').classList.contains('open')||$('sheet').classList.contains('open');
   if(busy){if((tr||0)<4)setTimeout(()=>bkNudge((tr||0)+1),30000);return}
   bkLs('carnet-bkn',now);snack(x?'Ta sauvegarde date de plus d\'un mois':'Pense à exporter une sauvegarde','Exporter',bkExport,6000)}

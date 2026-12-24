@@ -8,9 +8,9 @@ const CHSUG=[{n:'100 tractions en une séance',k:'tot',x:'Tractions',tgt:100},{n
 function CH(){S.chals=Array.isArray(S.chals)?S.chals:[];return S.chals}
 const chU=c=>c.k==='man'?(c.un||''):((CHKD.find(z=>z[0]===c.k)||[])[2]||'');
 function chSets(p){const L=typeof plSets==='function'?plSets(p):[];return L.length?L:(p?[{r:+p.r||0,kg:+p.kg||0,sec:+p.sec||0}]:[])}
-function chCur(c){if(c.k==='man')return +c.cur||0;const end=c.d1&&c.d1<TK?c.d1:TK,L=fS().filter(s=>s.date>=(c.d0||'0000')&&s.date<=end);
+function chCur(c){if(c.k==='man')return +c.cur||0;const end=c.d1&&c.d1<TK?c.d1:TK,L=S.sessions.filter(s=>s.date>=(c.d0||'0000')&&s.date<=end);
   if(c.k==='ses')return L.length;let best=0;L.forEach(s=>{const p=s.perf&&s.perf[c.x];if(!p||(c.k==='max'&&noMax(p)))return; /* v9.2.1 : « en une série » ne compte pas un EMOM ni une pyramide */const z=chSets(p);
-    const v=c.k==='tot'?(Array.isArray(p.sets)&&p.sets.length?z.reduce((a,q)=>a+(+q.r||0),0):(+p.s||1)*(+p.r||0)):c.k==='max'?Math.max(0,...z.map(q=>+q.r||0)):c.k==='kg'?Math.max(0,...z.filter(q=>(+q.r||0)>0||(+q.sec||0)>0).map(q=>+q.kg||0)):Math.max(0,...z.map(q=>+q.sec||0));if(v>best)best=v});return best}
+    const v=c.k==='tot'?(Array.isArray(p.sets)&&p.sets.length?p.sets.reduce((a,q)=>a+(+q.r||0),0):(+p.s||1)*(+p.r||0)):c.k==='max'?Math.max(0,...z.map(q=>+q.r||0)):c.k==='kg'?Math.max(0,...z.filter(q=>(+q.r||0)>0||(+q.sec||0)>0).map(q=>+q.kg||0)):Math.max(0,...z.map(q=>+q.sec||0));if(v>best)best=v});return best}
 /* réussis : détectés après chaque séance notée (message sobre) */
 function chSync(msg){let won=null,ch=0;CH().forEach(c=>{if(c.st!=='on')return;if(c.d1&&c.d1<TK){const v=chCur(c);if(v>=c.tgt){c.st='done';c.dn=c.d1}else c.st='stop';c.u=Date.now();ch=1;return}if(chCur(c)>=c.tgt){c.st='done';c.dn=TK;c.u=Date.now();won=c;ch=1}});if(ch)save();if(won&&msg)setTimeout(()=>toast('Défi réussi : '+won.n),700);return won}
 function chCard(c){const v=chCur(c),p=Math.min(1,c.tgt?v/c.tgt:0),u=chU(c),left=c.d1?Math.round((parse(c.d1)-parse(TK))/864e5):null;
@@ -33,7 +33,7 @@ function chEdit(id,sug){const c=id?CH().find(x=>x.id===id):null,o=c?Object.assig
     +'<label class="pl7f"><small>Ce qui compte</small><select id="chK">'+CHKD.map(z=>'<option value="'+z[0]+'"'+(o.k===z[0]?' selected':'')+'>'+esc(z[1])+'</option>').join('')+'</select></label>'
     +'<label class="pl7f" id="chXw"><small>Exercice</small><input class="pl7in" id="chX" list="ch8exl" maxlength="80" value="'+esc(o.x||'')+'" placeholder="Tractions"></label>'
     +'<div class="pl7f2"><label class="pl7f"><small>Objectif</small><input class="pl7in" id="chT" type="text" inputmode="decimal" autocomplete="off" min="1" value="'+(o.tgt||'')+'" placeholder="100"></label><label class="pl7f" id="chUw"><small>Unité</small><input class="pl7in" id="chU" maxlength="12" value="'+esc(o.un||'')+'" placeholder="km, min…"></label></div>'
-    +'<div class="pl7f2"><label class="pl7f"><small>Début</small><input type="date" id="chD0" value="'+esc(o.d0||TK)+'"></label><label class="pl7f"><small>Fin (facultatif)</small><input type="date" id="chD1" value="'+esc(o.d1||'')+'"></label></div>'
+    +'<div class="pl7f2"><label class="pl7f"><small>Début</small><input type="date" class="pl7in" id="chD0" value="'+esc(o.d0||TK)+'"></label><label class="pl7f"><small>Fin (facultatif)</small><input type="date" class="pl7in" id="chD1" value="'+esc(o.d1||'')+'"></label></div>'
     +'<datalist id="ch8exl">'+allEx().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
     +'<p class="err" id="chErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" data-cha="cancel">Annuler</button><button type="button" class="btn" data-cha="save">Enregistrer</button></div>');chKind()}
 function chKind(){const k=($('chK')||{}).value;if($('chXw'))$('chXw').hidden=k==='ses'||k==='man';if($('chUw'))$('chUw').hidden=k!=='man'}

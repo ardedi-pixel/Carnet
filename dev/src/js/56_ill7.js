@@ -111,11 +111,12 @@ function i7view(sea,R,id){const P=ILL7[sea],x=Math.min(...R.map(r=>r[0])),y=Math
   else s+='<circle cx="'+i7(x+w*.3)+'" cy="'+i7(y+h*.38)+'" r="'+i7(h*.16)+'" fill="#ffe6b0" opacity=".9"/>'+i7tree(x+w*.74,gy+h*.04,h*.7,I7FALL)+'<rect x="'+x+'" y="'+i7(gy)+'" width="'+w+'" height="'+i7(y2-gy)+'" fill="'+P.ground+'"/>'+i7leaves(Math.round(w/3),9,x,gy+1,x2,y2-1,k*.8)+i7leaves(Math.round(w/7),4,x,y,x2,gy,k*.8);
   return [d,s+'</g>']}
 /* ---- décor large 160 x 100 ---- */
-function illScene(place,o){o=o||{};const sea=seaNow();if(place!=='street'){let s=place==='garage'?GAR:place==='salle'?GYM:'';if(!s)return '';
-    if(place==='garage'){const v=i7view(sea,[[6,30,56,46]],'v7g'+sea.slice(0,2));s=s.replace(I7DOOR,'<defs>'+v[0]+'</defs>'+v[1]+'<rect x="6" y="14" width="56" height="16" rx="2" fill="#6b7486"/><g stroke="#4a5262" stroke-width="2"><path d="M6 20h56M6 26h56"/></g><rect x="6" y="29" width="56" height="2.4" fill="#3e4554"/>')}
-    else{const v=i7view(sea,[[8,40,44,34],[58,40,44,34],[108,40,44,34]],'v7y'+sea.slice(0,2));s=s.replace(I7MIR,'<defs>'+v[0]+'</defs>'+v[1]+'<g fill="none" stroke="#121214" stroke-width="2"><rect x="8" y="40" width="44" height="34"/><rect x="58" y="40" width="44" height="34"/><rect x="108" y="40" width="44" height="34"/><path d="M30 40v34M80 40v34M130 40v34"/></g>')}
+let i7N=0;
+function illScene(place,o){o=o||{};const sea=seaNow(),i7u=sea.slice(0,2)+(++i7N);if(place!=='street'){let s=place==='garage'?GAR:place==='salle'?GYM:'';if(!s)return '';
+    if(place==='garage'){const v=i7view(sea,[[6,30,56,46]],'v7g'+i7u);s=s.replace(I7DOOR,'<defs>'+v[0]+'</defs>'+v[1]+'<rect x="6" y="14" width="56" height="16" rx="2" fill="#6b7486"/><g stroke="#4a5262" stroke-width="2"><path d="M6 20h56M6 26h56"/></g><rect x="6" y="29" width="56" height="2.4" fill="#3e4554"/>')}
+    else{const v=i7view(sea,[[8,40,44,34],[58,40,44,34],[108,40,44,34]],'v7y'+i7u);s=s.replace(I7MIR,'<defs>'+v[0]+'</defs>'+v[1]+'<g fill="none" stroke="#121214" stroke-width="2"><rect x="8" y="40" width="44" height="34"/><rect x="58" y="40" width="44" height="34"/><rect x="108" y="40" width="44" height="34"/><path d="M30 40v34M80 40v34M130 40v34"/></g>')}
     s=s.replace('<svg ','<svg data-sea="'+sea+'" ');if(o.who)s=s.replace(/<\/svg>$/,i7sceneWho(place,o.fam||'pull',o.rep)+'</svg>');return s}
-  const P=ILL7[sea],id='i7'+sea.slice(0,2);let d=i7grad(id+'k',P.sky[0],P.sky[1]),s='<rect width="160" height="100" fill="url(#'+id+'k)"/>';
+  const P=ILL7[sea],id='i7'+i7u;let d=i7grad(id+'k',P.sky[0],P.sky[1]),s='<rect width="160" height="100" fill="url(#'+id+'k)"/>';
   if(sea==='winter'){s+='<circle cx="120" cy="30" r="11" fill="#f4f7fb" opacity=".85"/><g fill="#8a9cb3" opacity=".75"><rect x="0" y="40" width="15" height="42"/><rect x="17" y="30" width="12" height="52"/><rect x="31" y="46" width="16" height="36"/><rect x="96" y="50" width="14" height="32"/><rect x="132" y="36" width="20" height="46"/></g><g fill="#fff"><rect x="0" y="38" width="15" height="3" rx="1.5"/><rect x="17" y="28" width="12" height="3" rx="1.5"/><rect x="31" y="44" width="16" height="3" rx="1.5"/><rect x="96" y="48" width="14" height="3" rx="1.5"/><rect x="132" y="34" width="20" height="3" rx="1.5"/></g>'
     +i7fir(12,82,30,1)+i7fir(26,82,20,1)+'<path d="M0 79Q20 75 40 79T80 78T120 79T160 78V100H0Z" fill="'+P.snow+'"/><path d="M0 90Q30 86 60 90T120 89T160 90" fill="none" stroke="'+P.snow2+'" stroke-width="2"/>'+i7snowman(146,90,1.05)+i7flakes(30,7,0,0,160,78,1.3)}
   else if(sea==='spring'){s+=i7sun(126,24,9,0)+i7cloud(34,20,1.2)+i7cloud(98,14,.9)+'<path d="M0 64Q40 50 80 62T160 58V84H0Z" fill="'+P.hill+'"/>'
@@ -189,13 +190,6 @@ function i7bandSvg(sea){const P=ILL7[sea];let d='',s='';
     +'<path d="M196 50l11-22 1 22z" fill="#fff"/><path d="M208 30l11 18h-10z" fill="#ff6b5b"/><path d="M192 51h29l-4 5h-21z" fill="#2f4458"/><path d="M0 64Q100 60 200 64T400 63V90H0Z" fill="'+P.sand+'"/>'+i7scat(30,6,4,68,396,88,(x,y)=>'<circle cx="'+i7(x)+'" cy="'+i7(y)+'" r=".8" fill="'+P.sand2+'"/>')+i7parasol(66,58,16,70,86)+i7palm(352,76,56,1)}
   else s='<path d="M0 52Q70 38 150 50T300 44T400 48V90H0Z" fill="#b7703f" opacity=".75"/>'+i7tree(40,72,38,I7FALL)+i7tree(88,72,28,I7FALL)+i7tree(330,70,36,I7FALL)+'<path d="M0 66Q90 60 180 66T360 64T400 66V90H0Z" fill="'+P.ground+'"/>'+i7leaves(34,7,4,70,396,88,1.4)+i7leaves(12,3,0,4,400,60,1.3);
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice"><defs>'+d+'</defs>'+s+'</svg>'}
-function i7groundSvg(sea){const P=ILL7[sea];let d='',s='';
-  if(sea==='winter')s=i7fir(83,77,30,1)+i7fir(16,79,18,1)+'<path d="M0 74Q25 67 50 72T100 70V100H0Z" fill="'+P.snow+'"/><path d="M0 84Q30 79 60 84T100 83" fill="none" stroke="'+P.snow2+'" stroke-width="1.6"/>'+i7flakes(12,5,6,6,94,62,1.6);
-  else if(sea==='spring')s=i7tree(84,77,32,I7APPLE)+'<path d="M0 74Q25 68 50 73T100 71V100H0Z" fill="'+P.grass+'"/>'+i7flowers(6,9,4,80,96,96,1.6)+i7tulips(5,3,8,92,94,1.5)+i7fly(18,36,1.6,'#ffc53d')+i7petals(4,3,8,10,92,62,1.6);
-  else if(sea==='summer'){d=i7grad('g7m',P.sea[0],P.sea[1]);s='<rect y="62" width="100" height="14" fill="url(#g7m)"/><path d="M0 74Q25 71 50 74T100 73V100H0Z" fill="'+P.sand+'"/>'+i7parasol(83,60,12,86,90)+i7scat(10,4,6,78,94,96,(x,y)=>'<circle cx="'+i7(x)+'" cy="'+i7(y)+'" r=".9" fill="'+P.sand2+'"/>')}
-  else s=i7tree(84,77,32,I7FALL)+'<path d="M0 74Q25 68 50 73T100 71V100H0Z" fill="'+P.ground+'"/>'+i7leaves(16,9,4,77,96,96,1.6)+i7leaves(6,3,8,10,92,62,1.6);
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>'+d+'</defs>'+s+'</svg>'}
-function illGround(){const sea=seaNow(),key='g|'+sea;let u=I7C.get(key);if(!u){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(i7groundSvg(sea));I7C.set(key,u)}return '<img src="'+u+'" alt="" draggable="false" data-sea="'+sea+'">'}
 /* ---- v7.2 : petits détails de saison dans les cases vides du calendrier ----
    Un « sol » discret au bas de la case (neige, herbe, sable, terre et feuilles), parfois un détail
    (flocons, bonhomme de neige, fleur, papillon, coquillage, étoile de mer, gland, champignon).

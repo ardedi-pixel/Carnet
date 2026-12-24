@@ -28,3 +28,5 @@ Téléphone (modèle), écran concerné, ce que tu as fait, ce qui s'est passé,
 
 ## Testé par Claude avant l'essai (simulation, pas un vrai téléphone)
 Voir `dev/PLAN.md`, section v9.1.0 « Tests ». Safari (WebKit) ne peut pas être lancé dans l'environnement de Claude : seul un vrai iPhone vérifie le comportement exact de Safari. [code]
+
+> 2026-12-24 (v9.3.0) : essai corrigé, « 9.1.0-essai.3 » : « Supprimer toutes mes données » effaçait aussi les données de la vraie appli (B-048). En ligne seulement avec la publication de la 9.3.0. Essai plus ancien que la version publiée : retrait proposé à Diego. [fait, non publié]

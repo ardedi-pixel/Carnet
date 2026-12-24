@@ -13,45 +13,24 @@ Object.assign(ICO,{
  phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9.2 11.4 12 14.2l2.8-2.8M10.5 18.5h3"/>'
 });
 function bwSorted(){return S.bw.slice().sort((a,b)=>a.d<b.d?-1:1)}
-/* tendance en kg par semaine sur les N derniers jours (régression linéaire) ; null s'il y a moins de 3 pesées sur au moins 7 jours */
-function bwTrend(days){const L=bwSorted(),from=key(add(T,-(days||28))),P=L.filter(x=>x.d>=from);if(P.length<3)return null;
-  const t0=parse(P[0].d).getTime(),xs=P.map(x=>(parse(x.d).getTime()-t0)/864e5);if(xs[xs.length-1]<7)return null;
-  const n=P.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=P.reduce((a,b)=>a+b.v,0)/n;let num=0,den=0;P.forEach((p,i)=>{num+=(xs[i]-mx)*(p.v-my);den+=(xs[i]-mx)*(xs[i]-mx)});return den?num/den*7:null}
 const sgn=v=>(v>0?'+':v<0?'−':'±')+fmtN(Math.abs(v));
 /* petite courbe (sparkline) */
 function spark7(vals,cls){if(vals.length<2)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1,W=200,H=44,pts=vals.map((v,i)=>[i/(vals.length-1)*W,H-4-(v-mn)/r*(H-10)]);
   const d=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   return '<svg class="spk7'+(cls?' '+cls:'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,'+H+' '+d+' '+W+','+H+'" class="spa"/><polyline points="'+d+'" class="spl" vector-effect="non-scaling-stroke"/></svg>'}
-/* ligne d'état du poids (avec l'objectif nutrition s'il est défini) */
-function bwStatus(){const L=bwSorted(),last=L[L.length-1];if(!last)return '';const ago=Math.round((parse(TK)-parse(last.d))/864e5);
-  const ck=typeof nutWeightCheck==='function'?nutWeightCheck():null;if(ck)return ck.txt;
-  const tr=bwTrend(28);if(tr!==null)return 'Tendance : '+sgn(Math.round(tr*10)/10)+' kg par semaine';
-  return ago>=7?'Dernière pesée il y a '+ago+' jours':''} /* v7.2 : une info, pas un conseil */
 /* écart sur environ N jours pour une liste de mesures triée [{d,v}] */
 function mzDelta(L,days){if(L.length<2)return null;const last=L[L.length-1],ref=key(add(parse(last.d),-(days||30)));let b=null;
   for(const x of L){if(x.d<=ref)b=x;else break}if(!b)b=L[0];if(b===last)return null;return{v:Math.round((last.v-b.v)*10)/10,d:Math.round((parse(last.d)-parse(b.d))/864e5)}}
 const waistSorted=()=>arr(S.meas&&S.meas.taille).slice().sort((a,b)=>a.d<b.d?-1:1);
-/* v7.1 : carte « Mesures » de l'accueil (poids + tour de taille), les deux chiffres clés d'une prise de masse ou d'une sèche */
-function poidsCard(){const L=bwSorted(),last=L[L.length-1],Wt=waistSorted(),lw=Wt[Wt.length-1],g=typeof nutGoalLbl==='function'?nutGoalLbl():'';
-  if(!last&&!lw)return '<div class="h7c pw7 empty7"><span class="hcic">'+ico('scale')+'</span><div class="h7b"><p class="kick">Mesures</p><b>Poids et tour de taille</b><p>Note tes mesures pour suivre leur évolution.</p></div><button type="button" class="btn sm pw7add" data-bw7="add">Ajouter</button></div>';
-  const dl=mzDelta(L,30),dw=mzDelta(Wt,30),P=L.filter(x=>x.d>=key(add(T,-90))).map(x=>x.v),ck=typeof nutWeightCheck==='function'?nutWeightCheck():null;
-  const col=(lab,x,u,d,emp)=>'<div class="mz7c"><span class="mz7l">'+lab+'</span>'+(x?'<b>'+fmtN(x.v)+'<small> '+u+'</small></b>'+(d?'<span class="pw7d">'+sgn(d.v)+' '+u+' en '+d.d+' j</span>':''):'<b class="mz7n">—</b><span class="pw7d">'+emp+'</span>')+'</div>';
-  return '<div class="h7c pw7 mz7'+(ck?' st-'+ck.st:'')+'"><button type="button" class="pw7m" data-bw7="open" aria-label="Voir l\'évolution de tes mesures"><p class="kick">Mesures'+(g?'<span> · </span><span>'+esc(g)+'</span>':'')+'</p>'
-   +'<div class="mz7g">'+col('Poids',last,'kg',dl,'à noter')+col('Tour de taille',lw,'cm',dw,'à noter')+'</div>'+spark7(P.length>=2?P:[])+(last&&bwStatus()?'<p class="pw7s">'+esc(bwStatus())+'</p>':'')+'</button><button type="button" class="ib pw7a" data-bw7="add" aria-label="Ajouter une mesure">'+ico('add')+'</button></div>'}
 /* feuille « Nouvelle mesure » : poids et tour de taille en une fois, avec la bonne façon de mesurer */
 function bwSheet(){const L=bwSorted(),last=L[L.length-1],Wt=waistSorted(),lw=Wt[Wt.length-1],lh=mzSorted('h').pop(),ph={w:last?fmtN(last.v):'75',t:lw?fmtN(lw.v):'Facultatif',bg:'Facultatif',bd:'Facultatif',c:'Facultatif',h:lh?mzFmt('h',lh.v):'1,75'};
   openSheet('<div class="nsh"><h2 class="t">Nouvelle mesure</h2>'+mzFields({},ph)+'<label class="nfl">Date<input id="bw7d" type="date" value="'+TK+'" max="'+TK+'"></label>'
    +'<div class="mz7how"><p><b>Pesée</b><span>Le matin, à jeun, après être allé aux toilettes, avant de manger ou de boire. Garde les mêmes conditions à chaque fois pour bien comparer.</span></p><details><summary>Comment mesurer le reste</summary><p><b>Tour de taille</b><span>Au niveau du nombril, debout, ventre relâché, en fin d\'expiration.</span></p><p><b>Tour de bras</b><span>Au plus large du bras, toujours de la même façon (contracté ou relâché), à gauche et à droite.</span></p><p><b>Distance claviculaire</b><span>Toujours avec les mêmes repères pour pouvoir comparer.</span></p><p><b>Taille</b><span>Debout, pieds nus, en mètres (par exemple 1,75).</span></p></details></div>'
    +'<button type="button" class="btn nbig" data-bw7="save">Enregistrer</button></div>');
   setTimeout(()=>{const i=$('mz_w');if(i)i.focus()},250)}
-function bwRefresh(){if(typeof mzRefresh==='function')mzRefresh();if(curV==='home')renderHome();if(curV==='nut'&&typeof renderNut==='function')renderNut();if(curV==='pr'&&!$('vGr').hidden)renderBW()}
+function bwRefresh(){if(typeof mzRefresh==='function')mzRefresh();if(curV==='home')renderHome();if(curV==='nut'&&typeof renderNut==='function')renderNut();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bw7]');if(!b)return;const a=b.dataset.bw7;
   if(a==='add'){bwSheet();return}
   if(a==='open'){S.ptab='mz';if(location.hash==='#mesures')route();else location.hash='#mesures';return}
   if(a==='save'){const r=mzRead(),d=$('bw7d').value||TK;if(r.err){toast(r.err);return}if(d>TK){toast('Choisis une date passée');return}
     mzWrite(r.v,d,undefined,1);save();closeSheet();toast('Mesure notée');bwRefresh()}});
-/* ---- Progrès : le poids en tête de page, les statistiques secondaires repliées ---- */
-function pr7Layout(){const v=$('vGr');if(!v||v.dataset.l7)return;v.dataset.l7='1';
-  const bw=$('bwIn')&&$('bwIn').closest('section');if(bw){bw.classList.add('bw7p');bw.hidden=true} /* v7.2 : le poids a sa page « Mesures » */
-  const pl=$('gPl')&&$('gPl').closest('section'),ty=$('gTy')&&$('gTy').closest('section');
-  if(pl&&ty){const d=document.createElement('details');d.className='wide more7';d.innerHTML='<summary>Lieux et types de séance</summary><div class="more7b"></div>';pl.before(d);d.lastChild.append(pl,ty)}}

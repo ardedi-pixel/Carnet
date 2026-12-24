@@ -33,20 +33,13 @@ function dayTot(d){return nRows(d).reduce((a,r)=>{const v=itv(r.it);return{k:a.k
 const dayHas=d=>nRows(d).length>0;
 function nSave(){Object.keys(S.nut.days).forEach(d=>{const x=S.nut.days[d];if(!NSLOT.some(m=>arr(x[m]).length)&&!(+x.w))delete S.nut.days[d]});save()}
 function nutTgt(){const n=S.nut;return n&&(n.kG||n.pG)?{kcal:n.kG,p:n.pG}:null}
-const nutGoalLbl=()=>'',nutWeightCheck=()=>null; /* v7.2 : plus de phase ni de conseil automatique */
 function nutHead(){return !nutD||nutD===TK?'Aujourd\'hui':fmtDay(parse(nutD))}
 function nutSlot(){const h=new Date().getHours();return h<10?'b':h<14?'l':h<18?'s':'d'}
 function nPush(d,it){it.t=Date.now();nDayW(d)[d===TK?nutSlot():'d'].push(it)}
-/* ---- carte de l'accueil actuel ---- */
-function nutriCard(){const t=nutTgt(),x=dayTot(TK);
-  if(!t&&!x.k)return '<button type="button" class="h7c nu7 empty7" data-nu="go"><span class="hcic">'+ico('nut')+'</span><div class="h7b"><p class="kick">Nutrition</p><b>Kcal et protéines</b><p>Note ce que tu manges, avec tes propres objectifs.</p></div>'+ico('chev','hcv')+'</button>';
-  const pk=t&&t.kcal?Math.min(1,x.k/t.kcal):0,left=t&&t.kcal?t.kcal-x.k:0;
-  return '<div class="h7c nu7"><button type="button" class="nu7m" data-nu="go" aria-label="Ouvrir la nutrition"><span class="nu7r">'+nRing(x.k,t&&t.kcal,64)+'<b>'+(t&&t.kcal?Math.round(pk*100)+'%':nfmt(x.k))+'</b></span><span class="h7b"><span class="kick">Nutrition</span><b>'+(t&&t.kcal?(left>=0?nfmt(left)+' kcal restantes':nfmt(-left)+' kcal au-dessus'):nfmt(x.k)+' kcal')+'</b><span class="nu7p">'+(t&&t.p?'Protéines '+nfmt(x.p)+' / '+nfmt(t.p)+' g':'Protéines '+nfmt(x.p)+' g')+'</span>'+(t&&t.p?'<span class="nbt sm"><i style="width:'+(Math.min(1,x.p/t.p)*100).toFixed(1)+'%"></i></span>':'')+'</span></button><button type="button" class="ib pw7a" data-nu="add" aria-label="Ajouter un aliment">'+ico('add')+'</button></div>'}
-function nRing(v,t,sz){const p=t?Math.min(1,v/t):0,C=2*Math.PI*42;return '<svg class="nring" viewBox="0 0 100 100" aria-hidden="true" style="width:'+sz+'px;height:'+sz+'px"><circle cx="50" cy="50" r="42" class="nrt"/><circle cx="50" cy="50" r="42" class="nrp'+(t&&v>t*1.05?' over':'')+'" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 50 50)"/></svg>'}
 /* ---- page Nutrition ---- */
 function nCount(lab,val,goal,unit,cls){const u=unit?' '+unit:'',has=goal>0,left=goal-val,p=has?Math.min(1,val/goal):0;
-  return '<div class="nc7c '+cls+'"><span class="nc7l">'+lab+'</span><b class="nc7v"><span>'+kfmt(val)+'</span>'+(has?'<small> / '+kfmt(goal)+u+'</small>':(u?'<small>'+u+'</small>':''))+'</b>'
-   +(has?'<span class="nbt"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><span class="nc7r'+(left<0&&cls==='k'?' over':'')+'">'+(left>=0?'Reste '+nfmt(left)+u:cls==='p'?'Objectif atteint':nfmt(-left)+u+' au-dessus')+'</span>':'<span class="nc7r nc8no">Pas d\'objectif</span>')+'</div>'}
+  return '<div class="nc7c '+cls+'"><span class="nc7l">'+lab+'</span><b class="nc7v"><span>'+kfmt(val)+'</span>'+(has?'<wbr><small> / '+kfmt(goal)+u+'</small>':(u?'<small>'+u+'</small>':''))+'</b>'
+   +(has?'<span class="nbt"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><span class="nc7r'+(left<0&&cls==='k'?' over':'')+'">'+(left>=0?'Reste '+kfmt(left)+u:cls==='p'?'Objectif atteint':kfmt(-left)+u+' au-dessus')+'</span>':'<span class="nc7r nc8no">Pas d\'objectif</span>')+'</div>'}
 /* raccourcis d'ajout : favoris, repas enregistrés (v7.0), puis ce que tu as noté récemment */
 function nQuick(){const out=[],seen=new Set(),kf=x=>nrm(x.n)+'|'+Math.round(+x.k||0);
   S.nut.pins.forEach((x,i)=>{seen.add(kf(x));out.push({n:x.n,q:x.q||'',k:+x.k||0,p:+x.p||0,pin:i})});
@@ -54,14 +47,14 @@ function nQuick(){const out=[],seen=new Set(),kf=x=>nrm(x.n)+'|'+Math.round(+x.k
   for(let i=0;i<30&&out.length<14;i++){const d=key(add(parse(TK),-i));nRows(d).slice().reverse().forEach(r=>{if(out.length>=14)return;const v=itv(r.it),x={n:itName(r.it),q:itQty(r.it),k:Math.round(v.k),p:r1(v.p)};const k=kf(x);if(seen.has(k))return;seen.add(k);out.push(x)})}
   return out}
 let nQ=[];
-function nutQuickHtml(){nQ=nQuick();if(!nQ.length)return '';return '<div class="nq8c" role="list" aria-label="Ajouter en un geste">'+nQ.map((x,i)=>'<button type="button" class="nq8k'+(x.pin!==undefined?' fav':'')+'" data-nqk="'+i+'" role="listitem"><span>'+(x.pin!==undefined?ico('star2'):'')+esc(x.n)+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span><small>'+nfmt(x.k)+' kcal · '+gfmt(x.p)+' g</small></button>').join('')+'</div>'}
+function nutQuickHtml(){nQ=nQuick();if(!nQ.length)return '';return '<div class="nq8c" role="list" aria-label="Ajouter en un geste">'+nQ.map((x,i)=>'<button type="button" class="nq8k'+(x.pin!==undefined?' fav':'')+'" data-nqk="'+i+'" role="listitem"><span>'+(x.pin!==undefined?ico('star2'):'')+esc(x.n)+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span><small>'+kfmt(x.k)+' kcal · '+gfmt(x.p)+' g</small></button>').join('')+'</div>'}
 function renderNut(){const v=$('vNut');if(!v)return;if(!nutD||nutD>TK)nutD=TK;const n=S.nut,x=dayTot(nutD),R=nRows(nutD),past=nutD<TK;
   let h='<section class="panel wide nc7 nc8"><div class="ndh"><button type="button" class="ib" data-nu="prev" aria-label="Jour précédent">'+ico('left')+'</button><label class="nd8d"><b>'+esc(nutHead())+'</b><input type="date" id="nuDate" value="'+nutD+'" max="'+TK+'" aria-label="Choisir un jour"></label><button type="button" class="ib" data-nu="next" aria-label="Jour suivant"'+(past?'':' disabled')+'>'+ico('right')+'</button></div>'
    +'<div class="nc7g">'+nCount('Kcal',x.k,n.kG,'','k')+nCount('Prot',x.p,n.pG,'g','p')+'</div>'
    +(past?'<button type="button" class="nlink nc8b" data-nu="today">Revenir à aujourd\'hui</button>':'')+'</section>';
   h+='<section class="panel wide nl7 nl8"><h2 class="t">Journal</h2>'+(R.length?'<div class="nl7t"><div class="nl7h"><span>Aliment</span><span>Kcal</span><span>Prot</span></div>'
-     +R.map(r=>{const vv=itv(r.it),q=itQty(r.it);return '<button type="button" class="nl7r" data-ne="'+r.m+':'+r.i+'"><span class="nl7n"><span>'+esc(itName(r.it))+'</span>'+(q?'<small>'+esc(q)+'</small>':'')+'</span><span>'+nfmt(vv.k)+'</span><span>'+gfmt(vv.p)+'</span></button>'}).join('')
-     +'<div class="nl7s"><span>Total</span><span>'+nfmt(x.k)+'</span><span>'+gfmt(x.p)+'</span></div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant.')+'</p>')
+     +R.map(r=>{const vv=itv(r.it),q=itQty(r.it);return '<button type="button" class="nl7r" data-ne="'+r.m+':'+r.i+'"><span class="nl7n"><span>'+esc(itName(r.it))+'</span>'+(q?'<small>'+esc(q)+'</small>':'')+'</span><span>'+kfmt(vv.k)+'</span><span>'+gfmt(vv.p)+'</span></button>'}).join('')
+     +'<div class="nl7s"><span>Total</span><span>'+kfmt(x.k)+'</span><span>'+gfmt(x.p)+'</span></div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant.')+'</p>')
    +'<div id="nt9box">'+n9Html()+'</div>'
    +'<details class="nt9man"'+(nManOpen()?' open':'')+'><summary>Saisie manuelle</summary><div class="nq7"><div class="nq7a"><label class="nq7f nq7n"><span>Aliment</span><input id="nqN" autocomplete="off" maxlength="60" placeholder="Œufs, riz, poulet…"></label><label class="nq7f nq7q"><span>Quantité</span><input id="nqQ" autocomplete="off" maxlength="30" placeholder="200 g"></label></div><div class="nq7s" id="nqS" hidden></div>'
    +'<div class="nq7a"><label class="nq7f"><span>Kcal</span><input id="nqK" type="text" inputmode="decimal" autocomplete="off" min="0" step="1"></label><label class="nq7f"><span>Prot (g)</span><input id="nqP" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.1"></label><button type="button" class="btn nq7b" data-nu="qadd">Ajouter</button></div></div></details>'

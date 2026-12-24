@@ -45,5 +45,5 @@ html.rm .pin.new{animation:none}
 .chnote{margin:-2px 0 12px;text-align:center}
 .vidp{display:block;width:min(56vw,230px);aspect-ratio:9/16;margin:6px auto 14px;border-radius:18px;background:#000;object-fit:cover}
 /* correctif : en thème clair, le minuteur garde un fond sombre (phases) → couleurs du thème sombre pour rester lisible */
-[data-theme=light] .tmo[data-ph]:not([data-ph=""]){--ink:#f3f3f1;--mute:#a4a4ab;--card:#151517;--card2:#23232a;--line:#2a2a2f;color:var(--ink)}
+[data-theme=light] .tmo[data-ph]:not([data-ph=""]){--ink:#f3f3f1;--mute:#a4a4ab;--card:#151517;--card2:#23232a;--line:#2a2a2f;--lead:var(--lead-dk);--acct:var(--lead-dk);--hi:var(--lead-dk);--on-lead:var(--on-dk);color:var(--ink)}
 [data-theme=light] .tmo[data-ph]:not([data-ph=""]) .tr0{stroke:rgba(255,255,255,.12)}

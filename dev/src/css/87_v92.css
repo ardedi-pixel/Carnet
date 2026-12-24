@@ -14,23 +14,22 @@
 .s9ef2{display:grid;gap:3px;min-width:0}
 .s9ef2 small{color:var(--mute);font-size:calc(11px*var(--fs,1));font-weight:800;text-transform:uppercase;letter-spacing:.03em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s9ef2 input{width:100%;min-width:0;height:44px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 max(16px,calc(17px*var(--fs,1))) var(--ft);text-align:center;font-variant-numeric:tabular-nums}
-.s9ef2 input::placeholder{color:color-mix(in srgb,var(--mute) 70%,transparent);font-weight:600}
 .s9ef2 input:focus{outline:2px solid var(--lead);outline-offset:0;border-color:transparent}
 .s9emh{margin:4px 0 0;font-size:calc(12px*var(--fs,1))}
 .s9pys{gap:6px;margin:8px 0 2px}
 .s9pys .chip{min-height:40px;padding:4px 12px;font-size:calc(14px*var(--fs,1))}
 .s9pyp{margin:6px 0 0;color:var(--mute);font-size:calc(12.5px*var(--fs,1));font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .s9pyp b{color:var(--ink)}
-.s9sl .s9fxl{display:block;margin:2px 0 0;padding:10px 0;min-height:44px;text-align:left}
+.s9sl .s9fxl{display:block;margin:2px 0 0;padding:10px 0;min-height:44px;text-align:left;font:800 calc(14px*var(--fs,1)) var(--ft);text-decoration:underline;text-underline-offset:3px}
 /* fin du minuteur : total ajustable */
 .fsum .fadj{min-width:170px}
 .fadjr{display:flex;align-items:center;gap:6px}
 .fadjr .ib{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:900 22px/1 var(--fd);border:0}
 .fadjr input{width:76px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font:900 max(16px,calc(26px*var(--fs,1))) var(--fd);text-align:center;font-variant-numeric:tabular-nums}
-.fadjr input::placeholder{color:rgba(255,255,255,.55)}
+.fadjr input::placeholder{color:rgba(255,255,255,.8)}
 .fadjr input:focus{outline:2px solid #fff;outline-offset:1px}
 .fadjh{margin:10px 0 0;text-align:center;color:rgba(255,255,255,.78);font-size:calc(13px*var(--fs,1));font-weight:700}
-@media (max-width:380px){.s9em{gap:4px}.s9ef2 small{font-size:calc(10px*var(--fs,1));letter-spacing:0}}
+@media (max-width:380px){.s9em{gap:4px}.s9ef2 small{letter-spacing:0}}
 /* v9.2 : lien « C'était un EMOM ? » sur l'écran du record (fond sombre) */
 .rec6 .s9fxl{background:none;border:0;margin:4px 0 0;padding:10px 4px;min-height:44px;color:#fff;font:inherit;font-weight:800;font-size:calc(15px*var(--fs,1));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .s9raa{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.s9raa .btn{width:100%;min-width:0}.s9raa .btn:last-child{grid-column:1/-1}

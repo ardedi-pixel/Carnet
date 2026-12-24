@@ -29,12 +29,12 @@ let fx7Raf=0,fx7P=[],fx7T=0;
 function sea7Sync(){const k=(curTh()||{}).season||'',d=document.documentElement;if(!k)delete d.dataset.season;else if(d.dataset.season!==k)d.dataset.season=k;
   let g=$('sgr7');if(k&&!g){g=document.createElement('div');g.id='sgr7';g.setAttribute('aria-hidden','true');document.body.appendChild(g)}else if(!k&&g)g.remove();
   fx7Sync()}
-function fx7Sync(){const k=document.documentElement.dataset.season,on=!!k&&S.seas&&!document.hidden&&!rmOn();let c=$('fx7');
+function fx7Sync(){const k=document.documentElement.dataset.season,on=!!k&&ambOn();let c=$('fx7');
   if(!on){if(c)c.remove();cancelAnimationFrame(fx7Raf);fx7Raf=0;return}
   if(!c){c=document.createElement('canvas');c.id='fx7';c.setAttribute('aria-hidden','true');document.body.appendChild(c);fx7P=[]}
   if(!fx7Raf)fx7Raf=requestAnimationFrame(fx7Step)}
 function fx7Step(t){const c=$('fx7');if(!c){fx7Raf=0;return}fx7Raf=requestAnimationFrame(fx7Step);if(t-fx7T<32)return;fx7T=t; /* ~30 images/s, suffisant et économe */
-  const k=document.documentElement.dataset.season,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const k=document.documentElement.dataset.season,dpr=ambDpr(k==='winter'||k==='summer'),W=innerWidth,H=innerHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   if(fx7P.k!==k){fx7P=[];fx7P.k=k}const N=k==='winter'?22:k==='summer'?12:12;
   const PC={spring:['#ffc1dc','#ff9cc7','#ffffff','#fff1a8','#c8eaa0'],summer:['#ffe7a0','#ffd23f','#fff6d6'],autumn:['#e8792a','#c4521b','#d9a23a'],winter:['#ffffff']}[k];
@@ -46,4 +46,3 @@ function fx7Step(t){const c=$('fx7');if(!c){fx7Raf=0;return}fx7Raf=requestAnimat
     else if(k==='summer'){g.globalAlpha=.25+.3*Math.abs(Math.sin(p.a*1.6));g.fillStyle=p.c;g.beginPath();g.arc(0,0,p.s,0,6.28);g.fill()}
     else{g.rotate(p.a);g.globalAlpha=.6;g.fillStyle=p.c;g.beginPath();if(k==='autumn'){g.moveTo(0,-p.s*1.3);g.quadraticCurveTo(p.s,0,0,p.s*1.3);g.quadraticCurveTo(-p.s,0,0,-p.s*1.3)}else g.ellipse(0,0,p.s,p.s*.6,0,0,6.28);g.fill()}
     g.restore()})}
-document.addEventListener('visibilitychange',()=>{try{fx7Sync()}catch(e){}});

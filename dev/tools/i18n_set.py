@@ -20,8 +20,8 @@ for k,ve in new.items():
         d,a,b=objs(s)
         if k in d:
             if d[k]==v:continue
-            old=J(k)+':'+J(d[k]);seg=s[a:b]
-            if seg.count(old)!=1:print('SKIP (encodage)',k);continue
+            seg=s[a:b];old=next((o for o in (J(k)+': '+J(d[k]),J(k)+':'+J(d[k])) if seg.count(o)==1),None)   # le dictionnaire a les deux écritures
+            if not old:print('SKIP (encodage)',k);continue
             s=s[:a]+seg.replace(old,J(k)+':'+J(v))+s[b:];rep+=1
         else:
             s=s[:b-1]+','+J(k)+':'+J(v)+s[b-1:];add+=1

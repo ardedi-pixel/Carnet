@@ -1,0 +1,6 @@
+# Site GitHub Pages : seule l'appli est mise en ligne. Les notes de projet (CLAUDE.md, dev/, graphify-out/) restent dans le dépôt,
+# mais ne sont plus servies comme des pages web (elles l'étaient jusqu'à la 9.2.1).
+exclude:
+  - CLAUDE.md
+  - dev/
+  - graphify-out/

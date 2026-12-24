@@ -168,6 +168,13 @@ def status(hook=False):
     fixed = [t for t, _, _ in sections('dev/brain/BUGS.md') if t.startswith('B-') and '[corrigé' in t]
     if fixed:
         out.append('Derniers corrigés : ' + ' ; '.join(f.split(' [')[0][:80] for f in fixed[:2]))
+    try:  # contrôle qualité : passé sur cet index.html exact, ou à refaire (dev/tools/qualite.py)
+        sys.path.insert(0, str(ROOT / 'dev' / 'tools'))
+        import qualite
+        out.append('## Contrôle qualité (`python3 dev/tools/qualite.py`)')
+        out.append(qualite.bilan(muet=True)[1])
+    except Exception as e:  # le hook ne doit jamais bloquer la conversation
+        out.append('Contrôle qualité illisible : %s' % str(e)[:80])
     sy = load(SYNC, {})
     ch, rm = diff(sy.get('files', {}), hashes(code_files()))
     out.append('## Fraîcheur')
@@ -463,7 +470,6 @@ def check():
     # 2. versions
     v = app_version()
     vals = {'APP_V': v,
-            'APP6': (re.search(r"APP6='([^']+)'", (ROOT / 'dev/src/js/10_core6.js').read_text(encoding='utf8')) or [None, '?'])[1],
             'version.json': load(ROOT / 'version.json', {}).get('v', '?'),
             'sw.js': (re.search(r'carnet-v(\d+-\d+-\d+)', (ROOT / 'sw.js').read_text(encoding='utf8')) or [None, '?'])[1].replace('-', '.')}
     if len(set(vals.values())) > 1:

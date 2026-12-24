@@ -7,7 +7,6 @@ const PLAT=(()=>{const ios=isIOS,and=!ios&&/Android/i.test(UA),inapp=/FBAN|FBAV|
   return {ios,and,inapp,br,mobile:ios||and}})();
 function isStandalone(){try{return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches)}catch(e){return false}}
 /* textes qui dépendent du téléphone : jamais « iPhone » sur Android */
-const browserN=()=>PLAT.ios?(PLAT.br==='safari'?'Safari':PLAT.br==='chrome'?'Chrome':PLAT.br==='firefox'?'Firefox':PLAT.br==='edge'?'Edge':'Safari'):PLAT.and?(PLAT.br==='samsung'?'Samsung Internet':PLAT.br==='firefox'?'Firefox':PLAT.br==='edge'?'Edge':'Chrome'):'ton navigateur';
 document.documentElement.classList.add(PLAT.ios?'ios':PLAT.and?'android':'desk');
 /* comme une appli : pas de menu « Copier, Chercher… » ni de menu d'image au long appui (Android), sauf dans les champs */
 document.addEventListener('contextmenu',e=>{const t=e.target;if(t.closest('input,textarea,select,[contenteditable="true"],.code'))return;if(t.closest('.rdx')&&!t.closest('button,.btn,.chip,summary'))return;e.preventDefault()}); /* v8.5 : textes à lire (.rdx) : copier possible */

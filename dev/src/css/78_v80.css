@@ -11,10 +11,9 @@
 .rc7home .rc7hi .ico{width:18px;height:18px}
 .rc7home>span:not(.chev):not(.rc7hi){flex:1;min-width:0;display:grid;gap:2px}
 .rc7home b{font-weight:800;font-size:calc(14.5px*var(--fs,1))}
-.rc7home small{color:var(--mute);font-size:calc(12.5px*var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc7home small{color:var(--mute);font-size:calc(12.5px*var(--fs,1));line-height:1.35}
 .rc7home .chev{flex:none;color:var(--mute);font-size:20px}
 #rc7{display:grid;gap:12px}
 .rc7t{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .rc7t div{display:grid;gap:2px;padding:10px;border-radius:12px;background:var(--card2);text-align:center}
 .rc7t b{font:900 calc(20px*var(--fs,1)) var(--fd)}.rc7t span{color:var(--mute);font-size:calc(12px*var(--fs,1));font-weight:700}
-.rc7m{display:flex;flex-wrap:wrap;gap:6px}.rc7m .chip[aria-pressed="true"]{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}

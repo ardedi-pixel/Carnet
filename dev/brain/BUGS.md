@@ -4,7 +4,9 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1)._
+_Aucun bug de l'appli ouvert connu au 2026-12-24 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-051)._
+
+_Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-19 (v9.2.0). » [obsolète depuis v9.2.1]_
 
@@ -17,11 +19,121 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
+> B-024 à B-051 : trouvés par l'audit des 2026-12-23 et 24, présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+
+### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
+- Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
+- Correction : `revJoin`, `revNew` (`14_sur.mjs`) : une marque change à chaque enregistrement ; si elle vient d'ailleurs, les deux versions sont réunies avant d'écrire (`bkMerge`). Test : `dev/tools/surete.py`.
+
+### B-025 Données illisibles au démarrage : écrasées au premier enregistrement [corrigé v9.3.0] [test]
+- Où : chargement dans `app.js`, en 9.2.1 et avant : l'appli repartait vide sans rien dire, puis écrivait par-dessus.
+- Correction : `abimeKeep` met ces données de côté (`carnet-abime`), `abimeSheet` le dit et propose de les récupérer. Tests : `dev/tools/surete.py`, `dev/tools/hasard.py` (contrôle `abime`).
+
+### B-026 Échauffements comptés comme de vraies séries [corrigé v9.3.0] [test]
+- Où : `plSets` (`67_plan.js`) et ce qui l'utilise : meilleures séries, volume, séries par semaine, propositions. Un échauffement plus léger suffisait à faire disparaître une proposition.
+- Correction : un échauffement ne compte nulle part, sauf si la personne n'a noté que ça. Test : `dev/tools/chiffres.py` (mêmes chiffres recalculés à part).
+
+### B-027 Filtre oublié dans Progrès : il changeait aussi le reste de l'appli [corrigé v9.3.0] [test]
+- Où : l'ancien `fS` (`app.js`, retiré) et `pfRows` (`69_perf.js`), en 9.2.1 : un filtre « Street » laissé dans Progrès s'appliquait aussi aux propositions, aux plateaux, aux défis, aux bilans et au rapport pour un coach.
+- Correction : le filtre ne touche que la page Stats (`prL`, `prRows` dans `70_prog.mjs`).
+
+### B-028 Décor animé sans fin : téléphone occupé au repos [corrigé v9.3.0] [test]
+- Où : neige, vagues, « aujourd'hui » qui respire, personnage. Sans toucher l'écran, 98 % d'un cœur de processeur sur l'accueil en hiver, 103 % sur le calendrier, 51 % sur Stats (Chromium simulé).
+- Correction : le décor s'arrête 12 s après l'ouverture d'un écran (`ambGo`, `10_core6.js`) ; ensuite plus rien ne tourne. Test : `dev/tools/vitesse.py` (15 s de repos).
+
+### B-029 Calendrier : numéro du jour posé sur la tête du personnage [corrigé v9.3.0] [test]
+- Cause : une ancienne règle (`.day>.n`, position relative) annulait le placement dans le coin. Règle retirée.
+
+### B-030 Calendrier : la grille sautait d'un mois à l'autre [corrigé v9.3.0] [test]
+- Cause : un mois au nom long passait sur deux lignes et poussait la grille. Correction : taille du titre selon l'écran, hauteur fixe en grand texte (`88_v921.css`, `90_v93.css`).
+
+### B-031 Textes trop pâles et page visible à travers les feuilles [corrigé v9.3.0] [test]
+- Où : titres crème sur doré dans le thème Or (contraste 1,3), petits textes bleus en Été, textes sur les collines en hiver, feuilles et barres translucides.
+- Correction : couleurs du thème Or et de l'Été, cartes, feuilles et barres opaques. Test : `dev/tools/lisible.py` (contraste mesuré sur l'image, 12 thèmes).
+
+### B-032 Textes coupés ou chevauchés sur petit écran et en anglais [corrigé v9.3.0] [test]
+- Mesuré sur la 9.2.1 avec les contrôles d'aujourd'hui, à taille de texte normale : 4 écrans en anglais à 375 et 390 px (« Measurements » sous « Stats », « Your performances » coupé), 5 en français à 360 px (« Tes performances » coupé), 11 en français à 320 px.
+- Correction : `fitHead` (`app.js`) compare les largeurs exactes (un demi-pixel de trop suffisait pour « … »), onglets et rangées de boutons qui passent à la ligne. Test : `dev/tools/lisible.py`.
+
+### B-033 Texte agrandi : mots coupés, libellés sous un bouton, onglets collés [corrigé v9.3.0] [test]
+- Mesuré sur la 9.2.1 : 11 écrans à 375 px avec le texte à 150 %, 16 à 320 px à 125 % en anglais.
+- Correction : règles `html.fs-l` de `90_v93.css`, classe posée par `grandTxt` (`10_core6.js`) selon la taille du texte et la largeur de l'écran. Tests : `dev/tools/lisible.py`, `dev/tools/robot.py` avec `--fsz`.
+
+### B-034 Séances prévues pas annoncées par le lecteur d'écran [corrigé v9.3.0] [test]
+- Où : cases du calendrier : le repère visuel existait, pas le texte. Correction : `plCellLab` (`67_plan.js`).
+
+### B-035 Fausse promesse de thèmes à débloquer [corrigé v9.3.0] [test]
+- « Les thèmes Or et Aurore se débloquent en récompense surprise » restait affiché alors que tout est ouvert depuis la v8.6. Texte et code retirés.
+
+### B-036 Notes de projet servies comme des pages web [corrigé v9.3.0] [test]
+- GitHub Pages servait aussi `CLAUDE.md`, `dev/` et `graphify-out/`. Correction : `_config.yml`. Le dépôt reste public : ces fichiers restent lisibles sur github.com. Test : contrôle `securite` ; en ligne, à vérifier après publication.
+
+### B-037 Petits défauts d'affichage des minuteurs [corrigé v9.3.0] [test]
+- Chiffres du minuteur qui sortaient du rond, bouton « + » de Pyramide hors de sa carte, « 0 set » au lieu de « 0 sets » en anglais. Trouvés par `dev/tools/robot.py` et à l'œil sur les captures.
+
+### B-038 iPhone : l'écran zoomait en touchant certains champs [corrigé v9.3.0] [test]
+- Où : 12 règles de champs à moins de 16 px (Compléments, dates du planificateur et de la comparaison, défi noté à la main, filtres d'exercices, objectifs de nutrition) : Safari agrandit alors la page.
+- Correction : `font-size:max(16px,…)` partout. Test : `dev/tools/iphone.py` (style) et `dev/tools/robot.py` (champ mesuré à l'écran). Pas vérifié sur un vrai iPhone.
+
+### B-039 iPhone : toucher le message du bas ne le fermait pas [corrigé v9.3.0] [test]
+- Cause : Safari ignore un toucher sur un élément qui n'est ni un bouton ni en `cursor:pointer` ; `#snackT` était en `cursor:default`. Test : `dev/tools/robot.py --tel iphone`.
+
+### B-040 Safari : le bas d'une fenêtre pouvait passer derrière la barre d'adresse [corrigé v9.3.0] [test]
+- Où : `.box` et la liste d'exercices (`#s9pick`) mesuraient `92vh`, hauteur qui compte aussi la place cachée par la barre. Appli installée : pas concernée.
+- Correction : `92dvh` (hauteur vraiment visible), `92vh` gardé avant pour un navigateur trop ancien. Test : `dev/tools/iphone.py` (style seulement : la barre de Safari ne se simule pas ici).
+
+### B-041 Boutons noirs sur fond noir en thème Minimal [corrigé v9.3.0] [test]
+- Où : « Mettre à jour » (nouvelle version), minuteur (« Fait », « Terminer le repos », anneau).
+- Correction : `--lead-dk` et `--on-dk` (`applyAcc`, `10_core6.js`) : la couleur du thème éclaircie sur les fonds toujours sombres. Test : `dev/tools/lisible.py` (états rares).
+
+### B-042 Textes trop pâles hors des écrans ordinaires [corrigé v9.3.0] [test]
+- Où : indications dans les champs, états des compléments, séance manquée (« Non faite »), mini-minuteur, bouton « Exporter » du bandeau « stockage plein » en Été, avertissement de l'éditeur de programme (2,15:1), étiquettes de type d'une séance en blanc (Classique 2,2, EMOM 2,9, Explosivité 3,1, Contrôle 3,4, Pyramide 4,3), petites icônes et images à partager comprises.
+- Correction : `--mute` et `--bad` ajustés à 4,5:1 sur chaque fond, plus d'`opacity` sur un texte ; `tyF` (`app.js`) donne la couleur du texte posé sur chaque couleur de type. Tests : `dev/tools/lisible.py`, `dev/tools/robot.py --contraste`.
+
+### B-043 Fenêtres qui laissaient voir la page derrière [corrigé v9.3.0] [test]
+- Où : écran « Nouveau record », carte de bienvenue, texte qui passait à travers la poignée des feuilles, cadre coupé à la première ouverture.
+- Correction : fonds opaques, poignée posée sur un fond plein. Test : captures regardées, `dev/tools/lisible.py`.
+
+### B-044 Petit écran ou texte agrandi : mots coupés et boutons hors de leur carte, dans les feuilles aussi [corrigé v9.3.0] [test]
+- Où : tableau « Comparer deux périodes » coupé à 360 px et moins ou en grand texte ; « Dupliquer le » et « Déplacer au » sous la date à 320 px ; messages limités à la moitié de l'écran ; boutons des réglages hors de leur carte à 360 px avec le texte à 112 % ; « Rép. par min » sous « − » (EMOM) à 320 px ; noms des onglets sous « Monter ».
+- Correction : règles de `90_v93.css`, `81_v83.css`, `62_feat.css`, `style.css`. Test : `dev/tools/robot.py --tailles 1` (chaque affichage mesuré en 5 tailles).
+
+### B-045 Petits défauts d'affichage [corrigé v9.3.0] [test]
+- Chiffre du sommet de la pyramide coupé et chiffres de 9 px, quatre champs avec le style du navigateur, titres collés au premier champ, cadre gris dans « Séance enregistrée », une phrase française restée en anglais, trait à droite de « Enregistrer la séance » en 375 × 667, « Reste 1624 » sans espace des milliers, jour de Nutrition coupé dans le titre à 320 px en anglais et écrit sans majuscule, fond qui s'arrêtait net sous une page courte (visible surtout en Été), mention des Compléments posée sur le décor (2,7:1 en Automne), « Understated » hors de son bouton en grand texte, nom d'un défi coupé (« paus / e ») par l'étiquette « En pause » en très grand texte, nom d'exercice sans espace qui élargissait la fenêtre « Séance enregistrée », quatre étiquettes de 10 px (« Hiver en ce moment », champs EMOM, type d'une série, calendrier des compléments) passées à 11 px, espace avant un guillemet fermant en anglais. Trouvés à l'œil sur les captures, par `dev/tools/robot.py`, `lisible.py` et `iphone.py` (texte sous 11 px refusé).
+
+### B-046 Android : après « Mois suivant », la page restait un peu plus large que l'écran [corrigé v9.3.0] [test]
+- Effet : page rétrécie de 2 %, barre du bas en partie hors de l'écran, jusqu'à la page suivante. Mesuré : 399 px pour un écran de 390.
+- Cause : le mois qui arrive glisse depuis la droite (`swL`) ; Chrome pour Android agrandit alors la page et ne revient pas. Correction : `overflow-x:clip` sur `main` (`style.css`).
+- Le contrôle ne le voyait pas : il comparait la page à `innerWidth`, qui s'agrandit avec elle. `dev/tools/robot.py` et `dev/tools/lisible.py` comparent maintenant à la largeur de l'écran (`screen.width`).
+
+### B-047 Images à partager : textes cachés, coupés ou trop pâles [corrigé v9.3.0] [test]
+- Où : bilan du mois (un mois sur six semaines passait sous les chiffres ; signature de la carte postale posée sur la photo), semaine en carré (main du personnage sur « record »), record en carré (titre collé au logo) et long record en story (caché par le personnage), séance en carte postale (nom long touché par le résultat), durée coupée (« 24 h… »), pochette d'album en anglais (titre plus large que la pochette), autocollant « DONE » collé au bord. Existait déjà en 9.2.1.
+- Couleurs : texte dans la couleur du thème trop pâle sur les thèmes clairs (Été 1,5:1, Printemps et Béton 2,7 à 3,7), texte gris du thème 2,6 à 4,4, « RECORD » blanc sur or 2,8.
+- Anglais : noms d'exercices raccourcis avant d'être traduits (donc laissés en français), « SALLE » sur la photo, liste de la pochette.
+- Correction : `shTheme` (`85_share6.js`) reprend les couleurs ajustées de l'appli (4,5:1, 3:1 pour les très grands chiffres), `fitTxt` (`app.js`) traduit avant de raccourcir, tailles calculées sur la place qui reste. Test : `dev/tools/images.py` (169 images, 12 thèmes, français et anglais, données longues), planches regardées.
+
+### B-048 Version d'essai : « Supprimer toutes mes données » effaçait aussi la vraie appli [corrigé v9.3.0] [test]
+- Où : `wipeAll` dans `essai/index.html` (9.1.0-essai.1 et 2), en ligne depuis le 2026-12-13 et jusqu'à la publication de la 9.3.0.
+- Preuve : 8 séances dans la vraie appli, 0 après la suppression dans l'essai. Ses sauvegardes automatiques restaient (base séparée) [code].
+- Cause : les deux applis sont sur le même site, donc le même stockage. `dev/tools/essai.py` renommait les clés écrites entre guillemets, pas le filtre `/^carnet/i` de la suppression.
+- Correction : filtre `/^carnet-essai-/i` dans l'essai en ligne (devenu « 9.1.0-essai.3 ») et dans l'outil, qui s'arrête si une clé de la vraie appli est encore visée. Test : `dev/tools/surete.py`, cas `essai` (refuse l'ancien essai).
+
+### B-049 Sauvegardes automatiques arrêtées si le téléphone coupait la connexion à leur base [corrigé v9.3.0] [test]
+- Où : `bkDb`, `bkTx` (`15_backup.js`), depuis la 7.6 : une seule connexion, gardée ouverte. Une fois coupée (connu sur iPhone quand l'appli passe en arrière-plan), chaque sauvegarde échouait sans rien dire et l'historique paraissait vide, jusqu'au prochain démarrage.
+- Correction : connexion rouverte toute seule, un deuxième essai. Test : `dev/tools/surete.py`, cas `coupee` (coupée exprès dans Chromium ; pas reproduit sur un vrai iPhone ; en 9.2.1, vu dans le code seulement).
+
+### B-050 Tout supprimer pendant qu'une autre fenêtre dormait : les données revenaient [corrigé v9.3.0] [test]
+- Où : `save` et `revPull` : à son réveil, l'autre fenêtre réécrivait ce qu'elle avait en mémoire, avant d'apprendre l'effacement. Rare (deux fenêtres). Rejoué sur la 9.2.1 : les 8 séances reviennent.
+- Correction : `wipeAll` laisse une marque (`carnet-gen`, un nombre au hasard) ; `fini` (`14_sur.mjs`) la lit avant toute écriture, au réveil et avant d'ouvrir la base des sauvegardes, puis relance l'appli à zéro. Test : `dev/tools/surete.py`, cas `fenetres` (deux scénarios, qui échouent sans la correction).
+
+### B-051 « Remplacer » annonçait une sauvegarde automatique même quand elle était impossible [corrigé v9.3.0] [test]
+- Où : import et restauration (`15_backup.js`), rejoué sur la 9.2.1. La sauvegarde d'avant est maintenant faite au premier toucher ; si elle est impossible, c'est dit et le bouton devient « Remplacer sans sauvegarde ». Test : `dev/tools/surete.py`, cas `sansbase`.
+
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.
 - Preuve : signalé par Diego avec une capture (13 / 50 / 25 tapés, puis effacés).
 - Cause : les boutons Tractions / Pompes / Dips sous les champs (choix de la courbe) redessinaient toute la carte avec les valeurs enregistrées.
-- Correction : une seule rangée de noms (« n'en laisse que un ») : toucher une case montre sa courbe (`tstCurve`) sans redessiner les champs ; ce qui est tapé est gardé jusqu'à l'enregistrement, même si l'appli se recharge (`tstKeep`). Test : `voix921.py`.
+- Correction : une seule rangée de noms (« n'en laisse que un ») : toucher une case montre sa courbe (`tstCurve`) sans redessiner les champs ; ce qui est tapé est gardé jusqu'à l'enregistrement, même si l'appli se recharge (`tstKeep`). Test : `voix921.py`. [obsolète depuis v9.3.0 : saisie et courbe séparées dans `72_tests.mjs`, `tstCurve` et `tstKeep` n'existent plus]
 
 ### B-023 Bandeau du bas : texte coupé sous le bouton [corrigé v9.2.1] [test]
 - Où : `.snack` (`style.css`), en 9.2.0 et avant. « Pense à exporter une sauvegarde » passait sous « Exporter » sur 375 et 390 px.
@@ -48,7 +160,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction : le record venu de cette séance est corrigé (`s9RecFix`), « Annuler » remet la séance et le record. Test : `tour921.py`.
 
 ### B-017 Répétitions d'un EMOM comptées comme record [corrigé v9.2.0] [test]
-- Où : `autoRecs`, `progData`, `pfRows0` (toute série comptait pour le record de répétitions), en 9.1.0.
+- Où : `autoRecs`, `progData`, `pfRows0` (toute série comptait pour le record de répétitions), en 9.1.0. [obsolète depuis v9.3.0 : `progData` n'existe plus]
 - Preuve : signalé par Diego (EMOM de 10 min à 81 rép. noté en série : record de dips passé de 25 à 81) ; reproduit par `dev/tools/mobile92/saisie92.py`.
 - Correction : formats d'exercice (`perf[x].fm`), `noMax` exclut EMOM et pyramide des records, de la progression et des propositions ; correction après coup « C'était un EMOM ou une pyramide ? » (`s9RecAsk`, `s9RecFix`). Après : record revenu à 25, EMOM noté à 81 sans toucher au record.
 
@@ -154,7 +266,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ### B-v8.5-1 Stats : deux cadres vides (capture de Diego) [corrigé v8.5.0] [test]
 - Cause : un exercice noté sans chiffres (ex. « Tractions » sans répétitions) arrêtait l'affichage avant la répartition musculaire et la récupération.
-- Correction : `progList` garde seulement les exercices avec au moins un chiffre ; `progData` lit aussi le détail par série (`perfHas`, `perfMax`) ; chaque panneau isolé (`statSafe`). Test : section X de `t16.py`.
+- Correction : `progList` garde seulement les exercices avec au moins un chiffre ; `progData` lit aussi le détail par série (`perfHas`, `perfMax`) ; chaque panneau isolé (`statSafe`). Test : section X de `t16.py`. [obsolète depuis v9.3.0 : `progData` et `perfMax` n'existent plus]
 
 ### B-v8.5-2 L'appli pouvait planter sur des données abîmées ou un import piégé [corrigé v8.5.0] [test]
 - Correction : `dataFix` (au démarrage et à l'import, avant les migrations), `vdClean` (clés dangereuses), fichier de plus de 40 Mo refusé ; séances sans date valide gardées dans `S.bad`.

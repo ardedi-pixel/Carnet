@@ -44,6 +44,7 @@ Ordre depuis v8.8.2 (celui d'avant la v8.1) [obsolète depuis v9.0.0, voir F-sea
 ### F-voix921 Dicter sa séance [fait v9.2.1]
 - Bouton « Dicter » à côté de « + Ajouter un exercice ». On parle (ou on écrit), les exercices apparaissent en direct dans l'ordre, avec séries, répétitions, charge ou durée ; on décoche ce qui est faux, puis « Ajouter à ma séance » ; « Annuler » remet tout. [code] `61_voix.mjs` (`voxOpen`, `voxParse`), vocabulaire `60_voixmots.mjs`
 - Compris : « 4 séries de 12 », « 4 fois 12 », « 4x12 », « 8, 8 et 7 », « à 10 kilos », « à 60, 65 et 70 kilos », « 1 minute 30 », « EMOM 10 minutes, 8 par minute », « pyramide de 1 à 5 », « 5 tours de… », nombres en lettres, temps de repos ignoré ; français et anglais. [test] `voix921_an.py`
+- v9.3 : « lesté » (avant ou après le nom) fait de « à 20 » une charge ; une machine, une poulie ou une barre aussi (B-091) [fait, non publié]
 - Exercice inconnu : marqué « nouveau », ajouté à « Mes exercices » seulement à la validation ; variante (« dips aux anneaux ») : bouton « Plutôt Dips ».
 - Micro : service vocal du téléphone (`SpeechRecognition`). S'il manque, refuse ou se tait : message et micro du clavier, même résultat. Dans l'appli installée sur iPhone, l'écoute directe dépend de la version d'iOS (https://bugs.webkit.org/show_bug.cgi?id=225298) [hypothèse : pas essayé sur un vrai iPhone]. Le son passe par Apple ou Google, écrit dans l'écran et dans Confidentialité.
 
@@ -89,6 +90,9 @@ EMOM et autres, mini-lecteur sur toutes les pages, reprise exacte (`80_timers6.j
 
 ### F-bibliotheque Bibliothèque d'exercices [fait v8.2.0]
 Fiches, variantes, matériel, renommage avec historique (`79_lib.js`, `lbCard`, `lbEdit`, `lbRename`).
+- Règle des noms depuis v9.3 (B-079 à B-085) : tout champ où l'on tape un exercice passe par `exOf` (`app.js`) avant d'enregistrer, et propose `exOpts` ; toute recherche passe par `exHit`. Accents, majuscules, tirets et apostrophe de l'iPhone ne comptent pas ; en anglais, le nom affiché mène au nom français enregistré. Une liste déroulante garde le nom français comme valeur (`trNode`, `95_i18n.js`) [fait, non publié]
+- Renommer (fiche ou « Modifier la liste », `lbRenList`) suit partout, séance en cours comprise (`fmRen`) ; `exFix` rattache au démarrage un nom resté à côté de la liste, jamais si une même séance contient les deux [fait, non publié]
+- Type, matériel et muscles d'un exercice ajouté à la main sont devinés de son nom, par mots entiers (`EXDB`, `LBN`, B-090) ; un nom inconnu n'a pas de type, sa charge s'affiche telle quelle. La fiche ne garde que ce qui est choisi (`lbSave`, `lbDev`) : ajouter un mot à `LBN` ou `EXDB` corrige donc aussi les fiches existantes. Tout nouveau mot : l'ajouter au tableau de `t16.py`, étape AL [fait, non publié]
 
 ### F-outils Outils rangés et glossaire [fait v8.6.0]
 Minuteurs, Exercices, Préparation, Ressources ; glossaire avec bouton « ? » (`84_gloss.mjs`, `GLOSS`, `glSheet`, `glQ`).

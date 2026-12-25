@@ -137,7 +137,7 @@ def robot(u,court=False):
         S.append((c==0 and bool(m) and not('--partage' in a and (int(m[4]) or int(m[6]))),m,o))   # passage complet : aucun bouton laissé de côté
     return all(k for k,_,_ in S),'%d touchers, %d « Annuler » vérifiés'%tuple(sum(int(m[i]) for _,m,_ in S if m) for i in(1,5))+''.join(', %s sortes de boutons en %s'%(m[3],'anglais' if 'en' in a else 'français') for a,(_,m,_) in zip(P,S) if m and '--partage' in a)+', graine '+g+''.join(' | '+fautes(o) for k,_,o in S if not k)
 def lisible(u):
-    """Contraste, taille, largeur : 12 thèmes, 320 à 390 px, grand texte"""
+    """Contraste, taille, largeur : 12 thèmes, 320 à 430 px, grand texte"""
     c,o=py('dev/tools/lisible.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
 def images(u):
     """Images à partager : rien de caché, rien de coupé, texte lisible dans les 12 thèmes, en français et en anglais"""

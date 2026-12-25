@@ -20,6 +20,6 @@ function splFin(){const sp=$('splash');if(sp)sp.remove();document.documentElemen
 function tcSync(){const m=document.querySelector('meta[name=theme-color]'),th=curTh();if(m)m.setAttribute('content',$('splash')?'#0b0b0c':th.light?'#ffffff':th.v.bg)}
 /* v9.3 : chaque étape est protégée, un problème dans l'une n'empêche plus les suivantes */
 function v6Init(){[measureDyn,applyAcc,applyIcon,renderTabs].forEach(f=>statSafe(f));sheetDrag($('sheet'),close,()=>!form||(!form.ex.length&&!Object.keys(form.perf||{}).length&&!(form.note||'').trim()));sheetDrag($('gsheet'),closeSheet);
-  [rmSync,chalSync,splash6,i18nStart,plBoot,lvBoot,route,tmRestore].forEach(f=>statSafe(f));if(S.supp){statSafe(spTickStart);statSafe(spDrain)}} /* v7.4 : un minuteur en cours reprend où il en était */
+  [exFix,lbFix,rmSync,chalSync,splash6,i18nStart,plBoot,lvBoot,route,tmRestore].forEach(f=>statSafe(f));if(S.supp){statSafe(spTickStart);statSafe(spDrain)}} /* v7.4 : un minuteur en cours reprend où il en était */
 /* v9.3 : l'appli démarrée n'a plus besoin de code écrit dans la page : tout ce qu'un texte piégé y glisserait est refusé. Règle posée après coup et pas dans l'en-tête : un navigateur qui ne la connaît pas l'ignore, sans rien bloquer */
 (f=>document.readyState==='complete'?f():addEventListener('load',f))(()=>{const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="script-src 'self'";document.head.appendChild(m)});

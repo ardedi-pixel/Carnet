@@ -43,8 +43,8 @@ let SEL=null;const sels=()=>{if(SEL)return SEL;const L=new Set(),o=Element.proto
 const nom=e=>'« '+(e.getAttribute('aria-label')||e.placeholder||e.textContent||e.id||'').trim().replace(/\s+/g,' ').slice(0,40)+' » .'+(e.className.baseVal??e.className);
 const iph=()=>{const b=box(),o=[];b.querySelectorAll('input,select,textarea').forEach(e=>{if(!vis(e)||/^(checkbox|radio|range|file|color|button|submit)$/.test(e.type))return;const f=parseFloat(getComputedStyle(e).fontSize);if(f<15.95)o.push('iPhone : champ de '+f.toFixed(1)+' px (moins de 16 : la page zoome) '+nom(e))});
   sels().forEach(s=>b.querySelectorAll(s).forEach(e=>{if(vis(e)&&!e.closest('a[href],button,input,select,textarea,label,summary')&&getComputedStyle(e).cursor!=='pointer')o.push('iPhone : toucher ignoré par Safari (ni bouton ni cursor:pointer) '+nom(e))}));return [...new Set(o)]};
-/* déplacements voulus : un jour de nutrition s'ouvre en haut de la page ; l'exercice déplacé dans un programme reste sous le doigt ; une fiche à laquelle il manque le nom montre ce champ ; « Voir l'analyse » ouvre une autre feuille au même titre */
-const VOULU=[/data-ple=(up|dn)|data-pfmv/,/data-(spf|lba|pla)=save/,/data-lbstats/,/=day(,|\])/];
+/* déplacements voulus : un jour de nutrition s'ouvre en haut de la page ; l'exercice déplacé dans un programme reste sous le doigt ; une fiche à laquelle il manque le nom montre ce champ ; « Voir l'analyse » ouvre une autre feuille au même titre ; un autre onglet de Compléments s'ouvre en haut */
+const VOULU=[/data-ple=(up|dn)|data-pfmv/,/data-(spf|lba|pla)=save/,/data-lbstats/,/=day(,|\])/,/data-spt=/];
 const find=(s,i)=>{const L=list().filter(x=>x.s===s);return L[i]||null};
 return {
  vis,box,

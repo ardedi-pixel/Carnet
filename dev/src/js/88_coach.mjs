@@ -21,8 +21,8 @@ export function coachPdf(R,o){const D=bilData(R.from,R.to),P=pdfDoc(),A=pdfCol(t
   const {sec,row}=P;
   sec('Résumé');row('Séances',String(D.n));row('Jours actifs',String(D.days));if(D.dur)row('Temps total',fmtDur(D.dur));if(D.vol)row('Volume',fmtKg(D.vol));if(D.rest)row('Jours de repos notés',String(D.rest));
   if(!D.n){row('Aucune séance notée sur cette période.');return P.blob()}
-  if(D.ex.length){sec('Exercices');D.ex.slice(0,15).forEach(e=>row(e[0],e[1]+' fois'))}
-  if(D.prog.length){sec('Performances');D.prog.slice(0,18).forEach(p=>row(p.x,pfTxt(p.m,p.x,p.b),bilAv(p)))}
+  if(D.ex.length){sec('Exercices');D.ex.forEach(e=>row(e[0],e[1]+' fois'))}
+  if(D.prog.length){sec('Performances');D.prog.forEach(p=>row(p.x,pfTxt(p.m,p.x,p.b),bilAv(p)))}
   if(D.recs.length){sec('Records battus');D.recs.forEach(r=>row(r.x,fmtN(r.v)+' '+unitL(r.u),dLong(r.d)))}
   if(o.mz&&D.mz.length){sec('Mensurations');D.mz.forEach(m=>row(m.lab,fmtN(m.b)+' '+m.u,m.n>1?'Première mesure de la période : '+fmtN(m.a)+' '+m.u:'Une seule mesure'))}
   if(o.rc&&D.rc.n){sec('Récupération');if(D.rc.sq!==null)row('Qualité du sommeil',fmtN(D.rc.sq)+' / 5');if(D.rc.sh!==null)row('Durée du sommeil',fmtN(D.rc.sh)+' h');if(D.rc.en!==null)row('Énergie',fmtN(D.rc.en)+' / 5');if(D.rc.fa!==null)row('Fatigue',fmtN(D.rc.fa)+' / 5')}

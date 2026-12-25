@@ -5,14 +5,14 @@
    - Compréhension (voxParse) : faite ici, sur le téléphone, sans serveur. Rien n'est inventé : un nombre non compris n'est pas ajouté.
    - Aperçu avant l'ajout ; un exercice absent de la liste est marqué « nouveau » et créé seulement à l'ajout ; « Annuler » remet tout. */
 /* module isolé : seuls les noms exportés sont visibles ailleurs */
-import { S, $, esc, ico, norm, allEx, addExercise, isTimed, lbTy, trS, form, drawForm, openSheet, closeSheet, snack, toast, clone, save, perfSets, numL, noMax, s9FmOut, s9FmTxt, s9PyFrom, s9Has, PLAT, LOC, VX_CAT, VX_QUAL, VX_STOP, VX_LINK } from './app'
+import { S, $, esc, ico, norm, allEx, addExercise, exOf, isTimed, lbTy, trS, form, drawForm, openSheet, closeSheet, snack, toast, clone, save, perfSets, numL, noMax, s9FmOut, s9FmTxt, s9PyFrom, s9Has, PLAT, LOC, VX_CAT, VX_QUAL, VX_STOP, VX_LINK } from './app'
 const U1={zero:0,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,two:2,three:3,four:4,five:5,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
 const U10={vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60,septante:70,huitante:80,octante:80,nonante:90,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 const UNI=[['kg',/^(kg|kgs|kilo|kilos|kilogrammes?|kilograms?)$/],['rep',/^(reps?|repets?|repetitions?|repetes?)$/],['set',/^(series?|sets?)$/],['rnd',/^(tours?|rounds?|circuits?)$/],['x',/^(x|fois|times)$/],['sec',/^(s|secs?|secondes?|seconds?)$/],['min',/^(min|mins|mn|minutes?)$/],['km',/^(km|kms|kilometres?|kilometers?)$/]];
 const KW=[['emom',/^(emom|emome|emoms|imom|immom|aimom|hemom|ehmom)$/],['pyr',/^(pyramides?|pyramids?|pyramidal|pyramidale)$/],['max',/^(max|maxi|maximum|maxs)$/],['rest',/^(repos|rest|recup|recuperation|pause)$/],['tot',/^(total|tout|totales?)$/],['vide',/^(vide)$/],['rir',/^(rir|reserve)$/],['rpe',/^(rpe)$/],['dn',/^(descendante?|descente|degressive?)$/],['up',/^(montante?)$/]];
 const SEPW=/^(et|puis|ensuite|apres|enfin|and|then|next|after|finally)$/;
 const sg=w=>w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w;
-const keyOf=s=>norm(s).replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim().split(' ').map(sg).join(' ');
+const keyOf=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim().split(' ').map(sg).join(' ');
 function lev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
 /* façons de dire -> exercice : ceux de la personne d'abord, sinon le nom courant (créé à l'ajout) */
 function index(){const all=allEx(),byK=new Map(all.map(x=>[keyOf(x),x])),M=new Map();
@@ -22,7 +22,7 @@ function index(){const all=allEx(),byK=new Map(all.map(x=>[keyOf(x),x])),M=new M
 /* texte -> mots (écriture d'origine gardée pour nommer un nouvel exercice), nombres écrits en lettres compris */
 function words(text){const raw=String(text||'').replace(/[’`´]/g,"'").replace(/(\d)\s*'\s*(\d\d)\b/g,(m,a,b)=>a+' min '+b+' s').replace(/(\p{L})-(?=\p{L})/gu,'$1 ').match(/\d+(?:[.,]\d+)?|\p{L}+|[^\s\p{L}\d]|\n/gu)||[],T=[];
   raw.forEach((o,i)=>{if(/^\d/.test(o)){if(/[.,]/.test(o)){const nx=norm(raw[i+1]||'');if(/^(kg|kgs|kilos?|kilogrammes?|km|kms|kilometres?|min|mn|minutes?)$/.test(nx)){T.push({n:parseFloat(o.replace(',','.')),o});return}o.split(/[.,]/).forEach((v,j)=>{if(j)T.push({sep:1});T.push({n:+v,o:v})});return}T.push({n:+o,o});return}
-    if(/^\p{L}/u.test(o)){T.push({w:norm(o).replace(/œ/g,'oe'),o});return}
+    if(/^\p{L}/u.test(o)){T.push({w:norm(o),o});return}
     if(/[,.;!?\n/]/.test(o))T.push({sep:1});else if(o==='×'||o==='*')T.push({w:'x',o});else if(o==='@')T.push({w:'a',o:'à'});else if(o==='+'&&!/^\d/.test(raw[i+1]||''))T.push({sep:1})});
   const R=[],hun=t=>{const p=R[R.length-1];if(p&&p.c&&t.n<100){p.n+=t.n;p.o+=' '+t.o;p.c=0}else R.push(t)}; /* « cent vingt » = 120 */
   for(let i=0;i<T.length;i++){const t=T[i],w=t.w;if(w===undefined){R.push(t);continue}const nx=j=>T[i+j]&&T[i+j].w;
@@ -35,6 +35,7 @@ function words(text){const raw=String(text||'').replace(/[’`´]/g,"'").replace
     if(v===100){const p=R[R.length-1];if(p&&p.n>1&&p.n<10&&T[i-1]&&T[i-1].w){p.n*=100;p.c=1}else R.push({n:100,o:t.o,c:1})}else hun({n:v,o:T.slice(i,i+j).map(q=>q.o).join(' ')});i+=j-1}
   return R}
 /* mots -> jetons : exercices reconnus, unités, mots-clés, noms inconnus */
+const LEST=/^(lest(e|ee|es|ees)?|weighted)$/;
 function tokens(text){const T=words(text),IX=index(),used=new Array(T.length).fill(null),W=i=>T[i]&&T[i].w!==undefined?sg(T[i].w):null;
   const put=(i,len,e,fz)=>{for(let k=0;k<len;k++)used[i+k]=k?0:{e,len,fz}},free=(i,len)=>{for(let k=0;k<len;k++)if(W(i+k)===null||used[i+k]!==null)return false;return true};
   IX.forEach(e=>{for(let i=0;i+e.w.length<=T.length;i++)if(free(i,e.w.length)&&e.w.every((w,k)=>W(i+k)===w))put(i,e.w.length,e)});
@@ -42,10 +43,12 @@ function tokens(text){const T=words(text),IX=index(),used=new Array(T.length).fi
   /* faute d'écoute légère : « tracsion », « bulgarre »… */
   for(let len=3;len>0;len--)for(let i=0;i+len<=T.length;i++){if(!free(i,len)||plain(T[i].w)||plain(T[i+len-1].w))continue;const s=Array.from({length:len},(_,k)=>W(i+k)).join(' '),mx=s.length>=9?2:s.length>=5?1:0;if(!mx)continue;let b=null,bd=mx+1;IX.forEach(e=>{if(e.w.length!==len||e.k.length<5||e.k[0]!==s[0])return;const d=lev(s,e.k,mx);if(d<bd){bd=d;b=e}});if(b)put(i,len,b,1)}
   const O=[],name=(a,b)=>{const s=T.slice(a,b).map(t=>t.o).join(' ').replace(/\b([ldLD]) (?=\p{L})/gu,"$1'");return s[0].toUpperCase()+s.slice(1)};
+  /* « lestées », dit avant ou après le nom : « à 20 » est une charge, pas une fourchette (v9.3 ; avant, les 20 kg étaient perdus sans le dire) */
+  let le=0;const lest=()=>{for(let k=O.length;k--&&O[k].t!=='sep';)if(/^(ex|run)$/.test(O[k].t)){O[k].le=1;return}le=1},nom=o=>{O.push(le?Object.assign(o,{le}):o);le=0};
   for(let i=0;i<T.length;i++){const t=T[i];
     if(t.sep){O.push({t:'sep'});continue}if(t.n!==undefined){O.push({t:'n',v:t.n});continue}
     if(used[i]){const u=used[i];let j=i+u.len,end=j;if(!u.fz)while(j<T.length&&W(j)!==null&&used[j]===null&&(VX_QUAL.has(W(j))||(VX_LINK.has(T[j].w)&&W(j+1)!==null&&used[j+1]===null&&(VX_QUAL.has(W(j+1))||(VX_LINK.has(T[j+1].w)&&VX_QUAL.has(W(j+2)))))))  {j++;if(VX_QUAL.has(W(j-1)))end=j}
-      if(end>i+u.len){const nm=name(i,end),ex=allEx().find(x=>keyOf(x)===keyOf(nm));O.push(ex?{t:'ex',x:ex,neu:false}:{t:'ex',x:nm,neu:true,alt:u.e.x});i=end-1}else{O.push({t:'ex',x:u.e.x,neu:u.e.neu});i+=u.len-1}continue}
+      if(end>i+u.len){const nm=name(i,end),ex=allEx().find(x=>keyOf(x)===keyOf(nm));nom(ex?{t:'ex',x:ex,neu:false}:{t:'ex',x:nm,neu:true,alt:u.e.x});i=end-1}else{nom({t:'ex',x:u.e.x,neu:u.e.neu});i+=u.len-1}continue}
     const w=t.w,p=T[i-1],un=UNI.find(u=>u[1].test(w)),kw=KW.find(k=>k[1].test(w));
     if(w==='toutes'&&W(i+1)==='les'&&/^minutes?$/.test(T[i+2]&&T[i+2].w||'')){O.push({t:'emom'});i+=2;continue}
     if(w==='et'&&/^demie?$/.test(T[i+1]&&T[i+1].w||'')){const l=O[O.length-1],q=O[O.length-2];if(l&&q&&q.t==='n'&&(l.t==='kg'||l.t==='min'))q.v+=.5;i++;continue}
@@ -55,7 +58,7 @@ function tokens(text){const T=words(text),IX=index(),used=new Array(T.length).fi
     if(un&&(un[0]!=='sec'||w!=='s'||(p&&p.n!==undefined))){O.push({t:un[0]});continue}if(kw){O.push({t:kw[0]});continue}
     if(SEPW.test(w)){O.push({t:'sep'});continue}
     if((t.o==='à'||w==='avec'||w==='at'||w==='with'||w==='a'||w==='de')&&T[i+1]&&T[i+1].n!==undefined){if(w!=='de')O.push({t:'a'});continue}
-    if(VX_STOP.has(w))continue;
+    if(LEST.test(w)){lest();continue}if(VX_STOP.has(w))continue;
     /* nom inconnu : mots qui se suivent, petits mots de liaison compris */
     let j=i+1;while(j<T.length&&W(j)!==null&&used[j]===null&&!SEPW.test(T[j].w)&&!KW.some(k=>k[1].test(T[j].w))&&!UNI.some(u=>u[1].test(T[j].w))&&(!VX_STOP.has(T[j].w)||(VX_LINK.has(T[j].w)&&W(j+1)!==null&&used[j+1]===null&&(!VX_STOP.has(T[j+1].w)||VX_LINK.has(T[j+1].w)))))j++;
     while(j>i+1&&VX_STOP.has(T[j-1].w))j--;const nb=T.slice(i,j).filter(q=>!VX_STOP.has(q.w));if(nb.length<=5&&nb.some(q=>q.w.length>=3))O.push({t:'run',x:name(i,j),art:/^(du|des)$/.test(p&&p.w||'')?2:/^(la|les|l)$/.test(p&&p.w||'')?1:0});i=j-1}
@@ -65,11 +68,11 @@ function tokens(text){const T=words(text),IX=index(),used=new Array(T.length).fi
 /* « 887 » ou « 121210 » collés par la dictée -> 8 8 7 ; 12 12 10 */
 function glued(v){const s=String(v);if(v<200||!/^\d+$/.test(s))return [v];if(s.length%2===0&&s.length>=4){const P=s.match(/../g).map(Number);if(P.every(q=>q>=10&&q<=30))return P}if(/^[1-9]{3,6}$/.test(s))return s.split('').map(Number);return v<=1000?[v]:[]}
 /* jetons d'un exercice -> séries */
-function sets(N,x,tm){const o={sets:[],fm:'',note:[]},has=k=>N.some(t=>t.t===k),nums=N.filter(t=>t.t==='n').map(t=>t.v);
+function sets(N,x,tm,le){const o={sets:[],fm:'',note:[]},has=k=>N.some(t=>t.t===k),nums=N.filter(t=>t.t==='n').map(t=>t.v);
   if(has('emom')&&!tm){const e={};N.forEach((t,i)=>{if(t.t!=='n')return;const q=N[i+1]?N[i+1].t:'';if(q==='min'&&!e.n)e.n=t.v;else if(q==='kg')e.kg=t.v;else if(q==='set'||q==='x'){if(!e.n)e.n=t.v}else if(N.slice(i+1,i+4).some(z=>z.t==='tot')||t.v>30)e.tot=t.v;else if(e.rpm===undefined)e.rpm=t.v});if(e.n||e.rpm||e.tot)return {fm:'emom',em:e,sets:[],note:[]}}
   if(has('pyr')&&!tm&&nums.length){const p={},k=N.findIndex((t,i)=>t.t==='n'&&N[i+1]&&N[i+1].t==='kg'),V=N.filter((t,i)=>t.t==='n'&&i!==k).map(t=>t.v).filter(v=>v>0&&v<=100);if(k>=0)p.kg=N[k].v;
     if(V.length>3)Object.assign(p,s9PyFrom(V));else if(V.length){p.a=V.length>1?Math.min(V[0],V[1]):1;p.b=Math.max(...V);p.st=1;p.sh=has('dn')||(V.length===2&&V[0]>V[1])?'d':has('up')?'u':'ud'}if(p.b)return {fm:'pyr',py:p,sets:[],note:[]}}
-  const G=[];let g=null;const nw=()=>{g={s:0,v:[],kg:null,x:0};G.push(g);return g},anyKg=has('kg')||lbTy(x)==='charge',val=(z)=>{if(!g||g.x)nw();if(g.kg!==null&&z.kg===undefined)z.kg=g.kg;g.v.push(z)},wgt=k=>{if(!(k>=0&&k<=600))return;const L=g?g.v.filter(z=>z.kg===undefined):[];if(L.length)L.forEach(z=>{z.kg=k});else if(!g||g.v.length){nw();g.kg=k}else g.kg=k};
+  const G=[];let g=null;const nw=()=>{g={s:0,v:[],kg:null,x:0};G.push(g);return g},anyKg=le||has('kg')||lbTy(x)==='charge'||norm(x).split(' ').some(w=>LEST.test(w)),val=(z)=>{if(!g||g.x)nw();if(g.kg!==null&&z.kg===undefined)z.kg=g.kg;g.v.push(z)},wgt=k=>{if(!(k>=0&&k<=600))return;const L=g?g.v.filter(z=>z.kg===undefined):[];if(L.length)L.forEach(z=>{z.kg=k});else if(!g||g.v.length){nw();g.kg=k}else g.kg=k};
   for(let i=0;i<N.length;i++){const t=N[i],q=N[i+1]||{t:''},r=N[i+2]||{t:''};
     if(t.t==='vide'){wgt(0);continue}
     if(t.t==='rir'||t.t==='rpe'){if(q.t==='n'){const v=q.v;G.forEach(h=>h.v.forEach(z=>{if(z.rir===undefined&&z.rpe===undefined&&(t.t==='rir'?v<=10:v>=1&&v<=10))z[t.t]=v}));i++}continue}
@@ -90,7 +93,7 @@ function sets(N,x,tm){const o={sets:[],fm:'',note:[]},has=k=>N.some(t=>t.t===k),
   o.sets=o.sets.slice(0,60);o.sets.forEach(z=>{if(!(z.kg>0))delete z.kg});if(has('max')&&o.sets.length===1&&!tm)o.fm='max';return o}
 /* phrase -> [{x, neu, on, alt, sets, fm, em, py, n}] dans l'ordre dit */
 export function voxParse(text){const O=tokens(text),L=[];let rnd=0;for(let i=1;i<O.length;i++)if(O[i].t==='rnd'){if(O[i-1].t==='n'){rnd=O[i-1].v;O.splice(--i,2)}else O.splice(i,1);i--} /* « 5 tours de 10 tractions et 20 pompes » : chaque exercice, 5 fois */
-  let cur=null,pend=[],ch=[];const mk=t=>{cur={x:t.x,neu:t.t==='run'||!!t.neu,alt:t.alt||'',run:t.t==='run',art:t.art,N:pend};pend=[];L.push(cur);return cur};
+  let cur=null,pend=[],ch=[];const mk=t=>{cur={x:t.x,neu:t.t==='run'||!!t.neu,alt:t.alt||'',run:t.t==='run',art:t.art,le:t.le,N:pend};pend=[];L.push(cur);return cur};
   const isN=t=>!/^(ex|run|sep)$/.test(t.t),give=(e,A)=>{if(A.length){if(e.N.length)e.N.push({t:'sep'});e.N.push(...A)}};
   const flush=()=>{if(!ch.length)return;let A=ch;ch=[];if(A.some(t=>t.t==='ex')){ /* mot inconnu à côté d'un exercice connu : gardé seulement s'il a ses propres nombres */
       const nf=isN(A[0])&&A.some(t=>t.t==='n');A=A.filter((t,i)=>{if(t.t!=='run')return true;const b=A[i-1],a=A[i+1],pe=A.slice(0,i).some(q=>q.t==='ex'||q.t==='run');const nx=A.slice(i+1).findIndex(q=>!isN(q));return nf?!!b&&isN(b)&&((pe&&A.slice(0,i).reverse().findIndex(q=>q.t==='ex')>1)||(!pe&&!!a&&a.t==='n'&&nx>1)):!!a&&a.t==='n'&&(!b||isN(b))&&isN(A[A.length-1])})}
@@ -101,7 +104,7 @@ export function voxParse(text){const O=tokens(text),L=[];let rnd=0;for(let i=1;i
     let nx=lead;if(cur&&lead.every(t=>t.t==='n')&&reps(btw(0))){give(cur,lead);nx=[]}
     Es.forEach((p,k)=>{const e=mk(A[p]);give(e,nx);let B=btw(k);nx=[];if(k+1<Es.length){const i=B.findIndex(t=>t.t==='kg'),c=i>=0&&i<=2?i+1:0;nx=B.slice(c);B=B.slice(0,c)}give(e,B)})};
   O.forEach(t=>{if(t.t==='sep')flush();else ch.push(t)});flush();
-  const R=[];L.forEach(e=>{const num=e.N.some(t=>t.t==='n'),anyS=e.N.some(t=>t.t==='sec'||t.t==='min')&&!e.N.some(t=>t.t==='rep'||t.t==='emom'),tm=isTimed(e.x)||(e.neu&&anyS),q=sets(e.N,e.x,tm),it={x:e.x,neu:e.neu,alt:e.alt,on:(!e.run||num||e.art===2)&&!/^(echauffement|warm)/.test(keyOf(e.x)),ig:e.run&&!num&&!e.art,tm:tm?1:0,sets:q.sets,fm:q.fm,n:''};if(q.em)it.em=q.em;if(q.py)it.py=q.py;
+  const R=[];L.forEach(e=>{const num=e.N.some(t=>t.t==='n'),anyS=e.N.some(t=>t.t==='sec'||t.t==='min')&&!e.N.some(t=>t.t==='rep'||t.t==='emom'),tm=isTimed(e.x)||(e.neu&&anyS),q=sets(e.N,e.x,tm,e.le),it={x:e.x,neu:e.neu,alt:e.alt,on:(!e.run||num||e.art===2)&&!/^(echauffement|warm)/.test(keyOf(e.x)),ig:e.run&&!num&&!e.art,tm:tm?1:0,sets:q.sets,fm:q.fm,n:''};if(q.em)it.em=q.em;if(q.py)it.py=q.py;
     if(!tm){const s=it.sets.filter(z=>z.sec&&!z.r);if(s.length){q.note.push([...new Set(s.map(z=>z.sec%60?z.sec+' s':z.sec/60+' min'))].join(', '));it.sets=it.sets.filter(z=>!z.sec||z.r)}}
     it.n=q.note.join(' · ');const o=R.find(r=>keyOf(r.x)===keyOf(it.x));if(o&&!o.em&&!o.py&&!it.em&&!it.py){o.sets=o.sets.concat(it.sets);if(it.n)o.n=[o.n,it.n].filter(Boolean).join(' · ');if(o.sets.length>1)o.fm='';if(it.on)o.on=true}else if(!o)R.push(it);else if(!o.sets.some(s9Has)&&!o.em&&!o.py)Object.assign(o,it)});
   const K=R.filter(i=>!i.ig).slice(0,30);if(rnd>1)K.forEach(i=>{if(i.sets.length===1&&s9Has(i.sets[0]))i.sets=Array.from({length:Math.min(30,rnd)},()=>Object.assign({},i.sets[0]))});return K}
@@ -144,7 +147,7 @@ function listen(){const C=SR(),v=V;if(!C)return;let r;try{r=new C()}catch(e){fai
   try{r.start()}catch(e){fail('x')}}
 /* ---- ajout à la séance ---- */
 function addAll(){const L=V.L.filter(i=>i.on);if(!L.length||!form)return;const f=form,bk={ex:f.ex.slice(),perf:clone(f.perf),exg:clone(S.exg),tset:clone(S.tset)};halt();
-  L.forEach(it=>{const nw=!allEx().some(x=>norm(x)===norm(it.x)),x=addExercise(it.x);if(!x)return;if(nw&&it.tm&&!isTimed(x))S.tset[x]=1;
+  L.forEach(it=>{const nw=!allEx().includes(exOf(it.x)),x=addExercise(it.x);if(!x)return;if(nw&&it.tm&&!isTimed(x))S.tset[x]=1;
     if(!f.ex.includes(x))f.ex.push(x);const p=f.perf[x]=f.perf[x]||{},H=(Array.isArray(p.sets)?p.sets:[]).filter(s9Has);
     if(it.fm==='emom'||it.fm==='pyr'){p.fm=it.fm;if(it.em)p.em=Object.assign({},it.em);if(it.py)p.py=Object.assign({},it.py);p.sets=[{}]}else{p.sets=p.pre?[]:H;p.sets=p.sets.concat(it.sets.map(z=>Object.assign({},z)));if(!p.sets.length)p.sets=[{}];if(it.fm==='max'&&p.sets.length===1)p.fm='max';else if(it.sets.length)delete p.fm}
     p.pre=0;if(it.n)p.n=[p.n,it.n].filter(Boolean).join(' · ').slice(0,300)});

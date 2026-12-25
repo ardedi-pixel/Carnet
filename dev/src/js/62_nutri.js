@@ -17,7 +17,7 @@ function nutOld(n){if(!n.goal)return null;if(n.auto===false&&n.tgt&&+n.tgt.kcal)
 function nutLoad(){const n=obj(S.nut);n.days=obj(n.days);n.my=arr(n.my).filter(x=>x&&x.id&&x.n);n.fav=arr(n.fav);n.meals=arr(n.meals).filter(m=>m&&m.n&&Array.isArray(m.it));n.rec=arr(n.rec).slice(0,16);S.nut=n;
   if(n.kG===undefined){let o=null;try{o=nutOld(n)}catch(e){}n.kG=o?o.kcal:0;n.pG=o?o.p:0;
     n.pins=arr(n.pins);n.fav.forEach(id=>{const f=nf(id);if(!f)return;const g=f.por&&f.por[0]?f.por[0][1]:100;n.pins.push({n:f.n,q:f.por&&f.por[0]?f.por[0][0]:'100 g',k:Math.round(f.k*g/100),p:r1(f.p*g/100)})})}
-  n.kG=Math.max(0,Math.min(9999,Math.round(+n.kG||0)));n.pG=Math.max(0,Math.min(999,Math.round(+n.pG||0)));n.pins=arr(n.pins).filter(x=>x&&x.n).slice(0,12)}
+  n.kG=Math.max(0,Math.min(9999,Math.round(+n.kG||0)));n.pG=Math.max(0,Math.min(999,Math.round(+n.pG||0)));n.pins=arr(n.pins).filter(x=>x&&x.n)} /* v9.3 : plus de limite à 12, le plus ancien favori disparaissait à l'ouverture suivante */
 /* ---- base d'aliments (aide à la saisie : calcul selon la quantité) ---- */
 let NF=null;
 function nfMap(){if(!NF){NF={};FOODS.forEach(x=>{NF[x[0]]={id:x[0],n:x[1],k:x[3],p:x[4],por:x[8]||[]}})}return NF}
@@ -44,7 +44,8 @@ function nCount(lab,val,goal,unit,cls){const u=unit?' '+unit:'',has=goal>0,left=
 function nQuick(){const out=[],seen=new Set(),kf=x=>nrm(x.n)+'|'+Math.round(+x.k||0);
   S.nut.pins.forEach((x,i)=>{seen.add(kf(x));out.push({n:x.n,q:x.q||'',k:+x.k||0,p:+x.p||0,pin:i})});
   S.nut.meals.forEach(m=>{const t=m.it.reduce((a,it)=>{const v=itv(it);return{k:a.k+v.k,p:a.p+v.p}},{k:0,p:0});out.push({n:m.n,q:'',k:Math.round(t.k),p:r1(t.p),meal:m.id})});
-  for(let i=0;i<30&&out.length<14;i++){const d=key(add(parse(TK),-i));nRows(d).slice().reverse().forEach(r=>{if(out.length>=14)return;const v=itv(r.it),x={n:itName(r.it),q:itQty(r.it),k:Math.round(v.k),p:r1(v.p)};const k=kf(x);if(seen.has(k))return;seen.add(k);out.push(x)})}
+  const mx=Math.max(14,out.length+4);
+  for(let i=0;i<30&&out.length<mx;i++){const d=key(add(parse(TK),-i));nRows(d).slice().reverse().forEach(r=>{if(out.length>=mx)return;const v=itv(r.it),x={n:itName(r.it),q:itQty(r.it),k:Math.round(v.k),p:r1(v.p)};const k=kf(x);if(seen.has(k))return;seen.add(k);out.push(x)})}
   return out}
 let nQ=[];
 function nutQuickHtml(){nQ=nQuick();if(!nQ.length)return '';return '<div class="nq8c" role="list" aria-label="Ajouter en un geste">'+nQ.map((x,i)=>'<button type="button" class="nq8k'+(x.pin!==undefined?' fav':'')+'" data-nqk="'+i+'" role="listitem"><span>'+(x.pin!==undefined?ico('star2'):'')+'<i>'+esc(x.n)+'</i>'+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span><small>'+kfmt(x.k)+' kcal · '+gfmt(x.p)+' g</small></button>').join('')+'</div>'}

@@ -27,6 +27,7 @@ function weekCard(wk){sharePick('week',wk)}
 function monthCard(mk){sharePick('month',mk)}
 /* ---- séance ---- */
 /* v9.2.1 : résultat d'un exercice sur l'image : « EMOM 10 min · 81 rép. », « Pyramide 1→5→1 · 25 rép. », « 3 × 8–12 » si les séries diffèrent */
+function shLig(L,n){return L.length>n?[...L.slice(0,n-1),['+'+(L.length-n+1)+' autres','']]:L} /* v9.3 : ce qui ne tient pas est annoncé */
 function shPerf(p,x){if(!p)return '';if(noMax(p))return trS(s9FmTxt(p,x));const W=(Array.isArray(p.sets)?p.sets:[]).filter(z=>z.t!=='w'),R=k=>{const L=W.map(z=>+z[k]||0).filter(v=>v>0),mn=Math.min(...L),mx=+p[k]||0;return L.length>1&&mn<mx?mn+'–'+mx:String(mx)};let r='';
   if(p.sec)r=(p.s>1?p.s+' × ':'')+R('sec')+' s';else if(p.s&&p.r)r=p.s+' × '+R('r');else if(p.r)r=p.r+' rép.';else if(p.s)r=p.s+' série'+(p.s>1?'s':'');if(p.kg)r+=(r?' · ':'')+fmtN(p.kg)+' kg';return r}
 async function sessCard(id,fmt){const s=S.sessions.find(x=>x.id===id);if(!s)return;try{await document.fonts.ready}catch(e){}const F=FMT6[fmt],W=F[2],H=F[3],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),t=shTheme();shBase(g,W,H,t);
@@ -35,13 +36,13 @@ async function sessCard(id,fmt){const s=S.sessions.find(x=>x.id===id);if(!s)retu
   const dateL=parse(s.date).toLocaleDateString(LOC(),{weekday:'long'}).toUpperCase(),who=shownName()?'La séance de '+shownName():'Ma séance';
   if(fmt==='postale'){await drawScene(g,s.place,s.date,48,48,W*.46,H-96,34);g.save();g.translate(W*.46-120,96);g.rotate(.08);rrect(g,0,0,130,150,8);g.fillStyle='#fff';g.fill();g.fillStyle=t.a;g.fillRect(12,12,106,96);g.fillStyle='#16171b';g.font='900 26px '+t.F;g.fillText(fitTxt(g,trS(plN[s.place]||'').toUpperCase(),106),14,138);g.restore();
     const x0=W*.46+90;g.fillStyle=t.at;g.font='800 34px '+t.F;g.fillText(dateL,x0,150);g.fillStyle=t.ink;g.font='900 84px '+t.F;g.fillText(dLong(s.date),x0,240);g.fillStyle=t.mute;g.font='600 30px '+t.FT;g.fillText(fitTxt(g,meta,W-x0-60),x0,292);
-    let y=350;exl.slice(0,6).forEach(e=>{g.font='800 32px '+t.F;const p=e[1]?g.measureText(e[1]).width+24:0;g.font='800 36px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,e[0],W-x0-60-p),x0,y);if(e[1]){g.font='800 32px '+t.F;g.fillStyle=t.at;g.textAlign='right';g.fillText(e[1],W-60,y);g.textAlign='left'}y+=60});
+    let y=350;shLig(exl,6).forEach(e=>{g.font='800 32px '+t.F;const p=e[1]?g.measureText(e[1]).width+24:0;g.font='800 36px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,e[0],W-x0-60-p),x0,y);if(e[1]){g.font='800 32px '+t.F;g.fillStyle=t.at;g.textAlign='right';g.fillText(e[1],W-60,y);g.textAlign='left'}y+=60});
     g.strokeStyle=t.mute;g.globalAlpha=.3;g.setLineDash([10,10]);g.beginPath();g.moveTo(x0-45,90);g.lineTo(x0-45,H-90);g.stroke();g.setLineDash([]);g.globalAlpha=1;g.fillStyle=t.mute;g.font='700 26px '+t.FT;g.fillText(who+' · Carnet de séances',x0,H-60);return shOut(c,'seance-'+s.date+'.png')}
   await shHead(g,72,72,t,who);const big=fmt==='story';let y=big?330:280;
   g.fillStyle=t.at;g.font='800 34px '+t.F;g.fillText(dateL,72,y);g.fillStyle=t.ink;g.font='900 '+(big?110:92)+'px '+t.F;g.fillText(dLong(s.date),72,y+(big?110:92));g.fillStyle=t.mute;g.font='600 32px '+t.FT;g.fillText(fitTxt(g,meta,W-144),72,y+(big?168:146));
   y=pills(g,72,y+(big?200:176),W-72,s.types.filter(okT).map(x=>[tyN[x],tyC[x],tyF[x]]),t)+10;
   const nE=Math.min(big?7:fmt==='carre'?4:6,exl.length);rrect(g,72,y,W-144,nE*76+36,28);g.fillStyle=t.card;g.fill();let yy=y+64;
-  exl.slice(0,nE).forEach(e=>{g.font='800 34px '+t.F;const p=e[1]?g.measureText(e[1]).width+24:0;g.font='800 36px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,e[0],W-216-p),108,yy);if(e[1]){g.font='800 34px '+t.F;g.fillStyle=t.at;g.textAlign='right';g.fillText(e[1],W-108,yy);g.textAlign='left'}yy+=76});
+  shLig(exl,nE).forEach(e=>{g.font='800 34px '+t.F;const p=e[1]?g.measureText(e[1]).width+24:0;g.font='800 36px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,e[0],W-216-p),108,yy);if(e[1]){g.font='800 34px '+t.F;g.fillStyle=t.at;g.textAlign='right';g.fillText(e[1],W-108,yy);g.textAlign='left'}yy+=76});
   if(big){const ci=await charImg('thumbs');if(ci)g.drawImage(ci,W-460,H-720,420,420);statTiles(g,72,H-280,W-144,160,stats,t)}else if(fmt!=='carre')statTiles(g,72,H-250,W-144,150,stats,t);
   shFoot(g,W,H,t);shOut(c,'seance-'+s.date+'.png')}
 /* ---- record (X2) ---- */

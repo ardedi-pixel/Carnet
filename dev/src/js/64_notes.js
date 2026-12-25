@@ -7,7 +7,8 @@ const NCATS=[['nut','Nutrition'],['train','Entraînement'],['ex','Exercices'],['
 const NCN=Object.fromEntries(NCATS);
 const NSUG={nut:['Mes repas types','Mes aliments habituels','Mes objectifs','Observations'],train:['Mes repères d\'entraînement','Ma semaine type'],ex:['Technique'],prog:['Observations sur ma progression'],misc:['Idées']};
 let ncat='',nbQ='',nEd=null;
-function notesLoad(){S.carnet=arr(S.carnet).filter(n=>n&&n.id).map(n=>({id:String(n.id),c:NCN[n.c]?n.c:'misc',t:String(n.t||'').slice(0,120),b:String(n.b||'').slice(0,20000),pin:!!n.pin,d:+n.d||Date.now(),u:+n.u||+n.d||Date.now()}))}
+const NBMAX=100000; /* v9.3 : la même limite au clavier et à l'ouverture. Avant, une note de plus de 20 000 caractères était coupée à l'ouverture suivante, sans le dire */
+function notesLoad(){S.carnet=arr(S.carnet).filter(n=>n&&n.id).map(n=>({id:String(n.id),c:NCN[n.c]?n.c:'misc',t:String(n.t||'').slice(0,120),b:String(n.b||'').slice(0,NBMAX),pin:!!n.pin,d:+n.d||Date.now(),u:+n.u||+n.d||Date.now()}))}
 const nbDate=ms=>{const d=new Date(ms),k=key(d),n=jEntre(k,TK);return n===0?'Aujourd\'hui':n===1?'Hier':d.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:d.getFullYear()===T.getFullYear()?undefined:'numeric'})};
 const exNotes=()=>Object.entries(obj(S.notes)).filter(([x,t])=>typeof t==='string'&&t.trim()).map(([x,t])=>({x,t:t.trim()}));
 function nbMatch(txt,Q){return !Q||Q.split(/\s+/).every(w=>nrm(txt).includes(w))}
@@ -25,7 +26,7 @@ function renderNotes(){const v=$('vNotes');if(!v)return;const all=S.carnet,Q=nrm
 function noteOpen(id,preset){const n=id?S.carnet.find(x=>x.id===id):null;if(id&&!n)return;nEd={id:n?n.id:'',c:n?n.c:(preset&&preset.c)||ncat||'misc',pin:n?n.pin:false};
   openSheet('<div class="nsh nb8ed"><div class="nb8ec" role="group" aria-label="Catégorie">'+NCATS.map(c=>'<button type="button" class="nb8k" data-nbe="c:'+c[0]+'" aria-pressed="'+(nEd.c===c[0])+'"><span>'+c[1]+'</span></button>').join('')+'</div>'
    +'<input id="nbT" class="nb8tt" maxlength="120" placeholder="Titre" value="'+esc(n?n.t:(preset&&preset.t)||'')+'" autocomplete="off" enterkeyhint="next">'
-   +'<textarea id="nbB" class="nb8tx" rows="8" placeholder="Écris ta note…">'+esc(n?n.b:'')+'</textarea>'
+   +'<textarea id="nbB" class="nb8tx" rows="8" maxlength="'+NBMAX+'" placeholder="Écris ta note…">'+esc(n?n.b:'')+'</textarea>'
    +'<div class="nb8ef"><button type="button" class="ib" data-nbe="pin" aria-pressed="'+nEd.pin+'" aria-label="Épingler en haut du carnet">'+ico('pin')+'</button>'+(n?'<button type="button" class="ib" data-nbe="del" aria-label="Supprimer la note">'+ico('trash')+'</button>':'')+'<span class="nb8d" id="nbD">'+(n?ico('edit')+'<span>'+esc(nbDate(n.u))+'</span>':'')+'</span><button type="button" class="btn nb8ok" data-nbe="ok">OK</button></div></div>');
   rowSel(document.querySelector('.nb8ec'));nbGrow();setTimeout(()=>{const t=$(n||(preset&&preset.t)?'nbB':'nbT');if(t&&!n)t.focus()},260)}
 function nbGrow(){const t=$('nbB');if(!t)return;t.style.height='auto';t.style.height=Math.min(innerHeight*.55,Math.max(180,t.scrollHeight+4))+'px'}

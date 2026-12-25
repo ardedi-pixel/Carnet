@@ -32,7 +32,7 @@
 1. **2026-12-25 : v9.3.0, Progrès refait, ouverture sans écran blanc, audit complet, contrôle qualité** (demandes de Diego : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », « Sois autonome, critique et exigeant », puis « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash ») [test] [fait, non publié]
    - Test max du mois au toucher, sans clavier (F-testmax93) ; Progrès : Stats, Records, fiche d'exercice, un seul moteur de graphiques (F-progres93) [code]
    - Ouverture : écran noir complet dès la première image, copie du téléphone d'abord (`sw.js`), code après la première image (F-ouverture93, B-073) [code]
-   - Bugs corrigés : B-024 à B-078 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés ; page à télécharger 10 % plus légère (`dev/build.py` : commentaires gardés dans les sources seulement) [code]
+   - Bugs corrigés : B-024 à B-091 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés ; page à télécharger 9 % plus légère (`dev/build.py` : commentaires gardés dans les sources seulement) [code]
    - Contrôle qualité : `dev/tools/qualite.py`, 19 contrôles ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) [code]
    - Tests, mesures et limites : `dev/PLAN.md` v9.3.0 [test]. Chromium simulé, ni Safari ni vrai téléphone
 1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande de Diego : « oui publie la 9.2.1 ») [fait v9.2.1]
@@ -106,8 +106,8 @@
 
 ## En attente de Diego
 
-- Accord pour publier la 9.3.0 sur `main` [demande en cours]
-- Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) [demande en cours]
+- Accord pour publier la 9.3.0 sur `main` ; conseillé avant le 1er janvier 2027 : le bilan du mois s'ouvre seul ce jour-là et, en 9.2.1, ne peut pas être fermé sur un petit écran ou en grand texte (B-069) [demande en cours]
+- Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) et sur celle de l'ouverture (envoyée le 2026-12-25) [demande en cours]
 - ~~Accord pour publier la 9.2.1 sur `main`~~ : donné le 2026-12-23 [obsolète depuis v9.2.1]
 - Essayer « Dicter » sur son iPhone (appli installée) : est-ce que le bouton « Parler » écoute, ou faut-il le micro du clavier ? [demande en cours]
 - Choix : regrouper EMOM et pyramide à un seul endroit du formulaire [envisagé] ; ~~saisie d'une séance en une phrase~~ : fait [obsolète depuis v9.2.1]

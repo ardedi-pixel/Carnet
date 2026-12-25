@@ -133,7 +133,7 @@ function renderStats(){
    +'<div class="fig"><b data-n="'+wdur+'" data-f="dur">'+fmtDur(wdur)+'</b><span>d\'entraînement cette semaine</span></div>';
 }
 /* ---------- records ---------- */
-const isLoad=n=>S.exg.some(g=>/halt|charge/i.test(g[0])&&g[1].includes(n));
+const isLoad=n=>S.exg.some(g=>/halt|charge/i.test(g[0])&&g[1].includes(n))||lbTy(n)==='charge';
 const recMax=r=>Math.max(...r.hist.map(h=>h.v));
 /* v9.3 : une seule lecture des records pour toutes les pages, dans l'ordre des dates (une séance notée après coup est rangée en dernier dans l'historique).
    recTop : le record, sa date et celui d'avant ; recEv : les records battus entre deux dates */
@@ -150,12 +150,12 @@ function drawPerf(){s9Draw()} /* v9.0 : tableau de séries par exercice (61_sean
 function drawForm(){
   $('cPl').innerHTML=PL.map(p=>'<button type="button" class="plc" data-pl="'+p[0]+'" aria-pressed="'+(form.place===p[0])+'">'+scene(p[0],form.date||sel)+'<span class="tagp">'+p[1]+'</span></button>').join('');
   $('cTy').innerHTML=TY.map(t=>'<button type="button" class="chip ty" data-ty="'+t[0]+'" style="--c:'+t[3]+'" aria-pressed="'+form.types.includes(t[0])+'">'+stk(t[0],' big')+'<span>'+esc(t[1])+(t[2]?'<small>'+esc(t[2])+'</small>':'')+'</span></button>').join('');
-  const qi=$('fxQ'),raw=edit?'':(qi.value||'').trim(),q=norm(raw);qi.parentNode.hidden=edit;
+  const qi=$('fxQ'),raw=edit?'':(qi.value||'').trim();qi.parentNode.hidden=edit;
   const chip=x=>'<button type="button" class="chip ex" data-ex="'+esc(x)+'" aria-pressed="'+form.ex.includes(x)+'">'+esc(x)+'</button>';
-  if(q){const L=allEx().filter(x=>norm(x).includes(q));$('cEx').innerHTML='<div class="chips">'+L.map(chip).join('')+(L.some(x=>norm(x)===q)?'':'<button type="button" class="chip addx" data-addq="1">+ Ajouter « '+esc(raw)+' »</button>')+'</div>';drawPerf();drawMeta();if(typeof plPickDraw==='function')plPickDraw();return}
+  if(raw){const L=allEx().filter(x=>exHit(x,raw));$('cEx').innerHTML='<div class="chips">'+L.map(chip).join('')+(allEx().includes(exOf(raw))?'':'<button type="button" class="chip addx" data-addq="1">+ Ajouter « '+esc(exOf(raw))+' »</button>')+'</div>';drawPerf();drawMeta();if(typeof plPickDraw==='function')plPickDraw();return}
   const fv=edit?[]:favList();
   $('cEx').innerHTML=(fv.length?'<h5><span>Tes plus fréquents</span></h5><div class="chips">'+fv.map(chip).join('')+'</div>':'')+S.exg.map((g,gi)=>'<h5><span>'+esc(g[0])+'</span>'+(gi===0?'<button type="button" class="btn ghost sm" id="edit">'+(edit?'Valider la liste':'Modifier la liste')+'</button>':'')+'</h5>'+(edit
-    ?'<div class="mg">'+g[1].map((x,xi)=>'<div class="mrow" data-x="'+xi+'"><span class="hdl" data-g="'+gi+'" role="button" aria-label="Glisser pour déplacer '+esc(x)+'">'+GRIP+'</span><input value="'+esc(x)+'" data-g="'+gi+'" data-x="'+xi+'" aria-label="Nom de l\'exercice" maxlength="80"><button type="button" class="ib" data-rm="'+gi+'-'+xi+'" aria-label="Retirer '+esc(x)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')+'<div><input id="new'+gi+'" placeholder="Nouvel exercice…" maxlength="80"><button type="button" class="btn sm" data-addx="'+gi+'">Ajouter</button></div></div>'
+    ?'<div class="mg">'+g[1].map((x,xi)=>'<div class="mrow" data-x="'+xi+'"><span class="hdl" data-g="'+gi+'" role="button" aria-label="Glisser pour déplacer '+esc(x)+'">'+GRIP+'</span><input value="'+esc(trS(x))+'" data-g="'+gi+'" data-x="'+xi+'" aria-label="Nom de l\'exercice" maxlength="80"><button type="button" class="ib" data-rm="'+gi+'-'+xi+'" aria-label="Retirer '+esc(x)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')+'<div><input id="new'+gi+'" placeholder="Nouvel exercice…" maxlength="80"><button type="button" class="btn sm" data-addx="'+gi+'">Ajouter</button></div></div>'
     :'<div class="chips">'+g[1].map(chip).join('')+'</div>')).join('');
   drawPerf();drawMeta();if(typeof plPickDraw==='function')plPickDraw()
 }
@@ -244,9 +244,12 @@ const dLong=k=>parse(k).toLocaleDateString(LOC(),{day:'numeric',month:'long'});
 const isoW=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-f)/864e5-3+(f.getUTCDay()+6)%7)/7)};
 const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
 const mmssL=s=>s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+(s%60):'');
-const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’‘ʼ]/g,"'").replace(/œ/g,'oe'); /* v9.3 : l'apostrophe du clavier de l'iPhone (’) vaut la droite */
+const mots=s=>norm(s).replace(/[\s'\-‐‑–—]+/g,' ').trim(); /* v9.3 : pour chercher : tirets et apostrophes valent un espace */
 const unitL=u=>u==='kg'?'kg':u==='sec'?'s':'rép.';
 const TIMED_RE=/dead hang|gainage|\bplanche\b(?! sur)|plank|l-?sit|v-?sit|chaise|hollow|isom|suspension|maintien|hold|front lever|back lever|drapeau|poirier|handstand|corde a sauter|corde à sauter/i;
+/* v9.3 : à la création, « Tractions L-sit » ou « Dips sur chaise » se comptent en répétitions ; ce qui existe déjà ne change pas */
+const REPS_RE=/^(?!.*(isom|maintien|\bhold|suspension)).*(\btraction|pull[- ]?up|\bchin|\bdips?\b|\brows?\b|rowing|raise|crunch|squat|fente)/;
 const isTimed=x=>{if(x in S.tset)return !!S.tset[x];const n=norm(x);return !/pompe|push/.test(n)&&TIMED_RE.test(n)};
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const GRIP='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
@@ -258,7 +261,16 @@ const PLAY='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const stepper=(l,k,v,u)=>'<div class="stp"><span>'+l+'</span><button type="button" class="ib" data-stp="'+k+':-1" aria-label="Moins">−</button><b>'+v+(u||'')+'</b><button type="button" class="ib" data-stp="'+k+':1" aria-label="Plus">+</button></div>';
 const allEx=()=>[...new Set(S.exg.flatMap(g=>g[1]))];
-function addExercise(raw){const n=String(raw||'').trim().replace(/\s+/g,' ').slice(0,80);if(!n)return '';const ex=allEx().find(x=>norm(x)===norm(n));if(ex)return ex;let g=S.exg.find(g=>g[0]==='Mes exercices');if(!g){g=['Mes exercices',[]];S.exg.push(g)}g[1].push(n);save();return n}
+/* v9.3 : un exercice se retrouve comme on l'écrit : accents, majuscules, tirets et espaces ne comptent pas (sauf entre deux chiffres) ; en anglais, le nom affiché mène au même exercice (« pull ups » = Tractions) */
+const EXK=new Map(),exK=s=>{let k=EXK.get(s);if(k===undefined)EXK.set(s,k=mots(s).replace(/(\d?) (?=(\d?))/g,(m,a,b)=>a&&b?m:a));return k};
+const exNoms=x=>S.lang==='fr'?[x]:[x,trS(x)],exMeme=(x,n)=>{const k=exK(n);return k?exNoms(x).some(y=>exK(y)===k):norm(x)===norm(n)};
+const exHit=(x,q)=>{const k=exK(q);return k?exNoms(x).some(n=>exK(n).includes(k)):!q};
+const exParmi=(n,L)=>{if(L.includes(n))return n;const C=L.filter(x=>exMeme(x,n));return C.find(x=>norm(x)===norm(n))||C[0]||''};
+function exVus(){const k=S.upd+'|'+S.sessions.length;if(exVus.k!==k){exVus.k=k;exVus.s=[...new Set(S.sessions.flatMap(s=>s.ex))]}return exVus.s} /* noms des séances passées : un exercice retiré de la liste y est encore */
+/* nom tapé -> nom de la liste, sinon des séances passées, sinon le texte lui-même (exercice nouveau). x0 : l'exercice déjà à cet endroit, gardé si son nom affiché n'a pas été touché */
+function exOf(raw,x0){const n=String(raw||'').trim().replace(/\s+/g,' ').slice(0,80);if(x0&&(n===x0||n===trS(x0)))return x0;return n&&(exParmi(n,allEx())||exParmi(n,exVus())||n)}
+const exOpts=L=>L.map(x=>'<option value="'+esc(trS(x))+'">').join(''); /* propositions sous un champ : le nom affiché */
+function addExercise(raw){const n=exOf(raw);if(!n||allEx().includes(n))return n;let g=S.exg.find(g=>g[0]==='Mes exercices');if(!g){g=['Mes exercices',[]];S.exg.push(g)}g[1].push(n);if(isTimed(n)&&REPS_RE.test(norm(n)))S.tset[n]=0;save();return n}
 
 /* ---------- chiffres animés ---------- */
 /* ---------- anneau d'objectif et flamme ---------- */
@@ -318,46 +330,49 @@ const GUIDE={
  'Élévations latérales élastiques':['Élastique sous les pieds, même mouvement qu\'avec des haltères.','La résistance augmente en haut : contrôle bien la descente.','Pratique au garage ou en voyage.'],
  'Halo':['Tiens un disque ou un kettlebell près de la tête et fais des cercles autour.','Gaine les abdos et garde le buste immobile.','Alterne les sens, mouvement lent : très bon pour la mobilité des épaules.']
 };
+/* [nom, conseils (0 : ceux du muscle principal), muscles, dessin]. v9.3 : des mots entiers. « développé » contient « velo » et « machine » contient « chin » : « Machine pectoraux » comptait pour le dos, « Développé nuque » recevait les conseils du vélo */
 const EXDB=[
- [/kick ?back/,['Version triceps : buste penché, coude collé au corps et fixe, tends l\'avant-bras vers l\'arrière.','Version fessiers : à quatre pattes ou à la poulie, pousse la jambe vers l\'arrière sans cambrer le bas du dos.','Mouvement lent, contracte 1 seconde en fin de mouvement.'],{Triceps:1,Fessiers:.6},'kick'],
- [/marteau|hammer/,['Pouces vers le haut, coudes collés au corps.','Monte sans balancer le buste.','Travaille aussi beaucoup les avant-bras.'],{Biceps:1,'Avant-bras':.7},'curl'],
- [/curl (jambe|ischio|allong|couch|assis)|leg curl|ischio|nordic/,['Bassin bien calé, ne décolle pas les hanches.','Ramène les talons vers les fesses en contrôle.','Descente lente pour protéger les ischios.'],{Jambes:1},'_'],
+ [/(fess|glute).*kick[ -]?back|kick[ -]?back.*(fess|glute)|donkey kick|fire hydrant|clam ?shell|extensions? de (la )?hanche|hip (extension|hinge)/,0,{Fessiers:1},'_'],
+ [/kick[ -]?back/,['Version triceps : buste penché, coude collé au corps et fixe, tends l\'avant-bras vers l\'arrière.','Version fessiers : à quatre pattes ou à la poulie, pousse la jambe vers l\'arrière sans cambrer le bas du dos.','Mouvement lent, contracte 1 seconde en fin de mouvement.'],{Triceps:1,Fessiers:.6},'kick'],
+ [/marteau|hammer(?! ?strength)/,['Pouces vers le haut, coudes collés au corps.','Monte sans balancer le buste.','Travaille aussi beaucoup les avant-bras.'],{Biceps:1,'Avant-bras':.7},'curl'],
+ [/curl (des )?(jambe|ischio|allong|couch)|leg curl|ischio|nordic/,['Bassin bien calé, ne décolle pas les hanches.','Ramène les talons vers les fesses en contrôle.','Descente lente pour protéger les ischios.'],{Jambes:1},'_'],
+ [/poignet|wrist|avant-bras|radial|ulnar/,['Avant-bras posés, seuls les poignets bougent.','Amplitude complète, charge légère.','Travaille les deux sens : paumes vers le haut et vers le bas.'],{'Avant-bras':1},'curl'],
  [/curl|biceps/,['Coudes fixes le long du corps, seuls les avant-bras bougent.','Pas d\'élan avec le dos : baisse la charge si tu te balances.','Descends lentement jusqu\'au bras presque tendu.'],{Biceps:1,'Avant-bras':.4},'curl'],
- [/poignet|wrist|avant-bras|radial/,['Avant-bras posés, seuls les poignets bougent.','Amplitude complète, charge légère.','Travaille les deux sens : paumes vers le haut et vers le bas.'],{'Avant-bras':1},'curl'],
- [/barre au front|skull|extension.*(triceps|nuque|poulie|corde)|triceps.*(poulie|corde|extension)|french press/,['Garde les coudes fixes, sans les écarter.','Tends complètement les bras sans verrouiller brutalement.','Descends en contrôle : c\'est là que le triceps travaille le plus.'],{Triceps:1},'press'],
- [/militaire|overhead|developpe (epaule|assis|haltere)|shoulder press|arnold|push press/,['Gaine les abdos et serre les fessiers pour ne pas cambrer.','Pousse au-dessus de la tête, en ligne avec les oreilles.','Descends jusqu\'au niveau du menton, coudes légèrement devant.'],{'Épaules':1,Triceps:.5},'press'],
- [/incline/,['Banc à 30–45° : plus de haut des pectoraux.','Omoplates serrées, pieds bien ancrés.','Descends vers le haut de la poitrine, en contrôle.'],{Pectoraux:1,'Épaules':.6,Triceps:.4},'Bench press'],
- [/decline/,['Bas des pectoraux plus sollicité.','Bloque bien les jambes, omoplates serrées.','Descends vers le bas de la poitrine.'],{Pectoraux:1,Triceps:.5},'Bench press'],
- [/developpe couche|chest press|bench|developpe halter/,['Omoplates serrées et pieds bien ancrés au sol.','Descends vers le bas des pectoraux, coudes à environ 45 à 70° du corps.','Utilise un pareur ou des sécurités dès que la charge devient lourde.'],{Pectoraux:1,Triceps:.5,'Épaules':.5},'Bench press'],
- [/ecarte|fly|pec deck|butterfly|cable cross/,['Coudes légèrement fléchis et fixes tout le mouvement.','Ouvre jusqu\'à sentir l\'étirement des pectoraux, sans aller trop loin.','Rapproche les bras comme pour enlacer un arbre.'],{Pectoraux:1,'Épaules':.3},'_'],
- [/pull[- ]?over/,['Bras quasi tendus, descends derrière la tête en contrôle.','Garde les côtes basses, ne cambre pas.','Remonte jusqu\'au-dessus de la poitrine.'],{Dos:.8,Pectoraux:.6},'_'],
- [/tirage (vertical|poitrine|nuque|haut)|lat ?pull|pulldown/,['Tire la barre vers le haut de la poitrine, pas derrière la nuque.','Descends les omoplates avant de tirer avec les bras.','Remonte lentement jusqu\'aux bras tendus.'],{Dos:1,Biceps:.5},'Tractions'],
- [/face ?pull/,['Tire la corde vers le visage, coudes hauts.','Écarte les mains en fin de mouvement (rotation externe).','Excellent pour la santé des épaules : charge légère.'],{'Épaules':1,Dos:.5},'_'],
- [/tirage (horizontal|bas|assis)|rowing (assis|poulie|machine)|seated row|low row/,['Dos droit, poitrine sortie.','Tire les coudes vers l\'arrière en serrant les omoplates.','Ne recule pas le buste pour tricher.'],{Dos:1,Biceps:.5},'Rowing à la barre'],
- [/oiseau|reverse fly|rear delt|deltoide post/,['Buste penché, dos plat.','Écarte les bras sur les côtés, coudes légèrement fléchis.','Serre les omoplates en haut, charge légère.'],{'Épaules':1,Dos:.5},'Élévations latérales haltères'],
- [/shrug|haussement|trapeze/,['Monte les épaules vers les oreilles, sans les rouler.','Tiens 1 seconde en haut.','Bras tendus, ne plie pas les coudes.'],{Dos:.8,'Épaules':.4},'_'],
- [/frontale/,['Monte les bras devant toi jusqu\'à hauteur d\'épaules.','Pas d\'élan, buste immobile.','Charge légère, descente lente.'],{'Épaules':1},'Élévations latérales haltères'],
- [/laterale/,['Monte les bras sur les côtés jusqu\'à hauteur d\'épaules, coudes légèrement fléchis.','Pas d\'élan : une charge légère suffit.','Pense à pousser vers l\'extérieur plutôt que vers le haut.'],{'Épaules':1},'Élévations latérales haltères'],
- [/rotation externe|coiffe|rotateur/,['Coude collé au corps, plié à 90°.','Tourne l\'avant-bras vers l\'extérieur lentement.','Charge très légère : c\'est de l\'entretien pour les épaules.'],{'Épaules':1},'Élévations latérales élastiques'],
+ [/barre (au )?front\b|skull|extension.*(triceps|nuque|poulie|corde)|triceps.*(poulie|corde|extension)|french press|push[ -]?down/,['Garde les coudes fixes, sans les écarter.','Tends complètement les bras sans verrouiller brutalement.','Descends en contrôle : c\'est là que le triceps travaille le plus.'],{Triceps:1},'press'],
+ [/militaire|overhead(?! squat)|developpe.*(epaule|assis|nuque|debout)|presse?\b.*epaule|shoulder press|arnold|push press|landmine/,['Gaine les abdos et serre les fessiers pour ne pas cambrer.','Pousse au-dessus de la tête, en ligne avec les oreilles.','Descends jusqu\'au niveau du menton, coudes légèrement devant.'],{'Épaules':1,Triceps:.5},'press'],
+ [/(developpe|\bpress\b|bench|couche|pompe|push).*incline|incline.*(\bpress\b|bench|push)/,['Banc à 30–45° : plus de haut des pectoraux.','Omoplates serrées, pieds bien ancrés.','Descends vers le haut de la poitrine, en contrôle.'],{Pectoraux:1,'Épaules':.6,Triceps:.4},'Bench press'],
+ [/(developpe|\bpress\b|bench|couche|pompe|push).*decline|decline.*(\bpress\b|bench|push)/,['Bas des pectoraux plus sollicité.','Bloque bien les jambes, omoplates serrées.','Descends vers le bas de la poitrine.'],{Pectoraux:1,Triceps:.5},'Bench press'],
+ [/developpe.*serre|close.?grip (bench|press)/,0,{Triceps:1,Pectoraux:.7,'Épaules':.4},'Bench press'],
+ [/developpe.*(couche|machine|smith|barre|halter|guide|convergent|poitrine|pector|pecs|\bsol\b)|(chest|floor|dumbbell) press|bench(?! (dip|pull|row|squat))|presse?\b.*(pector|poitrine|pecs)/,['Omoplates serrées et pieds bien ancrés au sol.','Descends vers le bas des pectoraux, coudes à environ 45 à 70° du corps.','Utilise un pareur ou des sécurités dès que la charge devient lourde.'],{Pectoraux:1,Triceps:.5,'Épaules':.5},'Bench press'],
+ [/oiseau|reverse fly|rear delt|deltoides? post|ecarte.*(inverse|arriere)/,['Buste penché, dos plat.','Écarte les bras sur les côtés, coudes légèrement fléchis.','Serre les omoplates en haut, charge légère.'],{'Épaules':1,Dos:.5},'Élévations latérales haltères'],
  [/pull[- ]?apart|ecartes? (a l'?)?elastique/,['Bras tendus devant toi à hauteur d\'épaules.','Écarte l\'élastique en serrant les omoplates.','Reviens lentement.'],{'Épaules':.8,Dos:.6},'Élévations latérales élastiques'],
+ [/ecarte|\bfly(es)?\b|peck? ?deck|butterfly|cable cross|vis[ -]a[ -]vis/,['Coudes légèrement fléchis et fixes tout le mouvement.','Ouvre jusqu\'à sentir l\'étirement des pectoraux, sans aller trop loin.','Rapproche les bras comme pour enlacer un arbre.'],{Pectoraux:1,'Épaules':.3},'_'],
+ [/pull[- ]?over/,['Bras quasi tendus, descends derrière la tête en contrôle.','Garde les côtes basses, ne cambre pas.','Remonte jusqu\'au-dessus de la poitrine.'],{Dos:.8,Pectoraux:.6},'_'],
+ [/tirage.*(vertical|poitrine|nuque|haut)|lat ?pull|pull[ -]?down/,['Tire la barre vers le haut de la poitrine, pas derrière la nuque.','Descends les omoplates avant de tirer avec les bras.','Remonte lentement jusqu\'aux bras tendus.'],{Dos:1,Biceps:.5},'Tractions'],
+ [/face[ -]?pull|tirage (au |vers le )?visage/,['Tire la corde vers le visage, coudes hauts.','Écarte les mains en fin de mouvement (rotation externe).','Excellent pour la santé des épaules : charge légère.'],{'Épaules':1,Dos:.5},'_'],
+ [/tirage.*(horizontal|\bbas|assis)|rowing (assis|poulie|machine)|seated row|low row/,['Dos droit, poitrine sortie.','Tire les coudes vers l\'arrière en serrant les omoplates.','Ne recule pas le buste pour tricher.'],{Dos:1,Biceps:.5},'Rowing à la barre'],
+ [/shrug|haussement|trapeze/,['Monte les épaules vers les oreilles, sans les rouler.','Tiens 1 seconde en haut.','Bras tendus, ne plie pas les coudes.'],{Dos:.8,'Épaules':.4},'_'],
+ [/elevations? frontale|front raise/,['Monte les bras devant toi jusqu\'à hauteur d\'épaules.','Pas d\'élan, buste immobile.','Charge légère, descente lente.'],{'Épaules':1},'Élévations latérales haltères'],
+ [/elevations? (laterale|en [yt]\b)|(lateral|\b[yt])[ -]raise/,['Monte les bras sur les côtés jusqu\'à hauteur d\'épaules, coudes légèrement fléchis.','Pas d\'élan : une charge légère suffit.','Pense à pousser vers l\'extérieur plutôt que vers le haut.'],{'Épaules':1},'Élévations latérales haltères'],
+ [/rotations? (ex|in)terne|(ex|in)ternal rotation|coiffe|rotateur/,['Coude collé au corps, plié à 90°.','Tourne l\'avant-bras vers l\'extérieur lentement.','Charge très légère : c\'est de l\'entretien pour les épaules.'],{'Épaules':1},'Élévations latérales élastiques'],
  [/dislocation|passage d'?epaule|pass ?through/,['Élastique ou bâton, prise large.','Passe au-dessus de la tête puis derrière, bras tendus.','Resserre la prise petit à petit.'],{'Épaules':1},'press'],
  [/bulgare|bulgarian|split squat/,['Pied arrière sur un banc, buste légèrement penché.','Descends le genou arrière vers le sol, genou avant aligné avec le pied.','Pousse dans le talon avant pour remonter.'],{Jambes:1,Fessiers:.8},'squat'],
  [/pistol/,['Commence avec un appui (poteau, TRX) ou assis sur une box.','Garde le talon au sol et le genou aligné avec le pied.','Jambe libre tendue devant, gaine les abdos.'],{Jambes:1,Fessiers:.6},'squat'],
  [/front squat|squat avant|goblet/,['Buste bien droit, coudes hauts.','Descends entre les talons, genoux vers l\'extérieur.','Pousse dans tout le pied pour remonter.'],{Jambes:1,Fessiers:.6,Abdos:.3},'squat'],
  [/squat/,['Pieds largeur d\'épaules, pointes légèrement ouvertes.','Descends en poussant les fesses en arrière, dos droit, genoux dans l\'axe des pieds.','Remonte en poussant dans les talons.'],{Jambes:1,Fessiers:.8},'squat'],
  [/fente|lunge/,['Grand pas, descends le genou arrière près du sol.','Genou avant au-dessus de la cheville, buste droit.','Pousse dans le talon avant pour revenir.'],{Jambes:1,Fessiers:.8},'squat'],
- [/roumain|rdl|jambes tendues|stiff/,['Jambes presque tendues, pousse les fesses loin en arrière.','Barre ou haltères collés aux jambes, dos plat.','Descends jusqu\'à sentir l\'étirement des ischios, puis remonte en serrant les fessiers.'],{Jambes:.8,Fessiers:.8,Lombaires:.6},'dead'],
- [/souleve de terre|deadlift/,['Barre au-dessus du milieu du pied, dos plat avant de tirer.','Pousse le sol avec les jambes, barre collée aux tibias.','Verrouille en serrant les fessiers, sans te pencher en arrière.'],{Lombaires:1,Jambes:.8,Dos:.6,Fessiers:.8},'dead'],
+ [/roumain|romanian|\brdl\b|(souleve|terre).*tendues|stiff/,['Jambes presque tendues, pousse les fesses loin en arrière.','Barre ou haltères collés aux jambes, dos plat.','Descends jusqu\'à sentir l\'étirement des ischios, puis remonte en serrant les fessiers.'],{Jambes:1,Fessiers:.8,Lombaires:.6},'dead'],
+ [/souleve|deadlift|\bsdt\b|rack ?pull/,['Barre au-dessus du milieu du pied, dos plat avant de tirer.','Pousse le sol avec les jambes, barre collée aux tibias.','Verrouille en serrant les fessiers, sans te pencher en arrière.'],{Lombaires:1,Jambes:.8,Dos:.6,Fessiers:.8},'dead'],
  [/hip thrust/,['Haut du dos sur un banc, pieds à plat, tibias verticaux en haut du mouvement.','Monte le bassin en serrant les fessiers, menton rentré.','Ne cambre pas : bassin légèrement basculé vers l\'arrière en haut.'],{Fessiers:1,Jambes:.4},'hip'],
  [/pont fessier|glute bridge|releve de bassin/,['Allongé, pieds à plat près des fesses.','Monte le bassin en serrant les fessiers, tiens 1 seconde.','Garde les abdos gainés, sans cambrer.'],{Fessiers:1,Lombaires:.3},'hip'],
- [/presse|leg press/,['Pieds largeur d\'épaules au milieu de la plateforme.','Descends jusqu\'à 90° sans décoller le bas du dos.','Ne verrouille pas les genoux en haut.'],{Jambes:1,Fessiers:.5},'squat'],
- [/leg extension|extension (des )?jambes|extension quadri/,['Dos bien calé, genoux alignés avec l\'axe de la machine.','Tends les jambes sans à-coup, tiens 1 seconde en haut.','Descends lentement.'],{Jambes:1},'_'],
+ [/\bpresse\b(?!.*(triceps|mollet))|leg press/,['Pieds largeur d\'épaules au milieu de la plateforme.','Descends jusqu\'à 90° sans décoller le bas du dos.','Ne verrouille pas les genoux en haut.'],{Jambes:1,Fessiers:.5},'squat'],
+ [/leg ext|extensions? (des |de )?jambes|extension quadri/,['Dos bien calé, genoux alignés avec l\'axe de la machine.','Tends les jambes sans à-coup, tiens 1 seconde en haut.','Descends lentement.'],{Jambes:1},'_'],
  [/mollet|calf/,['Monte le plus haut possible sur la pointe des pieds.','Tiens 1 seconde en haut, descends sous le niveau de la marche.','Mouvement lent, sans rebond.'],{Jambes:1},'_'],
  [/abduct/,['Mouvement lent, sans élan.','Garde le buste immobile.','Tiens 1 seconde jambes écartées.'],{Fessiers:1},'_'],
  [/adduct/,['Contrôle le retour, sans laisser claquer les charges.','Buste droit.','Amplitude confortable.'],{Jambes:1},'_'],
  [/gainage lat|planche lat|side plank/,['Coude sous l\'épaule, corps aligné de la tête aux pieds.','Monte le bassin, ne le laisse pas tomber.','Respire calmement pendant la tenue.'],{Abdos:1},'plank'],
  [/gainage|plank|planche (abdo|sur les coudes)/,['Coudes sous les épaules, corps droit comme une planche.','Serre les fessiers et les abdos, ne cambre pas.','Mieux vaut 3 tenues propres qu\'une longue tenue qui s\'affaisse.'],{Abdos:1,'Épaules':.3},'plank'],
- [/russian twist|rotation (du )?buste/,['Buste légèrement penché en arrière, dos droit.','Tourne les épaules, pas seulement les bras.','Pieds au sol pour débuter, levés pour corser.'],{Abdos:1},'crunch'],
+ [/russian twist|rotations? (du buste|buste|russe)/,['Buste légèrement penché en arrière, dos droit.','Tourne les épaules, pas seulement les bras.','Pieds au sol pour débuter, levés pour corser.'],{Abdos:1},'crunch'],
  [/roue|ab ?wheel|roulette/,['Commence à genoux, abdos gainés.','Avance tant que le bas du dos ne se creuse pas.','Reviens en contractant les abdos, pas en pliant les hanches.'],{Abdos:1,'Épaules':.4},'plank'],
  [/hollow/,['Bas du dos plaqué au sol.','Bras et jambes tendus, décollés du sol.','Plie les genoux pour faciliter.'],{Abdos:1},'crunch'],
  [/crunch|abdo|releve de jambes|sit[- ]?up/,['Enroule le haut du dos, sans tirer sur la nuque.','Expire en montant, contracte 1 seconde en haut.','Mouvement lent et contrôlé.'],{Abdos:1},'crunch'],
@@ -365,24 +380,46 @@ const EXDB=[
  [/front lever/,['Bras tendus, tire la barre vers les hanches.','Corps gainé, bassin basculé vers l\'arrière.','Progresse : groupé, groupé avancé, une jambe, jambes écartées, complet.'],{Dos:1,Abdos:.6},'Dead hang'],
  [/back lever/,['Prépare les épaules avec le skin the cat.','Bras tendus, corps gainé.','Progresse par étapes groupées avant de tendre les jambes.'],{Dos:.6,'Épaules':.8,Biceps:.5},'Dead hang'],
  [/planche/,['Bras tendus, épaules penchées loin devant les mains.','Pousse le sol et arrondis légèrement le haut du dos.','Commence par le planche lean, puis la tuck planche.'],{'Épaules':1,Pectoraux:.5,Abdos:.5},'Pompes'],
- [/poirier|handstand|equilibre/,['Commence ventre face au mur.','Bras tendus, épaules poussées vers les oreilles, corps gainé.','Regarde entre tes mains et serre les fessiers.'],{'Épaules':1,Triceps:.4,Abdos:.4},'press'],
+ [/poirier|handstand|hspu|equilibre/,['Commence ventre face au mur.','Bras tendus, épaules poussées vers les oreilles, corps gainé.','Regarde entre tes mains et serre les fessiers.'],{'Épaules':1,Triceps:.4,Abdos:.4},'press'],
  [/drapeau|human flag/,['Le bras du haut tire, celui du bas pousse.','Gaine tout le corps, surtout les obliques.','Progresse groupé, puis une jambe, puis jambes tendues.'],{'Épaules':1,Abdos:.8,Dos:.6},'_'],
  [/diamant|diamond/,['Mains rapprochées sous la poitrine, index et pouces en losange.','Coudes près du corps.','Plus de triceps que les pompes classiques.'],{Triceps:1,Pectoraux:.6},'Pompes'],
  [/pike|piquee/,['Hanches hautes, corps en V inversé.','Descends la tête vers le sol entre les mains.','Préparation idéale pour les pompes en poirier.'],{'Épaules':1,Triceps:.5},'Pompes'],
- [/archer/,['Un bras travaille, l\'autre reste presque tendu sur le côté.','Descends ou monte vers la main qui travaille.','Étape vers les versions à un bras.'],{Pectoraux:.7,Dos:.7,Triceps:.4,Biceps:.4},'_'],
+ [/(traction|pull).*archer|archer.*pull/,['Un bras travaille, l\'autre reste presque tendu sur le côté.','Descends ou monte vers la main qui travaille.','Étape vers les versions à un bras.'],{Dos:1,Biceps:.5,'Avant-bras':.4},'Tractions'],
+ [/archer/,['Un bras travaille, l\'autre reste presque tendu sur le côté.','Descends ou monte vers la main qui travaille.','Étape vers les versions à un bras.'],{Pectoraux:1,Triceps:.5,'Épaules':.5},'Pompes'],
  [/australienne|rowing inverse|australian|inverted row/,['Corps gainé et droit sous la barre.','Tire la poitrine vers la barre en serrant les omoplates.','Plus tes pieds avancent, plus c\'est dur.'],{Dos:1,Biceps:.5},'Rowing à la barre'],
  [/pompe|push[- ]?up/,['Corps gainé comme une planche.','Mains un peu plus larges que les épaules, coudes à environ 45°.','Descends la poitrine près du sol, puis remonte bras tendus.'],{Pectoraux:1,Triceps:.5,'Épaules':.5},'Pompes'],
- [/traction|pull[- ]?up|chin/,['Pars bras tendus, épaules engagées.','Monte jusqu\'à passer le menton au-dessus de la barre, sans élan.','Redescends en contrôlant.'],{Dos:1,Biceps:.5,'Avant-bras':.4},'Tractions'],
- [/dips/,['Épaules basses, loin des oreilles.','Descends jusqu\'à environ 90° aux coudes.','Remonte jusqu\'aux bras tendus, sans balancer.'],{Pectoraux:1,Triceps:1,'Épaules':.5},'Dips'],
+ [/\btraction|pull[- ]?up|\bchin|chest to bar/,['Pars bras tendus, épaules engagées.','Monte jusqu\'à passer le menton au-dessus de la barre, sans élan.','Redescends en contrôlant.'],{Dos:1,Biceps:.5,'Avant-bras':.4},'Tractions'],
+ [/\bdips?\b/,['Épaules basses, loin des oreilles.','Descends jusqu\'à environ 90° aux coudes.','Remonte jusqu\'aux bras tendus, sans balancer.'],{Pectoraux:1,Triceps:1,'Épaules':.5},'Dips'],
  [/burpee/,['Descends en squat, mains au sol, pieds en arrière.','Pompe si tu veux, ramène les pieds, puis saute.','Garde un rythme régulier plutôt que de t\'épuiser.'],{Jambes:.7,Pectoraux:.5},'squat'],
- [/corde a sauter|jump rope/,['Petits sauts sur l\'avant des pieds.','Les poignets font tourner la corde, coudes près du corps.','Idéal pour monter en température avant la séance.'],{Jambes:.6},'_'],
+ [/corde a sauter|jump rope|saut a la corde/,['Petits sauts sur l\'avant des pieds.','Les poignets font tourner la corde, coudes près du corps.','Idéal pour monter en température avant la séance.'],{Jambes:.6},'_'],
  [/course|footing|running|sprint/,['Commence doucement et augmente progressivement.','Foulée légère, sous le bassin.','Respiration régulière.'],{Jambes:1},'_'],
- [/velo|bike/,['Règle la selle : jambe presque tendue en bas.','5 minutes suffisent pour l\'échauffement.','Augmente la résistance progressivement.'],{Jambes:.7},'_'],
+ [/\bvelo\b|\bbike\b|cycling/,['Règle la selle : jambe presque tendue en bas.','5 minutes suffisent pour l\'échauffement.','Augmente la résistance progressivement.'],{Jambes:.7},'_'],
  [/mountain climber/,['Position de pompe, ramène les genoux vers la poitrine en alternance.','Hanches basses, gainage.','Rythme rapide mais contrôlé.'],{Abdos:.8,Jambes:.5},'plank'],
- [/kettlebell|swing/,['C\'est un mouvement de hanches, pas un squat.','Bras détendus : la kettlebell monte grâce aux fessiers.','Dos plat, gainage en haut.'],{Fessiers:1,Lombaires:.6,Jambes:.5},'dead'],
- [/fermier|farmer/,['Charges lourdes, épaules basses, buste droit.','Petits pas réguliers.','Excellent pour la prise.'],{'Avant-bras':1,Dos:.4},'_'],
- [/rowing/,['Dos plat, buste stable.','Tire les coudes vers l\'arrière en serrant les omoplates.','Contrôle la descente.'],{Dos:1,Biceps:.5},'Rowing à la barre'],
- [/developpe|press/,['Omoplates serrées, gainage.','Pousse dans l\'axe, sans à-coup.','Descente contrôlée.'],{Pectoraux:.6,'Épaules':.6,Triceps:.5},'press']
+ [/\bswing|^(?!.*(press|row|developpe|clean|snatch|arrache|halo|epaule)).*kettlebell/,['C\'est un mouvement de hanches, pas un squat.','Bras détendus : la kettlebell monte grâce aux fessiers.','Dos plat, gainage en haut.'],{Fessiers:1,Lombaires:.6,Jambes:.5},'dead'],
+ [/fermier|farmer|\bcarry\b/,['Charges lourdes, épaules basses, buste droit.','Petits pas réguliers.','Excellent pour la prise.'],{'Avant-bras':1,Dos:.4},'_'],
+ [/upright row|(tirage|rowing) (au )?menton/,0,{'Épaules':1,Dos:.5},'Rowing à la barre'],
+ [/hyperextension|lombaire|back extension|extensions? du dos|superman|bird ?dog/,0,{Lombaires:1,Fessiers:.5},'Rowing Superman'],
+ [/good ?morning/,0,{Lombaires:1,Jambes:.8},'dead'],
+ [/rowing|\brows?\b|t-?bar/,['Dos plat, buste stable.','Tire les coudes vers l\'arrière en serrant les omoplates.','Contrôle la descente.'],{Dos:1,Biceps:.5},'Rowing à la barre'],
+ [/pallof|wood ?chop|obliqu|leg raise|knee raise|(montee|releve|elevation|battement)s? des? (jambe|genou)|releves? de buste|(toe|knee)s? to |flutter|ciseaux|essuie|windshield|dead ?bug|dragon flag/,0,{Abdos:1},'Montées de jambes'],
+ [/epaule[ -]?jete|\bclean\b|\bjerk\b|arrache|snatch|thruster|wall ?ball|get[ -]?up/,0,{Jambes:1,'Épaules':1,Dos:.5},'_'],
+ [/developpe|\bpress\b/,['Omoplates serrées, gainage.','Pousse dans l\'axe, sans à-coup.','Descente contrôlée.'],{Pectoraux:.6,'Épaules':.6,Triceps:.5},'press'],
+ [/muscle[ -]?up/,0,{Dos:1,Pectoraux:.5,Triceps:.5,Biceps:.5},'Muscle-up'],
+ [/barre de singe|monkey bar|grimper|rope climb/,0,{'Avant-bras':1,Dos:1,Biceps:.5},'Barre de singe'],
+ [/dead ?hang|suspension/,0,{'Avant-bras':1,'Épaules':.4},'Dead hang'],
+ [/skin the cat/,0,{'Épaules':1,Dos:.6},'Dead hang'],
+ [/\bhalo\b/,0,{'Épaules':1,Abdos:.4},'Halo'],
+ [/battle ?rope|cordes? ondul/,0,{'Épaules':1,'Avant-bras':.5},'_'],
+ [/step[ -]?up|montees? sur|box jump|\bsauts?\b|wall ?sit|\bchaise\b|jumping jack/,0,{Jambes:1},'squat'],
+ [/rameur/,0,{Dos:.7,Jambes:.7},'_'],
+ [/triceps/,0,{Triceps:1},'_'],
+ [/epaule|shoulder|deltoid/,0,{'Épaules':1},'_'],
+ [/pector|\bpecs?\b|poitrine|\bchest\b|convergent/,0,{Pectoraux:1},'_'],
+ [/fessier|glute/,0,{Fessiers:1},'_'],
+ [/quadri|cuisse|\blegs?\b|\bjambes?\b/,0,{Jambes:1},'_'],
+ [/tirage/,0,{Dos:1,Biceps:.5},'_'],
+ [/\bdos\b|dorsa|\bback\b|\blats?\b|scapul/,0,{Dos:1},'_'],
+ [/\bgrip|pinch|\bpinces?\b|bras de fer/,0,{'Avant-bras':1},'_']
 ];
 const GEN={Dos:['Tire avec les coudes et serre les omoplates.','Garde le buste stable, sans élan.','Contrôle la phase de retour.'],Pectoraux:['Omoplates serrées, poitrine sortie.','Descends en contrôle.','Amplitude complète, sans douleur à l\'épaule.'],'Épaules':['Charge raisonnable : les épaules aiment la technique propre.','Gaine les abdos pour ne pas cambrer.','Mouvement contrôlé, sans à-coup.'],Biceps:['Coudes fixes, sans élan.','Descente lente.','Amplitude complète.'],Triceps:['Coudes fixes.','Tends complètement le bras.','Descente contrôlée.'],'Avant-bras':['Charge légère, mouvement lent.','Amplitude complète au poignet.','Progresse petit à petit : les tendons s\'adaptent lentement.'],Abdos:['Gaine sans retenir ta respiration.','Bas du dos protégé, sans cambrer.','La qualité avant la quantité.'],Lombaires:['Dos neutre, sans arrondir.','Mouvement lent.','Serre les fessiers en fin de mouvement.'],Jambes:['Genoux dans l\'axe des pieds.','Pousse dans tout le pied.','Amplitude complète et contrôlée.'],Fessiers:['Serre les fessiers en fin de mouvement.','Ne compense pas avec le bas du dos.','Mouvement contrôlé.']};
 const GEN0=['Échauffe-toi bien avant les séries lourdes.','Amplitude complète et mouvement contrôlé.','Arrête la série dès que la technique se dégrade.'];
@@ -390,7 +427,7 @@ const MG={'Tractions':{Dos:1,Biceps:.5,'Avant-bras':.5},'Chin-ups':{Dos:1,Biceps
 const dbOf=x=>{const n=norm(x);return EXDB.find(e=>e[0].test(n))||null};
 function mgOf(x,dp){const o=S.lib&&S.lib[x];if(o&&((o.mp&&o.mp.length)||(o.ms&&o.ms.length))){const r={};(o.ms||[]).forEach(g=>r[g]=.5);(o.mp||[]).forEach(g=>r[g]=1);return r} /* v8.2 : muscles de la fiche (bibliothèque) */
   if(o&&o.par&&o.par!==x&&(dp||0)<4)return mgOf(o.par,(dp||0)+1);if(MG[x])return MG[x];const d=dbOf(x);return d?d[2]:{}}
-function tipsFor(x){if(GUIDE[x])return {t:GUIDE[x],gen:false};const d=dbOf(x);if(d)return {t:d[1],gen:false};const m=Object.entries(mgOf(x)).sort((a,b)=>b[1]-a[1])[0];return {t:m?GEN[m[0]]:GEN0,gen:true}}
+function tipsFor(x){if(GUIDE[x])return {t:GUIDE[x],gen:false};const d=dbOf(x);if(d&&d[1])return {t:d[1],gen:false};const m=Object.entries(mgOf(x)).sort((a,b)=>b[1]-a[1])[0];return {t:m?GEN[m[0]]:GEN0,gen:true}}
 const pxFor=x=>PX[x]||(()=>{const d=dbOf(x);return d&&PX[d[3]]?PX[d[3]]:PX._})();
 const picto=(x,c)=>'<svg class="px'+(c?' '+c:'')+'" viewBox="0 0 100 80" aria-hidden="true">'+pxFor(x)+'</svg>';
 let guideFor='';
@@ -469,9 +506,9 @@ function prevMk(){const d=new Date(T.getFullYear(),T.getMonth()-1,1);return d.ge
 function maybeBilan(){const mk=prevMk();if(S.bilanSeen===mk)return false;S.bilanSeen=mk;save();if(S.sessions.some(s=>s.date.startsWith(mk))){setTimeout(()=>showBilan(mk),1500);return true}return false}
 
 /* ---------- page Plus : réglages ---------- */
-function renderGuideList(){const raw=(($('gxQ')||{}).value||'').trim(),q=norm(raw),L=allEx().filter(x=>(!q||norm(x).includes(q))&&(typeof lbPass!=='function'||lbPass(x)));
+function renderGuideList(){const raw=(($('gxQ')||{}).value||'').trim(),L=allEx().filter(x=>exHit(x,raw)&&(typeof lbPass!=='function'||lbPass(x)));
   {let f=$('lb8fb');if(!f){f=document.createElement('div');f.id='lb8fb';$('guideList').before(f)}f.innerHTML=typeof lbFilterHtml==='function'?lbFilterHtml():''} /* v8.2 : filtres muscle / matériel, nouvel exercice */
-  $('guideList').innerHTML=(L.length?'':'<p class="note">Aucun exercice avec ces filtres.</p>')+L.map(x=>'<button type="button" class="gcard" data-guide="'+esc(x)+'">'+picto(x)+'<span>'+esc(x)+'</span></button>').join('')+(q&&!L.some(x=>norm(x)===q)?'<button type="button" class="gcard gadd" data-gadd="1"><b>+</b><span>Ajouter « '+esc(raw)+' »</span></button>':'')}
+  $('guideList').innerHTML=(L.length?'':'<p class="note">Aucun exercice avec ces filtres.</p>')+L.map(x=>'<button type="button" class="gcard" data-guide="'+esc(x)+'">'+picto(x)+'<span>'+esc(x)+'</span></button>').join('')+(raw&&!allEx().includes(exOf(raw))?'<button type="button" class="gcard gadd" data-gadd="1"><b>+</b><span>Ajouter « '+esc(exOf(raw))+' »</span></button>':'')}
 
 /* ---------- export ---------- */
 const exTr=t=>/\p{L}{3}/u.test(t)?trS(t):t; /* « 11/10/9 · 75 kg » n'a rien à traduire : 10 ans de séances s'exportent deux fois plus vite en anglais */
@@ -580,7 +617,7 @@ function rangesHtml(R){return '<div class="trs">'+R.map((r,i)=>'<div class="trg"
 function pyHtml(){const c=S.tmc,R=normR(),st=pySteps(),tot=st.reduce((a,b)=>a+b,0),lv=[...new Set(st)].sort((a,b)=>a-b),P=S.presets.filter(p=>p.k==='pyr'),cur=c.pyId?P.find(p=>p.id===c.pyId):null;
   return '<div class="pyhd"><h5 class="h5">Mes pyramides</h5><button type="button" class="btn ghost sm" data-pynew="1">+ Nouvelle</button></div>'+(P.length?'<div class="pyl">'+P.map(pyCard).join('')+'</div>':'<p class="note">Enregistre tes pyramides pour les relancer en un geste.</p>')
    +'<h5 class="h5">'+(cur?'Réglage de « '+esc(cur.name)+' »':'Nouvelle pyramide')+'</h5>'
-   +'<div class="fld"><input id="pyEx" list="exDl" maxlength="80" autocomplete="off" placeholder="Exercice (ex. Tractions)" value="'+esc(c.pyEx||'')+'"></div><datalist id="exDl">'+allEx().map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'
+   +'<div class="fld"><input id="pyEx" list="exDl" maxlength="80" autocomplete="off" placeholder="Exercice (ex. Tractions)" value="'+esc(trS(c.pyEx||''))+'"></div><datalist id="exDl">'+exOpts(allEx())+'</datalist>'
    +stepper('Départ','pyStart',c.pyStart,' rép.')+stepper('Sommet','pyTop',c.pyTop,' rép.')
    +'<h5 class="h5">Pas entre les marches</h5><div class="chips">'+[1,2].map(n=>'<button type="button" class="chip" data-pystep="'+n+'" aria-pressed="'+(+c.pyStep===n)+'">+'+n+' rép.</button>').join('')+'</div>'
    +'<h5 class="h5">Forme</h5><div class="chips">'+[['ud','Montée + descente'],['u','Montée'],['d','Descente']].map(o=>'<button type="button" class="chip" data-pys="'+o[0]+'" aria-pressed="'+(c.pyShape===o[0])+'">'+o[1]+'</button>').join('')+'</div>'
@@ -588,14 +625,14 @@ function pyHtml(){const c=S.tmc,R=normR(),st=pySteps(),tot=st.reduce((a,b)=>a+b,
    +(c.pyMode==='fix'?stepper('Repos','pyFix',c.pyFix,' s'):rangesHtml(R))
    +'<p class="pyprev">Marches : '+st.join(' · ')+' <b>= '+tot+' rép.</b></p>'+(c.pyMode==='prog'?'<div class="rests">'+lv.map(r=>'<span>'+r+' rép. <b>'+fmtR(pyRest(r))+'</b></span>').join('')+'</div>':'')
    +'<button type="button" class="btn big" data-tmgo="pyr">Lancer la pyramide</button>'
-   +'<div class="fld" style="margin-top:12px"><input id="preName" maxlength="30" placeholder="Nom de la pyramide" value="'+esc(cur?cur.name:(c.pyEx||''))+'"><button type="button" class="btn ghost" data-presave="pyr">'+(cur?'Mettre à jour':'Enregistrer')+'</button></div>'}
+   +'<div class="fld" style="margin-top:12px"><input id="preName" maxlength="30" placeholder="Nom de la pyramide" value="'+esc(trS(cur?cur.name:c.pyEx||''))+'"><button type="button" class="btn ghost" data-presave="pyr">'+(cur?'Mettre à jour':'Enregistrer')+'</button></div>'}
 function emPrev(){const c=S.tmc,t=+c.emT||0;return 'Durée totale : <b>'+fmtDur(c.emN*c.emI/60)+'</b>'+(t?' · <b>'+(t*c.emN)+' rép.</b> au total':'')}
 function emHtml(){const c=S.tmc,P=S.presets.filter(p=>p.k==='emom');
   return (P.length?'<h5 class="h5">Mes réglages</h5><div class="chips">'+P.map(p=>'<span class="pchip"><button type="button" class="chip" data-pre="'+p.id+'">'+esc(p.name)+'</button><button type="button" class="pdel" data-predel="'+p.id+'" aria-label="Supprimer ce réglage">×</button></span>').join('')+'</div>':'')
    +'<p class="findsub">Every Minute On the Minute : au signal, fais tes répétitions, puis récupère jusqu\'au signal suivant.</p>'+stepper('Nombre d\'intervalles','emN',c.emN,'')
    +'<h5 class="h5">Durée d\'un intervalle</h5><div class="chips">'+[[60,'1 min'],[90,'1 min 30'],[120,'2 min']].map(o=>'<button type="button" class="chip" data-emi="'+o[0]+'" aria-pressed="'+(+c.emI===o[0])+'">'+o[1]+'</button>').join('')+'</div>'
    +'<h5 class="h5">Répétitions par intervalle <small>pour suivre ton total</small></h5><div class="fld"><input id="emT" type="text" inputmode="numeric" autocomplete="off" min="0" placeholder="Ex. 8" value="'+(c.emT||'')+'"></div>'
-   +'<h5 class="h5">Exercice <small>facultatif, pour le noter dans ta séance</small></h5><div class="fld"><input id="emEx" list="exDl" maxlength="80" autocomplete="off" placeholder="Ex. Dips" value="'+esc(c.emEx||'')+'"></div><datalist id="exDl">'+allEx().map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'
+   +'<h5 class="h5">Exercice <small>facultatif, pour le noter dans ta séance</small></h5><div class="fld"><input id="emEx" list="exDl" maxlength="80" autocomplete="off" placeholder="Ex. Dips" value="'+esc(trS(c.emEx||''))+'"></div><datalist id="exDl">'+exOpts(allEx())+'</datalist>'
    +'<p class="pyprev" id="emPrev">'+emPrev()+'</p><button type="button" class="btn big" data-tmgo="emom">Lancer l\'EMOM</button>'
    +'<h5 class="h5">Garder ce réglage</h5><div class="fld"><input id="preName" maxlength="30" placeholder="Nom du réglage" value="'+esc('EMOM '+c.emN+' × '+mmssL(+c.emI)+(c.emT?' · '+c.emT+' rép.':''))+'"><button type="button" class="btn ghost" data-presave="emom">Enregistrer</button></div>'}
 function lestHtml(){const bw=lastBw();return '<p class="findsub">Pour les tractions et les dips lestés : ton lest en pourcentage de ton poids du corps.</p><div class="lc"><label>Poids du corps (kg)<input id="lcBw" type="text" inputmode="decimal" autocomplete="off" min="20" max="300" step="0.1" value="'+(bw||'')+'" placeholder="Ex. 75"></label><label>Lest (kg)<input id="lcL" type="text" inputmode="decimal" autocomplete="off" min="0" max="200" step="0.5" placeholder="Ex. 15"></label></div><div id="lcOut" class="lco"></div><h5 class="h5">Lest pour un pourcentage donné</h5><div class="lc"><label>Objectif (% du poids)<input id="lcP" type="text" inputmode="decimal" autocomplete="off" min="0" max="150" step="1" placeholder="Ex. 25"></label></div><div id="lcOut2" class="lco"></div><div id="lcTab" class="lctab"></div>'}
@@ -778,7 +815,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.predel){if(ds.sure){S.presets=S.presets.filter(x=>x.id!==ds.predel);if(S.tmc.pyId===ds.predel)S.tmc.pyId='';save();renderTm()}else{t.dataset.sure='1';t.classList.add('armed');toast('Touche encore × pour supprimer')}return}
   if(ds.presave){const k=ds.presave,c=S.tmc,nm=((($('preName')||{}).value||'').trim()||(k==='emom'?'EMOM':(c.pyEx||'Ma pyramide'))).slice(0,30);
     if(k==='emom')S.presets.push({id:'p'+Date.now().toString(36),k,name:nm,c:{emN:c.emN,emI:c.emI,emT:c.emT,emEx:c.emEx||''}});
-    else{normR();const cfg={pyEx:c.pyEx||'',pyStart:c.pyStart,pyTop:c.pyTop,pyStep:c.pyStep,pyShape:c.pyShape,pyMode:c.pyMode,pyFix:c.pyFix,pyR:clone(c.pyR)},ex=c.pyId&&S.presets.find(p=>p.id===c.pyId);if(ex){ex.name=nm;ex.c=cfg}else{const id='p'+Date.now().toString(36);S.presets.push({id,k,name:nm,c:cfg});c.pyId=id}}
+    else{normR();const cfg={pyEx:c.pyEx||'',pyStart:c.pyStart,pyTop:c.pyTop,pyStep:c.pyStep,pyShape:c.pyShape,pyMode:c.pyMode,pyFix:c.pyFix,pyR:clone(c.pyR)},ex=c.pyId&&S.presets.find(p=>p.id===c.pyId);if(ex){if(nm!==trS(ex.name).slice(0,30))ex.name=nm;ex.c=cfg}else{const id='p'+Date.now().toString(36);S.presets.push({id,k,name:nm,c:cfg});c.pyId=id}}
     save();renderTm();toast(k==='emom'?'Réglage enregistré ✓':'Pyramide enregistrée ✓');return}
   if(ds.tmgo==='emom'){tmStart({k:'emom',n:S.tmc.emN,iv:+S.tmc.emI,target:+S.tmc.emT||0,ex:String(S.tmc.emEx||'').trim()});return}
   if(ds.tmgo==='pyr'){normR();tmStart({k:'pyr',steps:pySteps(),name:S.tmc.pyEx||''});return}
@@ -801,7 +838,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(form&&t.id==='fDate'&&t.value){form.date=t.value>TK?TK:t.value;drawForm();return}
   if(t.id==='gEx'&&t.value){$('gUnit').value=isTimed(t.value)?'sec':isLoad(t.value)?'kg':'reps';return}
   if(t.id==='lkC'){lkKeys();return}
-  if(t.id==='gNote'||t.id==='wuW'||t.id==='emT'||t.id==='emEx'||t.id==='pyEx'){save();return}});
+  if(t.id==='emEx'||t.id==='pyEx')S.tmc[t.id]=exOf(t.value);if(t.id==='gNote'||t.id==='wuW'||t.id==='emT'||t.id==='emEx'||t.id==='pyEx'){save();return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('bil')?.remove();$('hey')?.remove()}
   if(e.key==='Enter'){const id=e.target.id;if(id==='fxQ'){e.preventDefault();const b=document.querySelector('[data-addq]');if(b)b.click()}else if(id==='gxQ'){e.preventDefault();const b=document.querySelector('[data-gadd]');if(b)b.click()}else if(id==='lkU'||id==='lkT'){e.preventDefault();$('lkAdd').click()}}});
 $('gsheet').addEventListener('click',e=>{if(e.target.id==='gsheet')closeSheet()});
@@ -826,12 +863,12 @@ document.addEventListener('click',async e=>{
   else if(t.id==='edit'){edit=!edit;drawForm();if(!edit)save()}
   else if(t.dataset.rm){const f=form,[g,x]=t.dataset.rm.split('-').map(Number),nm=S.exg[g][1][x],i=f.ex.indexOf(nm);if(nm===undefined||!once9('rm',450))return;S.exg[g][1].splice(x,1);if(i>=0)f.ex.splice(i,1);drawForm();save();
     snack('Exercice retiré de ta liste','Annuler',()=>{const L=S.exg[g]&&S.exg[g][1];if(!L||L.includes(nm))return;L.splice(Math.min(x,L.length),0,nm);if(form===f&&i>=0&&!f.ex.includes(nm))f.ex.splice(Math.min(i,f.ex.length),0,nm);save();if(form)drawForm()})}
-  else if(t.dataset.addx!==undefined){const g=Number(t.dataset.addx),inp=$('new'+g),v=inp.value.trim().replace(/\s+/g,' ').slice(0,80),ex=v&&allEx().find(y=>norm(y)===norm(v)),n=ex||v;if(v&&!ex){S.exg[g][1].push(v);save()}
+  else if(t.dataset.addx!==undefined){const g=Number(t.dataset.addx),n=exOf($('new'+g).value);if(n&&!allEx().includes(n)){S.exg[g][1].push(n);save()}
     if(n&&form&&!form.ex.includes(n)){form.ex.push(n);form.s9new=1;s9Fill(n);toast('« '+n+' » ajouté à ta liste et à la séance')}drawForm();if(typeof s9PickN==='function')s9PickN();$('new'+g)?.focus()} /* v9.2 : ajouté = coché pour la séance */
   else if(t.id==='ok'){if(typeof once9==='function'&&!once9('ok'))return;try{submitForm()}catch(err){toast('Erreur : '+(err&&err.message||err)+'. Ta saisie n\'est pas perdue.')}}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='setName'){S.name=t.value.trim();save();setHead();return}
-  if(t.dataset&&t.dataset.g!==undefined){const g=Number(t.dataset.g),x=Number(t.dataset.x),old=S.exg[g][1][x],v=t.value.trim();if(!v){t.value=old;return}S.exg[g][1][x]=v;if(form){const i=form.ex.indexOf(old);if(i>=0)form.ex[i]=v}save()}});
+  if(t.dataset&&t.dataset.g!==undefined){const old=(S.exg[+t.dataset.g]||['',[]])[1][+t.dataset.x];if(old!==undefined)lbRenList(t,old)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&form){if(form.pick)s9Pick(0);else close()}if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('new')){e.preventDefault();document.querySelector('[data-addx="'+e.target.id.slice(3)+'"]')?.click()}});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 window.addEventListener('hashchange',route);

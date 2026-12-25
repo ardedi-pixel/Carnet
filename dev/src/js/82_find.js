@@ -20,30 +20,31 @@ function fdDate(q){const n=norm(q).trim();let m,a,k;
 const fdJour=k=>{const d=parse(k);return (fmtDay(d)+(d.getFullYear()===T.getFullYear()?'':' '+d.getFullYear())).replace(/^./,c=>c.toUpperCase())}; /* l'année, dès que ce n'est pas celle-ci */
 /* cache du texte normalisé des séances (remis à zéro quand les données changent) */
 function fdHay(){const k=S.upd+'|'+S.sessions.length+'|'+S.lang;if(!fdHay.c||fdHay.c.k!==k)fdHay.c={k,m:new WeakMap()};return fdHay.c.m}
-function fdSesHay(s,H){let v=H.get(s);if(v===undefined){v=norm([...(s.ex||[]),s.note||'',plN[s.place]||'',...(s.types||[]).map(t=>tyN[t]||'')].join(' \u0001 '));H.set(s,v)}return v}
-function fdRun(q){const n=norm(q).trim(),R={ex:[],ses:[],rec:[],mz:[],goal:[],sp:[],note:[],prog:[]};if(n.length<2)return R;const has=s=>norm(s||'').includes(n),dt=fdDate(q);
-  allEx().filter(x=>has(x)).forEach(x=>{const k=S.sessions.filter(s=>s.ex.includes(x)).length;R.ex.push({t:x,s:k?k+' séance'+(k>1?'s':''):'',a:'guide',v:x})});
+function fdSesHay(s,H){let v=H.get(s);if(v===undefined){v=mots([...(s.ex||[]),plN[s.place]||'',...(s.types||[]).map(t=>tyN[t]||'')].flatMap(exNoms).concat(s.note||'').join(' \u0001 '));H.set(s,v)}return v}
+/* v9.3 : en anglais, tout se trouve aussi sous le nom affiché (« pull-ups », « push-ups » ne donnaient rien) */
+function fdRun(q){const n=mots(q),R={ex:[],ses:[],rec:[],mz:[],goal:[],sp:[],note:[],prog:[]};if(n.length<2)return R;const has=s=>mots(s||'').includes(n),vu=s=>exNoms(s||'').some(has),dt=fdDate(q);
+  allEx().filter(x=>exHit(x,q)).forEach(x=>{const k=S.sessions.filter(s=>s.ex.includes(x)).length;R.ex.push({t:x,s:k?k+' séance'+(k>1?'s':''):'',a:'guide',v:x})});
   /* v8.7 (performance) : texte de chaque séance mis en forme une seule fois (tant qu'elle ne change pas), résultats mis en forme seulement pour ceux affichés */
   const H=fdHay();let nS=0;S.sessions.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(s=>{const hit=dt?(dt.d?s.date===dt.d:s.date.startsWith(dt.m)):fdSesHay(s,H).includes(n);
     if(hit){R.ses.push(nS++<60?{t:fdJour(s.date),s:s.ex.slice(0,4).join(', ')+(s.ex.length>4?'…':''),a:'day',v:s.date}:{t:'',s:'',a:'day',v:s.date})}});
   if(dt&&dt.d&&!R.ses.length)R.ses.push({t:fdJour(dt.d),s:'Ouvrir ce jour dans le calendrier',a:'day',v:dt.d});
-  S.recs.filter(r=>has(r.name)).forEach(r=>R.rec.push({t:r.name,s:fmtN(recMax(r))+' '+unitL(r.unit),a:'rec',v:r.id}));
+  S.recs.filter(r=>exHit(r.name,q)).forEach(r=>R.rec.push({t:r.name,s:fmtN(recMax(r))+' '+unitL(r.unit),a:'rec',v:r.id}));
   [['Poids',S.bw,'kg'],['Tour de taille',obj(S.meas).taille,'cm'],['Tour de bras gauche',obj(S.meas).brasG,'cm'],['Tour de bras droit',obj(S.meas).brasD,'cm']].forEach(z=>{const L=arr(z[1]);if(!L.length)return;
-    if(has(z[0])){const l=L.slice().sort((a,b)=>a.d<b.d?1:-1)[0];R.mz.push({t:z[0],s:fmtN(l.v)+' '+z[2]+' · '+dLong(l.d),a:'mz',v:''})}
+    if(vu(z[0])){const l=L.slice().sort((a,b)=>a.d<b.d?1:-1)[0];R.mz.push({t:z[0],s:fmtN(l.v)+' '+z[2]+' · '+dLong(l.d),a:'mz',v:''})}
     else if(dt)L.filter(m=>dt.d?m.d===dt.d:m.d.startsWith(dt.m)).forEach(m=>R.mz.push({t:z[0],s:fmtN(m.v)+' '+z[2]+' · '+dLong(m.d),a:'mz',v:''}))});
-  S.goals.filter(g=>has(g.ex)).forEach(g=>R.goal.push({t:g.ex+' : '+fmtN(g.target)+' '+unitL(g.unit),s:'Objectif',a:'rec',v:''}));
-  (typeof CH==='function'?CH():[]).filter(c=>has(c.n)||has(c.d)||has(c.x)).forEach(c=>R.goal.push({t:c.n,s:'Défi'+(c.st==='done'?' réussi':c.st==='pause'?' en pause':''),a:'rec',v:''}));
+  S.goals.filter(g=>exHit(g.ex,q)).forEach(g=>R.goal.push({t:g.ex+' : '+fmtN(g.target)+' '+unitL(g.unit),s:'Objectif',a:'rec',v:''}));
+  (typeof CH==='function'?CH():[]).filter(c=>has(c.n)||has(c.d)||c.x&&exHit(c.x,q)).forEach(c=>R.goal.push({t:c.n,s:'Défi'+(c.st==='done'?' réussi':c.st==='pause'?' en pause':''),a:'rec',v:''}));
   const sp=typeof SP==='function'&&S.suppOn!==false?SP():null;if(sp&&Array.isArray(sp.list))sp.list.filter(x=>has(x.n)).forEach(x=>R.sp.push({t:x.n,s:'Complément',a:'sp',v:x.id}));
   arr(S.carnet).filter(c=>has(c.t)||has(c.b)).forEach(c=>R.note.push({t:c.t||String(c.b||'').slice(0,40),s:String(c.b||'').replace(/\s+/g,' ').slice(0,70),a:'note',v:c.id}));
-  Object.keys(obj(S.notes)).filter(x=>S.notes[x]&&(has(x)||has(S.notes[x]))).forEach(x=>R.note.push({t:x,s:String(S.notes[x]).replace(/\s+/g,' ').slice(0,70),a:'guide',v:x}));
-  if(typeof PLN==='function')PLN().progs.filter(p=>!p.arch&&(has(p.n)||(p.ts||[]).some(t=>has(t.n)||(t.ex||[]).some(e=>has(e.x))))).forEach(p=>R.prog.push({t:p.n,s:[p.act?trS('Actif'):'',(p.ts||[]).map(t=>t.n).join(', ')].filter(Boolean).join(' · '),a:'prog',v:p.id}));
+  Object.keys(obj(S.notes)).filter(x=>S.notes[x]&&(exHit(x,q)||has(S.notes[x]))).forEach(x=>R.note.push({t:x,s:String(S.notes[x]).replace(/\s+/g,' ').slice(0,70),a:'guide',v:x}));
+  if(typeof PLN==='function')PLN().progs.filter(p=>!p.arch&&(has(p.n)||(p.ts||[]).some(t=>vu(t.n)||(t.ex||[]).some(e=>exHit(e.x,q))))).forEach(p=>R.prog.push({t:p.n,s:[p.act?trS('Actif'):'',(p.ts||[]).map(t=>t.n).join(', ')].filter(Boolean).join(' · '),a:'prog',v:p.id}));
   return R}
 function fdOpen(){fdQ='';fdF='all';openSheet('<h3>Rechercher</h3><div class="xsearch"><input id="fdQ" type="search" placeholder="Exercice, séance, note, date…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher"></div><div class="pl7pls fd8f" id="fdF"></div><div id="fdR"></div>');fdDraw();setTimeout(()=>{const i=$('fdQ');if(i)try{i.focus()}catch(e){}},80)}
 function fdDraw(){const R=fdRun(fdQ),cnt=k=>k==='all'?Object.values(R).reduce((a,L)=>a+L.length,0):R[k].length;
   const F=$('fdF');if(F)F.innerHTML=fdQ.trim().length>=2?FDK.filter(z=>z[0]==='all'||R[z[0]].length).map(z=>'<button type="button" class="chip sm'+(fdF===z[0]?' on':'')+'" data-fdf="'+z[0]+'" aria-pressed="'+(fdF===z[0])+'">'+esc(z[1])+' <small>'+cnt(z[0])+'</small></button>').join(''):'';
   const box=$('fdR');if(!box)return;if(fdQ.trim().length<2){box.innerHTML='<p class="note">Tape au moins deux lettres, ou une date (12/03, 12 mars, mars 2026).</p>';return}
   const keys=fdF==='all'?FDK.slice(1).map(z=>z[0]):[fdF],tot=keys.reduce((a,k)=>a+R[k].length,0);
-  box.innerHTML=tot?keys.filter(k=>R[k].length).map(k=>'<h5 class="h5">'+esc((FDK.find(z=>z[0]===k)||[0,''])[1])+' <small>'+R[k].length+'</small></h5><div class="fd8l">'+R[k].slice(0,fdF==='all'?6:60).map(o=>'<button type="button" class="fd8r" data-fda="'+o.a+'" data-fdv="'+esc(o.v)+'"><b class="'+(o.a==='note'||o.a==='prog'?'notr':'')+'">'+esc(o.t)+'</b>'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'</button>').join('')+(fdF==='all'&&R[k].length>6?'<button type="button" class="btn ghost sm" data-fdf="'+k+'">'+esc('Voir les '+R[k].length)+'</button>':'')+'</div>').join(''):'<p class="note">'+esc('Rien trouvé pour « '+fdQ.trim()+' ».')+'</p>'}
+  box.innerHTML=tot?keys.filter(k=>R[k].length).map(k=>'<h5 class="h5">'+esc((FDK.find(z=>z[0]===k)||[0,''])[1])+' <small>'+R[k].length+'</small></h5><div class="fd8l">'+R[k].slice(0,fdF==='all'?6:60).map(o=>'<button type="button" class="fd8r" data-fda="'+o.a+'" data-fdv="'+esc(o.v)+'"><b class="'+(o.a==='note'||o.a==='prog'?'notr':'')+'">'+esc(o.t)+'</b>'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'</button>').join('')+(fdF==='all'&&R[k].length>6?'<button type="button" class="btn ghost sm" data-fdf="'+k+'">'+esc('Voir les '+R[k].length)+'</button>':fdF!=='all'&&R[k].length>60?'<p class="note">'+esc('60 premiers sur '+R[k].length+' : précise ta recherche.')+'</p>':'')+'</div>').join(''):'<p class="note">'+esc('Rien trouvé pour « '+fdQ.trim()+' ».')+'</p>'}
 document.addEventListener('input',e=>{if(e.target.id!=='fdQ')return;fdQ=e.target.value;clearTimeout(fdDraw._t);fdDraw._t=setTimeout(fdDraw,120)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fdopen]');if(!b)return;e.stopPropagation();e.preventDefault();fdOpen()},true); /* avant la scène de l'accueil (toucher le perso) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fdf],[data-fda]');if(!b)return;const d=b.dataset;if(d.fdf){fdF=d.fdf;fdDraw();return}

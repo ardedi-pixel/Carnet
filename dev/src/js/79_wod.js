@@ -42,9 +42,9 @@ document.addEventListener('input',e=>{const t=e.target;if(!form||!t.dataset||t.d
 function wodPanel(L0){const box=$('wod8'),dt=$('stW');if(!box)return;const L=(L0||S.sessions).filter(s=>wodOf(s)).sort((a,b)=>a.date<b.date?1:-1);dt.hidden=!L.length;if(!L.length){box.innerHTML='';return}$('stWs').textContent=L.length+' résultat'+(L.length>1?'s':''); /* v9.3 : ligne à ouvrir */
   const groups=[];L.forEach(s=>{let g=groups.find(g=>wodSame(g[0].wod,s.wod));if(!g){g=[];groups.push(g)}g.push(s)});
   const better=(a,b)=>a.k==='ft'?(+a.t&&+b.t?(a.t<b.t?1:a.t>b.t?-1:0):0):a.k==='amrap'?(((+a.rd||0)*1000+(+a.xr||0))-((+b.rd||0)*1000+(+b.xr||0))):(wodTot(a)-wodTot(b));
-  box.innerHTML=groups.slice(0,6).map(g=>{const last=g[0],prev=g[1],best=g.reduce((b,s)=>better(s.wod,b.wod)>0?s:b,g[0]);
+  box.innerHTML=plusL(groups,6,g=>{const last=g[0],prev=g[1],best=g.reduce((b,s)=>better(s.wod,b.wod)>0?s:b,g[0]);
     let cmp='';if(prev){if(last.wod.k==='ft'&&+last.wod.t&&+prev.wod.t){const d=last.wod.t-prev.wod.t;cmp=d<0?'<b class="up">'+esc('−'+mmss(-d))+'</b>':d>0?'<b class="down">'+esc('+'+mmss(d))+'</b>':'<b>=</b>'}
       else{const dt=wodTot(last.wod)-wodTot(prev.wod);if(wodTot(last.wod)&&wodTot(prev.wod))cmp='<b class="'+(dt>=0?'up':'down')+'">'+(dt>0?'+':dt<0?'−':'')+Math.abs(dt)+' '+esc(trS('rép.'))+'</b>'}}
     return '<div class="wod8g">'+wodHtml(last.wod,'wod8h')+'<p class="wod8m"><span>'+esc(dLong(last.date))+'</span>'+(cmp?'<span> · </span><span>'+esc(trS('par rapport à la fois d\'avant'))+'</span> '+cmp:'')+'</p>'
       +(last.wod.k==='emom'&&wodReg(last.wod)?'<p class="wod8m">'+esc(wodReg(last.wod))+'</p>':'')
-      +(g.length>1?'<p class="wod8m"><span>'+esc(g.length+' tentatives')+'</span>'+(best!==last?'<span> · </span><span>'+esc('Meilleur : '+dLong(best.date))+'</span>':'<span> · </span><span>Meilleur résultat</span>')+'</p>':'')+'</div>'}).join('')}
+      +(g.length>1?'<p class="wod8m"><span>'+esc(g.length+' tentatives')+'</span>'+(best!==last?'<span> · </span><span>'+esc('Meilleur : '+dLong(best.date))+'</span>':'<span> · </span><span>Meilleur résultat</span>')+'</p>':'')+'</div>'},'','')}

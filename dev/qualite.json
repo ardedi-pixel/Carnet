@@ -1,26 +1,26 @@
 {
  "abime": {
-  "date": "2026-12-25T09:36",
-  "detail": "graine 739975 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 20 s",
-  "empreinte": "8bdfa4ac2916b04e",
+  "date": "2026-12-25T13:03",
+  "detail": "graine 739975 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 16 s",
+  "empreinte": "2d9a1ae47cb65936",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-25T11:11",
-  "detail": "18610 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
-  "empreinte": "f4e111f04879c93e",
-  "ok": true
+  "date": "2026-12-25T13:03",
+  "detail": "✗ carnet 7399750, bilan du 2026-12-01 au 2026-12-31, muscles : affiché ['39,5', '33', '25,7', '12', '9,6', '9', '6', '4', '2', '1,2'], attendu ['39,5', '33', '25,7', '12', '9,6', '9', '6', '4'] (et 29 de la même sorte) | ✗ carnet 7399822, bilan du 2026-12-28 au 2027-01-03, muscles : affiché ['8', '6,4', '4', '2', '2', '1', '1', '0,8', '0,6'], attendu ['8', '6,4', '4', '2', '2', '1', '1', '0,8'] (et 11 de la même sorte) | ✗ carnet 7400730, bilan du 2026-07-01 au 2026-07-31, muscles : affiché ['41', '31', '21,9', '20,5', '18,5', '16', '12,3', '9', '4,5', '4,5'], attendu ['41', '31', '21,9', '20,5', '18,5', '16', '12,3', '9'] (et 16 de la m | ✗ carnet 7404061, bilan du 2028-02-01 au 2028-02-29, muscles : affiché ['15', '12', '11', '11', '10', '6', '6', '4', '3', '1,8'], attendu ['15', '12', '11', '11', '10', '6', '6', '4'] (et 17 de la même sorte)",
+  "empreinte": "2d9a1ae47cb65936",
+  "ok": false
  },
  "code": {
-  "date": "2026-12-25T11:33",
-  "detail": "5300 lignes vérifiées",
-  "empreinte": "e3ac5e54af2e55d2",
+  "date": "2026-12-25T22:46",
+  "detail": "5368 lignes vérifiées",
+  "empreinte": "679a29211b27d534",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-25T11:33",
-  "detail": "1.39 Mo · 16 modules isolés · version 9.3.0",
-  "empreinte": "e3ac5e54af2e55d2",
+  "date": "2026-12-25T22:41",
+  "detail": "1.40 Mo · 16 modules isolés · version 9.3.0",
+  "empreinte": "09b7f1257de7231d",
   "ok": true
  },
  "images": {
@@ -30,9 +30,9 @@
   "ok": true
  },
  "iphone": {
-  "date": "2026-12-25T11:33",
+  "date": "2026-12-25T22:46",
   "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
-  "empreinte": "e3ac5e54af2e55d2",
+  "empreinte": "679a29211b27d534",
   "ok": true
  },
  "lisible": {
@@ -42,9 +42,9 @@
   "ok": true
  },
  "majour": {
-  "date": "2026-12-25T09:48",
+  "date": "2026-12-25T13:01",
   "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 22 / 22",
-  "empreinte": "ebadd7c32bcf19cc",
+  "empreinte": "2d9a1ae47cb65936",
   "ok": true
  },
  "mobile": {
@@ -54,15 +54,15 @@
   "ok": true
  },
  "ouverture": {
-  "date": "2026-12-25T09:49",
-  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 400 ms (processeur ralenti 6 fois) · aucun problème",
-  "empreinte": "ebadd7c32bcf19cc",
+  "date": "2026-12-25T13:02",
+  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 420 ms (processeur ralenti 6 fois) · aucun problème",
+  "empreinte": "2d9a1ae47cb65936",
   "ok": true
  },
  "pieges": {
-  "date": "2026-12-25T09:37",
-  "detail": "PIÈGES : 359 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739975, 47 s",
-  "empreinte": "8bdfa4ac2916b04e",
+  "date": "2026-12-25T13:04",
+  "detail": "PIÈGES : 359 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739975, 45 s",
+  "empreinte": "2d9a1ae47cb65936",
   "ok": true
  },
  "regressions": {
@@ -72,33 +72,33 @@
   "ok": true
  },
  "robot": {
-  "date": "2026-12-24T23:18",
-  "detail": "1981 touchers, 140 « Annuler » vérifiés, 674 sortes de boutons en français, 721 sortes de boutons en anglais, graine 739974 | ✗ largeur 320 px, texte 100 % : texte coupé « Magnésium » · Cycles | ✗ largeur 320 px, texte 125 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur 320 px, texte 125 % : texte plus large que sa colonne « mars » · Cycles | ✗ largeur 360 px, texte 112 % : texte coupé « Magnésium » · Cycles | ✗ largeur 375 px, texte 150 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur 375 px, texte 150 % : texte plus large que sa colonne « mars » · Cycles | ✗ largeur : texte coupé « Bench press, Rowing haltère, Développé m » · mercredi 23 décembre > Semaine | ✗ largeur : texte coupé « Squat, Soulevé de terre, Tractions » · mercredi 23 décembre > Semaine … (+10) | ✗ largeur 320 px, texte 100 % : texte coupé « Magnésium » · Cycles | ✗ largeur 320 px, texte 125 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur 360 px, texte 112 % : texte coupé « Magnésium » · Cycles | ✗ largeur 375 px, texte 150 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur : texte coupé « Bench press, Dumbbell row, Overhead pres » · Wednesday 23 December > Week | ✗ largeur 320 px, texte 100 % : texte coupé « Bench press, Dumbbell row, Overhead pres » · Wednesday 23 December > Week | ✗ largeur 320 px, texte 100 % : texte coupé « Squat, Deadlift, Pull-ups » · Wednesday 23 December > Week | ✗ largeur 320 px, texte 125 % : texte coupé « Bench press, Dumbbell row, Overhead pres » · We",
-  "empreinte": "a6fdb167cef268b5",
+  "date": "2026-12-25T12:57",
+  "detail": "2048 touchers, 137 « Annuler » vérifiés, 744 sortes de boutons en français, 718 sortes de boutons en anglais, graine 739975 | ✗ l'écran saute de -81 px au toucher (button.btn.sm[data-spt=cal]) · Calendrier",
+  "empreinte": "2d9a1ae47cb65936",
   "ok": false
  },
  "securite": {
-  "date": "2026-12-25T11:33",
+  "date": "2026-12-25T22:42",
   "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site",
-  "empreinte": "e3ac5e54af2e55d2",
+  "empreinte": "09b7f1257de7231d",
   "ok": true
  },
  "style": {
-  "date": "2026-12-25T11:33",
-  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 258699",
-  "empreinte": "e3ac5e54af2e55d2",
+  "date": "2026-12-25T22:42",
+  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 259592",
+  "empreinte": "09b7f1257de7231d",
   "ok": true
  },
  "surete": {
-  "date": "2026-12-25T09:47",
+  "date": "2026-12-25T13:00",
   "detail": "66 / 66",
-  "empreinte": "ebadd7c32bcf19cc",
+  "empreinte": "2d9a1ae47cb65936",
   "ok": true
  },
  "textes": {
-  "date": "2026-12-25T11:33",
+  "date": "2026-12-25T22:42",
   "detail": "total 0",
-  "empreinte": "e3ac5e54af2e55d2",
+  "empreinte": "09b7f1257de7231d",
   "ok": true
  },
  "version": {
@@ -108,9 +108,9 @@
   "ok": false
  },
  "vitesse": {
-  "date": "2026-12-25T11:34",
-  "detail": "VITESSE : démarrage 0.7 s · écran le plus lent stats 109 ms · enregistrement 65 ms · 432 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
-  "empreinte": "e3ac5e54af2e55d2",
+  "date": "2026-12-25T22:43",
+  "detail": "VITESSE : démarrage 0.8 s · écran le plus lent stats 124 ms · enregistrement 53 ms · 437 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
+  "empreinte": "09b7f1257de7231d",
   "ok": true
  }
 }

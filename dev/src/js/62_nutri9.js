@@ -120,7 +120,7 @@ function n9Item(raw){let s=' '+n9Norm(raw).trim()+' ';
   if(f.por[0]){it.pi=0;it.g=num*f.por[0][1];return n9Calc(it)}
   it.need='qty';return it}
 function n9Calc(it){if(it.f&&it.g>0){it.k=it.f.k*it.g/100;it.p=it.f.p*it.g/100;it.need=''}return it}
-function n9Parse(text){const t=n9Norm(text).replace(/\b(et|puis|ainsi que|and|then|plus)\b/g,',');return t.split(/[,;+\n]/).map(x=>x.trim()).filter(x=>x&&/[a-z]/.test(x)).slice(0,20).map(n9Item)}
+function n9Parse(text){const t=n9Norm(text).replace(/\b(et|puis|ainsi que|and|then|plus)\b/g,',');return t.split(/[,;+\n]/).map(x=>x.trim()).filter(x=>x&&/[a-z]/.test(x)).map(n9Item)}
 /* quantité lisible pour le journal : « 3 · 150 g », « 1 moyen · 220 g » */
 function n9Qty(it){const c=it.n&&it.n>0?(it.n===.5?'1/2':fmtN(it.n)):'',por=it.pi>=0&&it.f&&it.f.por[it.pi]?it.f.por[it.pi][0]:'',u=it.unit&&!por?it.unit:'';
   const a=por?(c&&c!=='1'?c+' × '+por.replace(/^1 /,''):por):[c,u].filter(Boolean).join(' ');return [a,it.g>0?gfmt(it.g)+' g':''].filter(Boolean).join(' · ')}

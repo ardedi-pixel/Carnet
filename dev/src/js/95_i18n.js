@@ -49,7 +49,7 @@ function trS(t){if(S.lang==='fr'||!t)return t;const D=DICT[S.lang];if(!D)return 
 /* v9.3 : ce que l'appli vient d'écrire est retenu sur l'élément, pour ne pas traduire sa propre traduction (« Continuer » → « Continue » → « Continuous ») */
 const TRAT=['placeholder','aria-label','title','alt'];
 function trAt(n,L){(L||TRAT).forEach(a=>{const o=n.hasAttribute&&n.getAttribute(a),m=n._ta||{};if(!o||m[a]===o)return;const v=trS(o);if(v!==o){m[a]=v;n._ta=m;n.setAttribute(a,v)}})}
-function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(n._tr===n.data||!p||p.closest&&p.closest('textarea,script,style,.notr,.snote,code'))return;const o=n.data,v=trS(o);if(v!==o){n._tr=v;n.data=v}return}
+function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(n._tr===n.data||!p||p.closest&&p.closest('textarea,script,style,.notr,.snote,code'))return;const o=n.data,v=trS(o);if(v!==o){if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.value=p.text; /* v9.3 : le choix garde sa valeur française : en anglais, un objectif sur « Pull-ups » ne trouvait pas les séances de Tractions */n._tr=v;n.data=v}return}
   if(n.nodeType!==1)return;if(n.dataset&&n.dataset.tri){trTri(n);return}if(n.matches&&n.matches('textarea,script,style,.notr,.snote,code')){if(n.tagName==='TEXTAREA')trAt(n,TRAT.slice(0,3));return} /* v7.4 : le texte d'aide des zones de texte se traduit aussi (jamais leur contenu) */
   trAt(n);
   if(n.tagName==='INPUT'&&(n.type==='button'||n.type==='submit')&&n.value){const v=trS(n.value);if(v!==n.value)n.value=v}

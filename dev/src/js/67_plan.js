@@ -111,7 +111,7 @@ function plEdDraw(){const p=plEd,used=new Set(p.ts.flatMap(t=>t.dow||[])),rest=[
   const exRow=(t,e,j,N)=>{const op=plOp.has(e._k);return '<div class="pl7er'+(op?' op':'')+'" data-t="'+t.id+'" data-j="'+j+'" data-k="'+e._k+'">'
     +'<div class="pl7er1"><span class="pl7num r9h" data-pldrag="1" role="button" tabindex="-1" aria-label="'+esc('Glisser pour déplacer '+e.x)+'">'+GRIP+'<i aria-hidden="true">'+(j+1)+'</i></span><button type="button" class="pl7ern" data-ple="open" aria-expanded="'+op+'"><b>'+esc(e.x)+'</b><small>'+plExSum(e)+'</small>'+(e.no?'<small class="pl7erno notr">'+esc(e.no)+'</small>':'')+'</button>'
     +'<span class="pl7mv"><button type="button" class="ib sm2" data-ple="up" aria-label="Monter"'+(j?'':' disabled')+'>'+ico('up')+'</button><button type="button" class="ib sm2" data-ple="dn" aria-label="Descendre"'+(j<N-1?'':' disabled')+'>'+ico('down')+'</button></span></div>'
-    +(op?'<div class="pl7erd"><label class="pl7f"><small>Exercice</small><input class="pl7in" value="'+esc(e.x)+'" data-plf="x" list="pl7exl" maxlength="80" aria-label="Nom de l\'exercice"></label>'
+    +(op?'<div class="pl7erd"><label class="pl7f"><small>Exercice</small><input class="pl7in" value="'+esc(trS(e.x))+'" data-plf="x" list="pl7exl" maxlength="80" aria-label="Nom de l\'exercice"></label>'
       +'<div class="pl7er2"><label><small>Séries</small><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+(e.s||'')+'" data-plf="s" placeholder="3"></label>'
       +(isTimed(e.x)?'<label><small>Secondes</small><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" value="'+(e.sec||'')+'" data-plf="sec" placeholder="30"></label>':'<label><small>Rép.</small><input value="'+esc(e.r||'')+'" data-plf="r" placeholder="8-10" maxlength="9" autocomplete="off" enterkeyhint="next"></label>')
       +'<label><small>Kg</small><input type="text" inputmode="decimal" autocomplete="off" value="'+(e.kg||'')+'" data-plf="kg" placeholder="–"></label>'
@@ -132,17 +132,17 @@ function plEdDraw(){const p=plEd,used=new Set(p.ts.flatMap(t=>t.dow||[])),rest=[
     +'<details class="pl7more"'+(p.ds?' open':'')+'><summary>Description</summary><textarea id="plDs" rows="2" maxlength="300" placeholder="Objectif, niveau, remarques… (facultatif)">'+esc(p.ds||'')+'</textarea></details>'
     +'<h5 class="h5">Séances</h5><div class="pl7ts">'+p.ts.map(tBlock).join('')+'</div><button type="button" class="btn ghost sm" data-pla="addt">'+ico('add')+' Ajouter une séance</button>'
     +'<p class="pl7rest">'+(rest.length?'<span>Jours de repos</span> · <b>'+esc(plDaysTxt(rest))+'</b>':'<span>Aucun jour de repos dans la semaine</span>')+'</p>'
-    +'<datalist id="pl7exl">'+allEx().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
+    +'<datalist id="pl7exl">'+exOpts(allEx())+'</datalist>'
     +(p._new?'<label class="pl7chk"><input type="checkbox" id="plGo"'+(plAct()?'':' checked')+'> <span>Commencer ce programme (remplit le calendrier)</span></label>':'')
     +'<div id="plPrev"></div><p class="err" id="plErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" data-pla="cancel">Annuler</button><button type="button" class="btn" data-pla="save">Enregistrer</button></div>');
   if(st)bx.scrollTop=st}
 function plRead(){const p=plEd;if(!p||!$('plN'))return;p.n=$('plN').value.trim();p.ds=$('plDs').value.trim();p.d0=$('plD0').value||TK;p.wk=+$('plWk').value||0;
   document.querySelectorAll('#gbox .pl7t').forEach(b=>{const t=p.ts.find(x=>x.id===b.dataset.t);if(!t)return;b.querySelectorAll('[data-plt]').forEach(i=>{t[i.dataset.plt]=i.value.trim()});const ad=b.querySelector('[data-pladd]');t._add=ad?ad.value:'';
     b.querySelectorAll('.pl7er').forEach(r=>{const e=t.ex[+r.dataset.j];if(!e)return;r.querySelectorAll('[data-plf]').forEach(i=>{const f=i.dataset.plf,v=i.value.trim();
-      if(f==='x'){if(v)e.x=v.replace(/\s+/g,' ').slice(0,80);return} /* nom vidé = on garde l'ancien (jamais de suppression silencieuse) */
+      if(f==='x'){if(v)e.x=exOf(v,e.x);return} /* nom vidé = on garde l'ancien (jamais de suppression silencieuse) */
       if(f==='r'||f==='no'){e[f]=v;return}const n=+String(v).replace(',','.');e[f]=v===''||!isFinite(n)?'':n})})})}
 /* ajoute un exercice à une séance de l'éditeur : 1 ajouté, -1 déjà présent, 0 vide */
-function plAddX(t,v){v=String(v||'').trim().replace(/\s+/g,' ').slice(0,80);if(!v)return 0;if(t.ex.some(e=>norm(e.x)===norm(v)))return -1;
+function plAddX(t,v){v=exOf(v);if(!v)return 0;if(t.ex.some(e=>norm(e.x)===norm(v)))return -1;
   t.ex.push({x:v,s:3,r:isTimed(v)?'':'10',sec:isTimed(v)?30:'',kg:'',rest:120,no:'',_k:plK()});return 1}
 /* ---- v9.1 : brouillon de l'éditeur (retrouvé après fermeture de l'appli) et aperçu des changements avant d'enregistrer ---- */
 const PLDK='carnet-pldraft9';
@@ -230,7 +230,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data
   if(a==='addt'){plRead();const n=plEd.ts.length;plEd.ts.push({id:plId(),n:'Séance '+String.fromCharCode(65+n),dow:[],pl:'',no:'',ex:[]});plEdDraw();return}
   if(a==='addx'){plRead();const t=plEd.ts.find(x=>x.id===id);if(!t)return;const i0=document.querySelector('#gbox [data-pladd="'+id+'"]'),y0=i0?i0.getBoundingClientRect().top:null,v=t._add,rr=plAddX(t,v);if(rr>0)t._add='';plEdDraw();const inp=document.querySelector('#gbox [data-pladd="'+id+'"]');
     if(inp&&y0!==null&&rr>=0)$('gbox').scrollTop+=inp.getBoundingClientRect().top-y0; /* v9.1 : le champ « Ajouter » reste à la même place, la liste grandit au-dessus */
-    if(rr<0){toast('Déjà dans cette séance');const ex=t.ex.find(e=>norm(e.x)===norm(String(v).trim().replace(/\s+/g,' ')));if(ex)plKeep(ex._k,null,'open')}else if(inp){try{inp.focus({preventScroll:true})}catch(e){}if(rr>0){const L=document.querySelectorAll('#gbox .pl7t[data-t="'+id+'"] .pl7er'),r=L[L.length-1];if(r){r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),650)}hap9(6)}}return}
+    if(rr<0){toast('Déjà dans cette séance');const ex=t.ex.find(e=>norm(e.x)===norm(exOf(v)));if(ex)plKeep(ex._k,null,'open')}else if(inp){try{inp.focus({preventScroll:true})}catch(e){}if(rr>0){const L=document.querySelectorAll('#gbox .pl7t[data-t="'+id+'"] .pl7er'),r=L[L.length-1];if(r){r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),650)}hap9(6)}}return}
   if(a==='act'){if(b.closest('#gbox'))closeSheet();plActivate(id);save();plRefresh();toast('Programme commencé ✓');return}
   if(a==='stop'){if(b.closest('#gbox'))closeSheet();const un=plUndo();plStop(id);save();plRefresh();snack('Programme arrêté','Annuler',un);return}
   if(a==='dup'){if(b.closest('#gbox'))closeSheet();const p=plProg(id);if(!p)return;const c=JSON.parse(JSON.stringify(p));c.id=plId();c.n=(p.n.length>32?p.n.slice(0,33).replace(/\s+\S*$/,''):p.n).trim()+trS(' (copie)');c.act=false;c.ts.forEach(t=>t.id=plId());P.progs.push(c);save();plRefresh();toast('Programme dupliqué ✓');return}

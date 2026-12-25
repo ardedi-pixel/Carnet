@@ -2,7 +2,7 @@
    Trois couches, sans serveur (choix de Diego : pas de cloud pour l'instant) :
    1. localStorage 'carnet-seances' à chaque modification (comme avant) ; un échec d'écriture (espace plein…) est signalé.
    2. Sauvegardes automatiques dans IndexedDB 'carnet-bk' (magasin 'snap') : au plus une toutes les 3 h après une
-      modification, et toujours avant une opération risquée (import, remplacement, restauration). On garde tout sur 2 jours,
+      modification, et toujours avant une opération risquée (import, remplacement, restauration, noms d'exercices réunis au démarrage). On garde tout sur 2 jours,
       puis une par jour sur 30 jours, puis une par semaine (60 au plus). Compressées (gzip) quand le téléphone le permet.
    3. Fichier .json exporté par la personne (Fichiers, iCloud Drive, Google Drive…). Import = aperçu, puis
       « Fusionner » (rien n'est supprimé ; si un élément existe des deux côtés avec des contenus différents, on garde le plus
@@ -22,7 +22,8 @@ function bkCount(d){d=d||{};const ss=Array.isArray(d.sessions)?d.sessions:[],ds=
 /* ---- sauvegardes automatiques (IndexedDB) ---- */
 function bkZip(s){try{if(window.CompressionStream){const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'));return new Response(cs).arrayBuffer().then(b=>new Uint8Array(b)).catch(()=>null)}}catch(e){}return Promise.resolve(null)}
 function bkUnzip(u){const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return new Response(ds).text()}
-async function bkSnap(k='auto',why=''){try{if(k==='auto'&&Date.now()-(+bkLs('carnet-bkt')||0)<BK_GAP)return null;const data=JSON.parse(JSON.stringify(packData()));if(k==='auto'&&!data.sessions.length&&!(data.recs||[]).length&&!(data.bw||[]).length)return null;
+const bkCopie=()=>JSON.parse(JSON.stringify(packData()));
+async function bkSnap(k='auto',why='',av=null){try{if(k==='auto'&&Date.now()-(+bkLs('carnet-bkt')||0)<BK_GAP)return null;const data=av||bkCopie(); /* av : copie prise plus tôt */if(k==='auto'&&!data.sessions.length&&!(data.recs||[]).length&&!(data.bw||[]).length)return null;
     const s=JSON.stringify(data),z=await bkZip(s),t=Date.now(),o={id:'b'+t,t,k,why,n:bkCount(data),sz:s.length,v:APP_V,z:!!z,d:z||s};
     await bkTx('readwrite',st=>st.put(o));if(k==='auto')bkLs('carnet-bkt',t);await bkPrune();bkRender();return o.id}catch(e){return null}}
 function bkList(){return bkTx('readonly',st=>st.getAll()).then(L=>(L||[]).map(o=>({id:o.id,t:o.t,k:o.k,why:o.why,n:o.n,sz:o.sz,v:o.v})).sort((a,b)=>b.t-a.t)).catch(()=>[])}
@@ -39,7 +40,7 @@ function bkSaveOk(){bkAfterSave();if(bkErr){bkErr='';const w=$('bkWarn');if(w&&!
 function bkSaveFail(e){if(bkErr)return;bkErr=String(e&&e.name||'err');bkRender();let b=$('bkWarn');if(b)return;b=document.createElement('div');b.id='bkWarn';b.className='bk7warn';b.setAttribute('role','alert');
   b.innerHTML='<span>Impossible d\'enregistrer sur ce téléphone (espace plein ?). Exporte une sauvegarde pour ne rien perdre.</span><button type="button" class="btn sm" data-bk="exp">Exporter</button><button type="button" class="ib" data-bk="wx" aria-label="Fermer">✕</button>';document.body.prepend(b)}
 /* ---- fichier de sauvegarde ---- */
-function bkFile(){return new Blob([JSON.stringify({app:'carnet-de-seances',format:1,exported:new Date().toISOString(),appV:APP_V,data:JSON.parse(JSON.stringify(packData()))})],{type:'application/json'})}
+function bkFile(){return new Blob([JSON.stringify({app:'carnet-de-seances',format:1,exported:new Date().toISOString(),appV:APP_V,data:bkCopie()})],{type:'application/json'})}
 function bkExport(){shareFile(bkFile(),'carnet-sauvegarde-'+TK+'.json');bkLs('carnet-bkx',Date.now());setTimeout(bkRender,300)}
 /* lire un fichier, un code de transfert (CARNET6…) ou un ancien code JSON ; renvoie {data, src} ou null */
 async function bkParse(txt){txt=String(txt||'').trim();if(!txt)return null;let v=null,meta={};
@@ -48,7 +49,7 @@ async function bkParse(txt){txt=String(txt||'').trim();if(!txt)return null;let v
 /* même nettoyage qu'au démarrage (anciennes versions mises à jour), sans toucher aux données de ce téléphone */
 function bkNorm(v){return bkWith(v,()=>{})}
 /* v8.7 : travailler sur une sauvegarde (nettoyée comme au démarrage) sans toucher aux données de ce téléphone */
-function bkWith(v,fn){const keep=S;let out=null;try{load(v,1);fn();out=JSON.parse(JSON.stringify(packData()))}catch(e){out=null}finally{S=keep}return out}
+function bkWith(v,fn){const keep=S;let out=null;try{load(v,1);fn();out=bkCopie()}catch(e){out=null}finally{S=keep}return out}
 /* ---- fusion : rien n'est supprimé ; différence = le plus récent si connu (champ u ou t), sinon ce téléphone ---- */
 const bkJ=x=>JSON.stringify(x),bkTs=o=>+(o&&(o.u||o.t))||0;
 function bkById(A,B,R,lab){const out=(A||[]).map(x=>x),idx={};out.forEach((x,i)=>{if(x&&x.id!==undefined)idx[x.id]=i});
@@ -95,14 +96,14 @@ function bkMerge(cur,inc){const R={add:{},upd:{},kept:{}},m=JSON.parse(JSON.stri
 function bkDiff(cur,inc){const o={nw:0,same:0,dif:0},ids={};(cur.sessions||[]).forEach(s=>{ids[s.id]=bkJ(s)});(inc.sessions||[]).forEach(s=>{const x=ids[s.id];if(x===undefined)o.nw++;else if(x===bkJ(s))o.same++;else o.dif++});
   o.gone=(cur.sessions||[]).filter(s=>!(inc.sessions||[]).some(y=>y.id===s.id)).length;return o}
 /* ---- appliquer : fusionner ou remplacer (sauvegarde automatique avant, annulable) ---- */
-async function bkApply(mode,inc,fait){const cur=JSON.parse(JSON.stringify(packData())),lang=S.lang;if(!fait)await bkSnap('safe',mode);
+async function bkApply(mode,inc,fait){const cur=bkCopie(),lang=S.lang;if(!fait)await bkSnap('safe',mode);
   let data,rep=null;if(mode==='merge'){inc=exIdAlign(inc);const r=bkMerge(cur,inc);data=r.data;rep=r.rep} /* v8.7 : un exercice renommé ailleurs est reconnu par son identifiant */else data=JSON.parse(JSON.stringify(inc));
   data.lang=lang;data.onb=true;load(data);S.lang=lang;await save();bkAfterLoad();
   const nS=rep?(rep.add.s||0):0,msg=mode==='merge'?(nS?'Fusion terminée : '+nS+' séance'+(nS>1?'s':'')+' ajoutée'+(nS>1?'s':''):'Fusion terminée'):'Données remplacées';
   snack(msg,'Annuler',()=>{load(cur);S.lang=lang;save();bkAfterLoad();toast('Données d\'avant remises')},6000);return rep}
 function bkAfterLoad(){try{applyAcc();applyIcon()}catch(e){}try{route()}catch(e){}bkRender()}
 /* ---- écrans ---- */
-const BKK={auto:'Automatique',safe:'Avant une modification',man:'Manuelle'},BKW={merge:'Avant une fusion',replace:'Avant un remplacement',restore:'Avant une restauration'};
+const BKK={auto:'Automatique',safe:'Avant une modification',man:'Manuelle'},BKW={merge:'Avant une fusion',replace:'Avant un remplacement',restore:'Avant une restauration',noms:'Avant de réunir des noms d\'exercices'};
 function bkWhen(t,abs){const d=new Date(t),k=key(d),hm=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});return (!abs&&k===TK?'Aujourd\'hui':!abs&&k===key(add(T,-1))?'Hier':d.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:d.getFullYear()===T.getFullYear()?undefined:'numeric'}))+' · '+hm}
 function bkNTxt(n){if(!n)return '';const p=[n.s+' séance'+(n.s>1?'s':'')];if(n.r)p.push(n.r+' record'+(n.r>1?'s':''));if(n.m)p.push(n.m+' mesure'+(n.m>1?'s':''));return p.join(' · ')}
 function bkRender(){const el=$('bk7');if(!el)return;const x=+bkLs('carnet-bkx')||0,lt=+bkLs('carnet-bkt')||0,days=x?Math.floor((Date.now()-x)/864e5):-1,cnt=bkCount(packData());
@@ -118,7 +119,7 @@ function bkHist(){const box=$('bk7l');if(!box)return;bkList().then(L=>{if(!L.len
     +'<div class="bk7ra"><button type="button" class="btn ghost sm" data-bkr="'+o.id+'">Restaurer</button><button type="button" class="ib" data-bkx="'+o.id+'" aria-label="Exporter cette sauvegarde">'+ico('dl')+'</button></div></div>').join('')+'</div>'})}
 /* aperçu avant import / restauration */
 let bkIn=null,bkOnbBack=0;
-function bkPreview(p,srcLab){const inc=bkNorm(p.data);if(!inc){toast('Sauvegarde illisible');return}bkIn=inc;const cur=JSON.parse(JSON.stringify(packData())),n=bkCount(inc),df=bkDiff(cur,inc),fd=d=>d?dLong(d):'';
+function bkPreview(p,srcLab){const inc=bkNorm(p.data);if(!inc){toast('Sauvegarde illisible');return}bkIn=inc;const cur=bkCopie(),n=bkCount(inc),df=bkDiff(cur,inc),fd=d=>d?dLong(d):'';
   const row=(lab,v)=>v?'<li><span>'+lab+'</span><b>'+v+'</b></li>':'';
   openSheet('<h3>'+(srcLab||'Importer une sauvegarde')+'</h3>'+(p.meta&&p.meta.at?'<p class="findsub">'+esc('Fichier du '+bkWhen(Date.parse(p.meta.at),1))+(p.meta.v?'<span> · version '+esc(p.meta.v)+'</span>':'')+'</p>':'')
     +'<ul class="bk7cnt">'+row('Séances',n.s)+(n.s?'<li class="bk7sub"><span>'+esc(fd(n.d0)+' → '+fd(n.d1))+'</span></li>':'')+row('Records',n.r)+row('Mesures',n.m)+row('Notes',n.n)+row('Jours de nutrition',n.j)+row('Compléments',n.c)+row('Objectifs',n.g)+'</ul>'

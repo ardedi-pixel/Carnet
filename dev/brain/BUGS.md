@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-078)._
+_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-091)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-078 : trouvés par l'audit des 2026-12-23 au 25 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-091 : trouvés par l'audit des 2026-12-23 au 25 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -250,7 +250,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Cause : `scrollIntoView`, appelé pour montrer la puce choisie d'une rangée, fait aussi défiler la page.
 - Correction : `rowSel` (`app.js`) déplace seulement la rangée ; utilisé partout où une puce choisie doit rester visible (skills, compléments, mesures, notes, fiche d'exercice, apparence).
 - Suite (2026-12-25) : « Ajouter un complément » remontait en haut de la feuille si un choix était touché dans le quart de seconde après l'ouverture : le champ Nom prenait la main en retard. Il la prend maintenant sans faire défiler (`spEdit`, `focus({preventScroll:true})`).
-- Tests : le robot compare la position de la page avant et après chaque toucher (`saut()`), et `lisible` vérifie que la puce choisie est visible en entier ; versions abîmées dans `epreuve.py`. Déplacements voulus, listés dans `robot.py` (`VOULU`) : jour de nutrition ouvert en haut, exercice déplacé qui reste sous le doigt, champ Nom manquant montré.
+- Tests : le robot compare la position de la page avant et après chaque toucher (`saut()`), et `lisible` vérifie que la puce choisie est visible en entier ; versions abîmées dans `epreuve.py`. Déplacements voulus, listés dans `robot.py` (`VOULU`) : jour de nutrition et onglet de Compléments ouverts en haut, exercice déplacé qui reste sous le doigt, champ Nom manquant montré.
 
 ### B-073 Écrans vides, blancs ou noirs, avant l'animation d'ouverture [corrigé v9.3.0] [test]
 - Signalé par Diego (2026-12-25) : « quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash à l'écran genre des flash d'écrans blancs ».
@@ -287,6 +287,62 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Vitesse, 1 538 séances (10 ans), processeur ralenti 4 fois : export PDF 1,1 s en français comme en 9.2.1, 1,2 s en anglais au lieu de 2,7 s.
 - Trouvé en relisant B-077 : le rapport du coach lisait encore l'ancienne forme des performances et aurait écrit « 11 undefined » (jamais publié). Aucun test ne lisait le contenu des PDF.
 - Tests : `t16.py`, étape AI ; `chiffres.py` compare les trois PDF aux chiffres recalculés à part et vérifie les marges ; `lisible.py` refuse une virgule française en anglais et tout mot technique à l'écran ; versions abîmées dans `epreuve.py`.
+
+### B-079 Défi sur un exercice tapé sans accent ou en minuscules : il restait à 0 [corrigé v9.3.0] [test]
+- Où : `chSave` (`81_defi.js`), en 9.2.1 et avant : le texte tapé était enregistré, pas le nom de la liste. Mesuré : « tractions » 0, « Tractions » 39.
+- Correction : `exOf` (`app.js`), une seule règle pour tous les champs où l'on tape un exercice : nom de la liste, sinon des séances passées, sinon nouveau. Au démarrage, `exFix` (`79_lib.js`) rattache les noms restés à côté de la liste (objectifs, records, défis, programmes, séances), jamais si une même séance contient les deux ; deux records du même exercice sont réunis ; une copie d'avant est gardée dans les sauvegardes automatiques (« Avant de réunir des noms d'exercices »). Test : `t16.py`, étape AJ.
+
+### B-080 Anglais : la recherche ne trouvait aucun exercice sous son nom affiché [corrigé v9.3.0] [test]
+- Où : `fdRun` (`82_find.js`), recherche de la saisie (`drawForm`) et de la bibliothèque (`renderGuideList`), en 9.2.1 et avant. « pull-ups », « push-ups », « deadlift » : rien ; la saisie proposait de créer un double.
+- Correction : `exHit`, `exNoms` (`app.js`) : le nom français et le nom affiché ; pareil pour les notes du carnet montrées dans la fiche d'un exercice (`86_saisie.mjs`). Test : `t16.py`, étape AK.
+
+### B-081 Renommer un exercice dans « Modifier la liste » effaçait les séries tapées et coupait l'historique [corrigé v9.3.0] [test]
+- Où : `app.js` (champ d'un nom dans la liste de la saisie), en 9.2.1 et avant. Mesuré : séries 12 et 11 perdues, 56 séances passées restées à l'ancien nom, absent de la liste.
+- Correction : `lbRenList` (`79_lib.js`) renomme partout, comme la fiche ; `fmRen` garde les séries en cours de saisie ; « Annuler » remet tout sauf ce qui a été tapé depuis. Test : `t16.py`, étape AJ.
+
+### B-082 Anglais : objectif, record, catégorie, défi du mois et unité de stock enregistrés sous le nom traduit [corrigé v9.3.0] [test]
+- Où : listes déroulantes dont les choix n'avaient pas de valeur propre : la traduction changeait donc aussi ce qui était enregistré ; en 9.2.1 et avant. Un objectif « Pull-ups » ne suivait aucune séance de Tractions ; une catégorie « Body weight » naissait à côté de « Poids du corps ».
+- Correction : `trNode` (`95_i18n.js`) garde la valeur française du choix avant de traduire (une seule correction pour les cinq listes) ; données existantes réparées par `exFix`. Test : `t16.py`, étape AK.
+
+### B-083 Programme : un exercice tapé à la main coupait son historique en deux [corrigé v9.3.0] [test]
+- Où : `plRead`, `plAddX` (`67_plan.js`), en 9.2.1 et avant : « tractions » restait tel quel dans le programme, puis dans les séances.
+- Correction : `exOf` ; champs et propositions sous le nom affiché (`exOpts`), aussi pour l'EMOM, la pyramide, la variante, le remplacement et le défi. Tests : `t16.py`, étapes AJ et AK.
+
+### B-084 Renommer : les défis ne suivaient jamais, et une séance en cours arrêtait tout au milieu [corrigé v9.3.0] [test]
+- Où : `lbRename` (`79_lib.js`), depuis la 8.7. Cause : un point-virgule manquant collait deux lignes ; sans séance en cours la ligne des défis était sautée, avec une séance en cours elle provoquait une erreur (« S.run.ex.forEach(...) is not a function ») : renommage à moitié fait, fiche bloquée ouverte.
+- Correction : point-virgule ; défi du mois, défis passés, EMOM et résultats de minuteur suivent aussi ; corriger seulement un accent ou une majuscule est possible (avant : « existe déjà »). Règle `no-unexpected-multiline` ajoutée au contrôle `code` : c'était le seul endroit de l'appli. Test : `t16.py`, étape AJ.
+
+### B-085 « l'ours » tapé sur un iPhone ne trouvait pas « l'ours » [corrigé v9.3.0] [test]
+- Où : `norm` (`app.js`), en 9.2.1 et avant : le clavier de l'iPhone écrit une apostrophe courbe ; « l sit » ne trouvait pas non plus « L-sit ». Un double était proposé.
+- Correction : apostrophes, tirets et espaces ne comptent plus (sauf entre deux chiffres), œ vaut oe : `norm`, `mots`, `exK`. Test : `t16.py`, étape AJ.
+
+### B-086 Note de plus de 20 000 caractères coupée à l'ouverture suivante, sans le dire [corrigé v9.3.0] [test]
+- Où : `notesLoad` (`64_notes.js`), en 9.2.1 et avant : le champ n'avait pas de limite, l'ouverture si.
+- Correction : `NBMAX` (100 000), la même limite au clavier et à l'ouverture. Test : `t16.py`, étape AJ.
+
+### B-087 Listes coupées sans le dire [corrigé v9.3.0] [test]
+- Où, en 9.2.1 et avant : bilans (8 exercices, 10 performances, 8 muscles), leur PDF (12, 14, 10), rapport du coach (15, 18), « Comparer deux périodes » (10), EMOM dans Stats (6), consignes d'une fiche (12), image partagée, recherche (60), notes d'un exercice (4), aliments d'une phrase (20) ; et les favoris de nutrition au-delà de 12 : le plus ancien disparaissait à l'ouverture suivante (`nutLoad`, `62_nutri.js`).
+- Correction : PDF complets ; à l'écran, le reste s'ouvre sous « +N autres » (`plusL`, `81_bilan.js`) ; favoris sans limite ; image partagée : « +N autres » à la dernière ligne (`shLig`) ; recherche : « 60 premiers sur N ». Test : `t16.py`, étape AJ.
+
+### B-088 Petit écran et grand texte : deux textes serrés [corrigé v9.3.0] [test]
+- Où : écran de 320 px, texte à 125 % : « Comment c'était ? » plus large que sa place (saisie) ; en anglais, la date collée à « Day without doses » (historique des compléments).
+- Correction : `90_v93.css`. Trouvé et revérifié par `dev/tools/robot.py`.
+
+### B-089 Le flocon d'un titre sur l'icône voisine, un nom très long hors de sa puce [corrigé v9.3.0] [test]
+- Constat (robot, dernier passage) : à 360 px, largeur la plus courante sur Android, l'emblème de saison du titre « Historique » (Compléments) se posait sur l'icône du calendrier. Un nom de plus de 25 lettres sans espace sortait de sa puce dans la liste des exercices, et la feuille devenait plus large que l'écran.
+- Correction : l'emblème d'un titre qui partage sa ligne garde sa place dans la rangée (`.sp7lh`, `.st9h`) ; un nom trop long passe à la ligne dans toutes les puces (`90_v93.css`).
+- Angle mort du contrôle, corrigé aussi : `lisible` ne vérifiait l'emblème que pour les titres déjà à l'écran, et seulement en son milieu ; il va maintenant à chaque titre. Deux passages à 360 px ajoutés, et le nom de 60 lettres est aussi dans la liste des exercices. Deux versions abîmées dans `epreuve.py`.
+
+### B-090 Exercices de salle ajoutés à la main, mal devinés d'après leur nom [corrigé v9.3.0] [test]
+- Où : `EXDB` (`app.js`), `lbTy`, `lbEq` (`79_lib.js`), en 9.2.1 et avant : le nom était comparé à des bouts de mots. « développé » contient « velo », « machine » contient « chin » (chin-ups).
+- Constat : « Machine pectoraux » passait pour des tractions (image, conseils « menton au-dessus de la barre », dos et biceps dans « Muscles travaillés », « +50 kg » de lest, charge totale avec le poids du corps) ; tous les « Développé… » étaient du cardio, « Développé nuque » avait les conseils du vélo ; « Tirage vertical », « Hip thrust », « Écartés »… affichaient un lest ; beaucoup de noms courants n'avaient aucun muscle ; « Remplacements possibles » disait « Même mouvement » entre des exercices sans rapport.
+- Correction : des mots entiers (`EXDB`, `LBN`), plus de noms connus en français et en anglais ; un nom inconnu n'a plus de type (sa charge s'affiche telle quelle) au lieu de « poids du corps » ; « Tractions L-sit » et « Dips sur chaise » créés en répétitions (`REPS_RE`).
+- Fiches déjà enregistrées : l'ancien formulaire enregistrait aussi « Poids du corps » et « Aucun » cochés d'office, et ce qui était mal deviné. `lbFix`, au démarrage, oublie ce qui contredit le nom, jamais ce qui a pu être choisi (« Squat » au poids du corps, « Dos » pour une machine, « Pull over » à la barre fixe) ; `lbSave` ne garde plus que ce qui est choisi (`lbDev` : ce que l'appli devine sans la fiche ; `k` : fiche enregistrée depuis la 9.3).
+- Test : `t16.py`, étape AL (153 noms ; avant la correction, aucun des contrôles de l'étape ne passait) ; `chiffres.py` tire aussi des exercices de salle ; huit versions abîmées dans `epreuve.py`.
+
+### B-091 Dictée : la charge perdue quand « lesté » est dit sans « kilos » [corrigé v9.3.0] [test]
+- Où : `61_voix.mjs`, en 9.2.1. « Dips lestés 3 fois 6 à 20 » donnait 3 × 6 sans les 20 kg, sans le dire (« 6 à 20 » compris comme une fourchette) ; pareil pour « machine … à 50 » (B-090).
+- Correction : « lesté », avant ou après le nom, ou dans le nom de l'exercice, dit que « à 20 » est une charge ; « tractions 8 à 10 » reste une fourchette. Test : `t16.py`, étape AL.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

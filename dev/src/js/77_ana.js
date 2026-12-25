@@ -14,7 +14,7 @@ const anWsec=()=>[0,.5,1].includes(+S.anw)?+S.anw:.5;
 /* carte des muscles d'un exercice, « Jambes » détaillé selon le mouvement */
 function anMap(x){const m=Object.assign({},mgOf(x)||{}),n=norm(x);if(m.Jambes!==undefined){const j=m.Jambes;delete m.Jambes;
     if(/mollet|calf/.test(n))m.Mollets=Math.max(m.Mollets||0,j);
-    else if(/leg curl|ischio|soulev|deadlift|romanian|good morning|nordic/.test(n)){m['Ischio-jambiers']=Math.max(m['Ischio-jambiers']||0,j);m.Fessiers=Math.max(m.Fessiers||0,j*.7)}
+    else if(/leg curl|curl (des )?jambe|ischio|soulev|deadlift|\bsdt\b|rack ?pull|stiff|roman|roumain|\brdl\b|good ?morning|nordic/.test(n)){m['Ischio-jambiers']=Math.max(m['Ischio-jambiers']||0,j);m.Fessiers=Math.max(m.Fessiers||0,j*.7)}
     else if(/hip thrust|pont|bridge/.test(n)){m.Fessiers=Math.max(m.Fessiers||0,j);m['Ischio-jambiers']=Math.max(m['Ischio-jambiers']||0,j*.5)}
     else if(/extension/.test(n))m.Quadriceps=Math.max(m.Quadriceps||0,j);
     else{m.Quadriceps=Math.max(m.Quadriceps||0,j);m.Fessiers=Math.max(m.Fessiers||0,j*.6);m['Ischio-jambiers']=Math.max(m['Ischio-jambiers']||0,j*.3);if(/saut|jump|sprint|course|corde/.test(n))m.Mollets=Math.max(m.Mollets||0,j*.5)}}
@@ -23,8 +23,9 @@ function anMap(x){const m=Object.assign({},mgOf(x)||{}),n=norm(x);if(m.Jambes!==
 function anEst(days,L){const f=key(add(T,-days+1));return (L||S.sessions).some(s=>s.date>=f&&s.date<=TK&&s.ex.some(x=>{const p=s.perf&&s.perf[x];return !p||!((typeof plSets==='function'?plSets(p).length:0)||+p.s)}))}
 function anSets(s,x){const p=s.perf&&s.perf[x];if(!p)return 1;const L=typeof plSets==='function'?plSets(p):[];return L.length||(+p.s||1)}
 /* séries pondérées et jours de travail par groupe, sur une période (jours) ; L : séances (toutes par défaut) */
-function anVol(days,end,L){const e=end||TK,f=key(add(parse(e),-days+1)),w=anWsec(),V={},D={};ANG.forEach(g=>{V[g]=0;D[g]=new Set()});
-  (L||S.sessions).filter(s=>s.date>=f&&s.date<=e).forEach(s=>s.ex.forEach(x=>{const m=anMap(x),n=anSets(s,x);for(const g in m){if(!(g in V))continue;const c=m[g]>=.9?1:w*Math.min(1,m[g]/.5);if(c<=0)continue;V[g]+=n*c;D[g].add(s.date)}}));
+function anVol(days,end,L){const e=end||TK,f=key(add(parse(e),-days+1)),w=anWsec(),V={},D={},C=new Map(),mu=x=>C.get(x)||(C.set(x,anMap(x)),C.get(x)); /* muscles cherchés une fois par exercice, pas une fois par séance */
+  ANG.forEach(g=>{V[g]=0;D[g]=new Set()});
+  (L||S.sessions).filter(s=>s.date>=f&&s.date<=e).forEach(s=>s.ex.forEach(x=>{const m=mu(x),n=anSets(s,x);for(const g in m){if(!(g in V))continue;const c=m[g]>=.9?1:w*Math.min(1,m[g]/.5);if(c<=0)continue;V[g]+=n*c;D[g].add(s.date)}}));
   const out={};ANG.forEach(g=>{out[g]={v:Math.round(V[g]*10)/10,d:D[g].size}});return out}
 /* silhouette simple, face et dos : plus c'est foncé, plus le groupe a été travaillé (relatif au groupe le plus travaillé) */
 function anBody(R){const mx=Math.max(1,...ANG.map(g=>R[g].v)),op=g=>R[g]?(.12+.88*Math.min(1,R[g].v/mx)).toFixed(2):'.12';

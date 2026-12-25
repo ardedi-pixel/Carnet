@@ -3,7 +3,7 @@
    - Proposition pour la première série d'un exercice, à partir de la dernière fois et du programme, toujours avec sa raison ;
      « Utiliser » remplit les réglages, rien n'est appliqué tout seul. Pas de proposition quand les données ne suffisent pas.
    - « Ce qui a changé » (fiche d'un exercice, 71_fiche.mjs) : 4 dernières semaines comparées aux 4 précédentes, faits observés seulement. */
-import { S, EXTRA, $, esc, fmtN, isTimed, lbTy, pfRows, pfMain, key, add, T, save, tgl, RC } from './app'
+import { S, EXTRA, $, esc, fmtN, isTimed, pfRows, pfMain, key, add, T, save, tgl, RC } from './app'
 if(!EXTRA.includes('eff'))EXTRA.push('eff');if(!EXTRA.includes('sugg'))EXTRA.push('sugg');
 /* réglage : '' (rien), 'rpe' ou 'rir'. v9.0 : RIR par défaut (colonne du tableau de séries) ; « Ne pas noter » reste possible */
 export function effMode(){return S.eff===''?'':S.eff==='rpe'?'rpe':'rir'}
@@ -22,7 +22,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-effm]');if
 export function lvSugg(e){if(S.sugg===false||!e)return null;const R=pfRows(e.x);if(!R.length)return null;const l=R[R.length-1],tm=isTimed(e.x),L=l.sets.filter(z=>+z.r||+z.sec);if(L.length<2)return null;
   const kgs=[...new Set(L.map(z=>+z.kg||0))];if(kgs.length>1)return null; /* charges différentes d'une série à l'autre : pas de proposition simple */
   const kg=kgs[0],reps=L.map(z=>tm?+z.sec||0:+z.r||0),mn=Math.min(...reps),tg=String(e.p&&e.p.r||'').split('-').map(Number).filter(n=>n>0),lo=tg[0]||0,hi=tg[1]||tg[0]||0;
-  const hard=L.some(z=>(+z.rpe||0)>=9.5||(z.rir!==undefined&&z.rir!==''&&z.rir!==null&&+z.rir<=0)),pdc=typeof lbTy==='function'&&lbTy(e.x)==='pdc',inc=kg>0||!pdc?2.5:0;
+  const hard=L.some(z=>(+z.rpe||0)>=9.5||(z.rir!==undefined&&z.rir!==''&&z.rir!==null&&+z.rir<=0)),inc=kg>0?2.5:0; /* v9.3 : sans charge notée la dernière fois, une répétition de plus ; avant, « 2,5 kg » était proposé pour des fentes au poids du corps */
   if(hard)return {v:tm?{sec:mn,kg}:{r:mn,kg},why:'Effort maximal noté la dernière fois : même charge, mêmes répétitions.'};
   if(tm)return reps.every(r=>r===reps[0])?{v:{sec:reps[0]+5,kg},why:'Toutes les séries à '+reps[0]+' s la dernière fois : 5 secondes de plus.'}:null;
   if(hi&&mn>=hi)return inc?{v:{r:lo||hi,kg:Math.round((kg+inc)*10)/10},why:'Toutes les séries à '+hi+' rép. ou plus la dernière fois : un peu plus de charge, en revenant à '+(lo||hi)+' rép.'}:{v:{r:hi+1,kg},why:'Toutes les séries à '+hi+' rép. ou plus la dernière fois : une répétition de plus.'};

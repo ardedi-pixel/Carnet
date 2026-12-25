@@ -13,8 +13,9 @@ import sys,os,re,json,math,random,datetime as dt
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 T=dt.date.today();K=lambda d:d.strftime('%Y-%m-%d');J=lambda n:K(T+dt.timedelta(days=n));D=lambda s:dt.date.fromisoformat(s)
-EX={'Tractions':'r','Pompes':'r','Dips':'r','Bench press':'kg','Squat':'kg','Curl haltères':'kg','L-sit':'sec','Planche abdos':'sec'}
-PDC={'Tractions','Pompes','Dips'}   # poids du corps : la charge est un lest (« +10 kg »)
+EX={'Tractions':'r','Pompes':'r','Dips':'r','Bench press':'kg','Squat':'kg','Curl haltères':'kg','L-sit':'sec','Planche abdos':'sec','Chin-ups':'r','Muscle-up':'r','Montées de jambes':'r','Rowing à la barre':'kg','Dead hang':'sec',
+    'Machine pectoraux':'kg','Développé incliné':'kg','Tirage vertical':'kg'}   # les trois derniers : ajoutés à la main, reconnus d'après leur nom (B-090)
+PDC={'Tractions','Pompes','Dips','Chin-ups','Muscle-up','Montées de jambes'}   # poids du corps : la charge est un lest (« +10 kg »)
 MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
 PER={'30':30,'91':91,'182':182,'365':365,'0':0}
 # ---------- écriture des nombres, comme en français
@@ -27,7 +28,7 @@ def jour(s,an=False):d=D(s);return '%d %s'%(d.day,MOIS[d.month-1])+(' %d'%d.year
 propre=lambda t:re.sub(r'\s+',' ',(t or '').replace('\u202f',' ').replace('\u00a0',' ').replace('1er ','1 ')).strip()
 # ---------- un carnet au hasard
 def carnet(g):
-    R=random.Random(g);jours=R.choice([9,20,45,100,200,400,800]);nb=max(1,int(jours/7*R.choice([1,2,3.5])));S=[];X=R.sample(sorted(EX),R.randint(3,8));niv={x:R.uniform(.6,1.4) for x in X};lest={x:R.choice([0,0,.3,.8]) for x in sorted(PDC)}
+    R=random.Random(g);jours=R.choice([9,20,45,100,200,400,800]);nb=max(1,int(jours/7*R.choice([1,2,3.5])));S=[];X=R.sample(sorted(EX),R.randint(3,len(EX)));niv={x:R.uniform(.6,1.4) for x in X};lest={x:R.choice([0,0,.3,.8]) for x in sorted(PDC)}
     dates=sorted(R.randint(-jours+1,0) for _ in range(nb));trou=R.choice([None,None,(-jours//2-20,-jours//2+20)]);dates=[d for d in dates if not(trou and trou[0]<=d<=trou[1])] or [0];pris={}
     for i,d in enumerate(dates):
         dispo=[x for x in X if x not in pris.setdefault(d,set())]
@@ -182,14 +183,14 @@ def bilan(c,a,b,carte):
         e=ecart(m,A,B)[0] if A else 2;P.append(({1:0,2:1,0:2,-1:3}[e],[x,texte(m,x,B),{2:'Première fois',1:'Progrès (avant : %s)',0:"Égal au meilleur d'avant",-1:"En dessous du meilleur d'avant (%s)"}[e]%(() if e in(0,2) else texte(m,x,A))]))
     o={'k':[str(len(S)),duree(dur) if dur else '–',milliers(v) if v else '–',str(len(battus(c,a,b)))],'w':[str(n) for n,_ in W] if len(W)>1 else [],
        'r':' · '.join(['%d jour%s actif%s'%(j,s_(j),s_(j))]+(['%d semaine%s sur %d avec l\'objectif atteint'%(h,s_(h),len(but))] if len(W)>1 else [])),
-       'ex':[[x,'%d fois'%n] for x,n in sorted(N.items(),key=lambda z:-z[1])[:8]],'pf':[z for _,z in sorted(P,key=lambda z:z[0])[:10]],'pft':[z for _,z in P],'mu':sorted(([m,n1(v)] for m,v in volmus(c,a,b,carte).items()),key=lambda z:-float(z[1].replace(',','.')))}
+       'ex':[[x,'%d fois'%n] for x,n in sorted(N.items(),key=lambda z:-z[1])],'pf':[z for _,z in sorted(P,key=lambda z:z[0])],'pft':[z for _,z in P],'mu':sorted(([m,n1(v)] for m,v in volmus(c,a,b,carte).items()),key=lambda z:-float(z[1].replace(',','.')))}
     return o
 def compare(c,p):
     """« Comparer deux périodes » : ce mois et le mois d'avant, cette semaine et celle d'avant, 4 semaines et les 4 d'avant"""
     un=dt.timedelta(days=1);l=T-un*T.weekday();m1=T.replace(day=1);A,B={'4w':((J(-27),J(0)),(J(-55),J(-28))),'w':((K(l),K(l+un*6)),(K(l-un*7),K(l-un))),'m':((K(m1),K((m1+un*31).replace(day=1)-un)),(K((m1-un).replace(day=1)),K(m1-un)))}[p];R=[]
     for a,b in(A,B):
         S=[s for s in c['sessions'] if a<=s['date']<=b];sem=max(1,((min(D(b),T)-D(a)).days+1)/7);R.append([n1(len(S)),n1(len({s['date'] for s in S})),n1(arr(len(S)/sem*10)/10),duree(sum(s['dur'] for s in S)),milliers(sum(F['vol'](s) for s in S)),n1(len(battus(c,a,b)))])
-    MA,MB=meil(c,*A),meil(c,*B);return [list(z) for z in zip(*R)],[[x,ecart(m,MB[x][1],V)[1],'A '+texte(m,x,V)+' · B '+texte(m,x,MB[x][1])] for x,(m,V,_) in MA.items() if x in MB and MB[x][0]==m][:10]
+    MA,MB=meil(c,*A),meil(c,*B);return [list(z) for z in zip(*R)],[[x,ecart(m,MB[x][1],V)[1],'A '+texte(m,x,V)+' · B '+texte(m,x,MB[x][1])] for x,(m,V,_) in MA.items() if x in MB and MB[x][0]==m]
 # ---------- ce que l'appli affiche
 LIRE="""()=>{const t=e=>e?e.textContent:'',q=(s,b)=>[...(b||document).querySelectorAll(s)],m=document.querySelector('#stE [data-evm]');if(m&&/Voir/.test(m.textContent))m.click();
  const E={k:q('#stE [data-evf] b').map(b=>+b.textContent),L:q('#stE [data-fx]').map(b=>[b.dataset.fx,t(b.querySelector('.rw9n small')),t(b.querySelector('.rw9d b')),/ up/.test(b.querySelector('.rw9d').className)?1:/ dn/.test(b.querySelector('.rw9d').className)?-1:0])};
@@ -198,7 +199,7 @@ LIRE="""()=>{const t=e=>e?e.textContent:'',q=(s,b)=>[...(b||document).querySelec
  return {E,R,G,M:Object.fromEntries(q('#an7 .mu9l li').map(l=>[l.querySelector('span').textContent,t(l.querySelector('b'))]))}}"""
 FICHE="""x=>{exSheet(x);const t=e=>e?e.textContent:'',o={h:t(document.querySelector('#fx9 .fx9h .st9n')),per:(document.querySelector('#fx9 [data-fxp][aria-pressed=true]')||{dataset:{}}).dataset.fxp,ev:{},mm:[...document.querySelectorAll('#fx9 .fx9l')[0]?.querySelectorAll('li')||[]].map(l=>[l.querySelector('span').firstChild.textContent,t(l.querySelector('small')),t(l.querySelector('b'))])};
  const M=[...document.querySelectorAll('#fx9 [data-fxm]')].map(b=>b.dataset.fxm);for(const k of M.length?M:['']){if(k)document.querySelector('#fx9 [data-fxm="'+k+'"]').click();o.ev[k]=[t(document.querySelector('#fx9 .fx9d b')),t(document.querySelector('#fx9 .fx9d span')),!!document.querySelector('#fx9 .gr9 svg')]}return o}"""
-BILAN="""([k,d])=>{bilSheet(k,d);const t=e=>e.textContent,q=s=>[...document.querySelectorAll('#gbox '+s)].map(t),l=n=>{const h=[...document.querySelectorAll('#gbox .bil8b h5')].find(h=>t(h)===n);return h?[...h.nextElementSibling.querySelectorAll('li')].map(li=>[...li.querySelectorAll('span,b,small')].map(t)):[]};
+BILAN="""([k,d])=>{bilSheet(k,d);const t=e=>e.textContent,q=s=>[...document.querySelectorAll('#gbox '+s)].map(t),l=n=>{const h=[...document.querySelectorAll('#gbox .bil8b h5')].find(h=>t(h)===n);const o=[];for(let e=h&&h.nextElementSibling;e&&e.tagName!=='H5';e=e.nextElementSibling)o.push(...e.querySelectorAll('li'));return o.map(li=>[...li.querySelectorAll('span,b,small')].map(t))};
  return {k:q('.bil8k b'),r:q('.bil8p')[0]||'',w:q('.bil8w b'),ex:l('Exercices'),pf:l('Performances'),mu:l('Groupes musculaires')}}"""
 COMPARE="""p=>{cmpSheet(p);const t=e=>e.textContent;return [[...document.querySelectorAll('#gbox .cmp8t tbody tr')].slice(0,6).map(r=>[...r.querySelectorAll('td')].slice(0,2).map(t)),[...document.querySelectorAll('#gbox .bil8l li')].map(li=>[...li.children].map(t))]}"""
 # les deux PDF (bilan, rapport du coach) : chaque texte écrit, avec sa police, sa taille et sa place
@@ -300,9 +301,8 @@ def un(g):
             z=D(d);a,f=(z.replace(day=1),(z.replace(day=1)+dt.timedelta(days=31)).replace(day=1)-dt.timedelta(days=1)) if k=='m' else (z-dt.timedelta(days=z.weekday()),z+dt.timedelta(days=6-z.weekday()))
             v=q.evaluate(BILAN,[k,d]);w=bilan(c,K(a),K(f),carte)
             if w['k'][0]=='0':continue   # « Rien de noté sur cette période »
-            w['mu']=sorted(w['mu'])[:8] if len(w['mu'])<=8 else w['mu'];v['mu']=sorted(v['mu']) if len(w['mu'])<=8 else v['mu']
             for y,nom in(('k','chiffres clés'),('r','régularité'),('w','séances par semaine'),('ex','exercices'),('pf','performances')):eg('bilan du %s au %s, %s'%(K(a),K(f),nom),net(v[y]),net(w[y]))
-            eg('bilan du %s au %s, muscles'%(K(a),K(f)),[x[1] for x in net(v['mu'])],[x[1] for x in net(w['mu'])][:8])
+            eg('bilan du %s au %s, muscles'%(K(a),K(f)),sorted(net(v['mu'])),sorted(net(w['mu'])));eg('bilan du %s au %s, ordre des muscles'%(K(a),K(f)),[x[1] for x in net(v['mu'])],[x[1] for x in net(w['mu'])])
         for k in(['m',K(T)],['m',rr.choice(DS)],'coach'):   # les PDF disent la même chose que l'écran, et rien n'y déborde
             a,f=(J(-27),J(0)) if k=='coach' else (K(D(k[1]).replace(day=1)),K((D(k[1]).replace(day=1)+dt.timedelta(days=31)).replace(day=1)-dt.timedelta(days=1)))
             R,cle,ko=pdf(q.evaluate(PDF,k));W=bilan(c,a,f,carte);nom='PDF '+('du coach' if k=='coach' else 'du mois '+k[1][:7]);eg(nom+', mise en page',ko,[]);eg(nom+', performances',sorted(R.get('Performances',[])),sorted([enpdf(y) for y in x] for x in W['pft']))

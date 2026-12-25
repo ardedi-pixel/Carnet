@@ -3,7 +3,7 @@
   python3 dev/tools/copie.py python3 dev/tools/lisible.py                tous les thèmes, tous les écrans et les états rares (3 min)
   python3 dev/tools/copie.py python3 dev/tools/lisible.py nuit stats     seulement ce thème et cet écran
 Vérifié : contraste de chaque texte avec ce qui est derrière lui (WCAG AA : 4,5 ; 3 pour un grand texte), texte de moins de 11 px,
-bouton de moins de 24 px (WCAG 2.2 AA), bouton principal confondu avec le fond, champ resté avec le style du navigateur, rien qui dépasse en largeur (page, feuille, carte ou bouton), titre tronqué, mot coupé, texte sous un bouton voisin ou onglets collés, à 320 et 375 px, en français et en anglais, en très grand texte, ni avec un nom d'exercice de 60 lettres.
+bouton de moins de 24 px (WCAG 2.2 AA), bouton principal confondu avec le fond, champ resté avec le style du navigateur, rien qui dépasse en largeur (page, feuille, carte ou bouton), titre tronqué, mot coupé, texte sous un bouton voisin ou onglets collés, emblème de saison sur le voisin, de 320 à 430 px (360 compris : la largeur la plus courante sur Android), en français et en anglais, en très grand texte, et avec un nom d'exercice de 60 lettres.
 États rares (r-…) : ce que les données d'essai ne montrent pas d'elles-mêmes : bandeaux « nouvelle version » et « enregistrement impossible », premier lancement,
 carte du mois, nouveau record, minuteur plein écran ou réduit, séance non faite, défi en pause, compléments pris en retard ou ignorés, recherche.
 Chromium simulé : ni Safari ni un vrai iPhone."""
@@ -113,8 +113,10 @@ return {
    /* rangée de puces qui défile en largeur : le choix actif est visible en entier */
    R0.querySelectorAll('[aria-pressed=true],.on').forEach(e=>{const r=e.parentElement;if(!r||!vis(e)||!/auto|scroll/.test(getComputedStyle(r).overflowX)||r.scrollWidth<=r.clientWidth+1)return;const a=e.getBoundingClientRect(),b=r.getBoundingClientRect();if(a.left<b.left-3||a.right>b.right+3)o.push('choix actif coupé « '+e.textContent.trim().slice(0,30)+' »')});
    /* emblème de saison d'un titre (flocon, fleur…) : dans la carte, jamais sur le voisin */
-   R0.querySelectorAll('h2.t').forEach(e=>{const s=getComputedStyle(e,'::after');if(!vis(e)||s.content==='none'||s.display==='none')return;const Q=[...plage(e).getClientRects()].filter(q=>q.width>1),q=Q[Q.length-1];if(!q)return;const f=parseFloat(s.fontSize),l=q.right+parseFloat(s.marginLeft),d=l+parseFloat(s.width),h=(q.top+q.bottom)/2;let c=e.parentElement;while(c&&c!==R0&&!parseFloat(getComputedStyle(c).paddingRight))c=c.parentElement;const z=(c||R0).getBoundingClientRect();
-     if(d>z.right-4){o.push('emblème hors de la carte « '+e.textContent.trim().slice(0,30)+' »');return}const x=document.elementsFromPoint((l+d)/2,h).find(y=>y!==e&&R0.contains(y)&&!y.contains(e)&&!e.contains(y)&&!pose(y,e));if(x)o.push('emblème sur le voisin « '+e.textContent.trim().slice(0,30)+' » / '+(x.textContent.trim()||x.className).toString().slice(0,20))});
+   R0.querySelectorAll('h2.t').forEach(e=>{const s=getComputedStyle(e,'::after');if(!vis(e)||s.content==='none'||s.display==='none')return;const dern=()=>[...plage(e).getClientRects()].filter(q=>q.width>1).pop();let q=dern();if(!q)return;
+     const P=[];if(q.top<0||q.bottom>innerHeight){for(let p=e.parentElement;p;p=p.parentElement)P.push([p,p.scrollLeft,p.scrollTop]);e.scrollIntoView({block:'center',behavior:'instant'});q=dern()} /* titre plus bas que l'écran : on y va (sinon elementsFromPoint ne voit rien), puis on revient */
+     try{const f=parseFloat(s.fontSize),l=q.right+parseFloat(s.marginLeft),d=l+parseFloat(s.width),h=(q.top+q.bottom)/2;let c=e.parentElement;while(c&&c!==R0&&!parseFloat(getComputedStyle(c).paddingRight))c=c.parentElement;const z=(c||R0).getBoundingClientRect();
+     if(d>z.right-4){o.push('emblème hors de la carte « '+e.textContent.trim().slice(0,30)+' »');return}const x=[(l+d)/2,d-2].flatMap(k=>document.elementsFromPoint(k,h)).find(y=>y!==e&&R0.contains(y)&&!y.contains(e)&&!e.contains(y)&&!pose(y,e));if(x)o.push('emblème sur le voisin « '+e.textContent.trim().slice(0,30)+' » / '+(x.textContent.trim()||x.className).toString().slice(0,20))}finally{P.forEach(([p,l,t])=>{p.scrollLeft=l;p.scrollTop=t})}});
    return o},
  /* tout doit pouvoir être atteint : on fait défiler comme un doigt (jamais un bloc overflow:hidden, qu'une personne ne peut pas faire défiler), puis le bouton doit
     recevoir le toucher et le texte être à l'écran. Trouvé ainsi : bilan du mois impossible à fermer sur petit écran ou en grand texte */
@@ -285,7 +287,7 @@ def theme(a):
         b.close()
     return th,out
 # un nom d'exercice de 60 lettres sans espace, partout où un nom peut s'afficher
-LONG="""N=>{const S=__t9.S,t=new Date().toLocaleDateString('sv-SE'),s=S.sessions[S.sessions.length-1];s.ex.push(N);s.perf[N]={s:2,r:9,sets:[{r:9},{r:8}]};s.date=t;
+LONG="""N=>{addExercise(N);const S=__t9.S,t=new Date().toLocaleDateString('sv-SE'),s=S.sessions[S.sessions.length-1];s.ex.push(N);s.perf[N]={s:2,r:9,sets:[{r:9},{r:8}]};s.date=t;
  S.recs.push({id:'zz',name:N,unit:'reps',hist:[{d:'2026-01-01',v:7},{d:t,v:9}]});(S.goals=S.goals||[]).push({id:'zg',ex:N,name:N,unit:'reps',target:12});(S.chals=S.chals||[]).push({id:'zc',n:N,k:'reps',x:N,tgt:20,d0:t,st:'on',u:1});__t9.save()}"""
 # un mot technique, ou en anglais une virgule française (« 52,5 kg »), quelque part à l'écran, dans un texte lu à voix haute ou dans un champ
 TEXTE="""en=>{const o=new Set(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),R=en?/\\d,\\d{1,2}(?!\\d)|undefined|NaN|\\[object|Infinity/:/undefined|NaN|\\[object|Infinity/;let n;
@@ -308,7 +310,7 @@ def largeur(a):
 def lance(themes=THEMES,ecrans=ECRANS,n=4,larg=True):
     with ProcessPoolExecutor(n) as ex:
         A=[ex.submit(theme,(t,ecrans)) for t in themes]
-        if larg:A+=[ex.submit(largeur,x) for x in ((320,568,{'th':'ete'},ecrans),(320,568,{'lang':'en'},ecrans),(375,667,{},ecrans),(375,667,{'lang':'en','th':'automne'},ecrans),(375,667,{'fsz':1.5},ecrans),(320,568,{'fsz':1.25,'lang':'en'},ecrans),(320,568,{'fsz':1.5},ecrans),(375,667,{'th':'hiver'},ecrans),(375,667,{'th':'printemps','fsz':1.5},ecrans),(375,667,{'nomlong':1},ecrans),(375,667,{'noms':1},ecrans),(320,568,{'noms':1,'lang':'en'},ecrans),(360,740,{'noms':1,'fsz':1.25,'th':'automne'},ecrans),(390,844,{'noms':1,'fsz':1.5,'lang':'en'},ecrans),
+        if larg:A+=[ex.submit(largeur,x) for x in ((320,568,{'th':'ete'},ecrans),(320,568,{'lang':'en'},ecrans),(375,667,{},ecrans),(375,667,{'lang':'en','th':'automne'},ecrans),(375,667,{'fsz':1.5},ecrans),(320,568,{'fsz':1.25,'lang':'en'},ecrans),(320,568,{'fsz':1.5},ecrans),(375,667,{'th':'hiver'},ecrans),(375,667,{'th':'printemps','fsz':1.5},ecrans),(375,667,{'nomlong':1},ecrans),(375,667,{'noms':1},ecrans),(320,568,{'noms':1,'lang':'en'},ecrans),(360,740,{'noms':1,'fsz':1.25,'th':'automne'},ecrans),(390,844,{'noms':1,'fsz':1.5,'lang':'en'},ecrans),(360,740,{'th':'hiver'},ecrans),(360,640,{'lang':'en','th':'printemps'},ecrans),
             (393,852,{'enc':1,'th':'hiver'},ecrans),(393,852,{'enc':1,'th':'ete','fsz':1.5},ecrans),(375,812,{'enc':1,'th':'automne','lang':'en','noms':1},ecrans),(430,932,{'enc':1,'th':'printemps','noms':1},ecrans))]
         return [f.result() for f in A]
 if __name__=='__main__':

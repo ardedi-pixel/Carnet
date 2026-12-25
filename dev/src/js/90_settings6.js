@@ -39,7 +39,8 @@ function renderApEd(){const th=S.th,a=curAcc();
    +'<h5 class="h5">Densité</h5>'+chips6('dens',[['conf','Confortable'],['comp','Compacte']],S.dens)
    +'<h5 class="h5">Mascotte sur l\'accueil</h5>'+chips6('masc',[['on','Visible'],['mini','Discrète'],['off','Masquée']],S.masc)
    +'<h5 class="h5">Écran de démarrage</h5>'+chips6('splash',[['anim','Animé'],['logo','Logo'],['off','Aucun']],S.splash)
-   +'<h5 class="h5">Animations</h5>'+chips6('anim',[['always','Toujours'],['os','Selon le téléphone']],S.anim)+'<p class="note">« Selon le téléphone » les coupe si la réduction des animations est activée dans les réglages d\'accessibilité.</p>'}
+   +'<h5 class="h5">Animations</h5>'+chips6('anim',[['always','Toujours'],['os','Selon le téléphone']],S.anim)+'<p class="note">« Selon le téléphone » les coupe si la réduction des animations est activée dans les réglages d\'accessibilité.</p>';
+  $('apEd').querySelectorAll('.thg,.sws,.chips').forEach(rowSel)}
 /* ---- accueil et onglets (P9 P10) ---- */
 function renderHoEd(){const row=(k,lab,icn,on,i,n,fixed,kind)=>'<div class="ordr"><span class="sic">'+ico(icn)+'</span><b>'+lab+'</b><button type="button" class="ib" data-mv="'+kind+':'+k+':-1" aria-label="Monter"'+(i===0?' disabled':'')+'>'+ico('up')+'</button><button type="button" class="ib" data-mv="'+kind+':'+k+':1" aria-label="Descendre"'+(i===n-1?' disabled':'')+'>'+ico('down')+'</button>'+(fixed?'<span class="fix6">'+ico('lock')+'</span>':kind==='tab'&&k==='nut'?'<span class="fix6"></span>':'<button type="button" class="tgl6" data-onoff="'+kind+':'+k+'" aria-pressed="'+on+'" aria-label="Afficher">'+sw(on)+'</button>')+'</div>'; /* v8.6 : Nutrition se règle dans « Sections facultatives » */
   const opt=(on,attr,t,sub)=>'<button type="button" class="tglrow" '+attr+' aria-pressed="'+!!on+'"><span><b>'+t+'</b>'+sub+'</span><i></i></button>';
@@ -60,7 +61,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   if(ds.hc6){S.char=obj(S.char);S.char.hc=ds.hc6;save();applyIcon();renderChEd();return}
   if(ds.sh6!==undefined){S.char=obj(S.char);S.char.sh=ds.sh6;save();applyIcon();renderChEd();return}
   if(ds.hs6){S.char=obj(S.char);S.char.hsp=obj(S.char.hsp);S.char.hsp[S.icon]=ds.hs6;save();applyIcon();renderChEd();return} /* v7.3 : la coupe était écrite dans S.hs (jamais lue), d'où le bug */
-  if(ds.ph6){const a=ds.ph6;if(a==='pick')photoPick();else if(a==='use'){S.useP=true;save();applyIcon();renderChEd()}else if(a==='char'){S.useP=false;save();applyIcon();renderChEd()}else if(a==='del'){S.photo='';S.useP=false;save();applyIcon();renderChEd()}return}
+  if(ds.ph6){const a=ds.ph6;if(a==='pick')photoPick();else if(a==='use'){S.useP=true;save();applyIcon();renderChEd()}else if(a==='char'){S.useP=false;save();applyIcon();renderChEd()}else if(a==='del'){const ph=S.photo,us=S.useP,vu=()=>{save();applyIcon();renderChEd()};S.photo='';S.useP=false;vu();snack('Photo supprimée','Annuler',()=>{if(S.photo)return;S.photo=ph;S.useP=us;vu()})}return}
   if(ds.th6){S.th=ds.th6;save();set6Apply();return}
   if(ds.accx!==undefined){S.accX=ds.accx;save();set6Apply();return}
   if(ds.t6){const k=ds.t6;S[k]=k==='suppOn'||k==='cheer'||k==='sugg'?!(S[k]!==false):!S[k];save();if(k==='fdyn')measureDyn();set6Apply();if(k==='emo')renderMsEd();if(k==='suppOn'){renderHoEd();renderTabs()}if(k==='cheer')renderMsEd();if(k==='sugg'&&typeof renderSeEd==='function')renderSeEd();return}

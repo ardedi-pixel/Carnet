@@ -82,17 +82,17 @@ r-c{display:inline-block;line-height:1.05em;white-space:pre}
 .emp6 b{display:block;font:800 calc(17px*var(--fs,1))/1.2 var(--fd)}
 .emp6 p{margin:4px 0 0;color:var(--mute);font-size:calc(14px*var(--fs,1))}
 /* R1 / R4 / R11 : écrans de récompense */
-.rec6{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--lead) 22%,#0b0b0d),#0b0b0d 80%);opacity:0;transition:opacity .25s}
+.rec6{position:fixed;inset:0;z-index:70;overflow:auto;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--lead) 22%,#0b0b0d),#0b0b0d 80%);opacity:0;transition:opacity .25s}
 .rec6.on{opacity:1}
 .recin{width:min(420px,100%);text-align:center;display:grid;gap:8px;justify-items:center;transform:scale(.85) translateY(20px);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
 .rec6.on .recin{transform:none}
 .rec6 .kick{color:var(--hi);font-size:calc(15px*var(--fs,1))}
-.rec6 h2{margin:0;color:#fff;font:900 calc(34px*var(--fs,1))/1.05 var(--fd)}
-.rba{display:flex;align-items:baseline;justify-content:center;gap:12px;color:#fff;margin:6px 0 0}
-.rba .rb{font:800 calc(40px*var(--fs,1))/1 var(--fd);opacity:.45;text-decoration:line-through;text-decoration-thickness:3px}
+.rec6 h2{margin:0;color:#fff;font:900 min(calc(34px*var(--fs,1)),10vw)/1.05 var(--fd)}
+.rba{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 12px;color:#fff;margin:6px 0 0}
+.rba .rb{font:800 min(calc(40px*var(--fs,1)),11vw)/1 var(--fd);opacity:.45;text-decoration:line-through;text-decoration-thickness:3px}
 .rba .rarr .ico{width:28px;height:28px;color:var(--hi)}
-.rba .ra{font:900 calc(84px*var(--fs,1))/1 var(--fd);color:var(--hi)}
-.rba small{font:800 calc(20px*var(--fs,1)) var(--fd);opacity:.8}
+.rba .ra{font:900 min(calc(84px*var(--fs,1)),22vw)/1 var(--fd);color:var(--hi)}
+.rba small{font:800 min(calc(20px*var(--fs,1)),6.5vw) var(--fd);opacity:.8}
 .rws{margin:0;color:rgba(255,255,255,.75);font-size:calc(15px*var(--fs,1))}
 .recch{width:min(240px,62vw);aspect-ratio:1;border-radius:28px;overflow:hidden;margin:8px 0 6px;animation:bounce 1.5s .3s cubic-bezier(.33,.9,.45,1) 2;transform-origin:50% 96%}
 .recch svg{width:100%;height:100%;display:block}
@@ -106,14 +106,19 @@ r-c{display:inline-block;line-height:1.05em;white-space:pre}
 .tabs a[aria-current=page] .ico{stroke-width:2.4}
 .phi{width:100%;height:100%;object-fit:cover;display:block}
 .hlogo .phi{border-radius:inherit}
-html.nosplash #splash{display:none}
-/* v6.1 : le splash est piloté par le JS (filet de sécurité CSS à 4,5 s) */
-#splash{animation:spOut .45s ease 4.5s forwards!important;transition:opacity .4s ease,visibility .4s;pointer-events:auto;cursor:pointer}
+/* v9.3 : écran d'ouverture : même fond et même titre, à la même place, que l'image de lancement du téléphone, dans tous les thèmes : rien ne clignote ni ne saute.
+   Le reste de la page est caché tant que l'appli n'est pas prête (classe « dem », retirée à la première ligne du code). Piloté par 99_boot6.js ; filet de sécurité ici : 8 s après le
+   démarrage du code, jamais avant (page encore en route : un écran vide à la place) */
+html.dem body>:not(#splash,#secours){display:none!important}
+#splash{position:fixed;inset:0;z-index:100;background:#0b0b0c;cursor:pointer;transition:opacity .4s ease,visibility .4s}html:not(.dem) #splash{animation:spOut .45s ease 8s forwards}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none}
-#splash .lg:empty{opacity:0}
-#splash .lg.anim{width:min(220px,56vw);height:auto;aspect-ratio:1;border-radius:30px;overflow:hidden;background:none!important;box-shadow:0 24px 60px rgba(0,0,0,.42);animation:spIn .45s cubic-bezier(.2,1.3,.4,1) both}
-#splash .lg.anim svg{width:100%;height:100%;display:block}
-#splash .sp b{transition:opacity .3s}
+html.nosplash #splash{display:none}
+#splash .lg{position:absolute;left:0;right:0;bottom:calc(50% - 36px);margin:0 auto;width:min(220px,56vw,36vh);aspect-ratio:1;border-radius:28%;overflow:hidden}
+#splash .lg.ic{width:116px}
+#splash .lg svg{display:block;width:100%;height:100%}
+#splash .spt{position:absolute;left:calc(50% - 110.85px);top:calc(50% + 54.47px);width:221.7px;height:25px;fill:#f3f3f1}
+html[lang=en] #splash .fr,html:not([lang=en]) #splash .en{display:none}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
 /* T7 : paysage et iPad sur deux colonnes */
 @media (min-width:740px){
  .cal>.panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:24px;align-items:start}

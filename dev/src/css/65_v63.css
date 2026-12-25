@@ -40,8 +40,6 @@ html.rm .hey .rcpop .hem svg{animation:none}
 .pin.on.lt b{color:#1b1b1f}
 @keyframes pinIn{0%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(0)}70%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1.1)}100%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}}
 .fmtp.f-album{border-color:transparent}
-/* Écran de démarrage : l'icône animée (carré) */
-#splash .lg.anim{border-radius:28%}
 .boom .bxch.wd{width:200px}
 /* Texte et coche lisibles quelle que soit la couleur de l'appli (thème Minimal : accent sombre) */
 .boom .bt,.boom .bs{color:var(--on-lead,#101010)}

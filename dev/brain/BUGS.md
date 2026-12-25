@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-24 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-051)._
+_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-078)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,11 +19,13 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-051 : trouvés par l'audit des 2026-12-23 et 24, présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-078 : trouvés par l'audit des 2026-12-23 au 25 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
 - Correction : `revJoin`, `revNew` (`14_sur.mjs`) : une marque change à chaque enregistrement ; si elle vient d'ailleurs, les deux versions sont réunies avant d'écrire (`bkMerge`). Test : `dev/tools/surete.py`.
+- Deuxième cause, vue par le contrôle qualité le 2026-12-24 : en redevenant visible, une fenêtre enregistre toute seule (`maybeHello`, message « bon retour » ; `spTick`, rappels de compléments), et le navigateur lui donne ce que l'autre a écrit seulement un court instant après. Fenêtre bloquée pendant que l'autre note une séance : séance perdue 14 fois sur 14 en 9.2.1, 0 sur 15 maintenant. Correction : `reveil` (`14_sur.mjs`), rien n'est écrit tout seul pendant les 300 premières millisecondes (mesuré sur 19 écrans). Fenêtre gelée comme le fait Android en arrière-plan (simulé) : rien de perdu en 9.3.0, déjà avant `reveil`.
+- Reste (mesuré le 2026-12-24) : deux fenêtres qui enregistrent à moins de 5 ms d'écart, l'une des deux séances se perd ; à 20 ms, rien ne se perd. Pas possible en usage normal : sur 19 écrans, l'autre fenêtre n'enregistre jamais toute seule quand la première note, corrige ou supprime. Un EMOM ou une pyramide qui se termine pendant qu'une fenêtre est bloquée écrit encore tout de suite à son réveil. Laissé tel quel pour ne pas compliquer le code.
 
 ### B-025 Données illisibles au démarrage : écrasées au premier enregistrement [corrigé v9.3.0] [test]
 - Où : chargement dans `app.js`, en 9.2.1 et avant : l'appli repartait vide sans rien dire, puis écrivait par-dessus.
@@ -95,8 +97,8 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction : fonds opaques, poignée posée sur un fond plein. Test : captures regardées, `dev/tools/lisible.py`.
 
 ### B-044 Petit écran ou texte agrandi : mots coupés et boutons hors de leur carte, dans les feuilles aussi [corrigé v9.3.0] [test]
-- Où : tableau « Comparer deux périodes » coupé à 360 px et moins ou en grand texte ; « Dupliquer le » et « Déplacer au » sous la date à 320 px ; messages limités à la moitié de l'écran ; boutons des réglages hors de leur carte à 360 px avec le texte à 112 % ; « Rép. par min » sous « − » (EMOM) à 320 px ; noms des onglets sous « Monter ».
-- Correction : règles de `90_v93.css`, `81_v83.css`, `62_feat.css`, `style.css`. Test : `dev/tools/robot.py --tailles 1` (chaque affichage mesuré en 5 tailles).
+- Où : tableau « Comparer deux périodes » coupé à 360 px et moins ou en grand texte (en anglais aussi à 375 px) ; titre de colonne « Assist. » hors de la carte à 320 px en grand texte ; « Dupliquer le » et « Déplacer au » sous la date à 320 px ; messages limités à la moitié de l'écran ; boutons des réglages hors de leur carte à 360 px avec le texte à 112 % ; « Rép. par min » sous « − » (EMOM) à 320 px ; noms des onglets sous « Monter ».
+- Correction : règles de `90_v93.css`, `85_v90.css`, `81_v83.css`, `62_feat.css`, `style.css`. Test : `dev/tools/robot.py --tailles 1` (chaque affichage mesuré en 5 tailles).
 
 ### B-045 Petits défauts d'affichage [corrigé v9.3.0] [test]
 - Chiffre du sommet de la pyramide coupé et chiffres de 9 px, quatre champs avec le style du navigateur, titres collés au premier champ, cadre gris dans « Séance enregistrée », une phrase française restée en anglais, trait à droite de « Enregistrer la séance » en 375 × 667, « Reste 1624 » sans espace des milliers, jour de Nutrition coupé dans le titre à 320 px en anglais et écrit sans majuscule, fond qui s'arrêtait net sous une page courte (visible surtout en Été), mention des Compléments posée sur le décor (2,7:1 en Automne), « Understated » hors de son bouton en grand texte, nom d'un défi coupé (« paus / e ») par l'étiquette « En pause » en très grand texte, nom d'exercice sans espace qui élargissait la fenêtre « Séance enregistrée », quatre étiquettes de 10 px (« Hiver en ce moment », champs EMOM, type d'une série, calendrier des compléments) passées à 11 px, espace avant un guillemet fermant en anglais. Trouvés à l'œil sur les captures, par `dev/tools/robot.py`, `lisible.py` et `iphone.py` (texte sous 11 px refusé).
@@ -124,10 +126,167 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ### B-050 Tout supprimer pendant qu'une autre fenêtre dormait : les données revenaient [corrigé v9.3.0] [test]
 - Où : `save` et `revPull` : à son réveil, l'autre fenêtre réécrivait ce qu'elle avait en mémoire, avant d'apprendre l'effacement. Rare (deux fenêtres). Rejoué sur la 9.2.1 : les 8 séances reviennent.
-- Correction : `wipeAll` laisse une marque (`carnet-gen`, un nombre au hasard) ; `fini` (`14_sur.mjs`) la lit avant toute écriture, au réveil et avant d'ouvrir la base des sauvegardes, puis relance l'appli à zéro. Test : `dev/tools/surete.py`, cas `fenetres` (deux scénarios, qui échouent sans la correction).
+- Correction : `wipeAll` laisse une marque (`carnet-gen`, un nombre au hasard) ; `fini` (`14_sur.mjs`) la lit avant toute écriture, au réveil et avant d'ouvrir la base des sauvegardes, puis relance l'appli à zéro. Test : `dev/tools/surete.py`, cas `fenetres` (quatre scénarios, qui échouent sans la correction).
+- Première correction incomplète, vue par le contrôle qualité (une fois sur trente) : la marque était posée après les suppressions, et la fenêtre qui voyait les données disparaître les réécrivait avant d'être rechargée. Maintenant la marque passe en premier (`wipeAll`), une fenêtre qui repart de zéro n'écrit plus rien (`repart`) et une fenêtre qui se réveille lit avant d'écrire (`reveil`, B-024).
 
 ### B-051 « Remplacer » annonçait une sauvegarde automatique même quand elle était impossible [corrigé v9.3.0] [test]
 - Où : import et restauration (`15_backup.js`), rejoué sur la 9.2.1. La sauvegarde d'avant est maintenant faite au premier toucher ; si elle est impossible, c'est dit et le bouton devient « Remplacer sans sauvegarde ». Test : `dev/tools/surete.py`, cas `sansbase`.
+
+### B-052 Minuteur EMOM en pause illisible dans les thèmes clairs (Printemps, Été, Minimal) [corrigé v9.3.0] [test]
+- Où : `.tmo` (`style.css`), mesuré aussi sur la 9.2.1 en ligne : en pause, fond clair et écritures blanches (chrono, « Réduire », « Arrêter »). Les autres états du minuteur ont leur propre fond sombre. Écran « Bien joué » : sous-titre trop pâle dans 6 thèmes, boutons − et + hors de leur carte à 320 px en grand texte.
+- Correction : fond sombre dans tous les thèmes, sous-titre dans la couleur du texte, carte plus large. Trouvé par `dev/tools/robot.py` ; test : `dev/tools/lisible.py`, les 9 états du minuteur (`TMO`, `r-minuteur`, `r-pastille`).
+
+### B-053 Une valeur fausse corrigée restait dans les records [corrigé v9.3.0] [test]
+- Où : `saveTests` (`72_tests.mjs`), rejoué sur la 9.2.1 en ligne : 130 tapé pour 13 dans « Test max du mois », puis corrigé en 13, le record restait 130. « Ajuster le record » vers le bas : la fiche disait 13, la liste et les objectifs gardaient 130. La liste des records et les objectifs de la page ne suivaient pas un test max.
+- Correction : une valeur baissée ou retirée corrige le record qu'elle avait donné (`s9RecFix`, qui relit aussi les tests max) ; tout vider retire le test du mois, avec « Annuler ». `setRec` (`73_records.mjs`) : vers le haut = record du jour ; vers le bas = erreur corrigée, la bonne valeur garde sa date et le test max du même mois suit ; plusieurs touches de suite repartent de l'état de départ, « Annuler » le remet. Supprimer une séance ou un record rouvre l'objectif atteint ; « Annuler » lui rend sa date (`goalKeep`).
+- Tests : `dev/t16.py`, étape AF2 ; version abîmée dans `dev/tools/epreuve.py`. Reste : si l'erreur est dans une séance, c'est la séance qu'il faut corriger.
+
+### B-054 « Records battus » : pas le même nombre d'une page à l'autre [corrigé v9.3.0] [test]
+- Où : six calculs séparés (carte du mois, récapitulatif de la semaine, rapport, accueil, Stats, fiche). Après une séance notée en retard, ils se contredisaient ; la carte du mois comptait tout changement, même un record baissé.
+- Correction : une seule lecture, dans l'ordre des dates : `recTop`, `recEv` (`app.js`). Tests : `dev/tools/chiffres.py` (carnets au hasard avec des séances notées en retard : 16 différences avant, 0 après), `dev/t16.py` AF2, version abîmée dans `epreuve.py`.
+
+### B-055 Anglais : un texte déjà traduit l'était une deuxième fois [corrigé v9.3.0] [test]
+- Où : `trNode` (`95_i18n.js`) relisait ses propres traductions. En 9.2.1 en ligne : « Continue » affiché « Continuous ». Quatre autres étaient arrivés avec les textes de la 9.3 (« updated record » pour « Record updated »), vus sur les captures avant publication.
+- Correction : un texte écrit par le traducteur est laissé tel quel (`n._tr`, `trAt`). Tests : `dev/t16.py`, étape AG (tous les textes du dictionnaire affichés, chacun traduit une fois), version abîmée dans `epreuve.py`.
+
+### B-056 Exercice de base renommé : ses tests max du mois n'étaient plus affichés [corrigé v9.3.0] [test]
+- Où : « Test max du mois » cherchait toujours les noms Tractions, Pompes et Dips. « Dips » renommé dans la bibliothèque : case « pas encore » alors que les résultats étaient gardés sous le nouveau nom, et perdus pour le mois en cours si on enregistrait un nouveau test. Même code en 9.2.1 (lu, pas rejoué).
+- Correction : `names` (`72_tests.mjs`) suit le nouveau nom ; un résultat sans case à l'écran est gardé à l'enregistrement. Test : `dev/t16.py`, étape AF2.
+
+### B-057 « Annuler » ne remettait pas tout [corrigé v9.3.0] [test]
+- Où : Programmes (`67_plan.js`), rejoué sur la 9.2.1 en ligne : archiver le programme en cours puis « Annuler » le laissait arrêté, avec toutes ses séances prévues effacées ; l'arrêter puis « Annuler » perdait les séances reportées ou marquées non faites ; supprimé puis remis, il passait en fin de liste. Compléments : la ligne « Terminé » ou « Supprimé » restait dans l'historique. Calendrier : une séance glissée sur un jour de repos puis « Annuler » : le jour de repos n'était pas rendu (vu dans le code et en test, pas rejoué en ligne).
+- Correction : `plUndo` garde le planning tel quel et le rend ; `spEv` rend de quoi retirer la ligne de l'historique.
+- Tests : `dev/t16.py`, étapes AH et B4. Et pour toute l'appli : le robot (`dev/tools/robot.py`) touche « Annuler » dès qu'il apparaît et compare le carnet entier avec son état d'avant ; version abîmée dans `epreuve.py`.
+
+### B-058 Séance corrigée, déplacée ou supprimée : le record et le défi ne suivaient pas [corrigé v9.3.0] [test]
+- Où : rejoué sur la 9.2.1 en ligne : une séance avec un record faux (50 tractions), déplacée de deux jours puis supprimée : le record de 50 restait, à l'ancienne date, et le défi « 50 tractions » restait « Réussi ».
+- Correction : le record suit la date de sa séance (`s9RecFix`, appelé aussi par « Déplacer » et par le glisser du calendrier) ; si la correction fait passer un défi réussi sous sa cible, il se rouvre (`chWon` avant, `chSync` après) ; « Annuler » lui rend sa date (`goalKeep`). Un défi ne se rouvre jamais tout seul : un vieux défi réussi avec une ancienne façon de compter (échauffement, EMOM) reste réussi.
+- Tests : `dev/t16.py`, étapes AF2 et B4 ; `dev/tools/maj.py` (défis et objectif déjà réussis avant la mise à jour, échauffement noté) ; trois versions abîmées dans `epreuve.py`.
+
+### B-059 Deux changements écrits en retard sur le téléphone [corrigé v9.3.0] [test]
+- Où : objectif atteint en modifiant une séance (`submitForm`), et ligne « Routine décalée » de l'historique des compléments (`63_suppv.js`) : écrits seulement au changement suivant, donc perdus si l'appli se fermait avant. Même code en 9.2.1 (lu, pas rejoué).
+- Correction : le calcul passe avant `save()`. Contrôle pour toute l'appli : après chaque toucher, le robot compare ce que l'appli a en mémoire et ce qui est écrit sur le téléphone ; version abîmée dans `epreuve.py`.
+
+### B-060 Résumé de séance affiché par-dessus « Annuler » [corrigé v9.3.0] [test]
+- Où : rejoué sur la 9.2.1 en ligne : une séance enregistrée, puis une séance supprimée dans les 3 secondes : le résumé « Séance enregistrée » s'ouvrait par-dessus « Annuler », même pour la séance qui venait d'être supprimée. Si une autre feuille était ouverte, il devenait un message qui remplaçait « Annuler » : la suppression ne se rattrapait plus.
+- Correction : un message arrivé en retard ne prend jamais la place d'« Annuler » (`undoOn`, `snack`, `app.js`) ; pas de résumé pour une séance déjà supprimée (`s9Sum`).
+- Trouvé en rejouant les mêmes carnets et les mêmes gestes en 9.2.1 et en 9.3.0, données comparées. Test : `dev/t16.py`, étape AH ; version abîmée dans `epreuve.py`.
+
+### B-061 « Annuler » effaçait la récupération d'un autre jour [corrigé v9.3.0] [test]
+- Où : `78_recov.js`, rejoué sur la 9.2.1 en ligne : noter la récupération d'un jour, ouvrir un autre jour dans les secondes qui suivent, puis « Annuler » : c'est l'autre jour qui était effacé, et le premier restait. Depuis la v8.0.0 (création du journal de récupération).
+- Cause : le message « Annuler » lisait le jour affiché au moment du toucher, pas celui du geste.
+- Correction : le jour est retenu au moment du geste (`const day=rcK`).
+- Trouvé en relisant les 44 endroits de l'appli qui proposent « Annuler ». Tests : `dev/tools/surete.py`, groupe `annule` ; version abîmée dans `epreuve.py` (contrôle `annuler`).
+
+### B-062 Repas : « Annuler » remettait l'aliment dans le mauvais jour [corrigé v9.3.0] [test]
+- Où : `62_nutri.js` (« Retiré du journal »), rejoué sur la 9.2.1 en ligne, même cause que B-061 : un aliment retiré d'hier, puis aujourd'hui ouvert, puis « Annuler » : l'aliment revenait dans aujourd'hui. Vient de la v7.0.0.
+- Correction : le jour est retenu au moment du geste (`const day=nutD`). Tests : comme B-061.
+
+### B-063 « Remplacer » un exercice : séries prévues perdues, même exercice deux fois [corrigé v9.3.0] [test]
+- Où : `79_lib.js`, rejoué sur la 9.2.1 en ligne. « Annuler » après un remplacement ne rendait pas les séries prévues par le programme et laissait dans la liste l'exercice créé pour l'occasion. On pouvait aussi remplacer un exercice par un autre déjà dans la séance : la séance était enregistrée avec « Dips, Dips » et ses séries comptées deux fois.
+- Correction : `lbDoRepl` rend tout ce qu'il a changé (séries, proposition, séries prévues, ordre, liste d'exercices) ; un exercice déjà dans la séance n'est plus proposé et est refusé (« Déjà dans cette séance »). Une séance déjà enregistrée en double se répare toute seule à l'ouverture (`dataFix`, `11_valid.mjs`).
+- Au passage : une série supprimée puis remise perdait la mention « Reprise de la dernière séance » (`61_seance9.js`).
+- Tests : `surete.py`, groupe `annule` ; versions abîmées dans `epreuve.py` ; le robot compare maintenant aussi la saisie en cours après chaque « Annuler ».
+
+### B-064 Dernier mot tapé perdu si l'appli est quittée aussitôt [corrigé v9.3.0] [test]
+- Où : note, brouillon de séance, brouillon de programme (`64_notes.js`, `61_seance9.js`, `67_plan.js`), rejoué sur la 9.2.1 en ligne : ce qui est tapé n'était écrit qu'un quart à une demi-seconde après la dernière lettre ; l'appli quittée avant (retour à l'écran d'accueil, puis fermée par le téléphone) perdait ces lettres. Même chose pour une séance fermée d'un toucher à côté dans le quart de seconde : « Reprendre ma saisie » n'avait pas le dernier chiffre.
+- Correction : `tard(f,ms)` (`59_mobile9.js`) écrit à la fin de la frappe, ou tout de suite (`tardNow`) quand l'appli passe en arrière-plan ou que la séance est fermée (`close`, `app.js`). Le volume et la couleur au curseur gardent l'ancienne façon : un réglage, pas une donnée.
+- Tests : `surete.py`, groupe `frappe` ; version abîmée dans `epreuve.py`.
+
+### B-065 Corbeille touchée deux fois : deux lignes supprimées, sans « Annuler » [corrigé v9.3.0] [test]
+- Où : rejoué sur la 9.2.1 en ligne : double toucher (70 ms) sur la corbeille d'un objectif (`app.js`), d'un exercice dans « Modifier la liste » (`app.js`), d'une séance dans l'éditeur de programme (`67_plan.js`) : deux supprimés sur trois. Ces trois suppressions, et celle de la photo de profil (`90_settings6.js`), étaient les seules de l'appli sans « Annuler » ni confirmation. Même double effet sur une ligne pas encore enregistrée : aliment compris (`62_nutri9.js`), date ou dose d'un complément (`63_suppv.js`).
+- Correction : un seul retrait par double toucher (`once9('rm',450)`) ; « Annuler » ajouté aux quatre, comme partout ailleurs. « Annuler » dans l'éditeur de programme réécrit aussi le brouillon (`plDrSave`).
+- Tests : `surete.py`, groupe `double` ; le robot compare le brouillon à l'écran après chaque geste ; versions abîmées dans `epreuve.py`.
+
+### B-066 Une sauvegarde reçue de quelqu'un pouvait lancer du code dans l'appli [corrigé v9.3.0] [test]
+- Où : import d'une sauvegarde ou d'un code de transfert. Les textes libres étaient protégés (`esc`), pas les champs que l'appli écrit elle-même : identifiants (défi, lien, programme, séance prévue, complément), lieu, durée et ressenti d'une séance, photo, nombres des programmes et des défis reçus en texte, jours du journal des compléments, adresse d'un lien. Une sauvegarde faite par l'appli n'a jamais ce problème ; il fallait en restaurer une fabriquée par quelqu'un d'autre.
+- Pourquoi pas vu avant : le contrôle `abime` et le robot piégeaient les textes avec une balise qui ne pouvait pas sortir d'un attribut.
+- Correction : `dataFix` (`11_valid.mjs`, `vdTec`, `vdNums`, `vdPEx`) nettoie ces champs et remet les nombres en nombres ; photo gardée seulement si c'est une image (`10_core6.js`) ; lien posé seulement en https:// ou note (`linkHtml`) ; en plus, la page démarrée refuse tout code ajouté après coup (règle posée par `99_boot6.js`, `script-src-attr 'none'` et `form-action 'none'` dans `head.html`).
+- Tests : contrôle `pieges` (`dev/tools/pieges.py`) : chaque champ d'un carnet complet est piégé (359), toutes les pages et feuilles ouvertes, rien ne doit entrer dans la page ; les textes normaux (apostrophes, guillemets, « < ») ressortent identiques ; versions abîmées dans `epreuve.py`.
+
+### B-067 Un double toucher déclenchait un autre bouton [corrigé v9.3.0] [test]
+- Où : toute l'appli, rejoué sur la 9.2.1 avec de vrais touchers simulés (90 ms). Le deuxième toucher tombait sur ce que le premier venait d'ouvrir ou de fermer : « + » du calendrier cochait « Pyramide » dans la nouvelle séance, « Une autre… » recopiait une séance, « Reporter… » marquait la séance prévue non faite, une étape de skill effaçait celles qui venaient d'être validées. Il confirmait aussi à la place de la personne : réglage de minuteur, lien ou programme archivé supprimé, et toutes les données remplacées par une sauvegarde.
+- Correction : une seule garde pour toute l'appli (`59_mobile9.js`) : pendant 350 ms, au même endroit, un deuxième toucher ne compte que sur le même bouton (mêmes données, même libellé, chiffres à part). Un « + » touché vite compte à chaque fois.
+- Vérifié sur 684 gestes de l'appli : 181 touchers répétés comptent toujours ; 181 seraient tombés sur autre chose et sont ignorés, lus un par un, aucun n'était voulu.
+- Suite (2026-12-25), chaque bouton de chaque écran touché deux fois : trois gestes doublés sur le même bouton, que cette garde laisse passer, abîmaient encore quelque chose. Une étape de skill validée puis aussitôt annulée (`skTap`, `72_skills.js`) ; deux plages de pyramide supprimées au lieu d'une (`app.js`) ; « Effacer le ressenti » qui remettait un ressenti : le bouton disparaissait sous le doigt et le curseur s'élargissait à sa place (`60_form6.js`, `62_feat.css` : le bouton garde sa place, invisible). Tout le reste : boutons « + » et « − » et interrupteurs, où toucher deux fois est voulu.
+- Tests : `surete.py`, groupe `double` (vrais touchers) ; versions abîmées dans `epreuve.py`.
+
+### B-068 Textes écrasés par leur voisin, surtout en grand texte [corrigé v9.3.0] [test]
+- Où : le nom d'un complément réduit à « M… » par « Pas encore validée » (`.sp7rn`) ; le nom d'un exercice coupé au milieu d'un mot par le bouton « Pyramide » ou « Test de max » (`.s9top`, dès 360 px en texte normal pour un nom long) ; la date longue ou un long prénom sous la loupe de l'accueil (`.h72t`) ; les en-têtes « Minutes » et « Rép./min » des cases EMOM et pyramide tronqués (`.s9ef2`) ; les deux lignes du mini-lecteur du minuteur (`.tpt`) ; le nom d'un programme au calendrier (`.pl7strip`) ; en anglais, « Measuremen… » sur l'accueil.
+- Pourquoi pas vu avant : le contrôle `lisible` ne regardait pas les textes finis par « … », ni les blocs posés sur un décor, et le carnet d'essai n'avait que des noms courts. Le robot est tombé dessus par hasard.
+- Correction : `90_v93.css` : le texte va à la ligne ou l'élément voisin passe dessous ; le libellé anglais devient « Measures ». Deux indications de champ raccourcies pour tenir en entier (« Chercher ou ajouter… », « 3 œufs, 100 g de riz »).
+- Tests : `lisible` vérifie maintenant ces trois choses, plus un carnet aux noms longs, la date la plus longue de l'année et les quatre formats de saisie (`r-formats`), de 320 à 390 px, en français et en anglais ; versions abîmées dans `epreuve.py`.
+- Suite, trouvée par le robot avec des noms longs : en-têtes et noms de la frise des Cycles (deux mois écrits l'un sur l'autre, `spCycV`), barre de régularité de l'Historique des compléments (`.sp7reg`), exercices de la semaine du calendrier (`.wex`, « +1 » caché même en texte normal), noms de l'accueil (`.w72v`), numéro du jour (`.day .n`) et étiquette du lieu (`.tagp`) en grand texte, titre du premier écran, minuteur réduit (`.tpt`), muscles de la comparaison de périodes ; sous 375 px, nom d'un complément dans la journée du calendrier (`.sp7rs`) et noms des onglets du bas quand Carnet est affiché en plus (`renderTabs`). Le message « Nouvelle version disponible » couvrait Rechercher et Réglages sans fin : il part seul après 15 secondes et revient au retour suivant dans l'appli (`checkUpd`).
+- Suite, trouvée à l'œil sur 285 captures du robot : « 1 min 30 » coupé en « 1 mi » dans la liste du repos prévu (`67_plan.js`, « 1:30 » maintenant), « Repos 1 / min 30 » coupé en deux lignes, quantité d'un aliment coupée dans son raccourci (`.nq8k`), nom d'un complément sur trois lignes à cause de son état (`.sp7rb`), emblème de saison d'un titre à moitié sous le bouton voisin ou hors de la feuille, note de la dictée sous les boutons, « Modifier / Partager / Fermer » sur deux lignes, « surélevées » coupé en très grand texte, explication collée au champ dans « Remplacer », « (copie) » pas traduit en anglais. `lisible` vérifie depuis : valeur choisie d'une liste lisible en entier, choix actif d'une rangée visible en entier, emblème dans sa carte, texte coupé net dans un bloc flex.
+- Suite, trouvée par le robot dans 5 tailles d'écran (2026-12-25), dans les formulaires : date et durée d'un programme (`.pl7f2`, 320 px en 125 %), repos d'un exercice prévu (`.pl7er2`, 375 px en 150 %), catégorie d'une nouvelle variante (« Poids du corps » coupé à 320 px en texte normal), « Ce qui compte » d'un défi (libellé raccourci : « Total de rép. par séance »), total des kcal (`.nl7s`, 150 %). Deux champs ne restent côte à côte que s'ils y tiennent en entier.
+- Même passage, à l'œil : « Nouvel exercice » et « Ajouter une séance » montraient une grille au lieu d'un « + » ; « Aucun exercice avec ces filtres » écrit dans un tiers de la largeur ; nom d'un programme dupliqué coupé au milieu d'un mot ; copie d'un exercice nommée « (copie) » en anglais.
+- Éléments collés, sans aucun espace : « + Ajouter une tranche » et « + Nouvelle » contre la carte d'une pyramide, « + Note dans le carnet » contre le trait suivant, titre du jour contre la séance prévue, titre d'une feuille contre son premier choix. `lisible.serre()` les cherche (0 à 2 px), appelé par le robot sur chaque affichage.
+- Pastilles de couleur du personnage : « Noir » invisible sur les thèmes sombres, et l'anneau autour de la couleur choisie prenait cette même couleur, donc invisible aussi. Bord fin et anneau dans la couleur du texte (`.acsw`).
+
+### B-069 Bilan du mois impossible à fermer sur un petit écran ou en grand texte [corrigé v9.3.0] [test]
+- Où : `showBilan` (`70_stats6.js`, carte `.pcard`), en 9.2.1 et avant. Il s'ouvre tout seul au premier lancement de chaque mois ; « Partager » et « Continuer » étaient coupés sous le bas de l'écran et rien ne défilait. Mesuré : 320 px, français et anglais, texte normal ; 375 px à partir de 125 % ; 390 px à 150 %. Seule issue : fermer l'appli et la rouvrir.
+- Cause : fenêtre centrée (`align-content:center`) et carte avec `overflow:hidden` : elle prenait la hauteur de l'écran au lieu de la sienne.
+- Correction : fenêtres plein écran centrées par leurs marges (`.onb`, `.pcard`), donc toujours défilables jusqu'en haut et jusqu'en bas. Même défaut corrigé dans l'écran de record (`.rec6`, à 320 px en texte 150 %).
+- Tests : `lisible` (`atteint`) amène chaque bouton et chaque texte à l'écran en défilant comme un doigt, puis vérifie qu'il reçoit le toucher ; le robot aussi, dans 5 tailles.
+
+### B-070 « Comparer deux périodes » : barres invisibles [corrigé v9.3.0] [test]
+- Où : `cmpDraw` (`81_bilan.js`), liste `.cmp8m` des groupes musculaires : la légende « A, B » était là, les barres faisaient 0 px de large en texte normal (mesuré en 9.2.1 ; même style depuis la 8.3.0).
+- Cause : la case des chiffres prenait la colonne prévue pour les barres (placement automatique de la grille).
+- Correction : colonnes fixées (`81_v83.css`). Deuxième défaut au même endroit et dans le bilan (`.bil8m`) : la piste changeait de longueur d'une ligne à l'autre selon le chiffre écrit à côté, donc une même valeur n'avait pas la même longueur ; elle est la même partout maintenant.
+- Tests : `lisible` refuse tout dessin ou barre de 0 px, et toute colonne de barres dont l'échelle change ; écrans `r-rapport` et `r-comp`.
+
+### B-071 iPhone à encoche : titres sur le décor, heure illisible, contenu sous les boutons [corrigé v9.3.0] [test]
+- Où : l'appli installée sur un iPhone à encoche, en 9.2.1 et avant. Elle dessine jusqu'en haut, sous l'heure et la batterie, que le téléphone écrit toujours en blanc.
+  - Le titre de chaque page tombait sur les collines du décor au lieu du ciel ; en automne, presque illisible (contraste 2,9).
+  - L'heure et la batterie étaient invisibles sur un décor clair : contraste de 1,0 à 2,1 dans 6 thèmes sur 12 (Printemps, Été, Automne, Minimal, Coucher de soleil, Or).
+  - 34 px de la feuille défilaient encore sous « Enregistrer la séance » et les autres boutons collés en bas.
+  - La lune d'hiver n'était qu'un trait coincé entre deux boutons.
+- Pourquoi pas vu avant : captures et contrôles se faisaient sans encoche (bords de 0 px).
+- Correction : le décor descend de la hauteur de l'encoche (`66_v7.css`) et le haut prend la couleur du ciel (`seaTop`, `10_core6.js`) ; une ombre douce derrière l'heure, de hauteur nulle partout ailleurs (`body::after`, `90_v93.css`) ; les boutons collés descendent jusqu'au bord (`.box>.acts`) ; lune déplacée.
+- Tests : `lisible.ouvre(…, enc=1)` simule l'encoche (59 px en haut, 34 en bas) ; les 12 thèmes sont mesurés ainsi, heure et batterie comprises, plus 4 tailles d'écran ; `encoche()` refuse un texte ou un bouton sous l'heure, et ce qui dépasse sous des boutons collés. L'ombre des titres ne compte plus dans la mesure du contraste : elle faisait passer le titre d'automne. Simulé : pas vérifié sur un vrai iPhone.
+
+### B-072 La page remontait toute seule en validant une étape de skill [corrigé v9.3.0] [test]
+- Où : `renderSkills` (`72_skills.js`), en 9.2.1 et avant : la page passait de 561 à 222 px (390 × 664) et de 620 à 219 px (375 × 560) ; on perdait l'étape qu'on venait de valider. Même cause, plus discrète, en cochant un complément.
+- Cause : `scrollIntoView`, appelé pour montrer la puce choisie d'une rangée, fait aussi défiler la page.
+- Correction : `rowSel` (`app.js`) déplace seulement la rangée ; utilisé partout où une puce choisie doit rester visible (skills, compléments, mesures, notes, fiche d'exercice, apparence).
+- Suite (2026-12-25) : « Ajouter un complément » remontait en haut de la feuille si un choix était touché dans le quart de seconde après l'ouverture : le champ Nom prenait la main en retard. Il la prend maintenant sans faire défiler (`spEdit`, `focus({preventScroll:true})`).
+- Tests : le robot compare la position de la page avant et après chaque toucher (`saut()`), et `lisible` vérifie que la puce choisie est visible en entier ; versions abîmées dans `epreuve.py`. Déplacements voulus, listés dans `robot.py` (`VOULU`) : jour de nutrition ouvert en haut, exercice déplacé qui reste sous le doigt, champ Nom manquant montré.
+
+### B-073 Écrans vides, blancs ou noirs, avant l'animation d'ouverture [corrigé v9.3.0] [test]
+- Signalé par Diego (2026-12-25) : « quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash à l'écran genre des flash d'écrans blancs ».
+- Où : à chaque ouverture, en 9.2.1 et avant. Filmé image par image dans Chromium et dans WebKit sous Linux (même famille de moteur que Safari, pas un iPhone) : après l'image de lancement noire du téléphone, un écran vide, puis un écran d'ouverture de la couleur du thème, presque blanc dans les thèmes clairs et sans personnage, puis d'un coup le personnage et un titre un peu différent.
+- Causes : `sw.js` demandait la page au site avant de montrer la copie du téléphone (jusqu'à 2 s) ; l'écran d'ouverture était vide dans la page et rempli par le code, donc après l'exécution de toute l'appli ; il prenait la couleur du thème alors que l'image de lancement d'iOS est toujours noire ; son titre attendait la police.
+- Correction : la page contient déjà l'écran d'ouverture complet (`body.html`) : fond noir et titre dessinés à la place exacte de l'image de lancement, personnage gardé du dernier usage (`splKeep`, `99_boot6.js`, clé `carnet-spl`) ; le code de l'appli attend que cette première image soit dessinée (`tail.html`, `va()`) ; `sw.js` ouvre la copie du téléphone tout de suite et cherche la nouvelle version derrière.
+- Mesuré (WebKit sous Linux, personnage à l'écran) : 785 à 816 ms avant, 207 à 247 ms après ; mauvais réseau : 1 658 ms avant, 324 à 334 ms après.
+- Reste : environ 0,1 s vide au tout début, le temps de lire la page. Sur iPhone, iOS peut laisser lui-même quelques images blanches entre son image de lancement et la première image de la page (défauts WebKit 311569 et 215479). Pas vérifié sur un vrai iPhone.
+- Suite, en relisant cette correction (jamais publiée) : l'écran de secours apparaissait après 15 s même si la page arrivait encore, sur un réseau très lent, et « Réessayer » la reprenait du début ; il n'apparaît plus que si rien n'arrive depuis 8 s (`secours()`, `head.html`), et l'écran d'ouverture ne s'efface plus avant que le code ait démarré (`61_ui.css`). Le message « Nouvelle version disponible » ne disparaît plus pendant que la mise à jour se fait (`checkUpd`, `app.js`). Tests : contrôle `surete`, partie `secours`.
+- Tests : contrôle `ouverture` (`dev/tools/ouverture.py`) : 20 premières images comparées à l'image de lancement, 6 ouvertures filmées (aucun écran vide, rien qui bouge ou revient), site qui ne répond pas ; versions abîmées dans `epreuve.py`. La 9.2.1 y est refusée pour ces raisons.
+
+### B-074 Changement d'heure : semaine du programme et moyennes fausses au printemps [corrigé v9.3.0] [test]
+- Où : le nombre de jours entre deux dates était recopié à chaque endroit, parfois arrondi vers le bas. Or le jour du passage à l'heure d'été ne dure que 23 h : il manquait une heure, donc un jour.
+- Effet en 9.2.1 : du passage à l'heure d'été jusqu'à celui d'hiver, le premier jour de chaque semaine d'un programme commencé avant affiche encore la semaine d'avant (`plWeekOf` : programme commencé le 1er mars 2027, le lundi 5 avril dit « semaine 5 » au lieu de 6). Dans la 9.3.0 en préparation, jamais publiée : volume, séries et durée « par semaine » de Progrès décalés (6 au lieu de 7).
+- Correction : un seul calcul dans toute l'appli, `jEntre(a,b)` (`app.js`), arrondi au jour ; plus aucune copie.
+- Pourquoi jamais vu : les tests tournaient à l'heure universelle, sans changement d'heure. `copie.py` met maintenant tous les tests à l'heure de Bruxelles, et `dev/tools/decale.py` rejoue un contrôle comme si on était un autre jour ; le contrôle `chiffres` le fait à chaque fois pour trois jours pièges (1er janvier à 0 h 10, 2 avril, prochain 29 février).
+### B-075 Défi du mois impossible le premier jour du mois [corrigé v9.3.0] [test]
+- Où : `chalSugg` (`50_rewards6.js`), carte facultative « Défi du mois » de l'accueil, présente en 9.2.1.
+- Effet : le rythme du mois était calculé dès le premier jour : une séance notée le 1er proposait « 33 séances » (plus que de jours dans le mois) et « 2 050 tractions ».
+- Correction : le rythme du mois ne compte qu'à partir du 7 ; jamais plus de séances que de jours. Test : fonction `dates` de `chiffres.py`, versions abîmées dans `epreuve.py`.
+### B-076 Recherche par date : « 14 juillet » ouvrait le 14 juin, « décembre » cherchait dans le futur en janvier [corrigé v9.3.0] [test]
+- Où : `fdDate` (`82_find.js`), présent en 9.2.1.
+- Effet : un jour suivi du mois était compris d'après les 3 premières lettres, donc juillet devenait juin ; sans année, l'année en cours était prise même pour une date à venir (le 3 janvier 2027, « 28 décembre » cherchait le 28 décembre 2027 : rien trouvé) ; en anglais, « March 2026 », pourtant donné en exemple, n'était pas compris ; « 31/02 » ouvrait un jour qui n'existe pas.
+- Correction : mois en entier, en français ou en anglais ; sans année, la dernière fois où il y a une séance à cette date ; l'année est écrite dans les résultats dès que ce n'est pas celle en cours. Tests : `dates` de `chiffres.py`, `W dates` dans `t16.py`.
+### B-077 Bilan du mois et « Comparer deux périodes » : chiffres trompeurs [corrigé v9.3.0] [test]
+- Où : `bilData` et `cmpDraw` (`81_bilan.js`), `obsList` (`82_obs.js`), présents en 9.2.1.
+- Effet : une semaine à cheval sur deux mois n'était comptée qu'à moitié, donc « objectif atteint » était sous-évalué, et les semaines à venir comptaient comme manquées (« 0 semaine sur 5 » le 2 du mois) ; « séances par semaine » du mois en cours divisé par le mois entier (0,2 au lieu de 1 le 5 janvier) ; une seule série lestée faisait comparer les tractions en kilos alors que Progrès les compare en répétitions ; gauche / droite comparés sans unité.
+- Correction : semaines entières, du lundi au dimanche ; la semaine en cours ne compte que si l'objectif est déjà atteint ; la période en cours s'arrête aujourd'hui et l'écrit ; même mesure et même écriture que Progrès (`pfMain`, `pfTop`, `pfTxt`), avec les répétitions pour une charge ; l'écart est mis en avant, les deux valeurs dessous.
+- Test : les bilans, la comparaison, la carte du mois et le récap de la semaine sont recalculés à part par `chiffres.py` sur des carnets au hasard.
+### B-078 Fichiers à transmettre (PDF, CSV) : exercices en français dans une appli en anglais, texte hors de la page, mots collés [corrigé v9.3.0] [test]
+- Où : rapport du coach (`coachPdf`, `88_coach.mjs`), bilans (`bilPdfDoc`, `81_bilan.js`), séances en PDF et en CSV (`seancesPdf`, `exportCSV`, `app.js`), historique à l'écran (`perfSets`) ; en 9.2.1 et avant.
+- Effet : appli en anglais, les séances détaillées gardaient « Soulevé de terre », « Tractions » et « 52,5 kg » ; une note personnelle pouvait être traduite (« Repos » devenait « Rest ») ; une note écrite sur deux lignes avait ses mots collés (« sensibledemain ») ; dans le rapport du coach, une séance avec une longue note continuait par-dessus le bas de page, parfois hors de la feuille ; valeurs de droite mal alignées (largeur des lettres estimée) ; « 27373 kg » sans espace dans les bilans ; dans un tableur, une note qui commence par « - » ou « + » affichait une erreur.
+- Correction : noms et charges traduits un par un, virgule ou point selon la langue (`numL`), notes jamais traduites ; un seul moteur pour tous les PDF (`pdfDoc`, `81_bilan.js` ; avant : deux copies), largeur exacte des lettres (`pdfW`), lignes coupées par `P.wrap` (retour à la ligne gardé, lien trop long coupé), `P.sec` et `P.row` partagés : un long détail continue sur la page suivante, un titre n'est jamais seul en bas de page ; pages numérotées aussi dans l'export des séances.
+- Vitesse, 1 538 séances (10 ans), processeur ralenti 4 fois : export PDF 1,1 s en français comme en 9.2.1, 1,2 s en anglais au lieu de 2,7 s.
+- Trouvé en relisant B-077 : le rapport du coach lisait encore l'ancienne forme des performances et aurait écrit « 11 undefined » (jamais publié). Aucun test ne lisait le contenu des PDF.
+- Tests : `t16.py`, étape AI ; `chiffres.py` compare les trois PDF aux chiffres recalculés à part et vérifie les marges ; `lisible.py` refuse une virgule française en anglais et tout mot technique à l'écran ; versions abîmées dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.
@@ -151,7 +310,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction : `rep` attend 2 s au plus puis sert la copie, mise à jour derrière ; une erreur 5xx du serveur sert aussi la copie. Test : `tour921.py` (réseau muet, 503, sans réseau).
 
 ### B-020 EMOM et pyramide encore comptés hors des records [corrigé v9.2.1] [test]
-- Où : `goalCur` (objectifs), `chCur` (défi « répétitions en une série »), `bestIn` (il y a 3 mois), `bilBest` (bilans et PDF du coach), `anOver` (propositions du programme), image partagée, en 9.2.0. Suite de B-017.
+- Où : `goalCur` (objectifs), `chCur` (défi « répétitions en une série »), `bestIn` (il y a 3 mois), `bilBest` (bilans et PDF du coach), `anOver` (propositions du programme), image partagée, en 9.2.0. Suite de B-017. [obsolète depuis v9.3.0 : `bilBest` remplacée par `pfTop`, B-077]
 - Effet : un EMOM de 81 dips marquait un objectif « 50 dips » comme atteint et donnait « 81 rép., progrès » dans le bilan ; l'image partagée écrivait « 9 × 5 » pour une pyramide 1→5→1.
 - Correction : `noMax` partout où une meilleure série est cherchée ; `checkGoals` rouvre un objectif marqué atteint à tort ; `shPerf` écrit « EMOM 10 min · 81 rép. », « Pyramide 1→5→1 · 25 rép. », « 3 × 20–25 ». Un défi « total en une séance » compte toujours l'EMOM. Test : `tour921.py`.
 

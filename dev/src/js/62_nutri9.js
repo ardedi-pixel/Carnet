@@ -127,7 +127,7 @@ function n9Qty(it){const c=it.n&&it.n>0?(it.n===.5?'1/2':fmtN(it.n)):'',por=it.p
 /* ---- écran : champ de texte, liste à vérifier ---- */
 let NT=null;
 function n9Html(){const L=NT&&NT.items||[];
-  let h='<div class="nt9"><label class="nt9l" for="nt9in">Qu\'as-tu mangé ?</label><div class="nt9a"><input id="nt9in" autocomplete="off" maxlength="300" enterkeyhint="go" placeholder="3 œufs, une boîte de sardines et un sandwich au poulet" value="'+esc(NT&&NT.text||'')+'"><button type="button" class="btn sm" data-nt9="go">Calculer</button></div>';
+  let h='<div class="nt9"><label class="nt9l" for="nt9in">Qu\'as-tu mangé ?</label><div class="nt9a"><input id="nt9in" autocomplete="off" maxlength="300" enterkeyhint="go" placeholder="3 œufs, 100 g de riz" value="'+esc(NT&&NT.text||'')+'"><button type="button" class="btn sm" data-nt9="go">Calculer</button></div>';
   if(L.length){const ok=L.filter(it=>!it.need&&it.k!==null),tk=ok.reduce((a,it)=>a+it.k,0),tp=ok.reduce((a,it)=>a+it.p,0),wait=L.filter(it=>it.need).length;
     h+='<div class="nt9v" role="group" aria-label="À vérifier avant d\'ajouter"><div class="nl7h"><span>À vérifier</span><span>Kcal</span><span>Prot</span></div>'+L.map((it,i)=>n9Row(it,i)).join('')
       +'<div class="nl7s"><span>Total</span><span>'+nfmt(tk)+'</span><span>'+gfmt(tp)+'</span></div>'
@@ -150,7 +150,7 @@ function n9Add(){if(!NT)return;const L=NT.items.filter(it=>!it.need&&it.k!==null
   snack(added.length===1?'1 aliment ajouté':added.length+' aliments ajoutés','Annuler',()=>{added.forEach(c=>{const j=slot.indexOf(c);if(j>=0)slot.splice(j,1)});nSave();nutRefresh()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nt9],[data-nt9rm],[data-nt9p]');if(!b)return;const d=b.dataset;
   if(d.nt9==='go'){n9Go();return}if(d.nt9==='add'){n9Add();return}if(d.nt9==='clear'){NT=null;n9Draw();const i=$('nt9in');if(i){i.value='';i.focus()}return}
-  if(!NT)return;if(d.nt9rm!==undefined){NT.items.splice(+d.nt9rm,1);if(!NT.items.length)NT=null;n9Draw();return}
+  if(!NT)return;if(d.nt9rm!==undefined){if(!once9('rm',450))return;NT.items.splice(+d.nt9rm,1);if(!NT.items.length)NT=null;n9Draw();return}
   if(d.nt9p!==undefined){const [i,j]=d.nt9p.split(':').map(Number),it=NT.items[i];if(!it||!it.f)return;const c=it.need==='size'&&it.n>0?it.n:1;it.pi=j;it.n=c;it.g=c*it.f.por[j][1];n9Calc(it);n9Draw()}});
 document.addEventListener('change',e=>{const t=e.target;if(!NT||!t.dataset)return;
   if(t.dataset.nt9g!==undefined){const it=NT.items[+t.dataset.nt9g],v=parseFloat(String(t.value).replace(',','.'));if(it&&v>0&&v<=5000){it.g=v;it.n=null;it.pi=-1;n9Calc(it);n9Draw()}return}

@@ -17,6 +17,14 @@
 - Gardé tel quel, décisions plus anciennes : Mesures en premier sous-onglet de Progrès (D-v7.2), 1RM toujours présenté comme une estimation (D-v7.8), silhouette et plateaux seulement avec assez de données (D-v7.9), récupération facultative et descriptive (D-v8.0).
 - Pas d'accord de publication dans ce message : la 9.3.0 reste sur la branche de travail tant que Diego n'a pas dit oui.
 
+### D-2026-12-25-ouverture-93 Ouverture sans écran vide (9.3) [décision] [fait, non publié]
+- Demande de Diego (2026-12-25) : « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash à l'écran genre des flash d'écrans blancs ». Cause et mesures : B-073.
+- Choix faits pour y répondre :
+  - l'écran d'ouverture est noir dans tous les thèmes : c'est la couleur de l'image de lancement du téléphone, figée au moment de l'installation ; le thème arrive avec l'accueil ;
+  - la copie gardée sur le téléphone s'ouvre d'abord, le site est consulté derrière. Conséquence : après une publication, la première ouverture montre encore l'ancienne version avec le message « Nouvelle version disponible » (son bouton l'installe aussitôt), la suivante montre la nouvelle. De la 9.2.1 à la 9.3.0, la nouvelle s'ouvre encore du premier coup.
+- Gardé : l'animation d'une traction et demie, 1,6 s (D-v7.6), et le réglage « Aucun » (pas d'écran d'ouverture, fond du thème tout de suite).
+- Pas d'accord de publication dans ce message.
+
 ### D-2026-12-23-voix-921 Version 9.2.1 : test max corrigé, séance dictée, publication [décision] [fait v9.2.1]
 - Demande de Diego (2026-12-23) : test max du mois « ça supprime tout donc n'en laisse que un » ; « rajoute l'option de saisie vocal intelligente (la personne explique à voix haute les exos fait (les exos s'ajoute à la liste dexos si pas disponible dans propositions de base) dans l'ordre avec rep et set si nécessaire et ça le met tout seul) une fois tout ça de fait oui publie la 9.2.1 ».
 - Choix faits sans question : « n'en laisse que un » compris comme une seule rangée Tractions / Pompes / Dips ; la compréhension de la phrase se fait sur le téléphone, sans serveur ni IA payante ; un aperçu à cocher avant l'ajout (l'appli n'enregistre rien sans validation) ; un nom inconnu est signalé « nouveau » et créé à l'ajout ; l'échauffement est reconnu mais décoché.

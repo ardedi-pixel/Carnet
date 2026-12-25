@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le contrôle qualité est-il fiable ? Chaque contrôle reçoit une version de l'appli abîmée exprès et doit la refuser, pour la bonne raison.
-  python3 dev/tools/epreuve.py                les contrôles rapides (environ 1 min)
-  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour chiffres abime vitesse lisible images robot mobile regressions)
+  python3 dev/tools/epreuve.py                les contrôles rapides (environ 4 min)
+  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour ouverture film attente chiffres abime pieges vitesse lisible images robot mobile regressions)
 À refaire quand un outil de contrôle change. Tout se passe dans une copie temporaire : le projet n'est jamais touché."""
 import os,sys,re,shutil,subprocess,tempfile,time
 from concurrent.futures import ThreadPoolExecutor
@@ -26,20 +26,60 @@ CAS=[
  ('securite','un script extérieur','dev/src/head.html','</title>','</title><script src="https://exemple.org/x.js"></script>','exemple.org'),
  ('securite','une image extérieure','dev/src/body.html','<main','<img src="//exemple.org/x.png" alt=""><main','exemple.org'),
  ('securite','une protection affaiblie','dev/src/head.html',"connect-src 'self'","connect-src 'self' https://exemple.org",'CSP'),
+ ('securite','le code écrit dans une balise de nouveau permis','dev/src/head.html'," script-src-attr 'none';",'','CSP affaiblie : script-src-attr'),
  ('securite','une adresse e-mail publiée','dev/PLAN.md','# ','# quelquun'+'@'+'gmail.com ','adresse e-mail'),
  ('securite','une clé publiée','dev/PLAN.md','# ','# ghp'+'_'+'A1b2C3d4E5f6G7h8 ','clé secrète'),
  ('securite','les notes de projet servies comme pages web','_config.yml','  - dev/\n','','pages web : dev/'),
+ ('surete','une connexion coupée à la première ouverture, sans rien dire','dev/src/head.html','setTimeout(vu,7000);','','connexion coupée dans le code'),
+ ('surete','un message « connexion coupée » pendant que la page arrive','dev/src/head.html','if(l===n)secours(1)','secours(1)','réseau très lent mais la page avance'),
  ('surete','deux fenêtres qui s\'écrasent',J+'14_sur.mjs','export function revJoin(){','export function revJoin(){if(1)return false;','deux fenêtres'),
+ ('surete','une fenêtre qui enregistre à son réveil avant d\'avoir lu l\'autre',J+'14_sur.mjs','export const reveil=f=>setTimeout(()=>{if(!document.hidden)f()},300);','export const reveil=f=>f();','toujours là après son réveil'),
  ('surete','des données illisibles écrasées',J+'14_sur.mjs','export function abimeKeep(raw){','export function abimeKeep(raw){if(1)return;','illisible'),
- ('surete','des données effacées qui reviennent',J+'16_priv.mjs',"localStorage.setItem('carnet-gen',Math.random().toString(36).slice(2))",'0','dormait'),
+ ('surete','des données effacées qui reviennent',J+'16_priv.mjs','  marque(); /*','  /*','dormait'),
+ ('surete','des données effacées réécrites par une fenêtre qui recharge',J+'14_sur.mjs',"function repart(){window.CARNET_WIPED=1;try{Storage.prototype.setItem=function(){}}catch(e){}location.reload()}",'function repart(){location.reload()}','une par une'),
  ('surete','les sauvegardes automatiques arrêtées par une coupure',J+'15_backup.js','if(re||window.CARNET_WIPED)throw e;','throw e;','coupée'),
  ('surete','une version d\'essai qui efface la vraie appli','essai/index.html','/^carnet-essai-/i','/^carnet/i','version d\'essai'),
  ('surete','un test sauté sans le dire','dev/tools/surete.py',"def ok(c,t,x=''):R.append(","def ok(c,t,x=''):\n    if len(R)>20:return\n    R.append(",'n\'a pas tourné'),
+ ('annuler','un aliment annulé qui revient dans le mauvais jour',J+'62_nutri.js','nDayW(day)[m].splice(+i,0,rm)','nDayW(nutD)[m].splice(+i,0,rm)','il revient dans son jour'),
+ ('annuler','une récupération annulée qui efface un autre jour',J+'78_recov.js','()=>{if(bk)RC()[day]=bk;else delete RC()[day];','()=>{if(bk)RC()[rcK]=bk;else delete RC()[rcK];','l\'autre jour n\'est pas touché'),
+ ('annuler','un exercice remplacé dont les séries prévues ne reviennent pas',J+'79_lib.js','bk.forEach(([o,k,v])=>{if(v===undefined)delete o[k];else o[k]=v});','','les séries prévues reviennent'),
+ ('annuler','le même exercice deux fois dans une séance',J+'79_lib.js','if(f.ex.some(z=>norm(z)===norm(y))){','if(0){','ni proposé, ni accepté'),
+ ('annuler','le dernier mot perdu quand l\'appli est quittée aussitôt',J+'59_mobile9.js','if(document.hidden&&!window.CARNET_WIPED)TARD','if(0)TARD','une note : l\'appli quittée aussitôt'),
+ ('annuler','le dernier chiffre perdu quand la saisie est fermée aussitôt','dev/src/app.js','function close(){tardNow(s9DraftNow);','function close(){','saisie fermée aussitôt le dernier chiffre tapé'),
+ ('annuler','un double toucher qui supprime deux objectifs','dev/src/app.js',"if(!g||!once9('rm',450))return;","if(!g)return;",'double toucher pour supprimer un objectif'),
+ ('annuler','un double toucher qui tombe sur ce qui vient de s\'ouvrir',J+'59_mobile9.js','q.t-p.t<350','q.t-p.t<0','double toucher, le « + » du calendrier'),
+ ('annuler','un double toucher qui confirme une suppression',J+'59_mobile9.js','JSON.stringify(b.dataset)+','','double toucher pour supprimer un lien'),
+ ('annuler','une étape de skill validée puis annulée par un double toucher',J+'72_skills.js',"if(!once9('sk'+v,350))return;",'','double toucher, une étape de skill'),
+ ('annuler','deux tranches de pyramide supprimées par un double toucher','dev/src/app.js',"R.length>1&&once9('rm',450)",'R.length>1','double toucher, une tranche de pyramide'),
+ ('annuler','l\'écran de secours caché derrière l\'écran d\'ouverture','dev/src/css/61_ui.css','body>:not(#splash,#secours)','body>:not(#splash)','code illisible par le téléphone'),
+ ('annuler','l\'écran de secours qui attend que la page soit commencée','dev/src/head.html','(document.body||document.documentElement).appendChild(d)','document.body.appendChild(d)','connexion coupée dans les styles'),
+ ('annuler','le message « connexion coupée » qui reste sur l\'appli démarrée','dev/src/tail.html','if(z)z.remove();','','page arrêtée longtemps, puis repartie'),
+ ('annuler','l\'écran d\'ouverture qui s\'efface pendant que la page arrive encore','dev/src/css/61_ui.css','html:not(.dem) #splash{animation','#splash{animation','réseau très lent mais la page avance'),
+ ('annuler','le curseur du ressenti qui s\'élargit sous le doigt','dev/src/css/62_feat.css','.feel6.unset .fclr{visibility:hidden}','.feel6.unset .fclr{display:none}','double toucher, « Effacer le ressenti »'),
  ('majour','une donnée oubliée à la mise à jour',J+'10_core6.js','function v6Load(){','function v6Load(){delete S.tests;','donnée'),
- ('majour','une copie hors ligne incomplète','sw.js',"'./index.html',","'./absent.html',",'hors ligne'),
+ ('majour','un vieux défi réussi qui se rouvre tout seul après la mise à jour',J+'81_defi.js','if(was&&was.includes(c.id)&&chCur(c)',"if(c.st==='done'&&c.k!=='man'&&chCur(c)",'chals'),
+ ('majour','une copie hors ligne incomplète','sw.js',"'./icon-192.png',","'./absent.png',",'hors ligne'),
+ ('majour','une ancienne copie hors ligne jamais effacée','sw.js',"x.startsWith('carnet-v')","x.startsWith('carnet-jamais')",'copie hors ligne remplacée'),
+ ('majour','une page coupée en route gardée à la place de l\'appli','sw.js',"||!h.trimEnd().endsWith('</html>')",'','page coupée en route'),
+ ('majour','la page d\'un wifi public gardée à la place de l\'appli','sw.js',"!h.includes(\"const APP_V='\")",'0','wifi public'),
+ ('majour','« Mettre à jour » qui rouvre l\'ancienne version','dev/src/app.js',"location.replace('?maj='+Date.now()+location.hash)",'location.reload()','la nouvelle version, tout de suite'),
+ ('majour','une page plus récente jamais cherchée derrière','sw.js',"dort(4000).then(()=>page())","dort(4000)",'prise derrière'),
  ('chiffres','les échauffements comptés comme de vraies séries',J+'67_plan.js',"const W=p.sets.filter(z=>z&&z.t!=='w');",'const W=p.sets;','affiché'),
  ('chiffres','une période décalée d\'un jour',J+'70_prog.mjs','from:n?key(add(T,-n+1))','from:n?key(add(T,-n))','affiché'),
+ ('chiffres','le jour du changement d\'heure compté comme un jour de moins','dev/src/app.js',"const jEntre=(a,b)=>Math.round(","const jEntre=(a,b)=>Math.floor(",'semaine du programme commencé le'),
+ ('chiffres','un défi de 33 séances proposé le 1er du mois',J+'50_rewards6.js','proj=v=>T.getDate()<7?0:','proj=v=>','défi du mois'),
+ ('chiffres','« 14 juillet » compris comme le 14 juin dans la recherche',J+'82_find.js','some(y=>y.startsWith(w))','some(y=>y.startsWith(w.slice(0,3)))','recherche « '),
+ ('chiffres','le rapport du coach lit une valeur qui n\'existe plus',J+'88_coach.mjs','row(p.x,pfTxt(p.m,p.x,p.b),bilAv(p))',"row(p.x,p.b.v+' '+p.b.u,bilAv(p))",'PDF du coach, mise en page'),
+ ('chiffres','un long détail du rapport du coach imprimé sur le bas de page',J+'81_bilan.js','P.wrap(c,8.5,cw,0,n).forEach(l=>{P.need(12);','P.wrap(c,8.5,cw,0,n).forEach(l=>{','longues notes, mise en page'),
+ ('chiffres','une semaine à cheval sur deux mois comptée à moitié dans le bilan du mois',J+'81_bilan.js','n:S.sessions.filter(s=>s.date>=w','n:ss.filter(s=>s.date>=w','séances par semaine : affiché'),
+ ('chiffres','les records comptés dans l\'ordre d\'arrivée au lieu de l\'ordre des dates','dev/src/app.js',"const recH=r=>arr(r.hist).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);",'const recH=r=>arr(r.hist);','records battus'),
  ('abime','des données abîmées plus réparées',J+'11_valid.mjs','export function dataFix(){','export function dataFix(){if(1)return;','TypeError'),
+ ('pieges','un identifiant reçu qui glisse du code dans la page',J+'11_valid.mjs',"const VD_TEC=['id',","const VD_TEC=[",'chals.*.id'),
+ ('pieges','un nombre reçu en texte, écrit tel quel dans la page',J+'11_valid.mjs',"return vdNums(c,['tgt','cur'])",'return c','chals.*.tgt'),
+ ('pieges','la page démarrée qui accepte encore du code',J+'99_boot6.js',"m.content=\"script-src 'self'\"","m.content=\"script-src 'self' 'unsafe-inline'\"",'du code glissé dedans : cadre'),
+ ('pieges','un lien « javascript: » reçu et posé tel quel','dev/src/app.js','esc(urlOf(l.u))','esc(l.u)','est posé comme un vrai lien'),
+ ('pieges','les apostrophes d\'une note effacées au chargement',J+'11_valid.mjs',"'dur','feel'];","'dur','feel','note'];",'texte modifié au chargement : sessions'),
+ ('vitesse','une page trop lourde à télécharger','dev/build.py','out=re.sub(','_=re.sub(','fichier : 480 Ko'),
  ('vitesse','un décor qui ne s\'arrête jamais',J+'10_core6.js','&&Date.now()<AMB.fin','','repos'),
  ('vitesse','un écran lent',J+'70_prog.mjs','export function renderStatsPage(){','export function renderStatsPage(){for(const t=performance.now();performance.now()-t<350;);','stats'),
  ('lisible','un texte trop pâle','dev/src/css/90_v93.css','','\n.rw9b small{opacity:.3}','× 0.30'),
@@ -48,21 +88,62 @@ CAS=[
  ('lisible','un mot coupé en deux en grand texte','dev/src/css/90_v93.css','','\n.rw9n{max-width:52px}','mot coupé'),
  ('lisible','un texte illisible dans un écran rare (nouvelle version)','dev/src/style.css','.upd button{border:0;background:var(--on-lead,#101010);color:var(--lead);','.upd button{border:0;background:#101010;color:var(--hi);','bouton « Mettre à jour » confondu'),
  ('lisible','un bouton noir sur fond noir (minuteur, thème Minimal)','dev/src/css/64_v62.css','--lead:var(--lead-dk);--acct','--acct','bouton « Terminer le repos » confondu'),
+ ('lisible','le minuteur en pause blanc sur blanc (thèmes clairs)','dev/src/style.css','.tmo{position:fixed;inset:0;z-index:45;','[data-theme=light] .tmo{background:rgba(243,243,239,.98)}\n.tmo{position:fixed;inset:0;z-index:45;','r-pause'),
+ ('lisible','le nom d\'un complément écrasé par son état','dev/src/css/90_v93.css','.sp7rn b,.nl7n>span,.tpt #tpL','.nl7n>span,.tpt #tpL','texte coupé « Magnésium'),
+ ('lisible','la date et le prénom de l\'accueil sous la loupe','dev/src/css/90_v93.css','.h72t{right:calc(max(4vw,16px) + 102px)}','.h72t{right:76px}','sous le bouton « Rechercher »'),
+ ('lisible','un en-tête plus large que sa colonne (EMOM, pyramide)','dev/src/css/90_v93.css','.s9ef2 small{font-size:min(calc(11px*var(--fs,1)),3.5vw);overflow:visible}html.fs-l .s9em{grid-template-columns:repeat(2,minmax(0,1fr))}','.s9ef2 small{overflow:visible}','plus large que sa colonne'),
+ ('lisible','un nom d\'exercice coupé par le bouton de son format','dev/src/css/90_v93.css','.s9top b{flex:1 1 auto;width:min-content;','.s9top b{flex:1 1 0;min-width:0;','mot coupé « Rétractions »'),
  ('lisible','un champ laissé avec le style du navigateur','dev/src/css/90_v93.css','','\n#fNote{border:2px inset gray!important}','fNote'),
  ('images','le personnage dessiné par-dessus les chiffres du mois',J+'85_share6.js','sz=Math.min(560,H-106-y-ht)','sz=900','caché par un autre dessin'),
+ ('lisible','le bilan du mois impossible à fermer sur un petit écran','dev/src/css/90_v93.css','','\n.pcard{overflow:hidden}','hors d\'atteinte « Continuer'),
+ ('lisible','les exercices coupés dans la semaine du calendrier','dev/src/css/90_v93.css','','\n.wex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}','r-semcal'),
+ ('lisible','un nom d\'exercice coupé après deux lignes sur l\'accueil','dev/src/css/90_v93.css','','\n.w72v{-webkit-line-clamp:2}','coupé après 2 lignes'),
+ ('lisible','le numéro du jour coupé par sa case en grand texte','dev/src/css/90_v93.css','','\n.day .n{font-size:calc(17px*var(--fs,1))}','par .day'),
+ ('lisible','un exercice coupé dans la fenêtre de choix','dev/src/css/90_v93.css','','\n#s9pick .chip{max-width:84px;overflow:hidden;white-space:nowrap}','r-choix'),
+ ('lisible','les barres de « Comparer deux périodes » invisibles','dev/src/css/81_v83.css','.cmp8m li i{grid-column:2}','','graphique invisible'),
+ ('lisible','des barres dont l\'échelle change d\'une ligne à l\'autre','dev/src/css/81_v83.css','grid-template-columns:110px 1fr 2.8em','grid-template-columns:110px 1fr auto','échelles différentes'),
+ ('lisible','la séance visible sous « Enregistrer la séance » (iPhone à encoche)','dev/src/css/90_v93.css','.box>.acts{bottom:calc(-12px - env(safe-area-inset-bottom,0px));','.box>.acts{','de contenu visibles sous les boutons collés'),
+ ('lisible','le titre de la page sur les collines du décor (iPhone à encoche)','dev/src/css/66_v7.css','calc(22% + .78*env(safe-area-inset-top,0px))','22%','(il faut 3) « Tes séances »'),
+ ('lisible','l\'heure du téléphone, blanche sur un ciel clair (iPhone à encoche)','dev/src/css/90_v93.css','body::after{content:"";','body::after{content:none;','(heure du téléphone)'),
+ ('lisible','le flocon d\'un titre à moitié sous le bouton voisin','dev/src/css/90_v93.css','html[data-season] h2.t:is(.notr,:has(button),:has(+button),:has(+#iconNote))::after{display:none}','','emblème'),
+ ('lisible','la quantité d\'un aliment coupée dans son raccourci','dev/src/css/70_v72.css','.nq8k>span small{flex:none;','.nq8k>span small{','1 plate'),
+ ('lisible','le choix actif d\'une rangée à moitié hors de l\'écran','dev/src/app.js','function rowSel(r){','function rowSel(r){return;','choix actif coupé'),
+ ('lisible','une charge écrite avec une virgule en anglais','dev/src/app.js',"const numL=v=>String(+String(v).replace(',','.')||0).replace('.',DEC());","const numL=v=>String(+String(v).replace(',','.')||0).replace('.',',');",'87,5 kg'),
+ ('lisible','les noms de six onglets collés dans la barre du bas',J+'30_ui6.js',"vis.length>5?'auto':'1fr'","'1fr'",'onglets du bas collés'),
  ('images','les couleurs brutes du thème sur les images partagées',J+'85_share6.js','at:chFit(a,fonds,!L),','at:a,','peu lisible'),
  ('robot','un bouton qui plante',J+'70_prog.mjs',"const d=b.dataset;","const d=b.dataset;if(d.evo)throw new Error('panne exprès');",'panne exprès'),
  ('robot','un écran trop large seulement sur le plus petit téléphone','dev/src/css/90_v93.css','','\n@media(max-width:330px){.gr9r{min-width:420px}}','largeur 320 px'),
  ('robot','un texte trop pâle dans une feuille ouverte','dev/src/css/90_v93.css','','\n.box .gr9r{opacity:.25}','lisibilité'),
  ('robot','un champ trop petit pour un iPhone','dev/src/css/90_v93.css','','\n#cPerf .s9r input{font-size:12px!important}','champ de 12'),
  ('robot','une ligne à toucher que Safari ignore',J+'70_prog.mjs',"'<div class=\"rw9\">'+shown.map(","'<div class=\"rw9\"><p data-fx=\"Dips\">Dips</p>'+shown.map(",'toucher ignoré par Safari'),
+ ('robot','un changement affiché mais jamais écrit sur le téléphone',J+'70_prog.mjs','S.db9p=d.st9;save();','S.db9p=d.st9;','pas enregistré : db9p'),
+ ('robot','un « Annuler » qui ne remet pas tout',J+'67_plan.js','return()=>{S.plan=bk;save();plRefresh()}','return()=>{save();plRefresh()}','« Annuler » ne remet pas tout'),
+ ('robot','un « Annuler » qui ne remet pas toute la saisie',J+'79_lib.js','bk.forEach(([o,k,v])=>{if(v===undefined)delete o[k];else o[k]=v});','','« Annuler » ne remet pas la saisie'),
+ ('robot','un « Annuler » oublié dans le brouillon du programme',J+'67_plan.js','t.ex.splice(Math.min(j,t.ex.length),0,e);plEdDraw();plDrSave()','t.ex.splice(Math.min(j,t.ex.length),0,e);plEdDraw()','brouillon de programme pas à jour'),
+ ('robot','la page qui remonte toute seule quand on valide une étape',J+'72_skills.js',"rowSel(document.querySelector('.sk8pick'))","{const a=document.querySelector('.sk8pick [aria-pressed=true]');if(a)a.scrollIntoView({block:'nearest',inline:'center'})}",'l\'écran saute'),
+ ('robot','« 1 min 30 » coupé dans la liste du repos prévu',J+'67_plan.js',"v?v<60?v+' s':mmss(v):'–'","v?mmssL(v):'–'",'valeur de liste coupée'),
+ ('robot','le titre d\'une feuille collé contre son premier choix','dev/src/css/90_v93.css','#gbox h3+:is(.pl7opts,.seg),','','texte collé ('),
  ('mobile','le test max rouvre le clavier',J+'72_tests.mjs',"if(b.dataset.tstv){sel=b.dataset.tstv;","if(b.dataset.tstv){sel=b.dataset.tstv;ed=true;renderTests();document.querySelector('[data-tst]').focus();return;",'clavier'),
  ('regressions','un programme dont les jours changent sans que le calendrier suive',J+'67_plan.js','function plRegen(p){','function plRegen(p){if(1)return;','jour habituel changé'),
  ('regressions','un programme dont les exercices changent sans que les séances prévues suivent',J+'67_plan.js','function plFresh(pid){','function plFresh(pid){if(1)return 0;','suivent la modification'),
+ ('pieges','un prénom glissé dans le dessin gardé pour l\'ouverture suivante',J+'99_boot6.js',"const splHtml=()=>'<div class=\"lg'","const splHtml=()=>'<div title=\"'+S.name+'\" class=\"lg'",'dessin gardé'),
+ ('ouverture','le personnage absent de la première image','dev/src/body.html','if(p&&localStorage.getItem("carnet-splash")!=="off"){','if(0){','personnage absent de la première image'),
+ ('ouverture','le titre pas à la même place que sur l\'image de lancement','dev/src/css/61_ui.css','top:calc(50% + 54.47px)','top:calc(50% + 58px)','titre différent de l\'image de lancement'),
+ ('ouverture','un écran d\'ouverture de la couleur du thème','dev/src/css/61_ui.css','#splash{position:fixed;inset:0;z-index:100;background:#0b0b0c;','#splash{position:fixed;inset:0;z-index:100;background:var(--bg);','fond différent de l\'image de lancement'),
+ ('ouverture','une page montrée à moitié composée','dev/src/css/61_ui.css','html.dem body>:not(#splash,#secours){display:none!important}','','page en partie composée'),
+ ('ouverture','une ouverture qui attend le réseau','sw.js','if(!n)return c||fetch(q);','if(!n)return fetch(q).catch(()=>c);','site muet'),
+ ('attente','le code de l\'appli lancé avant la première image','dev/src/tail.html','requestAnimationFrame(function(){setTimeout(va,0)});','va();','passe avant la première image'),
+ ('film','un écran vide entre l\'ouverture et l\'accueil',J+'99_boot6.js',"sp.classList.add('out');setTimeout(splFin,420)","document.body.style.visibility='hidden';splFin();setTimeout(()=>{document.body.style.visibility=''},300)",'écran vide'),
+ ('regressions','un texte anglais traduit une deuxième fois',J+'95_i18n.js','n._tr===n.data||','','chacun traduit une seule fois'),
+ ('regressions','un record faux qui reste après avoir été corrigé',J+'73_records.mjs','r.hist=H.filter(h=>h.v<=v);','r.hist=H.slice();','ajusté à 13'),
+ ('regressions','un record qui garde l\'ancienne date d\'une séance déplacée',J+'61_seance9.js','if(ss&&vn===vo){r.hist[i].d=ss.date;r.hist=recH(r);return}','','séance déplacée'),
+ ('regressions','un défi réussi à cause d\'une valeur corrigée depuis',J+'81_defi.js',"if(was&&was.includes(c.id)&&chCur(c)<c.tgt){c.st='on';c.u=Date.now();ch=1}",'','séance supprimée'),
+ ('regressions','un message en retard qui remplace « Annuler »',J+'61_seance9.js','s.id===ss.id);if(!ss||undoOn())return;','s.id===ss.id)||ss;','juste après un enregistrement'),
 ]
-# contrôles d'affichage, longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
-GROUPE={'lisible':[],'images':[],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes'.split()}
-RAPIDES=['construit','code','iphone','version','textes','style','securite','surete']
+# contrôles longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
+GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills'.split()}
+OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture
+RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
 def copie(d,k):
     L=subprocess.run(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=RAC,capture_output=True,text=True,check=True).stdout.split('\0')
     for f in L:
@@ -83,9 +164,9 @@ def essai(L):
             if a and a not in s:return R(None,'texte à abîmer introuvable dans '+f+' : '+quoi)
             open(p,'w',encoding='utf-8').write(s.replace(a,b,1) if a else s+b)
         if not apres:construire()
-        if len(L)>1:   # l'outil lui-même, pour lire toute sa réponse (le contrôle n'en montre que le début)
-            r=subprocess.run([sys.executable,'dev/tools/copie.py',sys.executable,'dev/tools/%s.py'%k,*GROUPE[k]],cwd=d,capture_output=True,text=True);o=r.stdout+r.stderr
-            V=[l.strip() for l in o.split('\n') if '✗' in l];Z=[]
+        if len(L)>1 or k in OUTIL:   # l'outil lui-même, pour lire toute sa réponse (le contrôle n'en montre que le début)
+            r=subprocess.run([sys.executable,'dev/tools/copie.py',sys.executable,os.path.join(d,OUTIL.get(k,'dev/tools/%s.py'%k)),*GROUPE[k]],cwd=d,capture_output=True,text=True);o=r.stdout+r.stderr
+            V=[l.strip() for l in o.split('\n') if '✗' in l or 'ÉCHEC' in l or l.startswith('FAIL')];Z=[]
             for c in L:   # chaque défaut a sa propre ligne : une même ligne ne prouve pas deux défauts
                 l=next((l for l in V if c[5] in l),None);Z.append((k,c[1],r.returncode==1 and bool(l),(l or 'pas vu : '+c[5])[:200]+' (%.0f s)'%(time.time()-t0)))
                 if l:V.remove(l)

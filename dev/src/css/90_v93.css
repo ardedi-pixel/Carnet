@@ -98,7 +98,7 @@ html.fs-l .mu9{grid-template-columns:minmax(0,1fr)}html.fs-l .mu9 .an7body{grid-
 .bk7err{display:grid;justify-items:start;gap:8px;padding-top:12px;border-top:1px solid var(--line)}.bk7err .note{margin:0}
 /* un mot ne sort jamais de sa tuile, même en grand texte sur petit écran : la tuile s'élargit ou passe à la ligne */
 .pfplh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0 0 10px}
-.pl7d{font-size:min(calc(12.5px*var(--fs,1)),3.6vw)}html[data-season] .pl7top h2::after{display:none}
+.pl7d{font-size:min(calc(12.5px*var(--fs,1)),3.6vw)}
 /* page Programmes : titre, « i » et bouton sur une seule ligne ; sur un très petit écran, le bouton ne garde que son « + » (le mot reste lu à voix haute) */
 @media(max-width:410px){.pl7top{gap:8px}.pl7top h2.t{font-size:min(calc(17px*var(--fs,1)),4.4vw)}.pl7top h2 .hlpb{margin:-8px -14px -8px -6px}.pl7top .btn.sm{padding-left:10px;padding-right:10px}}
 html.fs-l .pl7top h2.t{font-size:min(calc(17px*var(--fs,1)),6.2vw)}html.fs-l .pl7top .btn.sm{font-size:0;gap:0;padding:0 13px}.pl7top .btn.sm svg{width:18px;height:18px}
@@ -106,10 +106,15 @@ html.fs-l .pl7top h2.t{font-size:min(calc(17px*var(--fs,1)),6.2vw)}html.fs-l .pl
 .sp7tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(88px*var(--fs,1))),1fr))}
 .icg{grid-template-columns:repeat(auto-fill,minmax(max(calc(62px*var(--fs,1)),21%),1fr))}#apEd .thg .thc{flex-basis:calc(70px*var(--fs,1))}
 .tsta,#sndBox{flex-wrap:wrap}#sndBox{display:flex}#sndBox button{flex:1 1 auto;padding:0 8px}
-html.fs-l .sp7rb{flex-wrap:wrap}html.fs-l .sp7rs{max-width:100%;margin-left:auto}html.fs-l h2.t::after,html.fs-l #month::after{display:none}
+.sp7rn b,.nl7n>span,.tpt #tpL,.tpt small,.pl7strip b{white-space:normal;overflow-wrap:anywhere}html.fs-l h2.t::after,html.fs-l #month::after{display:none}
 /* très grand texte : la petite courbe laisse sa place au nom, le bouton « Valider » passe dessous, les trois compteurs se rangent à la ligne */
 html.fs-l .rw9b{grid-template-columns:minmax(0,1fr) auto 16px;gap:8px}html.fs-l .rw9b .gr9s{display:none}html.fs-l .rw9d{grid-column:2}html.fs-l .rw9b>.ico{grid-column:3}
 @media(max-width:350px){.rw9b{grid-template-columns:minmax(0,1fr) auto 16px;gap:8px}.rw9b .gr9s{display:none}.rw9d{grid-column:2}.rw9b>.ico{grid-column:3}.s9top .s9h{margin-right:-14px}}
+/* saisie : le nom de l'exercice d'abord. Tant que son mot le plus long tient, rien ne change ; sinon le bouton du format (« Pyramide », « Test de max ») passe dessous */
+.s9top{flex-wrap:wrap;gap:0 6px;position:relative;padding-right:50px}.s9top>.ib{position:absolute;right:0;top:0}.s9top .s9fmb{margin-left:auto}
+.s9top b{flex:1 1 auto;width:min-content;max-width:calc(100% - 38px);overflow-wrap:break-word}@media(max-width:350px){.s9top b{max-width:calc(100% - 24px)}}
+/* EMOM et pyramide : un en-tête (« Rép./min ») n'est jamais tronqué ; en grand texte, deux cases par ligne au lieu de quatre */
+.s9ef2 small{font-size:min(calc(11px*var(--fs,1)),3.5vw);overflow:visible}html.fs-l .s9em{grid-template-columns:repeat(2,minmax(0,1fr))}html.fs-l .s9ef2 small{font-size:calc(11px*var(--fs,1))}.s9hd{font-size:min(calc(11.5px*var(--fs,1)),3.7vw)}
 html.fs-l .st9k{display:flex;flex-wrap:wrap}html.fs-l .st9k button{flex:1 1 auto}html.fs-l .st9k span{white-space:nowrap}
 html.fs-l .sk8s li.next{flex-wrap:wrap}html.fs-l .sk8s li.next .sk8st{flex-basis:70%}html.fs-l .sk8s li.next .btn{margin-left:48px}
 /* un libellé et ses boutons sur la même ligne : en grand texte ou sur un écran très étroit, le libellé passe au-dessus (il glissait sous le bouton voisin) */
@@ -118,6 +123,41 @@ html.fs-l .stp,html.fs-l .sp7snz{flex-wrap:wrap}html.fs-l .stp>span,html.fs-l .s
 html.fs-l .ordr{flex-wrap:wrap;justify-content:flex-end}html.fs-l .ordr b{flex-basis:calc(100% - 60px)}
 /* chiffres de l'accueil : en grand texte, les deux petits dessins laissent la place aux mots */
 html.fs-l .h72fi{display:none}html.fs-l .h72f{padding:0 8px}html.fs-l .w72k{letter-spacing:.02em}
+@media(max-width:350px){.w72k{font-size:min(calc(11.5px*var(--fs,1)),12.5px);letter-spacing:.02em}#tpill .tpr,.h72fi{display:none}.h72f{padding:0 8px}}html.fs-l #tpill .tpr{display:none}
+/* accueil : la date et le prénom s'arrêtent avant les deux boutons du haut (un long prénom passait sous la loupe) */
+.h72t{right:calc(max(4vw,16px) + 102px)}.h72t .hmsg,.h72t .h72o{margin-right:-46px}.h72t .kick{font-size:min(calc(13px*var(--fs,1)),3.8vw)}@media(max-width:350px){.h72t h2{font-size:min(calc(32px*var(--fs,1)),9vw)}}
+/* grand texte : filtres de la bibliothèque l'un sous l'autre, durée libre et compteur d'un skill à leur vraie largeur, noms courts des exercices sans césure */
+html.fs-l .lb8f{grid-template-columns:1fr}.dmin input{width:max(60px,calc(56px*var(--fs,1)))}.sk8f{flex:none}html.fs-l .gcard{font-size:min(calc(12px*var(--fs,1)),4.05vw)}.tst label{font-size:min(calc(13px*var(--fs,1)),4.6vw)}.mz8v{font-size:min(calc(32px*var(--fs,1)),10.5vw)}.wus h3{font-size:min(calc(18px*var(--fs,1)),6.6vw)}
 html.fs-l .calhead{min-height:min(13.7vw,60px)}html.fs-l #hStart .btn.big::after{display:none}@media(max-width:430px){html[data-season] #month::after{display:none}}
 /* défi : en grand texte, l'étiquette (« En pause ») passe sous le nom au lieu de le couper */
 html.fs-l .ch8h{flex-wrap:wrap}html.fs-l .ch8h>div{flex-basis:calc(100% - 60px)}html.fs-l .ch8h .pl7chip{order:1}
+/* grand texte : la barre de régularité d'un complément passe sous son nom ; semaine du calendrier : le dessin laisse la place aux exercices */
+html.fs-l .sp7reg{flex-wrap:wrap;gap:4px 10px}html.fs-l .sp7rgn{flex:1 1 0;width:auto}html.fs-l .sp7reg .sp7bar{order:1;flex:0 0 100%}html.fs-l .wpic{display:none}@media(max-width:350px){.wpic{display:none}}
+/* iPhone à encoche (appli installée) : les boutons collés vont jusqu'au bord du bas ; avant, 34 px de contenu défilaient dessous, sous la barre d'accueil */
+#gbox .acts .btn{padding-left:14px;padding-right:14px}@media (max-width:340px){#gbox .acts .btn{padding-left:10px;padding-right:10px}}
+.box>.acts{bottom:calc(-12px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-1*env(safe-area-inset-bottom,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+/* appli installée sur iPhone : l'heure et la batterie sont toujours blanches, donc invisibles sur un ciel clair ; une ombre douce passe derrière elles (hauteur nulle partout ailleurs) */
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:101;pointer-events:none;background:linear-gradient(rgba(4,10,20,var(--o1,.5)),rgba(4,10,20,var(--o2,.34)) 70%,rgba(4,10,20,0))}html[data-theme=light],body:has(#bkWarn){--o1:.56;--o2:.46}
+/* formulaires : deux champs côte à côte seulement s'ils y tiennent en entier (date, « Poids du corps », « 8 semaines ») */
+.pl7f2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(150px*var(--fs,1))),1fr))}.nrow2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(130px*var(--fs,1))),1fr))}html.fs-l .pl7er2{grid-template-columns:repeat(2,1fr)}html.fs-l .pl7f select{font-size:min(calc(16px*var(--fs,1)),6.2vw)}
+#guideList>.note{grid-column:1/-1;margin:0}
+/* ajouter un lien : deux listes côte à côte seulement si leur valeur y tient */
+.lrow{flex-wrap:wrap}.lrow select{flex:1 1 140px}html.fs-l .lrow select{flex-basis:100%}
+/* « Repos 1 min 30 » jamais coupé entre le 1 et le min */
+.nowr{display:inline-block}
+/* « Remplacer » : l'explication d'une liste vide touchait le champ suivant */
+#lb8rl>.note{margin-bottom:12px}
+/* titres sans leur flocon (feuille, fleur…) quand un bouton les suit (il passait à moitié dessous) ou quand le nom est écrit par la personne (il sortait de la feuille) */
+html[data-season] h2.t:is(.notr,:has(button),:has(+button),:has(+#iconNote))::after{display:none}
+/* ligne d'une prise : l'état reste à droite du nom s'il y tient en entier, sinon il passe dessous (le nom se retrouvait sur trois lignes) ; le point de couleur est dans la marge */
+.sp7rb{position:relative;flex-wrap:wrap;align-content:center;gap:2px 10px;padding-left:20px}.sp7r.ro .sp7rb{padding-left:24px}.sp7rb>.sp7dot{position:absolute;left:2px;top:50%;transform:translateY(-50%)}.sp7r.ro .sp7dot{left:6px}
+.sp7rn{flex:1 1 auto}.sp7rn small{width:0;min-width:100%}.sp7rs{flex:0 1 auto;max-width:100%}.sp7rs:empty{display:none}
+/* skills : « 30 s » coupé laissait un « s » seul à la ligne */
+.sk8st b{text-wrap:balance}
+/* grand texte : comparaison de deux périodes, le muscle passe au-dessus de ses barres ; minuteur réduit, le temps passe sous le nom */
+html.fs-l .cmp8m li{grid-template-columns:1fr auto}html.fs-l .cmp8m li span{grid-row:1}html.fs-l .cmp8m li b{grid-row:1;grid-column:2}html.fs-l .cmp8m li i{grid-column:1/-1}
+html.fs-l #tpill #tpOpen{flex-wrap:wrap;gap:2px 10px}html.fs-l .tpt{flex:0 0 100%}
+/* rien de collé : un espace entre un titre, un bouton et la carte qui suit (vérifié par serre(), dev/tools/lisible.py) */
+#gbox h3+:is(.pl7opts,.seg),.dh+.pl7card,.pyhd+.pyl,.sp7mh+:is(.sp7chips,.sp7stb),.trs+.btn,.chips+.findsub{margin-top:10px}.lb8nb{margin-bottom:12px}.pyhd{align-items:end}.sp7gh,.h72spg{margin-bottom:8px}
+/* couleurs au choix : un bord fin (« Noir » disparaissait dans les thèmes sombres, « Blanc » dans les clairs) et un anneau toujours visible autour de la couleur choisie */
+.acsw i{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 50%,transparent)}.acsw[aria-pressed=true] i{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 50%,transparent),0 0 0 3px var(--card),0 0 0 5px var(--ink)}

@@ -14,7 +14,7 @@ function obsList(days,L0){const L=(L0||S.sessions).filter(s=>s.date>=key(add(T,-
   /* exercices notés par côté : « … gauche » / « … droite » (ou « (G) » / « (D) ») */
   const side=x=>{const n=norm(x);const m=n.match(/^(.*?)[\s(-]*(gauche|droite|\(g\)|\(d\)| g| d)\)?$/);return m?{b:m[1].trim(),s:/g/.test(m[2])&&!/droite/.test(m[2])?'G':'D'}:null};
   const by={};allEx().forEach(x=>{const z=side(x);if(z){by[z.b]=by[z.b]||{};by[z.b][z.s]=x}});
-  Object.values(by).forEach(o=>{if(!o.G||!o.D)return;const bG=Math.max(0,...L.map(s=>bilBest(s,o.G)).filter(Boolean).map(v=>v.v)),bD=Math.max(0,...L.map(s=>bilBest(s,o.D)).filter(Boolean).map(v=>v.v));if(bG&&bD&&Math.abs(bG-bD)/Math.max(bG,bD)>=.15)O.push(o.G+' : '+fmtN(bG)+' ; '+o.D+' : '+fmtN(bD)+' (meilleurs de la période).')});
+  Object.values(by).forEach(o=>{if(!o.G||!o.D)return;const [a,b]=[o.G,o.D].map(x=>{const R=pfRows(x).filter(r=>L.includes(r.s)),m=pfMain(x,R);return {x,m,t:pfTop(m,R)}});if(a.m===b.m&&a.t.v&&b.t.v&&Math.abs(a.t.v-b.t.v)/Math.max(a.t.v,b.t.v)>=.15)O.push([a,b].map(z=>z.x+' : '+pfTxt(z.m,z.x,z.t)).join(' ; ')+' (meilleurs de la période).')}); /* v9.3 : avec l'unité, et jamais des kilos comparés à des répétitions */
   return O}
 /* v9.3 : dans une ligne à ouvrir de « Muscles travaillés » (O : résultat d'obsList) */
 function obsHtml(O){if(O===null)return '<p class="st9n">Pas assez de données pour des observations (au moins 6 séances sur 3 semaines).</p>';

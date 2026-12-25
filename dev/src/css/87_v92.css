@@ -22,7 +22,7 @@
 .s9pyp b{color:var(--ink)}
 .s9sl .s9fxl{display:block;margin:2px 0 0;padding:10px 0;min-height:44px;text-align:left;font:800 calc(14px*var(--fs,1)) var(--ft);text-decoration:underline;text-underline-offset:3px}
 /* fin du minuteur : total ajustable */
-.fsum .fadj{min-width:170px}
+.fsum .fadj{min-width:208px}
 .fadjr{display:flex;align-items:center;gap:6px}
 .fadjr .ib{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:900 22px/1 var(--fd);border:0}
 .fadjr input{width:76px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font:900 max(16px,calc(26px*var(--fs,1))) var(--fd);text-align:center;font-variant-numeric:tabular-nums}
@@ -34,8 +34,9 @@
 .rec6 .s9fxl{background:none;border:0;margin:4px 0 0;padding:10px 4px;min-height:44px;color:#fff;font:inherit;font-weight:800;font-size:calc(15px*var(--fs,1));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .s9raa{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.s9raa .btn{width:100%;min-width:0}.s9raa .btn:last-child{grid-column:1/-1}
 /* v9.2 : fin d'EMOM ou de pyramide, tout sur un écran : anneau réduit, total avant les boutons */
+.tmo[data-ph="fin"] .tsub,.tmo[data-ph="go"] .tsub,.tmo[data-ph$="last"] .tsub{color:var(--ink)} /* v9.3 : fonds plus vifs, le gris s'y perdait */
 .tmo[data-ph="fin"] .tring{width:min(44vw,170px)}
 .tmo[data-ph="fin"] .tbig{font-size:calc(64px*var(--fs,1))!important}
 .tmo[data-ph="fin"] .tdots{order:1}.tmo[data-ph="fin"] .tctl{order:2}.tmo[data-ph="fin"] #tNotif{order:3}.tmo[data-ph="fin"] .tkeep{display:none}
 .tring .tbig svg{transform:none} /* v9.2 : la coche de fin n'est plus tournée d'un quart de tour (règle de l'anneau) */
-@media (max-width:340px){#sheet .acts .btn{padding-left:10px;padding-right:10px}} /* 320 px : « Enregistrer la séance » tient sans déborder */
+@media (max-width:340px){#sheet .acts .btn{padding-left:10px;padding-right:10px}.fsum{gap:8px}.fsum div{padding:12px 8px;min-width:80px}.fsum .fadj{min-width:186px}.fadjr input{width:70px}} /* 320 px : « Enregistrer la séance » tient sans déborder */

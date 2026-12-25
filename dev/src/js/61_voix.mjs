@@ -5,7 +5,7 @@
    - Compréhension (voxParse) : faite ici, sur le téléphone, sans serveur. Rien n'est inventé : un nombre non compris n'est pas ajouté.
    - Aperçu avant l'ajout ; un exercice absent de la liste est marqué « nouveau » et créé seulement à l'ajout ; « Annuler » remet tout. */
 /* module isolé : seuls les noms exportés sont visibles ailleurs */
-import { S, $, esc, ico, norm, allEx, addExercise, isTimed, lbTy, trS, form, drawForm, openSheet, closeSheet, snack, toast, clone, save, perfSets, noMax, s9FmOut, s9FmTxt, s9PyFrom, s9Has, PLAT, LOC, VX_CAT, VX_QUAL, VX_STOP, VX_LINK } from './app'
+import { S, $, esc, ico, norm, allEx, addExercise, isTimed, lbTy, trS, form, drawForm, openSheet, closeSheet, snack, toast, clone, save, perfSets, numL, noMax, s9FmOut, s9FmTxt, s9PyFrom, s9Has, PLAT, LOC, VX_CAT, VX_QUAL, VX_STOP, VX_LINK } from './app'
 const U1={zero:0,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,two:2,three:3,four:4,five:5,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
 const U10={vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60,septante:70,huitante:80,octante:80,nonante:90,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 const UNI=[['kg',/^(kg|kgs|kilo|kilos|kilogrammes?|kilograms?)$/],['rep',/^(reps?|repets?|repetitions?|repetes?)$/],['set',/^(series?|sets?)$/],['rnd',/^(tours?|rounds?|circuits?)$/],['x',/^(x|fois|times)$/],['sec',/^(s|secs?|secondes?|seconds?)$/],['min',/^(min|mins|mn|minutes?)$/],['km',/^(km|kms|kilometres?|kilometers?)$/]];
@@ -80,7 +80,7 @@ function sets(N,x,tm){const o={sets:[],fm:'',note:[]},has=k=>N.some(t=>t.t===k),
       if(g&&g.v.length&&(r.t==='rep'||r.t===''||r.t==='sep'||r.t==='a')){i+=r.t==='rep'?2:1;continue}continue}
     if(t.t!=='n')continue;
     if(q.t==='rir'&&r.t!=='n'){G.forEach(h=>h.v.forEach(z=>{if(z.rir===undefined&&t.v<=10)z.rir=t.v}));i++;continue}
-    if(q.t==='kg'){wgt(t.v);i++;continue}if(q.t==='km'){o.note.push(String(t.v).replace('.',',')+' km');i++;continue}
+    if(q.t==='kg'){wgt(t.v);i++;continue}if(q.t==='km'){o.note.push(numL(t.v)+' km');i++;continue}
     if(q.t==='set'||(q.t==='x'&&r.t!=='n')){if(g&&g.v.length===1&&!g.s&&!g.x&&!(r.t==='n'||(r.t==='sep'&&N[i+3]&&N[i+3].t==='n')))g.s=t.v;else{const k=g&&!g.v.length&&!g.s?g.kg:null;if(!(g&&!g.v.length&&!g.s))nw();g.s=t.v;if(k!==null)g.kg=k}i++;continue}
     if(q.t==='x'){const k=g&&!g.v.length&&!g.s?g.kg:null;if(!(g&&!g.v.length&&!g.s))nw();g.s=t.v;if(k!==null)g.kg=k;i++;continue}
     if(q.t==='min'){let s=t.v*60;i++;if(N[i+1]&&N[i+1].t==='n'&&(N[i+2]&&N[i+2].t==='sec'||(N[i+1].v>=5&&N[i+1].v<60&&(!N[i+2]||N[i+2].t==='sep')))){s+=N[i+1].v;i+=N[i+2]&&N[i+2].t==='sec'?2:1}val({sec:Math.round(s)});continue}
@@ -126,7 +126,7 @@ function voxOpen(){if(!form)return;halt();V={on:false,L:[],txt:keep.f===form?kee
   openSheet('<h2 class="t">Dicte ta séance</h2><p class="findsub">Dis tes exercices dans l\'ordre, avec séries et répétitions si tu veux.</p><p class="vxx">« 4 séries de 12 dips à 10 kilos, puis tractions 8, 8 et 7, et 50 pompes »</p>'
    +'<button type="button" class="btn vxb" id="vxB" data-vx="mic" aria-pressed="false"></button><p class="vxm" id="vxM" role="status"></p>'
    +'<textarea id="vxT" rows="3" maxlength="1500" autocomplete="off" autocapitalize="sentences" placeholder="Ce que tu dis s\'écrit ici. Tu peux corriger." aria-label="Texte de ta séance"></textarea><div id="vxL" aria-live="polite"></div>'
-   +'<div class="acts"><button type="button" class="btn ghost" data-vx="close">Fermer</button><button type="button" class="btn" id="vxOk" data-vx="add" disabled>Ajouter à ma séance</button></div><p class="note">La voix est écrite par le service vocal de ton téléphone (Apple ou Google), parfois en ligne. Carnet n\'enregistre aucun son.</p>');
+   +'<p class="note">La voix est écrite par le service vocal de ton téléphone (Apple ou Google), parfois en ligne. Carnet n\'enregistre aucun son.</p><div class="acts"><button type="button" class="btn ghost" data-vx="close">Fermer</button><button type="button" class="btn" id="vxOk" data-vx="add" disabled>Ajouter à ma séance</button></div>');
   $('vxT').value=V.txt;read();if(!SR()){$('vxB').hidden=true;msg(kbd())}}
 /* ---- écoute ---- */
 function halt(){if(!V)return;V.on=false;clearTimeout(V.w);clearTimeout(V.q);const r=V.r;V.r=null;if(r){r.onend=r.onerror=r.onresult=null;try{r.stop()}catch(e){try{r.abort()}catch(er){}}}}

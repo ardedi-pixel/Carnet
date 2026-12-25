@@ -48,9 +48,9 @@ for k in range(N):
             if m:sys.exit('Découpage impossible : '+str(m)+' manque (partie %d) : '%k+seg(n)[:120])
         vus|=noms
 with ThreadPoolExecutor(N) as ex:R=list(ex.map(run,range(N)))
-a=b=0;err=[]
+a=b=mort=0;err=[]
 for k,r in enumerate(R):
     m=re.search(r'^TOTAL (\d+) / (\d+)$',r.stdout,re.M);e=re.search(r'^ERRORS (.*)$',r.stdout,re.M)
-    if not m:print('PARTIE',k,'arrêtée :',r.stderr[-600:]);continue
+    if not m:print('PARTIE',k,'arrêtée :',r.stderr[-600:]);mort+=1;continue
     a+=int(m[1]);b+=int(m[2]);err+=[e[1]] if e and e[1]!='[]' else [];[print(l) for l in r.stdout.splitlines() if l.startswith('FAIL')]
-print('TOTAL',a,'/',b,'·',len(blocs),'blocs en',N,'parties');print('ERRORS',err)
+print('TOTAL',a,'/',b,'·',len(blocs),'blocs en',N,'parties');print('ERRORS',err);sys.exit(1 if a!=b or err or mort else 0)

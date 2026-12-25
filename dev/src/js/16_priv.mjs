@@ -19,8 +19,9 @@ function wipeSheet(){openSheet('<h3>Supprimer toutes mes données</h3><p class="
    +'<div class="acts"><button type="button" class="btn ghost" data-wipeno="1">Annuler</button><button type="button" class="btn pv8go" id="wpGo" disabled>Supprimer définitivement</button></div>')}
 function wipeOk(v){const n=norm(String(v||'')).trim().toUpperCase();return !!n&&(n===norm('SUPPRIMER').toUpperCase()||n===norm(trS('SUPPRIMER')).toUpperCase())}
 /* efface tout ce que Carnet a mis sur ce téléphone, puis relance l'appli (accueil d'un nouvel utilisateur) ; plus aucune écriture ensuite */
-function wipeAll(){window.CARNET_WIPED=1;try{if(typeof TM==='object'&&TM&&TM.int)clearInterval(TM.int)}catch(e){}
-  try{Object.keys(localStorage).filter(k=>/^carnet/i.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem('carnet-gen',Math.random().toString(36).slice(2))}catch(e){}try{sessionStorage.clear()}catch(e){} /* v9.3 : marque lue par les autres fenêtres (14_sur.mjs) */
+function wipeAll(){window.CARNET_WIPED=1;const n=Math.random().toString(36).slice(2),marque=()=>{try{localStorage.setItem('carnet-gen',n)}catch(e){}};try{if(typeof TM==='object'&&TM&&TM.int)clearInterval(TM.int)}catch(e){}
+  marque(); /* v9.3 : marque lue par les autres fenêtres (14_sur.mjs), posée avant la première suppression : une fenêtre qui voit une donnée disparaître sait déjà que tout est effacé et ne la réécrit pas */
+  try{Object.keys(localStorage).filter(k=>/^carnet/i.test(k)&&k!=='carnet-gen').forEach(k=>localStorage.removeItem(k))}catch(e){}marque();try{sessionStorage.clear()}catch(e){} /* deuxième essai : la première écriture échoue si le téléphone est plein */
   try{Storage.prototype.setItem=function(){}}catch(e){}
   const shut=new Promise(ok=>{try{if(!bkDbP){ok();return}bkDbP.then(db=>{try{db.close()}catch(e){}ok()},()=>ok())}catch(e){ok()}}); /* connexion fermée d'abord, sinon la suppression attend */
   return shut.then(()=>{const P=['carnet-bk','carnet-sw'].map(n=>new Promise(ok=>{try{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>ok()}catch(e){ok()}}));

@@ -11,9 +11,11 @@ serveur local sur le port 8768.
   robot.py --contraste 2       en plus : contraste et taille de chaque texte dans 2 thèmes tirés au sort pour chaque affichage (12 = tous)
   robot.py --tailles 1         en plus : chaque affichage mesuré sur place en 5 tailles (320 à 430 px, texte de 90 à 150 %)
   robot.py --max 30            au plus 30 touchers par écran (un échantillon) ; sans cette option, jusqu'au bout
+  robot.py --noms 1            carnet aux noms les plus longs (exercices, compléments, programme, prénom)
+  robot.py --photos dossier    une photo de chaque affichage différent, pour les regarder soi-même
   robot.py --partage 1         un même bouton est touché une fois pour toute l'appli, pas une fois par écran : le passage complet
 Vérifié à chaque étape : deux pièges de Safari sur iPhone (champ de moins de 16 px, élément qui ne reçoit pas le toucher), aucune erreur de code (même rattrapée par l'appli : journal CARNET_ERR), rien qui dépasse en largeur ni ne sort de sa carte ou de son bouton, aucun « undefined » ou « NaN » affiché, aucun
-identifiant en double, aucune requête vers l'extérieur, un texte piégé n'est jamais exécuté, les séances sont toujours là.
+identifiant en double, aucune requête vers l'extérieur, un texte piégé n'est jamais exécuté, les séances sont toujours là, tout changement est écrit sur le téléphone tout de suite, « Annuler » remet le carnet et la saisie en cours exactement comme avant.
 Chromium simulé (390 × 844) : ni Safari ni un vrai iPhone."""
 import json,sys,os,re,time,random,threading,signal
 from concurrent.futures import ProcessPoolExecutor,as_completed
@@ -25,12 +27,14 @@ U=os.environ.get('CARNET','http://127.0.0.1:8768/');CH='/opt/pw-browsers/chromiu
 ECRANS=['accueil','calendrier','programmes','nutrition','complements','carnet','mesures','stats','records','skills','minuteurs','exercices','preparation','ressources','reglages','nouvelle']
 AILLEURS=ECRANS+['progres','outils','plus','repas','graphiques','seance']   # les mêmes écrans, sous un autre nom
 TEL={'iphone':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1','android':'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36'}
-PIEGE='<img src=x onerror="window.__xss=1">'
+PIEGE='\'"><img src=x onerror="window.__xss=1">'
 AIDE=r"""
 window.__rb=(()=>{
 const vis=e=>{if(e.closest('[hidden]'))return false;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.pointerEvents!=='none'&&s.display!=='none'};
 const box=()=>{const q=s=>[...document.querySelectorAll(s)].filter(vis).pop();return q('#boom.on')||q('#gsheet.open .box')||q('#s9pick')||q('#sheet.open .box')||q('#tmo')||document.body};
-const sig=e=>{const at=[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+(/^[a-z][a-z0-9]{0,7}$/.test(a.value)?'='+a.value:'')).sort().join(',');
+/* ce que dit la valeur d'un bouton, sans les numéros : « arch:p123 » et « del:p123 » sont deux sortes, « del:p123 » et « del:p456 » une seule ; « -1 » et « 1 » sont deux sortes */
+const sens=v=>{if(/^([a-z]|[a-z]{2,7}\d?)$/.test(v))return '='+v;const k=v.split(/[:|~]/).map(t=>/^[a-z]{1,12}$/.test(t)?t:/^-\d/.test(t)?'-':'').filter(Boolean).join(':');return k&&'='+k};
+const sig=e=>{const at=[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+sens(a.value)).sort().join(',');
   return e.tagName.toLowerCase()+(e.type&&e.tagName==='INPUT'?':'+e.type:'')+'.'+[...e.classList].filter(c=>c!=='on').slice(0,2).join('.')+(e.id&&!/\d{2,}|_/.test(e.id)?'#'+e.id:'')+'['+at+']'};
 const list=()=>{const n={},b=box();return [...b.querySelectorAll('button,summary,select,input,textarea,a[href^="#"],[role=button],[data-x]:not(button *)')].filter(vis).filter(e=>b!==document.body||window.__tout||e.closest('main')&&!e.closest('#progSeg,#plusSeg,#nutSeg,#calSeg')).filter(e=>!e.disabled&&e.type!=='file'&&!(e.tagName==='INPUT'&&e.type==='date'&&!e.value)).map(e=>{const s=sig(e);n[s]=(n[s]||0)+1;return {s,i:n[s]-1,t:(e.getAttribute('aria-label')||e.textContent||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,40),e}})};
 /* deux différences de Safari sur iPhone que Chromium ne montre pas : la page zoome quand on touche un champ de moins de 16 px ; un élément qui n'est
@@ -39,22 +43,28 @@ let SEL=null;const sels=()=>{if(SEL)return SEL;const L=new Set(),o=Element.proto
 const nom=e=>'« '+(e.getAttribute('aria-label')||e.placeholder||e.textContent||e.id||'').trim().replace(/\s+/g,' ').slice(0,40)+' » .'+(e.className.baseVal??e.className);
 const iph=()=>{const b=box(),o=[];b.querySelectorAll('input,select,textarea').forEach(e=>{if(!vis(e)||/^(checkbox|radio|range|file|color|button|submit)$/.test(e.type))return;const f=parseFloat(getComputedStyle(e).fontSize);if(f<15.95)o.push('iPhone : champ de '+f.toFixed(1)+' px (moins de 16 : la page zoome) '+nom(e))});
   sels().forEach(s=>b.querySelectorAll(s).forEach(e=>{if(vis(e)&&!e.closest('a[href],button,input,select,textarea,label,summary')&&getComputedStyle(e).cursor!=='pointer')o.push('iPhone : toucher ignoré par Safari (ni bouton ni cursor:pointer) '+nom(e))}));return [...new Set(o)]};
+/* déplacements voulus : un jour de nutrition s'ouvre en haut de la page ; l'exercice déplacé dans un programme reste sous le doigt ; une fiche à laquelle il manque le nom montre ce champ ; « Voir l'analyse » ouvre une autre feuille au même titre */
+const VOULU=[/data-ple=(up|dn)|data-pfmv/,/data-(spf|lba|pla)=save/,/data-lbstats/,/=day(,|\])/];
 const find=(s,i)=>{const L=list().filter(x=>x.s===s);return L[i]||null};
 return {
  vis,box,
  list:()=>list().map(({s,i,t,e})=>({s,i,t,n:!e.closest('main,.sheet,#sheet,#gsheet')||!!e.closest('#progSeg,#plusSeg,#nutSeg,#calSeg')})), /* n : navigation, mène à un autre écran */
- act(s,i,piege){const x=find(s,i);if(!x)return 0;const e=x.e;e.scrollIntoView({block:'center'});
-   if(e.tagName==='SELECT'){e.selectedIndex=e.options.length-1;e.dispatchEvent(new Event('change',{bubbles:true}));return 1}
+ act(s,i,piege){const x=find(s,i);if(!x)return 0;const e=x.e;e.scrollIntoView({block:'center'});this.q0=this.ou();this.s0=s;
+   if(e.tagName==='SELECT'){e.selectedIndex=e.options.length-1;for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}));return 1}
    if(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(checkbox|radio|button|submit)$/.test(e.type)){e.focus();
      if(e.type==='range')e.value=e.max;else if(e.type==='number'||/decimal|numeric/.test(e.inputMode||''))e.value='12';else if(e.type==='date'||e.type==='time'||e.type==='month'||e.type==='color'){}else e.value=piege;
      for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}));e.blur();return 1}
    e.click();return 1},
+ /* l'écran ne saute pas quand on touche un bouton : même page (ou même feuille), même titre, et pourtant l'affichage est ailleurs. Page devenue plus courte : normal */
+ ou(){const b=box(),p=b===document.body,s=p?document.scrollingElement:b;return {b,h:location.hash,t:p?'':(b.querySelector('h3,h2')||{}).textContent,y:s.scrollTop,m:s.scrollHeight-s.clientHeight}},
+ saut(){const a=this.q0,z=this.ou();if(!a||a.b!==z.b||a.h!==z.h||a.t!==z.t)return [];const d=Math.round(z.y-a.y);return (d>60||d<-60&&z.y<z.m-2)&&!VOULU.some(r=>r.test(this.s0))?['l\'écran saute de '+d+' px au toucher ('+this.s0+')']:[]},
  etat(){const b=box(),de=document.documentElement,p=[];
    if(Math.max(innerWidth,de.scrollWidth)>screen.width+1){/* innerWidth s'agrandit avec la page (Chrome Android) : seule la largeur de l'écran est sûre */const l=[...document.querySelectorAll('main *')].filter(vis).filter(e=>e.getBoundingClientRect().right>screen.width+1).pop();p.push('page plus large que l\'écran ('+Math.max(innerWidth,de.scrollWidth)+' px pour '+screen.width+') '+(l?l.tagName+'.'+l.className:''))}
    if(b!==document.body&&b.scrollWidth>b.clientWidth+1&&getComputedStyle(b).overflowX!=='hidden'){const l=[...b.querySelectorAll('*')].filter(vis).filter(e=>e.getBoundingClientRect().right>b.getBoundingClientRect().right+1).pop();p.push('feuille trop large ('+b.scrollWidth+'>'+b.clientWidth+') '+(l?l.tagName+'.'+(l.className.baseVal??l.className):''))}
    const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/\b(undefined|NaN|null|Infinity)\b|\[object /.test(n.data)&&n.parentElement&&!/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)&&vis(n.parentElement)){p.push('texte « '+n.data.trim().slice(0,60)+' »');break}}
+   const nb=document.querySelector('nav');if(nb&&vis(nb)&&Math.abs(nb.getBoundingClientRect().bottom-innerHeight)>1||visualViewport.offsetTop>1)p.push('barre du bas décalée');
    const ids={};document.querySelectorAll('[id]').forEach(e=>{if(e.closest('#splash'))return;if(ids[e.id])ids[e.id]++;else ids[e.id]=1});const du=Object.keys(ids).filter(k=>ids[k]>1);if(du.length)p.push('identifiant en double : '+du.slice(0,3).join(', '));
-   if(window.__xss)p.push('TEXTE PIÉGÉ EXÉCUTÉ');
+   if(window.__xss)p.push('TEXTE PIÉGÉ EXÉCUTÉ');else if(document.querySelector('img[src="x"]'))p.push('TEXTE PIÉGÉ INSÉRÉ DANS LA PAGE');
    for(const m of (window.CARNET_ERR||[]).splice(0))p.push('erreur rattrapée : '+m.slice(0,200));
    try{const d=JSON.parse(localStorage.getItem('carnet-seances')||'{}');if(!Array.isArray(d.sessions))p.push('données illisibles')}catch(e){p.push('données illisibles')}
    return p.concat(iph())},
@@ -63,7 +73,26 @@ return {
    const w=document.createTreeWalker(box(),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(e&&!e.closest('script,style,textarea,.notr,.snote')&&vis(e))ok(n.data)}
    box().querySelectorAll('[aria-label],[placeholder],[title]').forEach(e=>{if(!e.closest('.notr')&&vis(e))['aria-label','placeholder','title'].forEach(a=>{if(e.hasAttribute(a))ok(e.getAttribute(a))})});return [...new Set(o)]},
  /* retour à l'écran de départ sans recharger : seulement si l'affichage ET les données sont exactement comme au départ */
- base(){this.h0=this.hash();this.s0=JSON.stringify(__t9.S)},
+ /* différences entre deux états du carnet, champ par champ. Écartés, rien n'est perdu : dernier onglet ouvert et jour affiché (écrits au prochain changement),
+    introduction revue (l'ancien réglage est gardé exprès), début de palier (recalculé), heure d'écriture et identifiants d'exercices (complétés par save) */
+ ecart(a,b,quoi){const O=x=>x&&typeof x==='object',vide=x=>x===undefined||x===null||x===''||x===0||x===false||O(x)&&!Object.keys(x).length,t=x=>x===undefined?'(rien)':JSON.stringify(x).slice(0,70),o=[];
+   (function d(x,y,p){if(/^(upd|exid|xtab|ptab|ntab|onb|supp\.cd|tmc\.pyR\.\d+\.a)$|\.(u|up)$/.test(p))return;if(O(x)&&O(y)&&Array.isArray(x)===Array.isArray(y)){new Set([...Object.keys(x),...Object.keys(y)]).forEach(k=>d(x[k],y[k],p+(p?'.':'')+k));return}
+     if(JSON.stringify(x)!==JSON.stringify(y)&&!(vide(x)&&vide(y)))o.push(quoi+p.replace(/\d{4}-\d\d(-\d\d)?/g,'(date)')+' : '+t(x)+' → '+t(y))})(a,b,'');return o},
+ lu(){try{return JSON.parse(localStorage.getItem('carnet-seances')||'{}')}catch(e){return {}}},
+ ecrit(){return this.ecart(this.lu(),JSON.parse(JSON.stringify(packData())),'pas enregistré : ').concat(this.brouillon())},   /* tout changement est écrit tout de suite */
+ /* brouillons : la séance ou le programme à l'écran est écrit, ou le sera à la fin de la frappe ; sinon il serait perdu si l'appli était fermée */
+ brouillon(){const n=x=>JSON.parse(JSON.stringify(x||{},(k,v)=>/^(s9|_)|^(pick|drafted)$/.test(k)?undefined:v)),lis=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return {}}},f=__t9.form,p=__t9.plEd,o=[];if(typeof s9DraftNow!=='function')return o;
+   if(f&&!s9DraftNow._t&&(f.ex.length||String(f.note||'').trim()))o.push(...this.ecart(n(lis('carnet-draft9').f),n(f),'brouillon de séance pas à jour : '));
+   if(p&&!plDrNow._t&&document.getElementById('plN')&&document.getElementById('gsheet').classList.contains('open')&&plChanged(p))o.push(...this.ecart(n(lis('carnet-pldraft9').p),n(p),'brouillon de programme pas à jour : '));return o},
+ avant(){const s=document.getElementById('snack');if(s){s.hidden=true;this.garde(s)}this.un=0;this.a0=JSON.stringify(packData());this.f0=this.saisie()},   /* le bandeau d'un geste précédent est retiré : le suivant est bien né du dernier geste */
+ bouton(){return [...document.querySelectorAll('.snack button')].filter(vis).find(e=>/^(Annuler|Undo)$/.test(e.textContent.trim()))},
+ /* un « Annuler » affiché reste à l'écran : mesurer l'affichage prend plus de temps que les 4 s du bandeau, et la vérification était sautée sans le dire */
+ garde(s){if(s._ob)return;s._ob=new MutationObserver(()=>{if(!s.hidden&&!s.classList.contains('off')&&this.bouton()){this.un=1;clearTimeout(s._t)}});s._ob.observe(s,{attributes:true,childList:true,subtree:true})},
+ annule(){const e=this.bouton(),t=e&&document.getElementById('snackT').textContent;if(e)e.click();return e?t.replace(/\d+/g,'9')||'?':this.un?-1:0},   /* le message annulé ; -1 : affiché après le geste, puis disparu */
+ /* saisies en cours (séance, programme) : tout, sauf ce qui ne décrit que l'affichage (carte ouverte, menu, panneau) */
+ saisie(){return JSON.stringify([__t9.form,__t9.plEd],(k,v)=>/^(s9|_)|^(pick|drafted)$/.test(k)?undefined:v)},
+ remis(){return this.ecart(JSON.parse(this.a0),this.lu(),'« Annuler » ne remet pas tout : ').concat(this.ecart(JSON.parse(this.f0),JSON.parse(this.saisie()),'« Annuler » ne remet pas la saisie : ')).concat(this.brouillon())},   /* « Annuler » remet le carnet exactement comme avant le geste */
+ base(){SP();PLN();__t9.save();this.h0=this.hash();this.s0=JSON.stringify(__t9.S)},
  async retour(){const g=document.getElementById('gsheet');if(g&&g.classList.contains('open')){g.click();await new Promise(r=>setTimeout(r,40))}window.__xss=0;scrollTo(0,0);return this.hash()===this.h0&&JSON.stringify(__t9.S)===this.s0&&!document.querySelector('.snack:not([hidden]),#toast.on')},
  hash(){const b=box();return (b.id||'page')+'|'+location.hash+'|'+list().map(x=>x.s).join()},
  css(old){const P=['display','position','width','height','top','left','right','bottom','margin','padding','color','backgroundColor','backgroundImage','border','borderRadius','boxShadow','font','letterSpacing','textAlign','textTransform','textDecorationLine','textOverflow','whiteSpace','overflow','flex','flexDirection','flexWrap','alignItems','alignSelf','justifyContent','justifySelf','gridTemplateColumns','gridTemplateRows','gridColumn','gridAutoFlow','gap','zIndex','fill','stroke','strokeWidth','strokeDasharray','listStyle','cursor','pointerEvents','visibility','touchAction','verticalAlign','content','filter','clipPath','aspectRatio','minHeight','maxHeight','minWidth','maxWidth','order','outline','textShadow','wordBreak','overflowWrap','transform','opacity'];
@@ -78,7 +107,7 @@ return {
 def dico():
     s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','js','94_dict.js'),encoding='utf-8').read();m='const DICT_EN=';return list(json.JSONDecoder().raw_decode(s,s.index(m)+len(m))[0])
 def graine(jeu,**k):
-    d=jeux.donnees(jeu);d.update(k)
+    d=jeux.donnees(jeu);d=lisible.longs(d) if k.pop('noms',0) else d;d.update(k)
     return "try{localStorage.clear();sessionStorage.clear();localStorage.setItem('carnet-seances',%s);localStorage.setItem('carnet-info','x');localStorage.setItem('carnet-inst','1');localStorage.setItem('carnet-bkn',String(Date.now()))}catch(e){}window.__noSum9=1;window.print=()=>{};window.open=()=>null;navigator.share=async()=>{};window.confirm=()=>true;"%json.dumps(json.dumps(d))
 def contrastes(g,m,n,H):
     """contraste de ce qui est affiché, dans n thèmes : le thème change sur place, sans toucher au reste"""
@@ -96,7 +125,7 @@ def tailles(g,w,h):
     out=[];av=g.evaluate('__t9.S.fsz');haut=g.evaluate("()=>{const e=document.querySelector('#gsheet.open .box,#sheet.open .box');return e?e.scrollTop:null}")
     for W,Z,f in TAILLES:
         g.set_viewport_size({'width':W,'height':Z});g.evaluate("f=>{__t9.S.fsz=f;applyAcc();dispatchEvent(new Event('resize'))}",f);g.evaluate(IMAGES)   # l'appli recalcule (titre, graphiques) au changement de taille
-        out+=[('%d px, texte %d %% : '%(W,f*100))+m for m in g.evaluate('__li.large()')]
+        out+=[('%d px, texte %d %% : '%(W,f*100))+m for m in g.evaluate('__li.large()')+g.evaluate('__li.serre()')+g.evaluate('__li.atteint()') if not m.startswith('choix actif coupé')]   # rangée pas redessinée quand la taille change sur place : cas qu'un téléphone n'a jamais ; vérifié à la taille de départ et par lisible.py
     g.set_viewport_size({'width':w,'height':h});g.evaluate("([f,t])=>{__t9.S.fsz=f;applyAcc();dispatchEvent(new Event('resize'));const e=document.querySelector('#gsheet.open .box,#sheet.open .box');if(e&&t!==null)e.scrollTop=t}",[av,haut]);g.evaluate(IMAGES);return out
 class Garde:
     """page figée (vu une fois : changement de taille jamais confirmé par le Chromium simulé, page au repos) : après 90 s sans réponse, son navigateur est arrêté.
@@ -119,14 +148,14 @@ def parcours(arg):
     """un écran : explore en largeur (chemin de touchers), au plus 2 éléments semblables, 4 touchers d'affilée"""
     ecran,jeu,opt=arg;t0=time.time();pb=[];vus={};etapes=0;etats=set();ext=set();diff={};fr={};ct={};old=opt.get('css');nmax=opt.get('max',900);H=random.Random('%s %s %s'%(opt['graine'],ecran,jeu)) if opt.get('graine') else None
     VU=opt.get('_vu');prises=set();sortes=set();dep='accueil' if ecran=='nouvelle' else ecran   # VU : sortes de boutons déjà prises, tous écrans réunis (--partage)
-    er=[];garde=Garde();fige=set()
+    er=[];garde=Garde();fige=set();annules={}
     def neuf(p):
         """un navigateur neuf : la page de l'appli, et une page à part pour mesurer les couleurs"""
         b=p.chromium.launch(executable_path=CH)
         c=b.new_context(viewport={'width':opt.get('w',390),'height':opt.get('h',844)},is_mobile=True,has_touch=True,locale='en-GB' if opt.get('lang')=='en' else 'fr-BE',reduced_motion='reduce',service_workers='block',timezone_id='Europe/Brussels',**({'user_agent':TEL[opt['tel']]} if opt.get('tel') else {}))
         if opt.get('tel')=='iphone':c.add_init_script(iphone.SANS)   # sans ce que Safari n'a pas
         if opt.get('lang')=='en':c.add_init_script('window.__dico=new Set(%s);'%json.dumps(dico()))
-        c.add_init_script(graine(jeu,**{k:v for k,v in opt.items() if k in('th','lang','fsz','dens')})+('window.__tout=1;' if ecran=='accueil' else ''));c.add_init_script(AIDE.replace('window.__rb=','addEventListener("DOMContentLoaded",()=>{window.__rb=',1).rstrip().rstrip(';')+'});'+'addEventListener("DOMContentLoaded",()=>{'+lisible.JS+'});')
+        c.add_init_script(graine(jeu,**{k:v for k,v in opt.items() if k in('th','lang','fsz','dens','noms')},**({'splash':'off'} if opt.get('photos') else {}))+('window.__tout=1;' if ecran=='accueil' else ''));c.add_init_script(AIDE.replace('window.__rb=','addEventListener("DOMContentLoaded",()=>{window.__rb=',1).rstrip().rstrip(';')+'});'+'addEventListener("DOMContentLoaded",()=>{'+lisible.JS+'});')
         def reseau(r):
             u=r.request.url
             if u.startswith(U) or u.startswith(('data:','blob:')):r.continue_()
@@ -135,32 +164,53 @@ def parcours(arg):
         g=c.new_page();g.set_default_timeout(6000);mes=b.new_context().new_page() if opt.get('contraste') else None
         g.on('pageerror',lambda e:er.append(str(e)[:200]));g.on('console',lambda m:er.append('console : '+m.text[:200]) if m.type=='error' and 'ERR_FAILED' not in m.text and 'net::' not in m.text else None)
         g.on('dialog',lambda d:d.accept());return b,g,mes
+    cle=lambda ch:tuple((x['s'],x['i']) for x in ch)
     with sync_playwright() as p:
-        b,g,mes=neuf(p);file=[[]];propre=False;recharge=0
+        b,g,mes=neuf(p);file=[[]];propre=False;recharge=0;hist=[];av={}   # hist : chemins joués depuis le dernier chargement ; av : ceux d'avant chaque bouton trouvé
+        def charge():
+            g.goto('about:blank');g.goto(U+'#'+dep,wait_until='domcontentloaded')
+            g.wait_for_function('()=>!!(window.__rb&&window.__t9)',timeout=6000)
+            if ecran=='nouvelle':g.evaluate('__t9.openForm(new Date().toISOString().slice(0,10))')
+            g.wait_for_timeout(60);g.evaluate('__rb.base()');hist.clear()
+        def joue(ch):
+            for x in ch:
+                if x is ch[-1]:g.evaluate('__rb.avant()')
+                for _ in range(8):   # certains boutons n'arrivent qu'un instant après le geste (recherche, feuille qui s'ouvre)
+                    if g.evaluate('([s,i,p])=>__rb.act(s,i,p)',[x['s'],x['i'],PIEGE]):break
+                    g.wait_for_timeout(80)
+                else:return False
+                g.wait_for_timeout(70)
+            return True
         while file and etapes<nmax:
             ch=file.pop(0);etapes+=1;er.clear();nom=' > '.join(x['t'] or x['s'] for x in ch) or '(ouverture)';h=None;garde.debut()
             try:
-                if not propre:
-                    recharge+=1;g.goto('about:blank');g.goto(U+'#'+dep,wait_until='domcontentloaded')
-                    g.wait_for_function('window.__rb&&window.__t9',timeout=6000)
-                    if ecran=='nouvelle':g.evaluate('__t9.openForm(new Date().toISOString().slice(0,10))')
-                    g.wait_for_timeout(60);g.evaluate('__rb.base()')
-                ok=1;propre=False
-                for x in ch:
-                    ok=g.evaluate('([s,i,p])=>__rb.act(s,i,p)',[x['s'],x['i'],PIEGE])
-                    if not ok:break
-                    g.wait_for_timeout(70)
+                if not propre:recharge+=1;charge()
+                propre=False;ok=joue(ch)
+                if not ok and av.get(cle(ch)):   # bouton né de ce qui a été fait avant (brouillon repris, recherche gardée) : la même suite de gestes, depuis une page neuve
+                    L=av.pop(cle(ch));recharge+=1;charge()
+                    for z in L:
+                        joue(z);g.wait_for_timeout(500)   # le temps que les brouillons s'écrivent (fin de la frappe)
+                        if g.evaluate('__rb.annule()'):g.wait_for_timeout(150)
+                        g.evaluate('__rb.retour()')
+                    ok=joue(ch)
+                hist.append(ch)
                 if not ok:continue
                 if ch:sortes.add(ch[-1]['s'])
                 g.wait_for_timeout(30)
                 for m in g.evaluate('__rb.etat()'):pb.append((nom,m))
+                if ch:
+                    for m in g.evaluate('__rb.saut()'):pb.append((nom,m))
+                if ch and g.evaluate('__rb.ecrit()'):   # certaines écritures attendent la fin de la frappe : deuxième lecture un peu plus tard
+                    g.wait_for_timeout(1300)
+                    for m in g.evaluate('__rb.ecrit()'):pb.append((nom,m))
                 h=g.evaluate('__rb.hash()')
                 if h not in etats:
                     etats.add(h)
                     for _ in range(25):   # une fois l'animation finie (mois du calendrier qui glisse, feuille qui monte)
                         if g.evaluate('__li.calme()'):break
                         g.wait_for_timeout(40)
-                    for m in g.evaluate('__li.large()'):pb.append((nom,'largeur : '+m))
+                    if opt.get('photos'):g.screenshot(path=os.path.join(opt['photos'],'%s_%s_%03d.png'%(ecran,jeu,len(etats))))
+                    for m in g.evaluate('__li.large()')+g.evaluate('__li.serre()'):pb.append((nom,'largeur : '+m))
                     if opt.get('tailles'):
                         for m in tailles(g,opt.get('w',390),opt.get('h',844)):pb.append((nom,'largeur '+m))
                     if opt.get('lang')=='en':
@@ -183,7 +233,14 @@ def parcours(arg):
                                 if VU.setdefault(s,ecran)!=ecran:continue
                             prises.add(s);lim=2 if not ch else 1
                             for x in (M if len(M)<2 else [M[0],M[-1]]):
-                                if vus.get(s,0)<lim:vus[s]=vus.get(s,0)+1;file.append(ch+[x])
+                                if vus.get(s,0)<lim:vus[s]=vus.get(s,0)+1;file.append(ch+[x]);av[cle(ch+[x])]=hist[:-1]
+                un=g.evaluate('__rb.annule()') if ch else 0
+                if un==-1:pb.append((nom,'« Annuler » affiché puis disparu : pas vérifié'))
+                elif un:
+                    annules[un]=annules.get(un,0)+1;g.wait_for_timeout(150)
+                    if g.evaluate('__rb.remis()'):
+                        g.wait_for_timeout(1300)
+                        for m in g.evaluate('__rb.remis()'):pb.append((nom,m))
                 propre=g.evaluate('__rb.retour()') if not er else False
             except Exception as e:
                 propre=False
@@ -197,7 +254,7 @@ def parcours(arg):
             for e in er:pb.append((nom,'ERREUR '+e))
         b.close()
     for (t,cl),(v,mini,T,nom) in ct.items():pb.append((nom,'lisibilité : %.2f (il faut %s) « %s » .%s [%s]'%(v,mini,t,cl,', '.join(T))))
-    return dict(ecran=ecran,jeu=jeu,etapes=etapes,recharge=recharge,etats=len(etats),pb=pb,ext=sorted(ext),diff=diff,fr=fr,s=time.time()-t0,reste=len(file),sortes=len(sortes))
+    return dict(ecran=ecran,jeu=jeu,etapes=etapes,recharge=recharge,etats=len(etats),pb=pb,ext=sorted(ext),diff=diff,fr=fr,s=time.time()-t0,reste=len(file),sortes=len(sortes),annules=annules,jamais=sorted(x for x in prises-sortes if '#undo' not in x))
 def lance(ecrans=None,jeux_=('moyen','vide'),n=6,**opt):
     with Manager() as M:
         if opt.pop('partage',0):opt['_vu']=M.dict()
@@ -215,15 +272,17 @@ if __name__=='__main__':
     for r in lance(a or None,jx,int(opt.pop('n',6)),**opt):   # chaque écran s'affiche dès qu'il est fini
         R.append(r);vu={}
         for nom,m in r['pb']:vu.setdefault(m,[]).append(nom)
-        nb+=len(vu);print('%-12s %-6s %4d touchers, %3d sortes de boutons touchées, %3d affichages différents, %3d rechargements, %3.0f s%s%s'%(r['ecran'],r['jeu'],r['etapes'],r['sortes'],r['etats'],r['recharge'],r['s'],' (arrêté, %d en attente)'%r['reste'] if r['reste'] else '','  OK' if not vu else ''),flush=True)
+        nb+=len(vu);print('%-12s %-6s %4d touchers, %3d sortes de boutons touchées, %2d « Annuler » vérifiés, %3d affichages différents, %3d rechargements, %3.0f s%s%s'%(r['ecran'],r['jeu'],r['etapes'],r['sortes'],sum(r['annules'].values()),r['etats'],r['recharge'],r['s'],' (arrêté, %d en attente)'%r['reste'] if r['reste'] else '','  OK' if not vu else ''),flush=True)
         for m,N in vu.items():print('    ✗',m,'·',N[0][:150],'(+%d)'%(len(N)-1) if len(N)>1 else '')
+        if r['jamais'] and not r['reste']:print('    vus mais jamais touchés (%d) :'%len(r['jamais']),' · '.join(r['jamais'])[:700])
         for m,nom in r['diff'].items():D.setdefault(m,r['ecran']+' : '+nom)
         for m,nom in r['fr'].items():F.setdefault(m,r['ecran']+' : '+nom)
         if r['ext']:print('    requêtes vers l\'extérieur (bloquées) :',', '.join(r['ext'])[:200]);nb+=1
+    print('« Annuler » vérifiés :',' · '.join(sorted({m for r in R for m in r['annules']})))
     if 'css' in opt:
         print('style différent :',len(D))
         for m,nom in list(D.items())[:60]:print('    ',m[:260],'·',nom[:90])
     if opt.get('lang')=='en':
         print('textes français en anglais :',len(F));nb+=len(F)
         for m,nom in F.items():print('     «',m,'»  ',nom[:110])
-    print('ROBOT :',sum(r['etapes'] for r in R),'touchers,',nb,'problème(s), %d sortes de boutons touchées, %d en attente, %.0f s'%(sum(r['sortes'] for r in R),sum(r['reste'] for r in R),time.time()-t));sys.exit(1 if nb or D else 0)
+    print('ROBOT :',sum(r['etapes'] for r in R),'touchers,',nb,'problème(s), %d sortes de boutons touchées, %d en attente, %d « Annuler » vérifiés, %d sortes vues mais jamais touchées, %.0f s'%(sum(r['sortes'] for r in R),sum(r['reste'] for r in R),sum(sum(r['annules'].values()) for r in R),sum(len(r['jamais']) for r in R),time.time()-t));sys.exit(1 if nb or D else 0)

@@ -1,10 +1,10 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-24 (v9.3.0 prête, pas publiée ; en ligne : 9.2.1). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-25 (v9.3.0 prête, pas publiée ; en ligne : 9.2.1). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
-- **Version prête : 9.3.0** sur la branche `claude/determined-hawking-qaqngc` (Progrès refait, test max au toucher, audit complet, contrôle qualité), D-2026-12-23-progres-93 [fait, non publié]. `python3 dev/tools/qualite.py bilan` dit si elle est terminée. Publier : seulement après un « oui » de Diego, étapes dans ARCHITECTURE.md, « Publier », puis `python3 dev/tools/qualite.py en-ligne`
+- **Version prête : 9.3.0** sur la branche `claude/determined-hawking-qaqngc` (Progrès refait, test max au toucher, ouverture sans écran blanc, audit complet, contrôle qualité), D-2026-12-23-progres-93, D-2026-12-25-ouverture-93 [fait, non publié]. `python3 dev/tools/qualite.py bilan` dit si elle est terminée. Publier : seulement après un « oui » de Diego, étapes dans ARCHITECTURE.md, « Publier », puis `python3 dev/tools/qualite.py en-ligne`
 - Version publiée : **9.2.1** sur `main` le 2026-12-23 (tour complet de l'appli, séance dictée, test max corrigé ; demande de Diego : « une fois tout ça de fait oui publie la 9.2.1 »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.1] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari
 - Version précédente : **9.2.0** sur `main` le 2026-12-19 (EMOM qui s'arrête seul, formats Séries / EMOM / Pyramide / Test de max, records séparés, colonnes vides ; demande de Diego : « Modifie ça et poste le direct »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari [obsolète depuis 9.2.1]
 - Version précédente : **9.1.0** sur `main` le 2026-12-13 (mobile, éditeur fiable, français et anglais seulement ; demande de Diego : « publie tout »), https://ardedi-pixel.github.io/Carnet/ [fait v9.1.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari avant publication (choix de Diego) [obsolète depuis 9.2.0]
@@ -29,10 +29,11 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
-1. **2026-12-24 : v9.3.0, Progrès refait, audit complet, contrôle qualité** (demande de Diego : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », puis « Sois autonome, critique et exigeant ») [test] [fait, non publié]
+1. **2026-12-25 : v9.3.0, Progrès refait, ouverture sans écran blanc, audit complet, contrôle qualité** (demandes de Diego : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », « Sois autonome, critique et exigeant », puis « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash ») [test] [fait, non publié]
    - Test max du mois au toucher, sans clavier (F-testmax93) ; Progrès : Stats, Records, fiche d'exercice, un seul moteur de graphiques (F-progres93) [code]
-   - Bugs corrigés : B-024 à B-051 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés [code]
-   - Contrôle qualité : `dev/tools/qualite.py`, 17 contrôles ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) [code]
+   - Ouverture : écran noir complet dès la première image, copie du téléphone d'abord (`sw.js`), code après la première image (F-ouverture93, B-073) [code]
+   - Bugs corrigés : B-024 à B-078 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés ; page à télécharger 10 % plus légère (`dev/build.py` : commentaires gardés dans les sources seulement) [code]
+   - Contrôle qualité : `dev/tools/qualite.py`, 19 contrôles ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) [code]
    - Tests, mesures et limites : `dev/PLAN.md` v9.3.0 [test]. Chromium simulé, ni Safari ni vrai téléphone
 1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande de Diego : « oui publie la 9.2.1 ») [fait v9.2.1]
    - « Dicter » dans le formulaire (F-voix921, D-2026-12-23-voix-921), test max (B-022), bandeau (B-023) [code]

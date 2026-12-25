@@ -46,7 +46,7 @@ function renderMz(){const v=$('vMz');if(!v)return;const Lw=bwSorted(),Lt=waistSo
   h+='<section class="panel wide mz8h'+(lt?'':' no2')+'"><h2 class="t">Historique</h2>'+(R.length?'<div class="mz8hh"><span>Date</span><span>Poids</span>'+(lt?'<span>Tour de taille</span>':'')+'</div><div class="mz8hl">'+show.map((r,i)=>{const nx=R.slice(i+1).find(q=>q.w!==undefined),dv=r.w!==undefined&&nx?Math.round((r.w-nx.w)*10)/10:null;
       return '<button type="button" class="mz8r" data-mze="'+r.d+'"><span>'+esc(mzD(r.d))+'</span><span>'+(r.w!==undefined?'<b>'+fmtN(r.w)+'</b>'+'<small>'+(dv?sgn(dv):'')+'</small>':'<i>—</i>')+'</span>'+(lt?'<span>'+(r.t!==undefined?'<b>'+fmtN(r.t)+'</b>':'<i>—</i>')+'</span>':'')+xtra(r)+'</button>'}).join('')+'</div>'
      +(R.length>8?'<button type="button" class="st9m" data-mza="1">'+(mzAll?'Afficher moins':'Voir tout l\'historique ('+R.length+')')+'</button>':''):'<p class="nfs nempty">Tes mesures s\'afficheront ici, de la plus récente à la plus ancienne.</p>')+'</section>';
-  v.innerHTML=h;if(nAll>=2)mzChart(SR,V[2][0][0],V[1])}
+  v.innerHTML=h;rowSel(v.querySelector('.mz8m'));if(nAll>=2)mzChart(SR,V[2][0][0],V[1])}
 /* champs de saisie (nouvelle mesure et modification) : r = valeurs déjà notées ce jour-là */
 function mzFields(r,ph){r=r||{};ph=ph||{};const fl=(k,lab,step,mn,mx)=>'<label class="nfl">'+lab+'<input id="mz_'+k+'" type="text" inputmode="decimal" autocomplete="off" step="'+step+'" min="'+mn+'" max="'+mx+'" value="'+(r[k]!==undefined?r[k]:'')+'"'+(ph[k]?' placeholder="'+ph[k]+'"':'')+'></label>';
   return '<div class="nrow2">'+fl('w','Poids (kg)',.1,20,400)+fl('t','Tour de taille (cm)',.5,40,200)+'</div><p class="mz8sub">Tour de bras (cm)</p><div class="nrow2">'+fl('bg','Gauche',.5,15,80)+fl('bd','Droit',.5,15,80)+'</div><div class="nrow2">'+fl('c','Distance claviculaire (cm)',.5,20,70)+fl('h','Taille (m)',.01,1,2.5)+'</div>'}
@@ -73,4 +73,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mzm],[data
     mzWrite(r.v,nd,o);if(old.b!==undefined&&nd!==o&&r.v.bg===undefined&&r.v.bd===undefined)mzPut('b',mzSer('b').map(x=>x.d===o?{d:nd,v:x.v}:x));
     save();closeSheet();mzRefresh();toast('Mesure enregistrée');return}
   if(d.mzx){const o=d.mzx,keep={};['w','t','bg','bd','c','h','b'].forEach(k=>{keep[k]=mzSer(k).filter(x=>x.d===o);mzPut(k,mzSer(k).filter(x=>x.d!==o))});save();closeSheet();mzRefresh();
-    snack('Mesure supprimée','Annuler',()=>{Object.entries(keep).forEach(([k,L])=>{if(L.length)mzPut(k,mzSer(k).concat(L))});save();mzRefresh()});return}});
+    snack('Mesure supprimée','Annuler',()=>{Object.entries(keep).forEach(([k,L])=>{if(L.length)mzPut(k,mzSer(k).concat(L).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0))});save();mzRefresh()});return}});

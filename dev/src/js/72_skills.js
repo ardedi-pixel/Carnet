@@ -69,9 +69,10 @@ function skDetail(sk){const d=skDone(sk.k),t=sk.st.length,n=skN(sk.k),nx=sk.st.f
     +'<p class="note">Touche une étape pour la valider (les précédentes aussi). Touche une étape validée pour l\'annuler.</p></section>'}
 function renderSkills(){const k=skCur(),sk=SKILLS.find(s=>s.k===k)||SKILLS[0];skSel=sk.k;
   $('skLv').innerHTML=skTop(sk.k);$('skList').innerHTML=skDetail(sk);
-  const sh=document.querySelector('.sk8pick .on');if(sh&&sh.scrollIntoView)try{sh.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}
+  rowSel(document.querySelector('.sk8pick'))}
 /* valider / annuler une étape (message court avec « Annuler ») */
-function skTap(v){const [k,ii]=v.split(':'),i=+ii,sk=SKILLS.find(x=>x.k===k);if(!sk||!(i>=0&&i<sk.st.length))return;const d=Object.assign({},skDone(k)),bk=JSON.stringify(d);
+function skTap(v){const [k,ii]=v.split(':'),i=+ii,sk=SKILLS.find(x=>x.k===k);if(!sk||!(i>=0&&i<sk.st.length))return;if(!once9('sk'+v,350))return; /* v9.3 : double toucher : l'étape était validée puis aussitôt annulée */
+  const d=Object.assign({},skDone(k)),bk=JSON.stringify(d);
   const undo=()=>{S.skills[k]=JSON.parse(bk);save();renderSkills()};
   if(d[i]){for(let j=i;j<sk.st.length;j++)delete d[j];S.skills[k]=d;save();renderSkills();snack('Étape annulée','Annuler',undo);return}
   let add=0;for(let j=0;j<=i;j++)if(!d[j]){d[j]=TK;add++}S.skills[k]=d;save();renderSkills();

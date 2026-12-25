@@ -3,7 +3,7 @@
    k : 'tot' total de rép. en une séance · 'max' rép. en une série · 'kg' lest ou charge · 'sec' tenue · 'ses' séances · 'man' noté à la main.
    La valeur actuelle vient des séances notées entre le début et la fin (rien d'inventé) ; « man » = valeur saisie. */
 if(!EXTRA.includes('chals'))EXTRA.push('chals');
-const CHKD=[['tot','Total de répétitions en une séance','rép.'],['max','Répétitions en une série','rép.'],['kg','Charge ou lest','kg'],['sec','Tenue (secondes)','s'],['ses','Nombre de séances','séances'],['man','Valeur notée à la main','']];
+const CHKD=[['tot','Total de rép. par séance','rép.'],['max','Répétitions en une série','rép.'],['kg','Charge ou lest','kg'],['sec','Tenue (secondes)','s'],['ses','Nombre de séances','séances'],['man','Valeur notée à la main','']];
 const CHSUG=[{n:'100 tractions en une séance',k:'tot',x:'Tractions',tgt:100},{n:'20 kg de lest aux dips',k:'kg',x:'Dips',tgt:20},{n:'L-sit 60 s',k:'sec',x:'L-sit',tgt:60},{n:'50 pompes d\'affilée',k:'max',x:'Pompes',tgt:50},{n:'12 séances ce mois-ci',k:'ses',tgt:12,m:1}];
 function CH(){S.chals=Array.isArray(S.chals)?S.chals:[];return S.chals}
 const chU=c=>c.k==='man'?(c.un||''):((CHKD.find(z=>z[0]===c.k)||[])[2]||'');
@@ -11,9 +11,11 @@ function chSets(p){const L=typeof plSets==='function'?plSets(p):[];return L.leng
 function chCur(c){if(c.k==='man')return +c.cur||0;const end=c.d1&&c.d1<TK?c.d1:TK,L=S.sessions.filter(s=>s.date>=(c.d0||'0000')&&s.date<=end);
   if(c.k==='ses')return L.length;let best=0;L.forEach(s=>{const p=s.perf&&s.perf[c.x];if(!p||(c.k==='max'&&noMax(p)))return; /* v9.2.1 : « en une série » ne compte pas un EMOM ni une pyramide */const z=chSets(p);
     const v=c.k==='tot'?(Array.isArray(p.sets)&&p.sets.length?p.sets.reduce((a,q)=>a+(+q.r||0),0):(+p.s||1)*(+p.r||0)):c.k==='max'?Math.max(0,...z.map(q=>+q.r||0)):c.k==='kg'?Math.max(0,...z.filter(q=>(+q.r||0)>0||(+q.sec||0)>0).map(q=>+q.kg||0)):Math.max(0,...z.map(q=>+q.sec||0));if(v>best)best=v});return best}
+/* v9.3 : défis réussis que les séances confirment. À prendre avant de corriger une séance, à donner ensuite à chSync : un défi se rouvre si la correction le fait passer sous sa cible, jamais tout seul (vieux défi, autre façon de compter) */
+function chWon(){return arr(S.chals).filter(c=>c.st==='done'&&c.k!=='man'&&chCur(c)>=c.tgt).map(c=>c.id)}
 /* réussis : détectés après chaque séance notée (message sobre) */
-function chSync(msg){let won=null,ch=0;CH().forEach(c=>{if(c.st!=='on')return;if(c.d1&&c.d1<TK){const v=chCur(c);if(v>=c.tgt){c.st='done';c.dn=c.d1}else c.st='stop';c.u=Date.now();ch=1;return}if(chCur(c)>=c.tgt){c.st='done';c.dn=TK;c.u=Date.now();won=c;ch=1}});if(ch)save();if(won&&msg)setTimeout(()=>toast('Défi réussi : '+won.n),700);return won}
-function chCard(c){const v=chCur(c),p=Math.min(1,c.tgt?v/c.tgt:0),u=chU(c),left=c.d1?Math.round((parse(c.d1)-parse(TK))/864e5):null;
+function chSync(msg,was){let won=null,ch=0;arr(S.chals).forEach(c=>{if(was&&was.includes(c.id)&&chCur(c)<c.tgt){c.st='on';c.u=Date.now();ch=1}if(c.st!=='on')return;if(c.d1&&c.d1<TK){const v=chCur(c);if(v>=c.tgt){c.st='done';c.dn=c.d1}else c.st='stop';c.u=Date.now();ch=1;return}if(chCur(c)>=c.tgt){c.st='done';c.dn=TK;c.u=Date.now();won=c;ch=1}});if(ch)save();if(won&&msg)setTimeout(()=>toast('Défi réussi : '+won.n),700);return won}
+function chCard(c){const v=chCur(c),p=Math.min(1,c.tgt?v/c.tgt:0),u=chU(c),left=c.d1?jEntre(TK,c.d1):null;
   return '<div class="ch8c st-'+c.st+'"><div class="ch8h"><div><b class="notr">'+esc(c.n)+'</b>'+(c.d?'<small class="notr">'+esc(c.d)+'</small>':'')+'</div>'
     +(c.st==='pause'?'<span class="pl7chip">En pause</span>':c.st==='done'?'<span class="pl7chip st-done">Réussi</span>':'')+'<button type="button" class="ib sm2" data-chmore="'+c.id+'" aria-label="Autres actions">'+DOTS+'</button></div>'
     +'<span class="ch8bar"><i style="width:'+(p*100).toFixed(1)+'%"></i></span>'

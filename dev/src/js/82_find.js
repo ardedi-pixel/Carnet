@@ -4,12 +4,20 @@
 const LOUPE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
 const FDK=[['all','Tout'],['ex','Exercices'],['ses','Séances'],['rec','Records'],['mz','Mesures'],['goal','Objectifs et défis'],['sp','Compléments'],['note','Notes'],['prog','Programmes']];
 let fdQ='',fdF='all';
-const MOIS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const MOIS=['janvier january','fevrier february','mars march','avril april','mai may','juin june','juillet july','aout august','septembre september','octobre october','novembre november','decembre december'];
+const fdMois=w=>w.length<3?-1:MOIS.findIndex(x=>x.split(' ').some(y=>y.startsWith(w))); /* v9.3 : mot entier (« 14 juillet » ouvrait le 14 juin), en français ou en anglais */
+/* v9.3 : date tapée sans année = la dernière fois où il y a une séance à cette date (en janvier, « décembre » est celui d'il y a un mois), sinon la plus récente ;
+   un jour peut être à venir, dans le mois qui suit. Un jour qui n'existe pas (31/02) n'est pas une date */
+function fdAn(a,k){const j=k.length>2,lim=j?key(add(T,31)):TK.slice(0,7),y=T.getFullYear()+1,C=(a?[a]:Array.from({length:12},(_,i)=>y-i)).map(z=>z+'-'+k).filter(d=>(!j||key(parse(d))===d)&&(a||d<=lim));
+  return C.find(d=>S.sessions.some(s=>s.date.startsWith(d)))||C[0]}
 /* date dans la recherche : jour précis ou mois entier */
-function fdDate(q){const n=norm(q).trim();let m=n.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return {d:m[1]+'-'+pad(+m[2])+'-'+pad(+m[3])};
-  m=n.match(/^(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?$/);if(m){const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):String(T.getFullYear());return {d:y+'-'+pad(+m[2])+'-'+pad(+m[1])}}
-  m=n.match(/^(\d{1,2}) ([a-z]+)(?: (\d{4}))?$/);if(m){const i=MOIS.findIndex(x=>x.startsWith(m[2].slice(0,3)));if(i>=0)return {d:(m[3]||T.getFullYear())+'-'+pad(i+1)+'-'+pad(+m[1])}}
-  m=n.match(/^([a-z]+)(?: (\d{4}))?$/);if(m&&m[1].length>=3){const i=MOIS.findIndex(x=>x.startsWith(m[1]));if(i>=0&&MOIS[i].startsWith(m[1]))return {m:(m[2]||T.getFullYear())+'-'+pad(i+1)}}return null}
+function fdDate(q){const n=norm(q).trim();let m,a,k;
+  if(m=n.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)){a=m[1];k=pad(+m[2])+'-'+pad(+m[3])}
+  else if(m=n.match(/^(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}|\d{2}))?$/)){a=m[3]&&m[3].length===2?'20'+m[3]:m[3];k=pad(+m[2])+'-'+pad(+m[1])}
+  else if(m=n.match(/^(?:(\d{1,2}) )?([a-z]+)(?: (\d{4}))?$/)){const i=fdMois(m[2]);if(i<0)return null;a=m[3];k=pad(i+1)+(m[1]?'-'+pad(+m[1]):'')}
+  else return null;
+  const d=fdAn(a,k);return d?k.length>2?{d}:{m:d}:null}
+const fdJour=k=>{const d=parse(k);return (fmtDay(d)+(d.getFullYear()===T.getFullYear()?'':' '+d.getFullYear())).replace(/^./,c=>c.toUpperCase())}; /* l'année, dès que ce n'est pas celle-ci */
 /* cache du texte normalisé des séances (remis à zéro quand les données changent) */
 function fdHay(){const k=S.upd+'|'+S.sessions.length+'|'+S.lang;if(!fdHay.c||fdHay.c.k!==k)fdHay.c={k,m:new WeakMap()};return fdHay.c.m}
 function fdSesHay(s,H){let v=H.get(s);if(v===undefined){v=norm([...(s.ex||[]),s.note||'',plN[s.place]||'',...(s.types||[]).map(t=>tyN[t]||'')].join(' \u0001 '));H.set(s,v)}return v}
@@ -17,8 +25,8 @@ function fdRun(q){const n=norm(q).trim(),R={ex:[],ses:[],rec:[],mz:[],goal:[],sp
   allEx().filter(x=>has(x)).forEach(x=>{const k=S.sessions.filter(s=>s.ex.includes(x)).length;R.ex.push({t:x,s:k?k+' séance'+(k>1?'s':''):'',a:'guide',v:x})});
   /* v8.7 (performance) : texte de chaque séance mis en forme une seule fois (tant qu'elle ne change pas), résultats mis en forme seulement pour ceux affichés */
   const H=fdHay();let nS=0;S.sessions.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(s=>{const hit=dt?(dt.d?s.date===dt.d:s.date.startsWith(dt.m)):fdSesHay(s,H).includes(n);
-    if(hit){R.ses.push(nS++<60?{t:fmtDay(parse(s.date)).replace(/^./,c=>c.toUpperCase()),s:s.ex.slice(0,4).join(', ')+(s.ex.length>4?'…':''),a:'day',v:s.date}:{t:'',s:'',a:'day',v:s.date})}});
-  if(dt&&dt.d&&!R.ses.length)R.ses.push({t:fmtDay(parse(dt.d)).replace(/^./,c=>c.toUpperCase()),s:'Ouvrir ce jour dans le calendrier',a:'day',v:dt.d});
+    if(hit){R.ses.push(nS++<60?{t:fdJour(s.date),s:s.ex.slice(0,4).join(', ')+(s.ex.length>4?'…':''),a:'day',v:s.date}:{t:'',s:'',a:'day',v:s.date})}});
+  if(dt&&dt.d&&!R.ses.length)R.ses.push({t:fdJour(dt.d),s:'Ouvrir ce jour dans le calendrier',a:'day',v:dt.d});
   S.recs.filter(r=>has(r.name)).forEach(r=>R.rec.push({t:r.name,s:fmtN(recMax(r))+' '+unitL(r.unit),a:'rec',v:r.id}));
   [['Poids',S.bw,'kg'],['Tour de taille',obj(S.meas).taille,'cm'],['Tour de bras gauche',obj(S.meas).brasG,'cm'],['Tour de bras droit',obj(S.meas).brasD,'cm']].forEach(z=>{const L=arr(z[1]);if(!L.length)return;
     if(has(z[0])){const l=L.slice().sort((a,b)=>a.d<b.d?1:-1)[0];R.mz.push({t:z[0],s:fmtN(l.v)+' '+z[2]+' · '+dLong(l.d),a:'mz',v:''})}

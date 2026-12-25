@@ -31,6 +31,7 @@
 .s9c.as .s9r{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
 .s9c.ef.as .s9r{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 54px minmax(0,1fr)}
 .s9hd{color:var(--mute);font-size:calc(11.5px*var(--fs,1));font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.s9c.as .s9hd{font-size:min(calc(11.5px*var(--fs,1)),14px);letter-spacing:0} /* cinq colonnes avec l'assistance */
 .s9hd span:first-child{text-align:center}
 .s9efb{background:none;border:0;padding:6px 0;color:var(--mute);font:inherit;font-weight:800;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .s9r input{width:100%;min-width:0;height:44px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 max(16px,calc(17px*var(--fs,1))) var(--ft);text-align:center;font-variant-numeric:tabular-nums}
@@ -73,7 +74,7 @@
 .s9ps{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
 .s9ps b{font-weight:800}
 .s9ps span{color:var(--mute);font-size:calc(13px*var(--fs,1))}
-@media (max-width:360px){.s9r{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}.s9c.ef .s9r{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 50px}.s9r input{font-size:max(16px,calc(16px*var(--fs,1)))}}
+@media (max-width:360px){.s9r{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}.s9c.ef .s9r{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 50px}.s9c.as .s9r{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.s9c.ef.as .s9r{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 46px minmax(0,1fr)}.s9c.as .s9hd{font-size:min(calc(11.5px*var(--fs,1)),12px)}.s9r input{font-size:max(16px,calc(16px*var(--fs,1)))}}
 html.rm .pf.s9c.drag{transition:none}
 .s9sl{list-style:none;margin:8px 0 14px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;overflow-wrap:anywhere}
 .s9sl li{display:grid;gap:2px;padding:9px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}

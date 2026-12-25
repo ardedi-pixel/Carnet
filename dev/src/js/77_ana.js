@@ -47,9 +47,9 @@ function anPanel(P,L){const box=$('an7');if(!box)return;P=P||prPer();L=L||prL();
     +'<details class="sk8x an7wd"><summary><span>Réglage du calcul</span><small>'+esc(({0:'Ne pas compter',0.5:'½ série',1:'1 série'})[anWsec()]||'')+'</small></summary><p class="st9n">Un muscle principal compte pour une série. Un muscle secondaire compte pour :</p><div class="mz8m" role="group" aria-label="Muscles secondaires">'+[[0,'Ne pas compter'],[.5,'½ série'],[1,'1 série']].map(z=>'<button type="button" data-anw="'+z[0]+'" aria-pressed="'+(anWsec()===z[0])+'">'+z[1]+'</button>').join('')+'</div>'+(anEst(days,L)?'<p class="st9n">Exercice noté sans nombre de séries : compté pour 1 série.</p>':'')+'</details>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anw]');if(!b)return;S.anw=+b.dataset.anw;save();anPanel();const d=document.querySelector('.an7wd');if(d)d.open=true});
 /* ---- plateaux : observations prudentes ---- */
-function anPlateau(x){const R=typeof pfRows==='function'?pfRows(x):[];if(R.length<6)return null;const span=(parse(R[R.length-1].d)-parse(R[0].d))/864e5;if(span<35)return null;
+function anPlateau(x){const R=typeof pfRows==='function'?pfRows(x):[];if(R.length<6)return null;if(jEntre(R[0].d,R[R.length-1].d)<35)return null;
   const m=pfMain(x,R),v=r=>m==='kg'?(r.rm||r.kg):+r[m]||0;let best=0,bestD=R[0].d;R.forEach(r=>{if(v(r)>best){best=v(r);bestD=r.d}});
-  const since=Math.floor((parse(TK)-parse(bestD))/864e5),last=R.slice(-4),drops=last.length===4&&v(last[1])<v(last[0])&&v(last[2])<v(last[1])&&v(last[3])<v(last[2]);
+  const since=jEntre(bestD,TK),last=R.slice(-4),drops=last.length===4&&v(last[1])<v(last[0])&&v(last[2])<v(last[1])&&v(last[3])<v(last[2]);
   const recent=R.filter(r=>r.d>bestD).length;if(drops)return {k:'down',d:bestD,n:recent};if(since>=28&&recent>=3)return {k:'flat',d:bestD,n:recent,w:Math.floor(since/7)};return null}
 function anPlateauHtml(x){const p=anPlateau(x);if(!p)return '';
   return '<div class="an7obs"><b><span>'+(p.k==='down'?'Baisse sur les dernières séances':'Stable depuis '+p.w+' semaines')+'</span>'+glQ('plateau')+'</b><small>'+esc('Meilleure série le '+dLong(p.d)+', '+p.n+' séance'+(p.n>1?'s':'')+' depuis.')+'</small>'
@@ -63,6 +63,6 @@ function anOverHtml(x){const L=anOver().filter(o=>!x||o.e.x===x);if(!L.length)re
   return '<div class="an7obs ov"><b><span>'+esc('Objectif atteint deux fois : '+o.e.x)+'</span>'+glQ('surch')+'</b><small>'+esc(o.t.n+' · '+plRx(e))+'</small><p>Si tu te sens prêt, tu pourrais essayer :</p><div class="an7ovb">'
     +(e.kg?'<button type="button" class="btn sm" data-anov="'+k+'~kg">'+esc('+2,5 kg')+'</button>':'')+'<button type="button" class="btn ghost sm" data-anov="'+k+'~r">+1 répétition</button><button type="button" class="btn ghost sm" data-anov="'+k+'~s">+1 série</button><button type="button" class="btn ghost sm" data-anov="'+k+'~keep">Garder</button></div></div>'}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anov]');if(!b)return;const [pid,tid,j,a]=b.dataset.anov.split('~'),p=plProg(pid),t=p&&(p.ts||[]).find(x=>x.id===tid),ex=t&&t.ex[+j];if(!ex)return;
-  const bk=JSON.stringify(ex);if(a==='kg')ex.kg=Math.round(((+ex.kg||0)+2.5)*10)/10;else if(a==='r'){const r=String(ex.r||'');ex.r=r.includes('-')?r.split('-').map(v=>String((parseInt(v)||0)+1)).join('-'):String((parseInt(r)||0)+1)}else if(a==='s')ex.s=(+ex.s||0)+1;
+  const un=plUndo();if(a==='kg')ex.kg=Math.round(((+ex.kg||0)+2.5)*10)/10;else if(a==='r'){const r=String(ex.r||'');ex.r=r.includes('-')?r.split('-').map(v=>String((parseInt(v)||0)+1)).join('-'):String((parseInt(r)||0)+1)}else if(a==='s')ex.s=(+ex.s||0)+1;
   p.ov=(p.ov||[]).concat(tid+'|'+j+'|'+(ex.kg||0)+'|'+ex.r);if(a!=='keep')plRegen(p);save();if(typeof plRefresh==='function')plRefresh();fxDraw(); /* v9.3 : la proposition disparaît de la fiche */
-  snack(a==='keep'?'Charge gardée':'Programme mis à jour','Annuler',()=>{Object.assign(ex,JSON.parse(bk));p.ov=(p.ov||[]).slice(0,-1);plRegen(p);save();if(typeof plRefresh==='function')plRefresh();fxDraw()})});
+  snack(a==='keep'?'Charge gardée':'Programme mis à jour','Annuler',()=>{un();fxDraw()})});

@@ -107,9 +107,10 @@ function s9PastSheet(){const L=S.sessions.slice().sort((a,b)=>a.date<b.date?1:a.
   openSheet('<h2 class="t">Partir d\'une séance passée</h2><p class="findsub">Exercices et séries sont copiés ; tu changes seulement ce qui a bougé.</p><div class="s9pl">'+L.map(s=>'<button type="button" class="s9ps" data-s9cp="'+esc(s.id)+'"><b>'+esc(fmtDay(parse(s.date)))+'</b><span>'+esc((plN[s.place]||s.place||'')+(s.ex.length?' · '+s.ex.slice(0,4).join(', ')+(s.ex.length>4?'…':''):''))+'</span></button>').join('')+'</div>')}
 /* ---- brouillon (fermeture accidentelle, appli quittée) ---- */
 const S9K='carnet-draft9';
-function s9DraftSave(){if(!form)return;clearTimeout(s9DraftSave._t);s9DraftSave._t=setTimeout(()=>{if(!form)return;try{const has=form.ex.length||(form.note||'').trim();if(has)localStorage.setItem(S9K,JSON.stringify({at:Date.now(),f:form}));else localStorage.removeItem(S9K)}catch(e){}},250)}
+function s9DraftSave(){if(form)tard(s9DraftNow,250)}
+function s9DraftNow(){if(!form)return;try{const has=form.ex.length||(form.note||'').trim();if(has)localStorage.setItem(S9K,JSON.stringify({at:Date.now(),f:form}));else localStorage.removeItem(S9K)}catch(e){}}
 function s9DraftGet(){try{const d=JSON.parse(localStorage.getItem(S9K)||'null');if(d&&d.f&&Array.isArray(d.f.ex)&&Date.now()-d.at<14*864e5)return d}catch(e){}return null}
-function s9DraftDel(){clearTimeout(s9DraftSave._t);try{localStorage.removeItem(S9K)}catch(e){}}
+function s9DraftDel(){tard(s9DraftNow,0);try{localStorage.removeItem(S9K)}catch(e){}}
 /* ouverture : reprend le brouillon s'il correspond (nouvelle séance, ou la même séance modifiée) */
 function s9Open(es){const d=s9DraftGet();form.pick=0;form.s9m='';form.s9xm=-1;
   if(es){form.ex0=es.ex.slice();form.ex.forEach(x=>{const p=form.perf[x]=form.perf[x]||{};if(!(Array.isArray(p.sets)&&p.sets.some(s9Has))){const L=s9SetsOf(p,x);if(L.length)p.sets=L}})}
@@ -140,13 +141,13 @@ document.addEventListener('click',e=>{if(!form)return;const b=e.target.closest('
   if(d.s9m!==undefined){form.s9m=form.s9m===d.s9m?'':d.s9m;form.s9xm=-1;drawPerf();return}
   if(d.s9t!==undefined){const [,i,t]=d.s9t.split(':');if(p.sets[+i]){if(t)p.sets[+i].t=t;else delete p.sets[+i].t}p.pre=0;form.s9m='';drawPerf();plSum(x);return}
   if(d.s9dup!==undefined){const i=+d.s9dup.split(':')[1],z=p.sets[i];if(!z)return;p.sets.splice(i+1,0,Object.assign({},z));p.pre=0;form.s9m='';drawPerf();plSum(x);return}
-  if(d.s9del!==undefined){const i=+d.s9del.split(':')[1],z=p.sets[i];if(!z)return;p.sets.splice(i,1);if(!p.sets.length)p.sets.push({});p.pre=0;form.s9m='';drawPerf();plSum(x);snack('Série supprimée','Annuler',()=>{if(!form||!form.perf[x])return;const q=form.perf[x];if(q.sets.length===1&&!s9Has(q.sets[0]))q.sets=[];q.sets.splice(Math.min(i,q.sets.length),0,z);drawPerf();plSum(x)});return}
+  if(d.s9del!==undefined){const i=+d.s9del.split(':')[1],z=p.sets[i];if(!z)return;const pr=p.pre;p.sets.splice(i,1);if(!p.sets.length)p.sets.push({});p.pre=0;form.s9m='';drawPerf();plSum(x);const s1=JSON.stringify(p.sets);snack('Série supprimée','Annuler',()=>{if(!form||form.perf[x]!==p)return;if(JSON.stringify(p.sets)===s1)p.pre=pr;if(p.sets.length===1&&!s9Has(p.sets[0]))p.sets=[];p.sets.splice(Math.min(i,p.sets.length),0,z);drawPerf();plSum(x)});return}
   if(d.s9add!==undefined){const l=p.sets[p.sets.length-1],n={};if(l)['r','kg','sec','as','rir','rpe'].forEach(k=>{if(l[k]!==undefined&&l[k]!=='')n[k]=l[k]});p.sets.push(n);p.pre=0;drawPerf();plSum(x);
     const r=document.querySelectorAll('#cPerf .pf[data-pfx="'+xi+'"] .s9r:not(.s9hd)'),last=r[r.length-1],inp=last&&last.querySelector('input[data-pk="'+(isTimed(x)?'sec':'r')+'"]');if(inp&&(s9Kb.on||matchMedia('(hover:hover)').matches)){inp.focus();try{inp.select()}catch(er){}}return}
-  if(d.s9sug!==undefined){const g=s9Sugg(x,p);if(!g)return;const bk=p.sets.map(z=>Object.assign({},z)),pr=p.pre,tm=isTimed(x);if(!p.sets.some(s9Has)){const l=s9Last(x,""),n=Math.max(1,Math.min(10,l?l.sets.filter(z=>z.t!=='w').length:1));p.sets=Array.from({length:n},()=>({}))}p.sets.forEach(z=>{if(z.t==='w')return;if(tm)z.sec=g.v.sec;else z.r=g.v.r;if(g.v.kg!==undefined)z.kg=g.v.kg||''});p.pre=0;drawPerf();plSum(x);snack('Proposition utilisée','Annuler',()=>{if(!form||!form.perf[x])return;form.perf[x].sets=bk;form.perf[x].pre=pr;drawPerf();plSum(x)});return}
+  if(d.s9sug!==undefined){const g=s9Sugg(x,p);if(!g)return;const bk=p.sets.map(z=>Object.assign({},z)),pr=p.pre,tm=isTimed(x);if(!p.sets.some(s9Has)){const l=s9Last(x,""),n=Math.max(1,Math.min(10,l?l.sets.filter(z=>z.t!=='w').length:1));p.sets=Array.from({length:n},()=>({}))}p.sets.forEach(z=>{if(z.t==='w')return;if(tm)z.sec=g.v.sec;else z.r=g.v.r;if(g.v.kg!==undefined)z.kg=g.v.kg||''});p.pre=0;drawPerf();plSum(x);snack('Proposition utilisée','Annuler',()=>{if(!form||form.perf[x]!==p)return;p.sets=bk;p.pre=pr;drawPerf();plSum(x)});return}
   if(d.s9sup!==undefined){p.sup=p.sup?0:1;form.s9xm=-1;drawPerf();return}
   if(d.s9nt!==undefined){p.nOn=!(p.nOn||(p.n||'').trim());if(!p.nOn)p.n='';form.s9xm=-1;drawPerf();if(p.nOn){const t=document.querySelector('[data-s9note="'+xi+'"]');if(t)t.focus()}return}
-  if(d.s9clr!==undefined){const bk=p.sets.map(z=>Object.assign({},z)),pr=p.pre;p.sets=[{}];p.pre=0;form.s9xm=-1;drawPerf();plSum(x);snack('Séries vidées','Annuler',()=>{if(!form||!form.perf[x])return;form.perf[x].sets=bk;form.perf[x].pre=pr;drawPerf();plSum(x)});return}
+  if(d.s9clr!==undefined){const bk=p.sets.map(z=>Object.assign({},z)),pr=p.pre;p.sets=[{}];p.pre=0;form.s9xm=-1;drawPerf();plSum(x);snack('Séries vidées','Annuler',()=>{if(!form||form.perf[x]!==p)return;p.sets=bk;p.pre=pr;drawPerf();plSum(x)});return}
 },true);
 /* saisie : la mention « repris de… » disparaît dès qu'on change une valeur ; brouillon à chaque frappe */
 document.addEventListener('input',e=>{const t=e.target;if(!form||!t.closest||!t.closest('#sheet'))return;
@@ -182,7 +183,7 @@ function s9Delta(ss,x){const cur=ss.perf&&ss.perf[x],fk=q=>q&&(q.fm==='emom'||q.
   const a=s9Top(s9SetsOf(P[0].perf[x],x),x),b=s9Top(s9SetsOf(ss.perf[x],x),x);if(!a||!b)return '';const pdc=typeof lbTy==='function'&&lbTy(x)==='pdc',sg=v=>(v>0?'+':v<0?'−':'')+fmtN(Math.abs(v));
   if(b.k==='kg'&&a.k==='kg'){if(b.v!==a.v)return sg(b.v-a.v)+' kg'+(pdc?' de lest':'');if(b.r!==a.r)return sg(b.r-a.r)+' rép. à '+fmtN(b.v)+' kg';return 'pareil'}
   if(b.k!==a.k)return '';const d=b.v-a.v;return d?sg(d)+(b.k==='sec'?' s':' rép.'):'pareil'}
-function s9Sum(ss,recs){ss=S.sessions.find(s=>s.id===ss.id)||ss;if(document.querySelector('#gsheet.open,#sheet.open')||window.__noSum9)return snack('Séance enregistrée','Partager',()=>shareCard(ss.id));const ex=ss.ex||[];let sets=0,vol=0;
+function s9Sum(ss,recs){ss=S.sessions.find(s=>s.id===ss.id);if(!ss||undoOn())return; /* v9.3 : affiché 3 à 5 s après l'enregistrement : rien si la séance vient d'être supprimée ou si « Annuler » attend */if(document.querySelector('#gsheet.open,#sheet.open')||window.__noSum9)return snack('Séance enregistrée','Partager',()=>shareCard(ss.id));const ex=ss.ex||[];let sets=0,vol=0;
   ex.forEach(x=>{const L=s9SetsOf(ss.perf&&ss.perf[x],x).filter(z=>z.t!=='w'),pdc=typeof lbTy==='function'&&lbTy(x)==='pdc';sets+=L.length;if(!pdc)L.forEach(z=>{vol+=(+z.r||0)*(+z.kg||0)})});
   const head=[ex.length+' exercice'+(ex.length>1?'s':''),sets?sets+' série'+(sets>1?'s':''):'',vol?fmtKg(vol)+' soulevés':'',+ss.dur>0?fmtDur(+ss.dur):''].filter(Boolean).join(' · ');
   const rows=ex.map(x=>{const d=s9Delta(ss,x),q=ss.perf&&ss.perf[x],t=q?perfSets(noMax(q)?q:{sets:s9SetsOf(q,x)},x):'';return '<li><b>'+esc(x)+'</b>'+(t?'<span>'+esc(t)+'</span>':'')+(d?'<em class="'+(d[0]==='+'?'up':d==='pareil'?'eq':'dn')+'">'+esc(d==='pareil'?'pareil que la dernière fois':d+' par rapport à la dernière fois')+'</em>':'')+'</li>'}).join('');
@@ -192,14 +193,15 @@ function s9Sum(ss,recs){ss=S.sessions.find(s=>s.id===ss.id)||ss;if(document.quer
 /* ---- v9.2 : records ----
    Un record ne vient que d'une série (format Séries ou Test de max). Si une séance est modifiée (format changé, valeur baissée),
    la valeur qu'elle avait donnée au record est retirée et le record redevient la meilleure série restante. */
-function s9RecBest(x,k){let b=null;S.sessions.forEach(s=>{const q=s.perf&&s.perf[x];if(!q||noMax(q))return;const v=+q[k]||0;if(v>0&&(!b||v>b.v||(v===b.v&&s.date<b.d)))b={d:s.date,v}});return b}
+function s9RecBest(x,k,d0){let b=null;const c=(d,v)=>{if(v>0&&(!b||v>b.v||(v===b.v&&d<b.d)))b={d,v}};S.sessions.forEach(s=>{const q=s.perf&&s.perf[x];if(q&&!noMax(q))c(s.date,+q[k]||0)});
+  if(k==='r')Object.keys(S.tests).forEach(m=>c(d0.startsWith(m)?d0:m+'-01',+obj(S.tests[m])[x]||0)); /* v9.3 : test max du mois (seul le mois est connu) */return b}
 function s9RecFix(old,ss){if(!old||!old.perf)return;Object.keys(old.perf).forEach(x=>{const r=S.recs.find(q=>q.name===x);if(!r||!Array.isArray(r.hist)||!r.hist.length)return;const k={reps:'r',kg:'kg',sec:'sec'}[r.unit],o=old.perf[x];if(!k||!o||noMax(o))return;const vo=+o[k]||0;if(!(vo>0))return;
-  const np=ss&&ss.perf&&ss.perf[x],vn=np&&!noMax(np)?+np[k]||0:0;if(ss&&ss.date===old.date&&vn>=vo)return;const i=r.hist.findIndex(h=>h.d===old.date&&+h.v===vo);if(i<0)return;r.hist.splice(i,1);if(r.beat)r.beat=Math.max(0,r.beat-1);
-  const b=s9RecBest(x,k);if(!r.hist.length){if(b)r.hist.push(b);else S.recs=S.recs.filter(q=>q!==r);return}if(b&&b.v>recMax(r)){r.hist.push(b);r.hist.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:0)}})}
+  const np=ss&&ss.perf&&ss.perf[x],vn=np&&!noMax(np)?+np[k]||0:0;if(ss&&ss.date===old.date&&vn>=vo)return;const i=r.hist.findIndex(h=>h.d===old.date&&+h.v===vo);if(i<0)return;if(ss&&vn===vo){r.hist[i].d=ss.date;r.hist=recH(r);return} /* v9.3 : séance déplacée, le record suit sa date */r.hist.splice(i,1);if(r.beat)r.beat=Math.max(0,r.beat-1);
+  const b=s9RecBest(x,k,old.date);if(!r.hist.length){if(b)r.hist.push(b);else S.recs=S.recs.filter(q=>q!==r);return}if(b&&b.v>recMax(r)){r.hist.push(b);r.hist.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:0)}})}
 /* après l'enregistrement : « C'était un EMOM ou une pyramide ? » sur un record très au-dessus du précédent */
 function s9RecAsk(sid,x){openSheet('<h2 class="t">'+esc(x)+'</h2><p class="findsub">Choisis ce que c\'était : le record redevient ta meilleure série.</p><div class="acts s9raa"><button type="button" class="btn ghost" data-s9ra="emom">EMOM</button><button type="button" class="btn ghost" data-s9ra="pyr">Pyramide</button><button type="button" class="btn" data-s9ra="">C\'est un vrai max</button></div>');s9RecAsk.c={sid,x}}
-function s9RecAs(f){const c=s9RecAsk.c,s=c&&S.sessions.find(q=>q.id===c.sid),p=s&&s.perf&&s.perf[c.x];closeSheet();if(!p||!f)return;const old=clone(s),W=(p.sets||[]).filter(z=>z.t!=='w'),tot=W.reduce((a,z)=>a+(+z.r||0),0),kg=Math.max(0,...W.map(z=>+z.kg||0));
-  if(f==='emom'){p.fm='emom';p.em={n:0,rpm:0,tot};if(kg)p.em.kg=kg}else{p.fm='pyr';p.py=Object.assign(s9PyFrom(W.map(z=>+z.r||0)),kg?{kg}:{})}s.u=Date.now();s9RecFix(old,s);save();render();
+function s9RecAs(f){const c=s9RecAsk.c,s=c&&S.sessions.find(q=>q.id===c.sid),p=s&&s.perf&&s.perf[c.x];closeSheet();if(!p||!f)return;const old=clone(s),cw=chWon(),W=(p.sets||[]).filter(z=>z.t!=='w'),tot=W.reduce((a,z)=>a+(+z.r||0),0),kg=Math.max(0,...W.map(z=>+z.kg||0));
+  if(f==='emom'){p.fm='emom';p.em={n:0,rpm:0,tot};if(kg)p.em.kg=kg}else{p.fm='pyr';p.py=Object.assign(s9PyFrom(W.map(z=>+z.r||0)),kg?{kg}:{})}s.u=Date.now();s9RecFix(old,s);checkGoals();chSync(0,cw);save();render();
   const r=S.recs.find(q=>q.name===c.x);toast(r?'Record de '+c.x+' : '+fmtN(recMax(r))+' '+unitL(r.unit):'Séance corrigée')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s9rf],[data-s9ra]');if(!b)return;if(b.dataset.s9rf){closeSheet();setTimeout(()=>s9RecAsk(b.dataset.s9rf,b.dataset.s9rx),60);return}s9RecAs(b.dataset.s9ra)});
 /* ---- v9.2 : minuteur fini (EMOM, pyramide) -> exercice ajouté à la séance avec son format ---- */

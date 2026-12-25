@@ -9,7 +9,7 @@
    4. Muscles          : séries par semaine et par groupe (77_ana.js)
    puis des lignes à ouvrir : lieux et types, récupération, EMOM / AMRAP / For Time, bilans, rapport.
    Faits observés seulement, jamais de conseil. Le filtre (lieu, type) ne touche que cette page. */
-import { $, S, EXTRA, esc, fmtN, fmtDur, fmtKg, LOC, key, add, parse, monday, wkOf, pad, T, TK, arr, save, ico, ICO, unitL, dLong, dShort, isTimed, PL, TY, plN, tyN, okT, stk, sDur, sVol, plSets, pfRows, pfMain, pfTop, pfTxt, pfDelta, progList, grBars, grPoints, grSpark, anPanel, rcPanel, wodPanel, statSafe, openSheet, closeSheet, emptyArt, exSheet, trS } from './app'
+import { $, S, EXTRA, esc, fmtN, fmtDur, fmtKg, LOC, key, add, parse, jEntre, monday, wkOf, pad, T, TK, arr, save, ico, ICO, unitL, dLong, dShort, isTimed, PL, TY, plN, tyN, okT, stk, sDur, sVol, plSets, pfRows, pfMain, pfTop, pfTxt, pfDelta, progList, grBars, grPoints, grSpark, anPanel, rcPanel, wodPanel, statSafe, openSheet, closeSheet, emptyArt, exSheet, trS, recEv } from './app'
 if(!EXTRA.includes('db9p'))EXTRA.push('db9p');
 Object.assign(ICO,{filter:'<path d="M4 6.5h16M7 12h10M10 17.5h4"/>'});
 /* ---- période (une seule pour la page) et filtre ---- */
@@ -24,7 +24,7 @@ export function prL(){return prFilt()?S.sessions.filter(okF):S.sessions}
 export function prRows(x){return prFilt()?pfRows(x).filter(r=>okF(r.s)):pfRows(x)}
 /* premier jour utile : le début de la période, ou la toute première séance si elle est plus récente (sinon un débutant de 3 semaines aurait une moyenne sur 3 mois) */
 function first(L){return L.reduce((a,s)=>s.date<a?s.date:a,TK)}
-const weeks=(a,b)=>Math.max(1,((parse(b)-parse(a))/864e5+1)/7);
+const weeks=(a,b)=>Math.max(1,(jEntre(a,b)+1)/7);
 /* ---- 1. évolution d'un exercice sur la période ----
    réf 'p' : meilleure série comparée à celle de la période d'avant ; 'f' : pas de période d'avant, les 3 dernières séances comparées à la première
    (la meilleure de toutes ne peut jamais être sous la première : elle disait « stable » sur une courbe qui baisse) ; '' : une seule séance */
@@ -45,8 +45,7 @@ function evo(P){const box=$('stE'),E=progList(prL()).map(x=>prEvo(x,P)).filter(B
     +(L.length>NEV?'<button type="button" class="st9m" data-evm="1">'+(evAll?'Afficher moins':'Voir les '+L.length+' exercices')+'</button>':'');
   box.innerHTML=h}
 /* ---- 2. records battus sur la période ---- */
-function prRecs(P){const E=[];arr(S.recs).forEach(r=>{let m=0;arr(r.hist).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).forEach((h,i)=>{const v=+h.v||0;if(i>0&&v>m&&h.d>=P.from)E.push({x:r.name,v,u:r.unit,d:h.d,p:m});if(v>m)m=v})});return E.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
-function recs(P){const R=prRecs(P);$('stC').innerHTML='<div class="st9h"><h2 class="t">Records battus</h2>'+(R.length?'<b>'+R.length+'</b>':'')+'</div>'
+function recs(P){const R=recEv(P.from).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);$('stC').innerHTML='<div class="st9h"><h2 class="t">Records battus</h2>'+(R.length?'<b>'+R.length+'</b>':'')+'</div>'
   +(R.length?'<div class="rw9">'+R.slice(0,3).map(r=>'<button type="button" class="rw9b" data-fx="'+esc(r.x)+'"><span class="rw9n"><b>'+esc(r.x)+'</b><small>'+esc(dLong(r.d))+'</small></span><span class="rw9d"><b>'+esc(fmtN(r.v)+' '+unitL(r.u))+'</b>'+(r.p>0?'<small>'+esc('avant '+fmtN(r.p))+'</small>':'')+'</span>'+ico('chev')+'</button>').join('')+'</div>'
     :'<p class="st9n">Aucun record battu sur cette période.</p>')
   +(S.recs.length?'<button type="button" class="st9m" data-go="records">Tous tes records</button>':'')}
@@ -57,7 +56,7 @@ const nSets=s=>Object.values(s.perf||{}).reduce((a,p)=>a+(Array.isArray(p.sets)&
 const RGV={n:()=>1,st:nSets,dur:sDur,vol:sVol};
 const big=v=>v>=1000?fmtN(v/1000)+' t':Math.round(v)+' kg';
 function rgTxt(m,v){return m==='dur'?fmtDur(v):m==='vol'?big(v):m==='n'?fmtN(v)+' séance'+(v>=2?'s':''):fmtN(Math.round(v))+' série'+(v>=2?'s':'')}
-function prBuckets(L,from,m){const f=RGV[m],days=(parse(TK)-parse(from))/864e5+1,g=days<=190?'w':days<=930?'m':'q',B=[],M=new Map(),loc=LOC(),D=parse(from);let d=g==='w'?monday(D):new Date(D.getFullYear(),g==='m'?D.getMonth():Math.floor(D.getMonth()/3)*3,1);
+function prBuckets(L,from,m){const f=RGV[m],days=jEntre(from,TK)+1,g=days<=190?'w':days<=930?'m':'q',B=[],M=new Map(),loc=LOC(),D=parse(from);let d=g==='w'?monday(D):new Date(D.getFullYear(),g==='m'?D.getMonth():Math.floor(D.getMonth()/3)*3,1);
   const id=k=>g==='w'?wkOf(k):g==='m'?k.slice(0,7):k.slice(0,4)+'-'+Math.floor((+k.slice(5,7)-1)/3),mo=(z,y)=>z.toLocaleDateString(loc,y?{month:'long',year:'numeric'}:{month:'short'});
   for(let i=0;i<400&&key(d)<=TK;i++){const k=id(key(d)),nx=g==='w'?add(d,7):new Date(d.getFullYear(),d.getMonth()+(g==='m'?1:3),1),now=key(nx)>TK,b={k,v:0,cur:now,
       b:g==='w'?(now?'cette semaine':'semaine du '+dLong(key(d))):g==='m'?(now?'ce mois-ci':mo(d,1)):mo(d)+' – '+mo(add(nx,-1),1),
@@ -65,7 +64,7 @@ function prBuckets(L,from,m){const f=RGV[m],days=(parse(TK)-parse(from))/864e5+1
   L.forEach(s=>{if(s.date<from||s.date>TK)return;const b=M.get(id(s.date));if(b)b.v+=f(s)});return {g,B}}
 function reg(P){const box=$('stR'),L=prL(),m=RGV[S.evo]?S.evo:'n',f0=first(L),from=P.n&&P.from>f0?P.from:f0,sum=(a,b)=>L.reduce((t,s)=>s.date>=a&&s.date<=b?t+RGV[m](s):t,0),tot=sum(from,TK),av=tot/weeks(from,TK);
   let h='<h2 class="t">Régularité</h2>',cmp='';
-  if(P.n&&f0<P.from){const a=f0>P.pfrom?f0:P.pfrom,e=key(add(parse(P.from),-1)),w=((parse(e)-parse(a))/864e5+1)/7;if(w>=2){const p=sum(a,e)/w,d=av-p,q=m==='n'?Math.round(d*10)/10:Math.round(d);cmp=p||tot?(q?'<em class="'+(q>0?'up':'dn')+'">'+esc((q>0?'+':'−')+(m==='dur'?fmtDur(Math.abs(q)):m==='vol'?big(Math.abs(q)):fmtN(Math.abs(q)))+' par rapport '+P.bef)+'</em>':'<em>pareil qu\'avant</em>'):''}}
+  if(P.n&&f0<P.from){const a=f0>P.pfrom?f0:P.pfrom,e=key(add(parse(P.from),-1)),w=(jEntre(a,e)+1)/7;if(w>=2){const p=sum(a,e)/w,d=av-p,q=m==='n'?Math.round(d*10)/10:Math.round(d);cmp=p||tot?(q?'<em class="'+(q>0?'up':'dn')+'">'+esc((q>0?'+':'−')+(m==='dur'?fmtDur(Math.abs(q)):m==='vol'?big(Math.abs(q)):fmtN(Math.abs(q)))+' par rapport '+P.bef)+'</em>':'<em>pareil qu\'avant</em>'):''}}
   h+='<p class="st9b"><b>'+esc(m==='n'?fmtN(Math.round(av*10)/10):m==='st'?fmtN(Math.round(av)):rgTxt(m,av))+'</b><span>'+esc(m==='n'?'séance'+(av>=1.95?'s':'')+' par semaine':m==='st'?'série'+(av>=1.5?'s':'')+' par semaine':'par semaine')+'</span>'+cmp+'</p>'
     +'<div class="mz8m" role="group" aria-label="Mesure">'+RG.map(z=>'<button type="button" data-evo="'+z[0]+'" aria-pressed="'+(z[0]===m)+'">'+z[1]+'</button>').join('')+'</div>';
   if(!tot){box.innerHTML=h+'<p class="st9n">'+(m==='dur'?'Indique la durée de tes séances pour voir ton temps d\'entraînement.':m==='vol'?'Note séries × répétitions × kg dans tes séances pour voir le volume.':m==='st'?'Note tes séries dans tes séances pour les compter ici.':'Aucune séance sur cette période.')+'</p>';return}

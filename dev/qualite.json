@@ -1,104 +1,116 @@
 {
  "abime": {
-  "date": "2026-12-24T10:56",
-  "detail": "graine 739974 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 16 s",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T09:36",
+  "detail": "graine 739975 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 20 s",
+  "empreinte": "8bdfa4ac2916b04e",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-24T10:56",
-  "detail": "CHIFFRES : 24 carnets au hasard (graine 7399740), 7146 comparaisons, 0 différence(s)",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T11:11",
+  "detail": "18610 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
+  "empreinte": "f4e111f04879c93e",
   "ok": true
  },
  "code": {
-  "date": "2026-12-24T10:54",
-  "detail": "6125 lignes vérifiées",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T11:33",
+  "detail": "5300 lignes vérifiées",
+  "empreinte": "e3ac5e54af2e55d2",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-24T11:50",
-  "detail": "1.47 Mo · 16 modules isolés · version 9.3.0",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T11:33",
+  "detail": "1.39 Mo · 16 modules isolés · version 9.3.0",
+  "empreinte": "e3ac5e54af2e55d2",
   "ok": true
  },
  "images": {
-  "date": "2026-12-24T11:01",
-  "detail": "IMAGES : 169 images, 0 problème(s), 21 s",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-24T22:59",
+  "detail": "IMAGES : 169 images, 0 problème(s), 22 s",
+  "empreinte": "a6fdb167cef268b5",
   "ok": true
  },
  "iphone": {
-  "date": "2026-12-24T10:54",
+  "date": "2026-12-25T11:33",
   "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
-  "empreinte": "6f15a48fd9171a0d",
+  "empreinte": "e3ac5e54af2e55d2",
   "ok": true
  },
  "lisible": {
-  "date": "2026-12-24T11:00",
-  "detail": "LISIBLE : 12 thèmes, 37 écrans, 0 problème(s), 215 s",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-24T22:58",
+  "detail": "LISIBLE : 12 thèmes, 45 écrans, 0 problème(s), 314 s",
+  "empreinte": "a6fdb167cef268b5",
   "ok": true
  },
  "majour": {
-  "date": "2026-12-24T10:55",
-  "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 8 / 8",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T09:48",
+  "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 22 / 22",
+  "empreinte": "ebadd7c32bcf19cc",
   "ok": true
  },
  "mobile": {
-  "date": "2026-12-24T11:13",
+  "date": "2026-12-24T23:00",
   "detail": "voix921_an 77/77 · voix921 51/51 · emom92 8/8 · pyr92 fr 6/6 · pyr92 en 6/6 · tour921 40/40 · saisie92 14/14",
-  "empreinte": "6f15a48fd9171a0d",
+  "empreinte": "a6fdb167cef268b5",
+  "ok": true
+ },
+ "ouverture": {
+  "date": "2026-12-25T09:49",
+  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 400 ms (processeur ralenti 6 fois) · aucun problème",
+  "empreinte": "ebadd7c32bcf19cc",
+  "ok": true
+ },
+ "pieges": {
+  "date": "2026-12-25T09:37",
+  "detail": "PIÈGES : 359 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739975, 47 s",
+  "empreinte": "8bdfa4ac2916b04e",
   "ok": true
  },
  "regressions": {
-  "date": "2026-12-24T11:15",
-  "detail": "769 / 769",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-24T23:03",
+  "detail": "798 / 798",
+  "empreinte": "a6fdb167cef268b5",
   "ok": true
  },
  "robot": {
-  "date": "2026-12-24T11:11",
-  "detail": "1308 touchers, graine 739974",
-  "empreinte": "6f15a48fd9171a0d",
-  "ok": true
+  "date": "2026-12-24T23:18",
+  "detail": "1981 touchers, 140 « Annuler » vérifiés, 674 sortes de boutons en français, 721 sortes de boutons en anglais, graine 739974 | ✗ largeur 320 px, texte 100 % : texte coupé « Magnésium » · Cycles | ✗ largeur 320 px, texte 125 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur 320 px, texte 125 % : texte plus large que sa colonne « mars » · Cycles | ✗ largeur 360 px, texte 112 % : texte coupé « Magnésium » · Cycles | ✗ largeur 375 px, texte 150 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur 375 px, texte 150 % : texte plus large que sa colonne « mars » · Cycles | ✗ largeur : texte coupé « Bench press, Rowing haltère, Développé m » · mercredi 23 décembre > Semaine | ✗ largeur : texte coupé « Squat, Soulevé de terre, Tractions » · mercredi 23 décembre > Semaine … (+10) | ✗ largeur 320 px, texte 100 % : texte coupé « Magnésium » · Cycles | ✗ largeur 320 px, texte 125 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur 360 px, texte 112 % : texte coupé « Magnésium » · Cycles | ✗ largeur 375 px, texte 150 % : texte coupé « Magnésium » · Cycles (+4) | ✗ largeur : texte coupé « Bench press, Dumbbell row, Overhead pres » · Wednesday 23 December > Week | ✗ largeur 320 px, texte 100 % : texte coupé « Bench press, Dumbbell row, Overhead pres » · Wednesday 23 December > Week | ✗ largeur 320 px, texte 100 % : texte coupé « Squat, Deadlift, Pull-ups » · Wednesday 23 December > Week | ✗ largeur 320 px, texte 125 % : texte coupé « Bench press, Dumbbell row, Overhead pres » · We",
+  "empreinte": "a6fdb167cef268b5",
+  "ok": false
  },
  "securite": {
-  "date": "2026-12-24T11:50",
+  "date": "2026-12-25T11:33",
   "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site",
-  "empreinte": "6f15a48fd9171a0d",
+  "empreinte": "e3ac5e54af2e55d2",
   "ok": true
  },
  "style": {
-  "date": "2026-12-24T10:54",
-  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 252468",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T11:33",
+  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 258699",
+  "empreinte": "e3ac5e54af2e55d2",
   "ok": true
  },
  "surete": {
-  "date": "2026-12-24T10:55",
-  "detail": "31 / 31",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T09:47",
+  "detail": "66 / 66",
+  "empreinte": "ebadd7c32bcf19cc",
   "ok": true
  },
  "textes": {
-  "date": "2026-12-24T10:54",
+  "date": "2026-12-25T11:33",
   "detail": "total 0",
-  "empreinte": "6f15a48fd9171a0d",
+  "empreinte": "e3ac5e54af2e55d2",
   "ok": true
  },
  "version": {
-  "date": "2026-12-24T10:54",
+  "date": "2026-12-25T09:34",
   "detail": "appli 9.3.0, version.json 9.3.0, cache 9.3.0, absente de dev/PLAN.md",
-  "empreinte": "6f15a48fd9171a0d",
+  "empreinte": "8bdfa4ac2916b04e",
   "ok": false
  },
  "vitesse": {
-  "date": "2026-12-24T10:57",
-  "detail": "VITESSE : démarrage 0.9 s · écran le plus lent stats 170 ms · enregistrement 38 ms · 468 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
-  "empreinte": "6f15a48fd9171a0d",
+  "date": "2026-12-25T11:34",
+  "detail": "VITESSE : démarrage 0.7 s · écran le plus lent stats 109 ms · enregistrement 65 ms · 432 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
+  "empreinte": "e3ac5e54af2e55d2",
   "ok": true
  }
 }

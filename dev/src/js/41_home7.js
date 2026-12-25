@@ -20,7 +20,7 @@ function spark7(vals,cls){if(vals.length<2)return '';const mn=Math.min(...vals),
   return '<svg class="spk7'+(cls?' '+cls:'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,'+H+' '+d+' '+W+','+H+'" class="spa"/><polyline points="'+d+'" class="spl" vector-effect="non-scaling-stroke"/></svg>'}
 /* écart sur environ N jours pour une liste de mesures triée [{d,v}] */
 function mzDelta(L,days){if(L.length<2)return null;const last=L[L.length-1],ref=key(add(parse(last.d),-(days||30)));let b=null;
-  for(const x of L){if(x.d<=ref)b=x;else break}if(!b)b=L[0];if(b===last)return null;return{v:Math.round((last.v-b.v)*10)/10,d:Math.round((parse(last.d)-parse(b.d))/864e5)}}
+  for(const x of L){if(x.d<=ref)b=x;else break}if(!b)b=L[0];if(b===last)return null;return{v:Math.round((last.v-b.v)*10)/10,d:jEntre(b.d,last.d)}}
 const waistSorted=()=>arr(S.meas&&S.meas.taille).slice().sort((a,b)=>a.d<b.d?-1:1);
 /* feuille « Nouvelle mesure » : poids et tour de taille en une fois, avec la bonne façon de mesurer */
 function bwSheet(){const L=bwSorted(),last=L[L.length-1],Wt=waistSorted(),lw=Wt[Wt.length-1],lh=mzSorted('h').pop(),ph={w:last?fmtN(last.v):'75',t:lw?fmtN(lw.v):'Facultatif',bg:'Facultatif',bd:'Facultatif',c:'Facultatif',h:lh?mzFmt('h',lh.v):'1,75'};

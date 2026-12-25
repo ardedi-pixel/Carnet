@@ -39,10 +39,6 @@ html.rm .pl7er.fl,html.rm .pf.fl{animation:none;box-shadow:0 0 0 2px var(--lead)
 #gbox>.pl7more{margin-bottom:10px}
 #gbox>.pl7more textarea{width:100%;box-sizing:border-box}
 @media (max-width:360px){.pl7erd{padding-left:0}.pl7er2{grid-template-columns:repeat(2,1fr)}}
-/* noms d'exercice entiers ailleurs aussi */
-.cmpr b{white-space:normal;overflow-wrap:anywhere}
-.pl7tl small{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-/* boutons d'ordre du formulaire plus discrets */
 /* ===================== Skills (v8.1) : sobre, étapes et statuts ===================== */
 .sk8top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .sk8top .t{margin:0}.sk8top .note{margin:2px 0 0}

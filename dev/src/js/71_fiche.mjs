@@ -4,7 +4,7 @@
    Ordre : la valeur et sa date, la courbe, la période, l'écart avec avant, ce que montrent les données (plateau, objectif du
    programme atteint deux fois), les records (à ajuster ici), les dernières séances, ce qui a changé sur 4 semaines.
    Le 1RM reste une estimation (« ≈ »). L'appli observe et propose, elle ne change rien sans validation. */
-import { $, S, esc, fmtN, LOC, parse, T, TK, arr, ico, unitL, isTimed, lbTy, pfRows, pfMetrics, pfTop, pfTxt, pfMain, perfSets, prPer, prSeg, prEvo, prRows, prFiltTxt, grLine, grPoints, anPlateauHtml, anOverHtml, pfWhy, glQ, recMax, recEdit, openSheet } from './app'
+import { $, S, esc, fmtN, LOC, parse, T, TK, arr, ico, unitL, isTimed, lbTy, pfRows, pfMetrics, pfTop, pfTxt, pfMain, perfSets, prPer, prSeg, prEvo, prRows, prFiltTxt, grLine, grPoints, anPlateauHtml, anOverHtml, pfWhy, glQ, recTop, recEdit, openSheet, rowSel } from './app'
 let F=null;
 const UK={reps:'r',kg:'kg',sec:'sec'};
 export const fxDate=(d,y)=>parse(d).toLocaleDateString(LOC(),Object.assign({day:'numeric',month:'long'},y||parse(d).getFullYear()!==T.getFullYear()?{year:'numeric'}:{}));
@@ -27,9 +27,9 @@ export function fxDraw(){const box=$('fx9');if(!box||!F||!$('gsheet').classList.
   h+=anPlateauHtml(x)+anOverHtml(x);
   /* meilleures valeurs, toutes périodes ; un record noté à la main compte aussi (« meilleur » et « record » disent la même chose) */
   const N={kg:lbTy(x)==='pdc'?'Lest max':'Charge max',r:'Répétitions max',sec:'Durée max',vol:'Volume max (séance)',rm:'1RM estimé max',as:'Assistance la plus faible'},rk=rc?UK[rc.unit]:'';
-  h+='<h5 class="h5">Meilleures valeurs</h5><ul class="fx9l">'+['kg','r','sec','rm','vol','as'].map(k=>{let t=pfTop(k,R);if(rc&&k===rk&&recMax(rc)>t.v){const b=rc.hist.reduce((a,z)=>z.v>a.v?z:a);t={v:b.v,r:0,d:b.d}}return t.v?'<li><span>'+N[k]+'<small>'+esc(fxDate(t.d))+'</small></span><b>'+esc(pfTxt(k,x,t))+'</b></li>':''}).join('')+'</ul>'+(rc?recEdit(rc):'');
+  h+='<h5 class="h5">Meilleures valeurs</h5><ul class="fx9l">'+['kg','r','sec','rm','vol','as'].map(k=>{let t=pfTop(k,R);const b=rc&&k===rk?recTop(rc):null;if(b&&b.v>t.v)t={v:b.v,r:0,d:b.d};return t.v?'<li><span>'+N[k]+'<small>'+esc(fxDate(t.d))+'</small></span><b>'+esc(pfTxt(k,x,t))+'</b></li>':''}).join('')+'</ul>'+(rc?recEdit(rc):'');
   const L=R.filter(r=>!r.man).slice(-4).reverse();if(L.length)h+='<h5 class="h5">Dernières séances</h5><ul class="fx9l">'+L.map(r=>'<li><span>'+esc(fxDate(r.d))+'</span><b>'+esc(r.real?perfSets({sets:r.sets},x):(r.p.s>1?r.p.s+' × ':'')+(isTimed(x)?r.sec+' s':r.r+' rép.')+(r.kg?' · '+fmtN(r.kg)+' kg':''))+'</b></li>').join('')+'</ul>';
-  h+=pfWhy(x);box.innerHTML=h;box.querySelectorAll('details').forEach(d=>{if(op.includes(d.dataset.k))d.open=true});if(!E)return;
+  h+=pfWhy(x);box.innerHTML=h;rowSel(box.querySelector('.mz8m'));box.querySelectorAll('details').forEach(d=>{if(op.includes(d.dataset.k))d.open=true});if(!E)return;
   const g=S.goals.find(q=>q.ex===x&&!q.done&&UK[q.unit]===m),pt=grPoints(E.C,r=>Math.round((+r[m]||0)*10)/10,low).P;
   grLine('fx9c',pt.map(p=>({d:p.d,v:p.v,a:pfTxt(m,x,m==='kg'?pfTop('kg',[p.r]):{v:p.v}),b:fxDate(p.d)})),{h:210,low,int:m==='r'||m==='sec',lab:x,goal:g?{v:+g.target,l:'Objectif '+fmtN(g.target)}:null})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fxm],[data-fxp]');if(!b||!F)return;if(b.dataset.fxm)F.m=b.dataset.fxm;else F.k=b.dataset.fxp;fxDraw();const q=document.querySelector(b.dataset.fxm?'[data-fxm="'+b.dataset.fxm+'"]':'[data-fxp="'+b.dataset.fxp+'"]');if(q)q.focus({preventScroll:true})});

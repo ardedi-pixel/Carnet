@@ -25,6 +25,16 @@ def decls(src):
                 if c==q:q=''
                 i+=1;continue
             if c in '\'"`':q=c;i+=1;continue
+            if src.startswith('/*',i):i=src.find('*/',i)+2;continue   # v9.3 : commentaires et expressions régulières sautés (un guillemet dedans décalait toute la lecture)
+            if src.startswith('//',i):i=src.find('\n',i);continue
+            if c=='/' and re.search(r'(?:[(,=:\[!&|?{};+>]|\breturn)\s*$',src[max(0,i-12):i]):
+                j=i+1;cl=False
+                while src[j]!='/' or cl:
+                    if src[j]=='\\':j+=1
+                    elif src[j]=='[':cl=True
+                    elif src[j]==']':cl=False
+                    j+=1
+                i=j+1;continue
             if c in '([{':dep+=1
             elif c in ')]}':dep-=1
             elif dep==0 and c=='\n':break
@@ -93,6 +103,8 @@ if ERR:
 js=pre+'\n'.join(mods)+post
 css=R('style.css')+''.join(R('css/'+f) for f in sorted(os.listdir(D+'css')) if f.endswith('.css'))
 out=R('head.html')+'<style>'+css+R('body.html')+js+R('tail.html')
+# v9.3 : un commentaire seul sur ses lignes reste dans les sources, pas dans la page publiée : 10 % de moins à télécharger, et pas de notes de travail chez les gens
+out=re.sub(r'^[ \t]*(?:/\*(?:(?!\*/).)*\*/|<!--(?:(?!-->).)*-->)[ \t]*\n','',out,flags=re.M|re.S)
 # v9.3 : la version s'écrit à un seul endroit, APP_V dans src/app.js ; version.json (« nouvelle version disponible ») et le nom du cache
 # de sw.js suivent tout seuls. Avec une adresse de sortie en argument, seul ce fichier est écrit.
 V=re.search(r"^const APP_V='(\d+\.\d+\.\d+)';",R('app.js'),re.M)

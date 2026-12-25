@@ -24,7 +24,7 @@ function renderSupp(){const v=$('vSupp');if(!v)return;const s=SP(),T5=[['today',
   if(!s.list.length&&s.tab!=='hist')h+=spEmpty();
   else h+=s.tab==='list'?spLib():s.tab==='cyc'?spCycV():s.tab==='cal'?'<section class="panel wide sp7cal">'+spCalHtml()+'</section>':s.tab==='hist'?spHistV():spTodayV();
   h+='<p class="wide sp7disc">'+ico('info')+'<span>Outil d\'organisation et de suivi : il ne remplace pas l\'avis d\'un professionnel de santé. Suis la notice de chaque produit.</span></p>';
-  v.innerHTML=h;const a=v.querySelector('.sp7nav [aria-pressed="true"]');if(a&&a.scrollIntoView)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
+  v.innerHTML=h;rowSel(v.querySelector('.sp7nav .mz8m'))}
 function spEmpty(){return '<section class="panel wide sp7emp"><span class="sp7empi">'+ico('pill')+'</span><h2 class="t">Tes compléments, au même endroit</h2>'
   +'<p>Ajoute un complément : l\'appli calcule ses cycles, prépare ta routine du jour, te le rappelle et garde l\'historique.</p>'
   +'<button type="button" class="btn big" data-sp="add">'+ico('add')+'<span>Ajouter un complément</span></button></section>'}
@@ -105,7 +105,9 @@ function spRuns(x,a,n){const R=[];let cur=null;for(let i=0;i<n;i++){const k=spAd
   if(!cur||cur.t!==t){cur={t,i,n:1,res:p.k==='on'&&spIsRes(x,k)};R.push(cur)}else cur.n++}return R.filter(r=>r.t)}
 function spCycV(){const s=SP(),k=spToday(),W=s.tw||90,a=spAdd(k,-Math.round(W*.2)),pc=i=>(i/W*100).toFixed(3);
   const L=s.list.filter(x=>x.mode!=='def'&&!(x.d1&&x.d1<a)&&!(x.d0>spAdd(a,W-1)));
-  let ax='';for(let i=0;i<W;i++){const d=spAdd(a,i);if(d.slice(8)==='01'||i===0)ax+='<span style="left:'+pc(i)+'%">'+esc(mName(+d.slice(0,4),+d.slice(5,7)-1))+'</span>'}
+  /* étiquettes des mois : aucune là où elle n'a pas la place (moins de pl jours avant la suivante ou avant le bord) */
+  const pl=Math.ceil(W*.17),un=i=>spAdd(a,i).slice(8)==='01';let ax='';
+  for(let i=0;i<=W-pl;i++){const d=spAdd(a,i);if(un(i)||i===0&&!Array.from({length:pl-1},(_,j)=>un(j+1)).some(Boolean))ax+='<span style="left:'+pc(i)+'%">'+esc(mName(+d.slice(0,4),+d.slice(5,7)-1))+'</span>'}
   const td='<i class="sp7tday" style="left:'+pc(spDn(k)-spDn(a)+.5)+'%"></i>';
   let h='<section class="panel wide sp7tl"><div class="sp7lh"><h2 class="t">Frise des cycles</h2><div class="seg sm" role="group" aria-label="Période">'+[[30,'1 mois'],[90,'3 mois'],[180,'6 mois']].map(w=>'<button type="button" data-sptw="'+w[0]+'" aria-pressed="'+(W===w[0])+'">'+w[1]+'</button>').join('')+'</div></div>';
   h+=L.length?'<div class="sp7tw"><div class="sp7ax">'+ax+'</div>'+L.map(x=>'<button type="button" class="sp7tr" data-spe="'+x.id+'"><span class="sp7tn notr">'+esc(x.n)+'</span><span class="sp7tb" style="--c:'+spCol(x)+'">'+spRuns(x,a,W).map(r=>'<i class="r-'+r.t+(r.res?' res':'')+'" style="left:'+pc(r.i)+'%;width:'+pc(r.n)+'%"></i>').join('')+td+'</span></button>').join('')+'</div>'

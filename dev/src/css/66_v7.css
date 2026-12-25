@@ -43,9 +43,9 @@ html[data-season=spring] .day:not(.has):not(.out){background-image:linear-gradie
 html[data-season=summer] .day:not(.has):not(.out){background-image:linear-gradient(to top,rgba(241,211,154,.22),transparent 55%)}
 html.rm #fx7{display:none}
 /* en-tête des pages (plus court que l'accueil) : on montre le ciel de l'illustration de saison, pas le sol clair, pour garder le titre lisible */
-html[data-season] body:not([data-v=home]) .top{background-position:center 22%!important}
+html[data-season] body:not([data-v=home]) .top{background-position:center calc(22% + .78*env(safe-area-inset-top,0px))!important} /* v9.3 : avec une encoche, l'illustration descend d'autant ; sinon le titre tombait sur les collines */
 html[data-season=spring] .top :is(h1,.kick),html[data-season=summer] .top :is(h1,.kick){text-shadow:0 0 10px rgba(255,255,255,.75)}
 html[data-season=autumn] .top :is(h1,.kick){text-shadow:0 0 10px rgba(255,214,170,.55)} /* v9.3 : brun foncé sur le ciel orange (le blanc y était à 2,2 de contraste) */
 html[data-season=winter] .top :is(h1,.kick){text-shadow:0 1px 2px rgba(3,10,25,.6),0 0 10px rgba(3,10,25,.45)}
 /* hiver, pages hors accueil : l'illustration est calée en haut pour que les sommets enneigés passent sous le titre */
-html[data-season=winter] body:not([data-v=home]) .top{background-position:center top!important}
+html[data-season=winter] body:not([data-v=home]) .top{background-position:center env(safe-area-inset-top,0px)!important}

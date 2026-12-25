@@ -12,11 +12,11 @@ import jeux
 from playwright.sync_api import sync_playwright
 U=os.environ.get('CARNET','http://127.0.0.1:8768/');CH='/opt/pw-browsers/chromium';RAL=4;MS_REF=100
 # budgets en ms (processeur ralenti 4 fois), environ 2,5 fois les valeurs mesurées en 9.3 (démarrage 700, écran le plus lent 94, enregistrement 39)
-DEM=1800;ECRAN=280;SAVE=120;POIDS=480_000
+DEM=1800;ECRAN=280;SAVE=120;POIDS=445_000
 ECRANS='accueil calendrier programmes nutrition complements carnet mesures stats records skills minuteurs exercices preparation ressources reglages'.split()
 ETALON="""()=>{const f=()=>{const a=performance.now(),o=[];for(let i=0;i<4e4;i++)o.push({i,s:'x'+i%977,v:Math.sin(i)});const j=JSON.parse(JSON.stringify(o));j.sort((p,q)=>p.v-q.v);let h=0;for(const x of j)h=(h*31+x.s.length+x.i)|0;return performance.now()-a+(h===-1)};f();return Math.min(f(),f(),f())}"""
-# compte les images demandées par l'appli (requestAnimationFrame) et note les tâches longues
-GUET="(()=>{const r=requestAnimationFrame;window.__img=0;window.requestAnimationFrame=f=>r(t=>{window.__img++;f(t)});window.__long=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__long.push(Math.round(e.duration)))).observe({entryTypes:['longtask']})}catch(e){}})();"
+# compte les images demandées par l'appli (requestAnimationFrame), note les tâches longues, et l'heure où l'appli est prête (son code part après la première image : ouverture.py)
+GUET="(()=>{let ok;Object.defineProperty(window,'CARNET_OK',{configurable:true,get:()=>ok,set:v=>{ok=v;window.__pret=performance.now()}});const r=requestAnimationFrame;window.__img=0;window.requestAnimationFrame=f=>r(t=>{window.__img++;f(t)});window.__long=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__long.push(Math.round(e.duration)))).observe({entryTypes:['longtask']})}catch(e){}})();"
 def ouvre(p,th,jeu='enorme',ral=RAL):
     b=p.chromium.launch(executable_path=CH);c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,locale='fr-FR',timezone_id='Europe/Brussels',service_workers='block',has_touch=True)
     d=jeux.donnees(jeu);d.update(th=th,splash='off')
@@ -29,7 +29,7 @@ def temps(th='hiver'):
     with sync_playwright() as p:
         b,g,n=ouvre(p,th);g.goto('about:blank');et=min(g.evaluate(ETALON) for _ in range(2));k=max(1,et/(MS_REF));L=[]
         for _ in range(3):
-            g.goto('about:blank');g.goto(U,wait_until='load');g.wait_for_function('window.CARNET_OK');L.append(g.evaluate("performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd"))
+            g.goto('about:blank');g.goto(U,wait_until='load');g.wait_for_function('()=>window.CARNET_OK');L.append(g.evaluate("window.__pret"))
         dem=sorted(L)[1];K.append('démarrage %.1f s'%(dem/1000))
         if dem>DEM*k:out.append('démarrage : %d ms (budget %d)'%(dem,DEM*k))
         P={}
@@ -46,7 +46,7 @@ def temps(th='hiver'):
 def repos(a):
     e,th=a;out=[]
     with sync_playwright() as p:
-        b,g,_=ouvre(p,th,'moyen',1);g.goto(U+'#'+e);g.wait_for_function('window.CARNET_OK');g.wait_for_timeout(15500)
+        b,g,_=ouvre(p,th,'moyen',1);g.goto(U+'#'+e);g.wait_for_function('()=>window.CARNET_OK');g.wait_for_timeout(15500)
         cd=g.context.new_cdp_session(g);cd.send('Performance.enable');M=lambda:{m['name']:m['value'] for m in cd.send('Performance.getMetrics')['metrics']};m0=M()
         x=g.evaluate("""async()=>{const a=window.__img;await new Promise(r=>setTimeout(r,1500));const A=document.getAnimations().filter(q=>q.playState==='running').map(q=>(q.animationName||q.transitionProperty||'?')+' sur '+((q.effect.target||{}).className||(q.effect.target||{}).id||(q.effect.target||{}).tagName));return [window.__img-a,[...new Set(A.map(String))].slice(0,4)]}""")
         n=M()['RecalcStyleCount']-m0['RecalcStyleCount']   # voit aussi les animations dessinées dans les images SVG

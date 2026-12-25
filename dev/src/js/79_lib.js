@@ -122,7 +122,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lbedit],[d
   if(d.lbedit!==undefined){lbEdit(d.lbedit);return}if(d.lbnew!==undefined){lbEdit('',d.lbnew);return}if(d.lbadd!==undefined){lbEdit('');return}if(d.lbmore!==undefined){lbMore(d.lbmore);return}
   if(d.lba==='cancel'){const x=lbE&&lbE.x;lbE=null;if(x)showGuide(x);else closeSheet();return}if(d.lba==='save'){lbSave();return}
   if(d.lbstats!==undefined){exSheet(d.lbstats);return} /* v9.3 : la fiche s'ouvre sur place (avant : changement de page puis liste déroulante) */
-  if(d.lbdup!==undefined){const x=d.lbdup;let n=x+' (copie)',k=2;while(allEx().includes(n))n=x+' (copie '+(k++)+')';const g=S.exg.find(g=>g[1].includes(x))||S.exg[0];g[1].splice(g[1].indexOf(x)+1,0,n);if(lbOf(x))LB()[n]=Object.assign({},lbOf(x),{u:Date.now()});save();lbEdit(n);return}
+  if(d.lbdup!==undefined){const x=d.lbdup,t=trS(x);let n=t+trS(' (copie)'),k=2;while(allEx().includes(n))n=t+trS(' (copie '+(k++)+')');const g=S.exg.find(g=>g[1].includes(x))||S.exg[0];g[1].splice(g[1].indexOf(x)+1,0,n);if(lbOf(x))LB()[n]=Object.assign({},lbOf(x),{u:Date.now()});save();lbEdit(n);return}
   if(d.lbdel!==undefined){const x=d.lbdel,gi=S.exg.findIndex(g=>g[1].includes(x));if(gi<0){closeSheet();return}const i=S.exg[gi][1].indexOf(x);S.exg[gi][1].splice(i,1);save();closeSheet();try{renderGuideList()}catch(er){}
     snack('Exercice retiré de ta liste','Annuler',()=>{if(!S.exg[gi])return;S.exg[gi][1].splice(Math.min(i,S.exg[gi][1].length),0,x);save();try{renderGuideList()}catch(er){}});return}});
 /* ---- liste de la bibliothèque : recherche + filtres (muscle, matériel), « + Nouvel exercice » ---- */
@@ -130,24 +130,29 @@ let lbFm='',lbFe='';
 function lbFilterHtml(){const mus=ANG.filter(g=>allEx().some(x=>lbMus(x).mp.includes(g)));
   return '<div class="lb8f"><select id="lbFm" aria-label="Muscle"><option value="">Muscles : tous</option>'+mus.map(g=>'<option value="'+esc(g)+'"'+(g===lbFm?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'
     +'<select id="lbFe" aria-label="Matériel"><option value="">Matériel : tout</option>'+LBEQ.map(q=>'<option value="'+esc(q)+'"'+(q===lbFe?' selected':'')+'>'+esc(q==='Aucun'?'Sans matériel':q)+'</option>').join('')+'</select>'
-    +'<button type="button" class="btn sm" data-lbadd="1">'+ico('plus')+' Nouvel exercice</button></div>'}
+    +'<button type="button" class="btn sm" data-lbadd="1">'+ico('add')+' Nouvel exercice</button></div>'}
 function lbPass(x){if(lbFm&&!lbMus(x).mp.includes(lbFm))return false;if(lbFe){const E=lbEq(x);if(lbFe==='Aucun'?!(E.length===1&&E[0]==='Aucun'):!E.includes(lbFe))return false}return true}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='lbFm'){lbFm=t.value;renderGuideList()}else if(t.id==='lbFe'){lbFe=t.value;renderGuideList()}});
 /* ---- remplacer un exercice (mode séance, formulaire) : suggestions + recherche + matériel disponible ---- */
-let lbRp=null; /* {k:'form', x, i} */
-function lbReplSheet(k,x,i){lbRp={k,x,i};const E=Array.isArray(S.eqOk)?S.eqOk:[];
+let lbRp=null; /* exercice à remplacer dans la séance en cours de saisie */
+const lbRpHtml=()=>lbAltHtml(lbAlts(lbRp,99).filter(o=>!form.ex.includes(o.x)).slice(0,6),'lbpick'); /* v9.3 : jamais un exercice déjà dans la séance */
+function lbReplSheet(x){lbRp=x;const E=Array.isArray(S.eqOk)?S.eqOk:[];
   openSheet('<h3>Remplacer</h3><p class="findsub"><span class="notr">'+esc(x)+'</span><span> · </span><span>pour cette séance seulement</span></p>'
     +'<details class="sk8x"'+(E.length?' open':'')+'><summary><span>Mon matériel disponible</span><small>'+(E.length?E.length:esc(trS('Tout')))+'</small></summary>'+lbChips('eqok',LBEQ.filter(q=>q!=='Aucun'),E,1)+'</details>'
-    +'<div id="lb8rl">'+lbAltHtml(lbAlts(x,6),'lbpick')+'</div>'
+    +'<div id="lb8rl">'+lbRpHtml()+'</div>'
     +'<div class="pl7add"><input class="pl7in" id="lbRq" list="lb8rpl" placeholder="Autre exercice…" maxlength="80"><button type="button" class="btn sm" data-lbpickq="1">Choisir</button></div>'
-    +'<datalist id="lb8rpl">'+allEx().filter(y=>y!==x).map(y=>'<option value="'+esc(y)+'">').join('')+'</datalist>'
+    +'<datalist id="lb8rpl">'+allEx().filter(y=>!form.ex.includes(y)).map(y=>'<option value="'+esc(y)+'">').join('')+'</datalist>'
     +'<p class="note">Les résultats du remplaçant sont enregistrés à son nom ; ceux de l\'exercice d\'origine restent les siens.</p>')}
-document.addEventListener('click',e=>{const c=e.target.closest('#gbox .lb8ch[data-lbf="eqok"] .chip');if(!c||!lbRp)return;setTimeout(()=>{S.eqOk=lbSel('eqok',1);save();const L=$('lb8rl');if(L)L.innerHTML=lbAltHtml(lbAlts(lbRp.x,6),'lbpick')},0)});
-function lbDoRepl(y){const R=lbRp;if(!R||!y||y===R.x)return;y=addExercise(y)||y;lbRp=null;closeSheet();
-  if(R.k==='form'&&form){const x=R.x,i=form.ex.indexOf(x);if(i<0)return;const has=!(form.perf[x]||{}).pre&&Object.entries(form.perf[x]||{}).some(([k,v])=>k!=='asOn'&&v&&(typeof v!=='object'||(Array.isArray(v)&&v.some(z=>+z.r||+z.kg||+z.sec))));
-    form.rp=form.rp||{};form.rp[y]=form.rp[x]||x;form.pl=form.pl||{};if(form.pl[x])form.pl[y]=Object.assign({},form.pl[x],{x:y});
-    if(has)form.ex.splice(i+1,0,y);else{form.ex[i]=y;if(form.pl[x]&&!has)delete form.pl[x]}form.perf[y]=form.perf[y]||{};drawForm();snack('Remplacé par '+y,'Annuler',()=>{if(!form)return;const j=form.ex.indexOf(y);if(j>=0){if(has)form.ex.splice(j,1);else form.ex[j]=x}delete form.rp[y];drawForm()})}}
+document.addEventListener('click',e=>{const c=e.target.closest('#gbox .lb8ch[data-lbf="eqok"] .chip');if(!c||!lbRp)return;setTimeout(()=>{S.eqOk=lbSel('eqok',1);save();const L=$('lb8rl');if(L&&form)L.innerHTML=lbRpHtml()},0)});
+function lbDoRepl(y){const f=form,x=lbRp,i=f&&x?f.ex.indexOf(x):-1;if(i<0||!y)return;
+  if(f.ex.some(z=>norm(z)===norm(y))){toast('Déjà dans cette séance');return} /* v9.3 : le même exercice deux fois était compté deux fois */
+  const exg=allEx().some(z=>norm(z)===norm(y))?null:clone(S.exg);y=addExercise(y)||y;lbRp=null;closeSheet();
+  const p=f.perf[x]||{},has=!p.pre&&Object.entries(p).some(([k,v])=>k!=='asOn'&&v&&(typeof v!=='object'||(Array.isArray(v)&&v.some(z=>+z.r||+z.kg||+z.sec))));f.rp=f.rp||{};f.pl=f.pl||{};
+  const bk=[[f.perf,y],[f.rp,y],[f.pl,y],[f.pl,x]].map(([o,k])=>[o,k,o[k]]);
+  f.rp[y]=f.rp[x]||x;if(f.pl[x])f.pl[y]=Object.assign({},f.pl[x],{x:y});if(has)f.ex.splice(i+1,0,y);else{f.ex[i]=y;delete f.pl[x]}f.perf[y]=f.perf[y]||{};drawForm();
+  snack('Remplacé par '+y,'Annuler',()=>{if(form!==f)return;const j=f.ex.indexOf(y);if(j>=0){if(has)f.ex.splice(j,1);else f.ex[j]=x}
+    bk.forEach(([o,k,v])=>{if(v===undefined)delete o[k];else o[k]=v});if(exg){S.exg=exg;save()}drawForm()})} /* v9.3 : les séries prévues reviennent, l'exercice créé repart */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lbpick],[data-lbpickq],[data-lbrepl]');if(!b)return;
   if(b.dataset.lbpick){lbDoRepl(b.dataset.lbpick);return}
   if(b.dataset.lbpickq){const v=String(($('lbRq')||{}).value||'').trim().replace(/\s+/g,' ');if(!v){$('lbRq').focus();return}lbDoRepl(v);return}
-  if(b.dataset.lbrepl!==undefined&&form){lbReplSheet('form',b.dataset.lbrepl);return}});
+  if(b.dataset.lbrepl!==undefined&&form){lbReplSheet(b.dataset.lbrepl);return}});

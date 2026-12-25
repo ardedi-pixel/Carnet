@@ -9,7 +9,7 @@ function animRings(){const C=2*Math.PI*17;requestAnimationFrame(()=>requestAnima
 function flame(n){const t=n<=0?0:n<10?1:n<20?2:3,sc=n<=0?.72:n<10?.8+Math.min(9,n)*.03:n<20?1.1:1.2,o=['#55555c','#ff6a1a','#2f9bff','#9b5cff'][t],i=['#8a8a92','#ffd23f','#bfe8ff','#efdcff'][t];
   return '<svg class="flame f'+t+'" viewBox="0 0 40 48" style="--sc:'+sc.toFixed(2)+'" aria-hidden="true"><path d="M20 2C22 12 32 16 32 30a12 12 0 0 1-24 0c0-7 4-10 6-14 1 4 3 6 5 6-2-7 0-14 1-20z" fill="'+o+'"/><path d="M20 22c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3-1-3 0-6 1-9z" fill="'+i+'"/>'+(t>=2?'<g class="spk" fill="'+(t===3?'#e9d6ff':'#bfe8ff')+'"><circle cx="5" cy="14" r="1.8"/><circle cx="35" cy="9" r="1.5"/><circle cx="37" cy="25" r="1.2"/>'+(t===3?'<circle cx="3" cy="30" r="1.3"/><circle cx="20" cy="1.5" r="1.2"/>':'')+'</g>':'')+'</svg>'}
 /* ---- mascotte vivante (V4) ---- */
-function mascState(){const td=sOf(TK).length>0,h=new Date().getHours(),wm=monday(T).getTime(),wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wm).length,goal=S.goal||3,rec=S.recs.some(r=>r.hist.length>1&&r.hist[r.hist.length-1].d===TK&&r.hist[r.hist.length-1].v>Math.max(...r.hist.slice(0,-1).map(x=>x.v)));
+function mascState(){const td=sOf(TK).length>0,h=new Date().getHours(),wm=monday(T).getTime(),wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wm).length,goal=S.goal||3,rec=recEv(TK).length>0;
   if(!S.sessions.length)return['wave','grin','mWave'];if(rec)return['flex','grin','mFlex'];if(td&&wn>=goal)return['cheer','grin','mCheer'];if(td)return['thumbs','grin','mDone'];
   if(isRest(TK)||h>=22||h<6)return['sleep','sleep','mSleep'];if(h<11)return['wave','grin','mWave'];return['idle','neutral','mIdle']}
 /* D3 : décor derrière le perso selon l'heure (matin : lever de soleil ; soir et nuit : ciel étoilé ; journée : disque d'origine) */
@@ -30,7 +30,7 @@ function hdr6(){const v=curV,hc=v==='home';const h=$('hLogo');if(h&&hc&&!h.first
 function hcard(attrs,ic,kick,title,sub,extra){return '<button type="button" class="hc"'+attrs+'>'+ic+'<div>'+(kick?'<p class="kick">'+kick+'</p>':'')+(title?'<b>'+title+'</b>':'')+(sub?'<p>'+sub+'</p>':'')+(extra||'')+'</div>'+ico('chev','hcv')+'</button>'}
 const icBox=(k,txt)=>'<span class="hcic">'+(txt?esc(txt):ico(k))+'</span>';
 /* message du jour (ton choisi dans Réglages > Messages) */
-function homeMsg(){const wm=monday(T),days=[0,1,2,3,4,5,6].map(i=>key(add(wm,i))),goal=S.goal||3,wn=S.sessions.filter(s=>days.includes(s.date)).length,ls=lastSess(),gap=ls?Math.round((parse(TK)-parse(ls.date))/864e5):-1;
+function homeMsg(){const wm=monday(T),days=[0,1,2,3,4,5,6].map(i=>key(add(wm,i))),goal=S.goal||3,wn=S.sessions.filter(s=>days.includes(s.date)).length,ls=lastSess(),gap=ls?jEntre(ls.date,TK):-1;
   if(!S.sessions.length)return msg('first')[2];if(sOf(TK).length)return msg('hDone');if(isRest(TK))return msg('hRest');if(wn>=goal)return msg('hGoal');if(gap>=4)return msg('hGap',{d:gap});if(wn===0)return msg('hNew',{k:goal});return msg('hLeft',{g:goal-wn})}
 /* v7.2 : l'accueil est dessiné par home72() (43_home72.js) ; ici, seulement les cartes optionnelles activées dans Réglages */
 function renderHome(){const ls=lastSess(),mk=TK.slice(0,7),tdone=Object.keys(obj(S.tests[mk])).length,dl=deloadInfo(),run=noRestRun(),cards=[];
@@ -39,7 +39,7 @@ function renderHome(){const ls=lastSess(),mk=TK.slice(0,7),tdone=Object.keys(obj
     if(k==='defi'&&typeof chalCard==='function')h=chalCard();
     else if(k==='recap'&&typeof recapCard==='function')h=recapCard();
     else if(k==='last'&&ls){const f=feelOf(ls);h='<button type="button" class="hc" data-goday="'+ls.date+'"><span class="hcpic">'+scene(ls.place,ls.date,{who:1,fam:i7fam([ls],ls.place)})+'</span><div><p class="kick">Dernière séance · '+esc(relDay(ls.date))+'</p><b>'+(ls.ex.length?ls.ex.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join(', ')+(ls.ex.length>3?' +'+(ls.ex.length-3):''):esc(plN[ls.place]||'Séance'))+'</b><p>'+esc([plN[ls.place],ls.tod?todN[ls.tod]:'',ls.dur?fmtDur(ls.dur):''].filter(Boolean).join(' · '))+(f?' · '+f:'')+'</p></div>'+ico('chev','hcv')+'</button>'}
-    else if(k==='tip'){const tp=TIPS[Math.floor((T-new Date(T.getFullYear(),0,0))/864e5)%TIPS.length];h=hcard(' data-go="'+tp[2]+'"',icBox('bulb'),'Astuce du jour · '+esc(tp[0]),'',esc(tp[1]),'').replace('<p>','<p class="tipt">')}
+    else if(k==='tip'){const tp=TIPS[jEntre(T.getFullYear()+'-01-01',TK)%TIPS.length];h=hcard(' data-go="'+tp[2]+'"',icBox('bulb'),'Astuce du jour · '+esc(tp[0]),'',esc(tp[1]),'').replace('<p>','<p class="tipt">')}
     else if(k==='test'&&!tdone)h=hcard(' data-go="tests"',icBox('','MAX'),'Test max de '+esc(mName(T.getFullYear(),T.getMonth(),'long')),'Pas encore fait','Tractions, pompes et dips : note ton maximum du mois. 📈');
     else if(k==='deload'&&dl.n>=6&&!dl.on)h=hcard(' data-go="adv"',icBox('','−50%'),'Semaine d\'allègement',dl.n+' semaines depuis la dernière','Environ 50 % de volume en moins, même charge.');
     else if(k==='objectif'){const g=S.goals.find(x=>!x.done);if(g){const cur=goalCur(g),p=Math.min(1,cur/g.target);h=hcard(' data-go="records"',icBox('',Math.round(p*100)+'%'),'Objectif en cours',esc(goalTxt(g)),'','<span class="track"><i style="width:'+(p*100).toFixed(1)+'%"></i></span>')}}

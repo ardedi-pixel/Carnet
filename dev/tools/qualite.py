@@ -8,7 +8,7 @@
 Chaque résultat est noté dans dev/qualite.json avec l'empreinte des fichiers publiés : on peut lancer les contrôles par morceaux, et le moindre
 changement de l'appli remet tout à faire. Les tests tournent sur une copie figée du site (copie.py) : rien à démarrer avant.
 Jamais couvert : un vrai iPhone, Safari. Tout est simulé dans Chromium ; la dernière minute se fait sur le téléphone."""
-import sys,os,re,json,time,hashlib,subprocess,fcntl,shutil,tempfile,datetime as dt
+import sys,os,re,json,time,hashlib,subprocess,fcntl,shutil,tempfile,calendar,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 T=os.path.dirname(os.path.abspath(__file__));DEV=os.path.dirname(T);RAC=os.path.dirname(DEV);sys.path.insert(0,T)
 import copie
@@ -70,7 +70,7 @@ def securite(u):
     m=re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"',h)
     if not m:P.append('protection CSP absente')
     else:
-        for x in("default-src 'self'","connect-src 'self'","object-src 'none'","base-uri 'none'","frame-src 'none'"):
+        for x in("default-src 'self'","connect-src 'self'","object-src 'none'","base-uri 'none'","frame-src 'none'","script-src-attr 'none'","form-action 'none'"):
             if x not in m[1]:P.append('CSP affaiblie : '+x)
         ext=set(re.findall(r'https?://[^\s;]+',m[1]))-{'https://i.ytimg.com'}
         if ext:P.append('CSP ouverte vers '+', '.join(ext))
@@ -109,24 +109,33 @@ def surete(u):
 def majour(u):
     """Un téléphone passe de la version publiée à celle-ci : rien n'est perdu, l'appli s'ouvre aussi sans réseau"""
     c,o=py('dev/tools/maj.py');return (None if c==3 else c==0),fin(o,1) if c in(0,3) else fautes(o)
+def ouverture(u):
+    """Ouverture : écran complet dès la première image, jamais de blanc ni de saut, sans attendre le réseau"""
+    c,o=py('dev/tools/ouverture.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
 def chiffres(u):
-    """Progrès : chaque chiffre affiché est le même que celui recalculé à part"""
-    c,o=py('dev/tools/chiffres.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
+    """Progrès et dates : chaque chiffre affiché est le même que celui recalculé à part, aujourd'hui et trois jours pièges"""
+    y=dt.date.today().year+1;J=['%d-01-01 00:10'%y,'%d-04-02'%y,'%d-02-29'%next(a for a in range(y,y+9) if calendar.isleap(a))]   # nouvel an, après le passage à l'heure d'été, 29 février
+    L=[py('dev/tools/chiffres.py',CARNET=u)]+[py('dev/tools/decale.py',j,'dev/tools/chiffres.py','6',CARNET=u) for j in J];n=[re.search(r'^CHIFFRES : (\d+) carnets.*?(\d+) comparaisons, 0 diff',o,re.M) for _,o in L]
+    if all(c==0 for c,_ in L) and all(n):return True,'%d comparaisons, 0 différence ; %d carnets au hasard, aujourd\'hui et %d jours pièges (%s)'%(sum(int(m[2]) for m in n),sum(int(m[1]) for m in n),sum(int(m[2])>1000 for m in n[1:]),', '.join(j[:10] for j in J))
+    return False,' | '.join(fautes(o) for (c,o),m in zip(L,n) if c or not m)
 def abime(u):
     """Données abîmées au hasard : l'appli s'ouvre quand même"""
     g=dt.date.today().toordinal();c,o=py('dev/tools/hasard.py','40','4',str(g),CARNET=u);return c==0,'graine %d · '%g+(fin(o,1) if c==0 else fautes(o))
+def pieges(u):
+    """Une sauvegarde piégée ne peut rien glisser dans la page, et les textes normaux ressortent identiques"""
+    c,o=py('dev/tools/pieges.py',str(dt.date.today().toordinal()),CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
 def robot(u,court=False):
     """Un robot touche chaque sorte de bouton de l'appli : aucune erreur, rien qui dépasse, rien d'illisible, rien d'extérieur, pas de français en anglais"""
     g=str(dt.date.today().toordinal());S=[]
     # les deux premiers sont complets (--partage : chaque sorte de bouton de l'appli, une fois) et mesurent chaque affichage en 5 tailles d'écran et de
-    # texte (--tailles) ; les deux derniers sont des échantillons, différents chaque jour, en grand texte et avec un carnet vide
+    # texte (--tailles), le premier avec les noms les plus longs (--noms) ; les deux derniers sont des échantillons, différents chaque jour, en grand texte et avec un carnet vide
     P=[['--jeu','moyen','--max','14','--tel','iphone','accueil','stats','records','nouvelle','programmes','nutrition']] if court else [
-        ['--jeu','moyen','--partage','1','--tel','iphone','--contraste','2','--tailles','1','--graine',g],['--jeu','moyen','--partage','1','--tel','android','--lang','en','--contraste','1','--tailles','1','--graine',g],
+        ['--jeu','moyen','--partage','1','--tel','iphone','--contraste','2','--tailles','1','--noms','1','--graine',g],['--jeu','moyen','--partage','1','--tel','android','--lang','en','--contraste','1','--tailles','1','--graine',g],
         ['--jeu','moyen','--max','14','--w','375','--h','667','--fsz','1.5','--graine',g],['--jeu','vide','--max','18','--w','320','--h','568','--fsz','1.25','--graine',g]]
     for a in P:
-        c,o=py('dev/tools/robot.py','--n','4',*a,CARNET=u);m=re.search(r'^ROBOT : (\d+) touchers, (\d+) problème\(s\), (\d+) sortes de boutons touchées, (\d+) en attente',o,re.M)
-        S.append((c==0 and bool(m) and not('--partage' in a and int(m[4])),m,o))   # passage complet : aucun bouton laissé de côté
-    return all(k for k,_,_ in S),'%d touchers'%sum(int(m[1]) for _,m,_ in S if m)+''.join(', %s sortes de boutons en %s'%(m[3],'anglais' if 'en' in a else 'français') for a,(_,m,_) in zip(P,S) if m and '--partage' in a)+', graine '+g+''.join(' | '+fautes(o) for k,_,o in S if not k)
+        c,o=py('dev/tools/robot.py','--n','4',*a,CARNET=u);m=re.search(r'^ROBOT : (\d+) touchers, (\d+) problème\(s\), (\d+) sortes de boutons touchées, (\d+) en attente, (\d+) « Annuler » vérifiés, (\d+) sortes vues mais jamais touchées',o,re.M)
+        S.append((c==0 and bool(m) and not('--partage' in a and (int(m[4]) or int(m[6]))),m,o))   # passage complet : aucun bouton laissé de côté
+    return all(k for k,_,_ in S),'%d touchers, %d « Annuler » vérifiés'%tuple(sum(int(m[i]) for _,m,_ in S if m) for i in(1,5))+''.join(', %s sortes de boutons en %s'%(m[3],'anglais' if 'en' in a else 'français') for a,(_,m,_) in zip(P,S) if m and '--partage' in a)+', graine '+g+''.join(' | '+fautes(o) for k,_,o in S if not k)
 def lisible(u):
     """Contraste, taille, largeur : 12 thèmes, 320 à 390 px, grand texte"""
     c,o=py('dev/tools/lisible.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
@@ -136,13 +145,15 @@ def images(u):
 def vitesse(u):
     """Rapide avec 10 ans de séances sur un téléphone 4 fois plus lent"""
     c,o=py('dev/tools/vitesse.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
-ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,chiffres,abime,vitesse,lisible,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
+ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,ouverture,chiffres,abime,pieges,vitesse,lisible,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
 # un contrôle qui réussit doit aussi avoir fait tout son travail : nombre de vérifications lu dans son compte rendu, minimum attendu
 # (un test sauté sans erreur passerait sinon inaperçu). À relever quand des tests sont ajoutés, à baisser seulement si un test est retiré exprès.
-MINI={'code':(r'(\d+) lignes',4000),'surete':(r'(\d+) / ',31),'majour':(r'(\d+) / ',11),'chiffres':(r'(\d+) comparaisons',5000),'abime':(r'(\d+) jeux',160),'lisible':(r'(\d+) écrans',35),'images':(r'(\d+) images',169),'robot':(r'(\d+) touchers',1000),'mobile':(r'(\d+)/\d+',202),'regressions':(r'(\d+) / ',773)}
+MINI={'code':[(r'(\d+) lignes',4000)],'surete':[(r'(\d+) / ',66)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',10000),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',350),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',52)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',1250),(r'(\d+) « Annuler »',100)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',805)]}
 def assez(k,det):
-    if k not in MINI:return True,det
-    n=sum(map(int,re.findall(MINI[k][0],det)));return (True,det) if n>=MINI[k][1] else (False,'un test n\'a pas tourné : %d vérifications au lieu de %d au moins · '%(n,MINI[k][1])+det)
+    for motif,mini in MINI.get(k,()):
+        n=sum(map(int,re.findall(motif,det)))
+        if n<mini:return False,'un test n\'a pas tourné : %d vérifications au lieu de %d au moins · '%(n,mini)+det
+    return True,det
 def note(k,v):
     with open(NOTE+'.verrou','w') as l:
         fcntl.flock(l,fcntl.LOCK_EX);d=lit();d[k]=v;t=json.dumps(d,ensure_ascii=False,indent=1,sort_keys=True)
@@ -181,7 +192,7 @@ def en_ligne():
         if P:return False,'%d fichiers, %d problème(s) : '%(len(L),len(P))+' | '.join(P[:6])
         from playwright.sync_api import sync_playwright
         with copie.site(d) as u,sync_playwright() as p:
-            b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium');g=b.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(u);g.wait_for_function('window.CARNET_OK',timeout=8000);v=g.evaluate(copie.VERSION);b.close()
+            b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium');g=b.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(u);g.wait_for_function('()=>window.CARNET_OK',timeout=8000);v=g.evaluate(copie.VERSION);b.close()
         return not er and v==json.loads(lis('version.json'))['v'],'%d fichiers identiques, la version %s démarre'%(len(L),v) if not er else er[0]
     finally:shutil.rmtree(d,ignore_errors=True)
 def main(a):

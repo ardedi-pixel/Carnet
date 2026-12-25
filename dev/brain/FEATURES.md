@@ -12,6 +12,7 @@ Traction, dips, squat, développé couché ; perso « Femme » à la salle : hip
 
 ### F-recherche Recherche globale [fait v8.4.0]
 Exercices, séances, records, mesures, objectifs, défis, compléments, notes, programmes, avec filtres (`fdOpen`, `fdRun`, `82_find.js`).
+- Dates depuis v9.3 (B-076, `fdDate`) : mois en entier, en français ou en anglais ; sans année, la dernière fois où il y a une séance à cette date, sinon la plus récente ; un jour à venir est accepté jusqu'à 31 jours d'avance ; l'année est écrite dès que ce n'est pas celle en cours ; un jour qui n'existe pas ne donne rien. [fait, non publié]
 
 ### F-calendrier Calendrier mois et semaine [fait v7.1.0]
 Vues Mois et Semaine, détail du jour, cases illustrées selon la saison (`render`, `illTile`, `illDay`).
@@ -100,9 +101,11 @@ Poids, tour de taille, bras G/D, distance claviculaire, taille (`66_mesures.js`,
 
 ### F-progres93 Progrès : une page courte, un seul moteur de graphiques [fait, non publié]
 Stats (`70_prog.mjs`, `renderStatsPage`) : une seule période pour toute la page (`S.db9p`), puis Évolution (une ligne par exercice, `prEvo`), Records battus, Régularité, Muscles ; le reste (lieux et types, récupération, EMOM / AMRAP / For Time, bilans, rapport) dans des lignes à ouvrir. Toucher un exercice ouvre sa fiche (`71_fiche.mjs`, `exSheet` : valeur, courbe, période, écart, plateau, records à ajuster, dernières séances). Records (`73_records.mjs`) : une ligne par record. Graphiques : `68_graph.mjs`, règles de lecture en tête du fichier. Règles de calcul : en tête de `dev/tools/chiffres.py`. Faits seulement, jamais de conseil ; 1RM toujours « ≈ ».
+Records : une seule lecture pour toutes les pages, dans l'ordre des dates (`recTop`, `recEv`, `app.js`, B-054). « Ajuster le record » : vers le haut = un record noté aujourd'hui ; vers le bas = une erreur corrigée, la bonne valeur garde sa date et le test max du même mois suit ; « Annuler » remet tout, objectifs compris (`setRec`, `goalKeep`, B-053).
 
 ### F-testmax93 Test max du mois : voir sans clavier [fait, non publié]
 `72_tests.mjs` (`renderTests`) : toucher Tractions, Pompes ou Dips montre la courbe ; « Noter décembre » ou « Modifier décembre » ouvre la saisie ; ce qui est tapé reste tapé jusqu'à l'enregistrement. Demande de Diego (2026-12-23), D-2026-12-23-progres-93.
+Une valeur baissée ou retirée corrige aussi le record qu'elle avait donné ; tout vider retire le test du mois, avec « Annuler » (B-053). Un de ces trois exercices renommé dans la bibliothèque garde sa case et ses résultats (`names`, B-056).
 
 ### F-progres9 Progrès : 3 indicateurs [fait v9.0.0]
 Premier écran (`70_stats9.js`, `#vGr`) : Évolution générale (exercices en progrès, stables, en baisse ; séries par semaine, échauffements exclus), Records personnels (battus sur la période, avant / après), Régularité (séances par semaine, comparaison avec la période d'avant). Période 1 mois, 3 mois, 1 an (`S.db9p`). Faits seulement, aucun conseil. Le reste (Stats, analyse par exercice, répartition, récupération, bilans…) est dans « Analyses détaillées » replié (`db9More`, `carnet-db9m`). [obsolète depuis v9.3.0 : remplacé par F-progres93]
@@ -124,9 +127,11 @@ Avancent seuls avec les séances ; pause, modification, fin, historique (`81_def
 
 ### F-bilans Bilans et comparaison de périodes [fait v8.3.0]
 Semaine et mois, rapport PDF, comparaison sans interprétation (`81_bilan.js`, `bilData`, `bilPdfDoc`, `cmpSheet`).
+- Règles de calcul depuis v9.3 (B-077) : semaines entières, du lundi au dimanche, même à cheval sur deux mois ; aucune semaine à venir ; la semaine en cours ne compte pour l'objectif que s'il est déjà atteint ; une performance est mesurée comme dans Progrès (`pfMain`, `pfTop`, `pfTxt`) et comparée à la meilleure de toutes celles d'avant la période ; une période en cours s'arrête aujourd'hui et l'écrit, « séances par semaine » ne divise que par les jours déjà passés ; dans la comparaison, l'écart d'abord, les deux valeurs dessous. [fait, non publié]
 
 ### F-coach Rapport pour un coach [fait v8.8.0]
 PDF créé sur le téléphone, période et contenu choisis (`88_coach.mjs`, `coachSheet`, `coachPdf`).
+- Règles de tous les fichiers à transmettre depuis v9.3 (B-078 : rapport, bilans, séances en PDF et en CSV) : langue de l'appli pour les exercices, les charges et les dates ; une note reste mot pour mot, sur ses lignes ; rien sous le bas de page ; pages numérotées ; les mêmes chiffres qu'à l'écran. [fait, non publié]
 
 ### F-skills Skills sans jeu [fait v8.1.0]
 Étapes, prérequis, points techniques, exercices utiles ; plus d'XP ni de médailles (`72_skills.js`, `skDetail`, `skTap`).
@@ -141,7 +146,10 @@ PDF créé sur le téléphone, période et contenu choisis (`88_coach.mjs`, `coa
 Sauvegardes automatiques IndexedDB, fichier, aperçu, fusion sans écraser (`15_backup.js`, `bkSnap`, `bkMerge`, `bkPreview`, `bkApply`) ; export avec mot de passe (`89_crypt.mjs`, `ckEnc`, `ckDec`).
 
 ### F-surete93 Ne rien perdre : deux fenêtres, données illisibles, erreurs [fait, non publié]
-`14_sur.mjs` : deux fenêtres ouvertes réunies avant d'écrire, données illisibles mises de côté au lieu d'être écrasées, journal des 8 dernières erreurs sans donnée personnelle (Réglages > Mes données, à copier). Écran de secours si l'appli ne démarre pas (`tail.html`, `#secours`). Tout supprimer dans une fenêtre : les autres repartent de zéro (`fini`, marque `carnet-gen`). Connexion aux sauvegardes automatiques rouverte seule si le téléphone la coupe ; « Remplacer » dit si la sauvegarde d'avant est impossible (`15_backup.js`). Bugs B-024, B-025, B-048 à B-051 ; contrôle `surete` (31 vérifications).
+`14_sur.mjs` : deux fenêtres ouvertes réunies avant d'écrire, rien d'écrit tout seul au réveil d'une fenêtre avant 300 ms (`reveil`), données illisibles mises de côté au lieu d'être écrasées, journal des 8 dernières erreurs sans donnée personnelle (Réglages > Mes données, à copier). Écran de secours si l'appli ne démarre pas (`head.html`, `secours()`, `#secours`) : code que le téléphone ne sait pas lire, erreur au démarrage, page coupée en route (plus rien n'arrive depuis 8 s ; jamais tant qu'elle avance, même lentement) : « Réessayer », et « Récupérer mes données » s'il y en a ; il s'efface tout seul si la page finit par arriver. Il est tout en haut de la page pour servir même si la suite manque. Tout supprimer dans une fenêtre : les autres repartent de zéro (`fini`, marque `carnet-gen`). Connexion aux sauvegardes automatiques rouverte seule si le téléphone la coupe ; « Remplacer » dit si la sauvegarde d'avant est impossible (`15_backup.js`). Règle « Annuler » : garder l'état d'avant et le rendre tel quel (`plUndo`, `goalKeep`, `spEv`), jamais refaire l'action à l'envers, et retenir le jour, la séance ou l'exercice au moment du geste, jamais au moment d'« Annuler » (B-061 à B-063) ; aucun message en retard ne prend sa place (`undoOn`). Ce qui est tapé est écrit à la fin de la frappe, ou tout de suite si l'appli est quittée ou la séance fermée (`tard`, `tardNow`, `59_mobile9.js`, B-064). Tout calcul passe avant `save()` : rien n'attend le changement suivant pour être écrit. Un double toucher sur une corbeille ne retire qu'une ligne (`once9('rm',450)`) ; un deuxième toucher qui tombe sur un autre bouton est ignoré pendant 350 ms (`59_mobile9.js`, B-067). Une sauvegarde reçue de quelqu'un ne peut pas lancer de code (`vdTec`, règle posée après le démarrage, B-066). Bugs B-024, B-025, B-048 à B-051, B-057, B-059 à B-067 ; contrôles `surete` (59 vérifications), `pieges` (chaque champ du carnet piégé) et `robot` (écriture et « Annuler », après chaque toucher).
+
+### F-ouverture93 Ouverture de l'appli sans écran vide [fait, non publié]
+Image de lancement du téléphone, écran d'ouverture et animation (une traction et demie, 1,6 s) s'enchaînent sur le même fond noir, même titre à la même place, dans tous les thèmes. Personnage de la dernière fois gardé pour la première image (`splKeep`, `99_boot6.js`, clé `carnet-spl`, jamais dans une sauvegarde, effacée par « Supprimer toutes mes données »). Réglage « Aucun » : fond du thème, puis l'accueil. La copie du téléphone s'ouvre même si le site ne répond pas (`sw.js`). Pendant l'ouverture, tout est caché sauf `#splash` et `#secours` (`html.dem`, `61_ui.css`) : ne jamais cacher l'écran de secours, sinon une appli qui ne démarre pas reste bloquée sur l'écran d'ouverture. Contrôle `ouverture` ; B-073, D-2026-12-25-ouverture-93.
 
 ### F-donnees Validation des données et identifiants d'exercices [fait v8.5.0, v8.7.0]
 `dataFix`, `vdClean`, `S.bad` ; `exIdSync`, `exId`, `S.exid`. [obsolète depuis v9.3.0 : seulement pour `exId`, jamais appelé, retiré]

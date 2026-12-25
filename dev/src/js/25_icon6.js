@@ -15,7 +15,7 @@ const iconTiles=()=>CH_ORDER.filter(k=>CH_SP[k]).map(k=>'<button type="button" c
 async function iconPng(size){const im=await svgImg(iconDoc(S.icon));if(!im)return '';const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.drawImage(im,0,0,size,size);try{return c.toDataURL('image/png')}catch(e){return ''}}
 const isDefIcon=()=>!S.useP&&!S.char.sh&&!obj(S.char.col)[S.icon]&&!obj(S.char.hsp)[S.icon]&&!S.char.hs&&!S.char.hc&&!S.accX&&S.th==='nuit';
 let iconTok=0;
-async function applyIcon(){const k=CH_SP[S.icon]?S.icon:'homme',h=$('hLogo'),html=myIconHtml();if(h)h.innerHTML=html;document.querySelectorAll('#splash .lg').forEach(e=>e.innerHTML=html);
+async function applyIcon(){const k=CH_SP[S.icon]?S.icon:'homme',h=$('hLogo');if(h)h.innerHTML=myIconHtml();
   const ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute('href','manifest-'+k+'.webmanifest');
   const setL=u=>document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l=>l.setAttribute('href',u));
   try{localStorage.setItem('carnet-icon',k)}catch(e){}

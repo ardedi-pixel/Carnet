@@ -2,7 +2,7 @@
 const TABS6={home:['#accueil','Accueil','home','tHome'],cal:['#calendrier','Calendrier','cal','tCal'],nut:['#nutrition','Nutrition','nut','tNut'],tools:['#outils','Outils','tools','tTools'],pr:['#progres','Progrès','chart','tPr'],notes:['#carnet','Carnet','note','tNotes']}; /* v7.2 : Carnet, masqué par défaut (accessible depuis l'accueil, la nutrition et Outils) */ /* v7 : Nutrition remplace Plus (fusionné dans Outils) */
 function renderTabs(){const nav=document.querySelector('nav.tabs');if(!nav)return;const vis=S.tabs.order.filter(k=>!S.tabs.off.includes(k));
   const html=S.tabs.order.map(k=>{const t=TABS6[k],h=S.tabs.off.includes(k);return '<a href="'+t[0]+'" id="'+t[3]+'"'+(h?' hidden':'')+' aria-current="'+(curV===k?'page':'false')+'">'+ico(t[2])+'<span>'+t[1]+'</span></a>'}).join('');
-  if(nav._h!==html){nav.innerHTML=html;nav._h=html}nav.style.setProperty('grid-template-columns','repeat('+vis.length+',1fr)','important')}
+  if(nav._h!==html){nav.innerHTML=html;nav._h=html}nav.style.setProperty('grid-template-columns','repeat('+vis.length+','+(vis.length>5?'auto':'1fr')+')','important')} /* six onglets : la place suit la longueur du nom, sinon ils se touchent sous 375 px */
 /* ---- ordre des vues pour le sens des transitions ---- */
 let prevKey='',prevIdx=0;
 function viewKey(){const v=curV;return v==='pr'?'pr:'+S.ptab:v==='tools'?'tools:'+S.xtab:v==='set'?'set:'+(S.setSub||''):v}
@@ -58,7 +58,7 @@ function rollNum(el,to,txt){const t=String(txt!==undefined?txt:to);if(rmOn()){el
   el.classList.add('roll');el.setAttribute('aria-label',t);el.innerHTML=[...t].map((ch,i)=>/\d/.test(ch)?'<r-d><r-s style="--d:'+ch+';transition-delay:'+(i*45)+'ms">'+'0123456789'.split('').map(x=>'<r-n>'+x+'</r-n>').join('')+'</r-s></r-d>':'<r-c>'+esc(ch)+'</r-c>').join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('r-s').forEach(s=>s.classList.add('go'))))}
 function countUp(root){if(!root)return;root.querySelectorAll('[data-n]').forEach(el=>{const to=parseFloat(el.dataset.n);if(!(to>=0))return;const f=el.dataset.f||'',suf=el.dataset.suf||'',dec=el.dataset.d?+el.dataset.d:0;
-  const txt=f==='dur'?fmtDur(to):f==='k'?fmtKg(to):(dec?to.toFixed(dec).replace('.',','):String(Math.round(to)))+suf;rollNum(el,to,txt)})}
+  const txt=f==='dur'?fmtDur(to):f==='k'?fmtKg(to):(dec?to.toFixed(dec).replace('.',DEC()):String(Math.round(to)))+suf;rollNum(el,to,txt)})}
 
 /* ---- N9 : les longues explications deviennent des aides (i) qui s'ouvrent au toucher ---- */
 let hlpN=0;

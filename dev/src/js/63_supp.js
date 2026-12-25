@@ -122,7 +122,7 @@ function spDoneCycles(x){if(x.mode!=='cyc')return [];const td=spToday(),R=[];let
   for(let n=spDn(x.d0);n<spDn(td);n++){const k=spDk(n),p=spPh(x,k),on=p.k==='on'||(p.k==='sus'&&p.b&&p.b.k==='on');
     if(on&&!st)st=k;if(!on&&st){R.push({a:st,b:spAdd(k,-1)});st=null}if(p.k==='end')break}return R}
 /* ---- modifications (avec le journal) ---- */
-function spEv(x,txt){const s=SP();s.ev.push({t:Date.now(),id:x.id,n:x.n,x:txt});if(s.ev.length>600)s.ev.splice(0,s.ev.length-600)}
+function spEv(x,txt){const s=SP(),e={t:Date.now(),id:x.id,n:x.n,x:txt};s.ev.push(e);if(s.ev.length>600)s.ev.splice(0,s.ev.length-600);return()=>{const L=SP().ev,i=L.indexOf(e);if(i>=0)L.splice(i,1)}} /* v9.3 : rend de quoi retirer la ligne de l'historique (« Annuler ») */
 /* change le cycle : avant le début, il remplace tout ; en cours, il s'applique à partir d'aujourd'hui en gardant la phase actuelle */
 function spCycleSet(x,on,off){const td=spToday();on=Math.max(1,Math.round(on));off=Math.max(0,Math.round(off));
   if(x.mode!=='cyc'||!x.cy.length||td<=spF0(x)){const a=x.cy.length?x.cy[0].a:spF0(x);x.cy=[{f:spF0(x),a,on,off}];return}

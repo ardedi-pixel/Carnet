@@ -24,8 +24,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rcf],[data
   if(b.dataset.rcopen!==undefined){rcSheet(b.dataset.rcopen||TK);return}
   if(b.dataset.rcf){const [f]=b.dataset.rcf.split(':'),on=b.classList.contains('on');document.querySelectorAll('#gbox [data-rcf^="'+f+':"]').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});if(!on){b.classList.add('on');b.setAttribute('aria-pressed','true')}return}
   if(b.dataset.rcm){b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));return}
-  if(b.dataset.rca==='ok'){const r=rcRead(),has=Object.keys(r).some(k=>k!=='u');const bk=rcDay(rcK);if(has)RC()[rcK]=r;else delete RC()[rcK];save();closeSheet();rcRefresh();snack('Récupération notée','Annuler',()=>{if(bk)RC()[rcK]=bk;else delete RC()[rcK];save();rcRefresh()});return}
-  if(b.dataset.rca==='del'){const bk=rcDay(rcK);delete RC()[rcK];save();closeSheet();rcRefresh();snack('Jour effacé','Annuler',()=>{RC()[rcK]=bk;save();rcRefresh()});return}});
+  const day=rcK,bk=rcDay(day);if(b.dataset.rca==='ok'){const r=rcRead(),has=Object.keys(r).some(k=>k!=='u');if(has)RC()[day]=r;else delete RC()[day];save();closeSheet();rcRefresh();snack('Récupération notée','Annuler',()=>{if(bk)RC()[day]=bk;else delete RC()[day];save();rcRefresh()});return}
+  if(b.dataset.rca==='del'){delete RC()[day];save();closeSheet();rcRefresh();snack('Jour effacé','Annuler',()=>{RC()[day]=bk;save();rcRefresh()});return}});
 function rcRefresh(){try{if(!$('vHome').hidden&&typeof renderHome==='function')renderHome()}catch(e){}try{if(typeof rcPanel==='function')rcPanel()}catch(e){}}
 /* ---- accueil : ligne « Récupération » (une touche pour noter) ---- */
 function rcHome(){const r=rcDay(TK);return '<button type="button" class="rc7home" data-rcopen="'+TK+'"><span class="rc7hi">'+ico('moon')+'</span><span><b>Récupération</b><small>'+esc(r?spJn([r.sq?'Sommeil '+r.sq+'/5':'',r.sh?fmtN(r.sh)+' h':'',r.en?'Énergie '+r.en+'/5':'',r.fa?'Fatigue '+r.fa+'/5':'']):'Comment tu te sens aujourd\'hui ?')+'</small></span><span class="chev">›</span></button>'}

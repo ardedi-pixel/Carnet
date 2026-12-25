@@ -22,6 +22,7 @@
 .fticks{display:flex;justify-content:space-between;font-size:calc(12px*var(--fs,1));color:var(--mute);font-weight:700}
 .feel6.unset .flab{color:var(--mute)}
 .fclr{width:36px;height:36px}
+.feel6.unset .fclr{visibility:hidden} /* v9.3 : sa place reste : le curseur ne change plus de largeur sous le doigt (« Effacer » touché deux fois mettait « Au top ») */
 /* S7 : bouton Suivant au-dessus du clavier */
 /* M1 : fond selon la phase, M2 : chiffres géants */
 .tmo{transition:background .5s}
@@ -42,7 +43,7 @@
 .stairs text{fill:rgba(255,255,255,.8);font:800 11px var(--ft)}
 @keyframes curp{50%{opacity:.6}}
 /* M6 : résumé de fin */
-.fsum{display:flex;gap:12px;justify-content:center;margin-top:12px}.fsum div{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 16px;display:grid;justify-items:center;min-width:92px}
+.fsum{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}.fsum div{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 16px;display:grid;justify-items:center;min-width:92px}
 .fsum b{font:900 calc(28px*var(--fs,1))/1 var(--fd);color:#fff}.fsum span{font-size:calc(12px*var(--fs,1));color:rgba(255,255,255,.7);font-weight:700;margin-top:4px}
 .fsum .rec b{color:#f5c542}.fsum .rec .ico{width:28px;height:28px}
 /* M7 : pastille avec mini-anneau */
@@ -55,13 +56,13 @@
 /* C6 */
 .cmp6{display:grid;gap:6px;margin-top:6px}
 .cmpr{display:grid;grid-template-columns:1fr auto auto auto auto;align-items:center;gap:6px;background:var(--card2);border-radius:12px;padding:8px 10px;font-size:calc(14px*var(--fs,1))}
-.cmpr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmpr .co{color:var(--mute);font-weight:700}.cmpr .cn{font-weight:900}.cmpr .ico{width:14px;height:14px;color:var(--mute)}
+.cmpr b{white-space:normal;overflow-wrap:anywhere}.cmpr .co{color:var(--mute);font-weight:700}.cmpr .cn{font-weight:900}.cmpr .ico{width:14px;height:14px;color:var(--mute)}
 .cmpr i{font-style:normal;font-weight:800;font-size:calc(12px*var(--fs,1));padding:2px 7px;border-radius:99px}.cmpr i.up{background:var(--card);color:var(--hi)}.cmpr i.dn{background:var(--card);color:var(--bad)}.cmpr i.eq{color:var(--mute)}
 .hc.cmpc{cursor:default}
 /* C8 : bilan en carte postale */
 .pc6{background:rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.pcard{width:min(560px,100%);margin:0 auto;background:#fbf7ef;color:#1d1b18;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:rotate(-1deg);animation:pop2 .5s cubic-bezier(.3,1.5,.5,1) both}
-.pcpic{position:relative;height:190px;border-bottom:3px dashed #d8cfbf}.pcpic svg{width:100%;height:100%;display:block}
+.pcard{width:min(560px,100%);margin:auto;background:#fbf7ef;color:#1d1b18;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:rotate(-1deg);animation:pop2 .5s cubic-bezier(.3,1.5,.5,1) both}
+.pcpic{position:relative;height:190px;border-bottom:3px dashed #d8cfbf;border-radius:18px 18px 0 0;overflow:hidden}.pcpic svg{width:100%;height:100%;display:block}
 .stamp{position:absolute;right:14px;top:14px;width:70px;height:84px;background:#fff;padding:5px;display:grid;place-items:center;align-content:center;gap:2px;transform:rotate(6deg);box-shadow:0 3px 8px rgba(0,0,0,.3);border:3px dashed #e8dcc6;outline:4px solid #fff}
 .stamp b{font:900 18px/1 var(--fd);color:#c0392b}.stamp i{font-style:normal;font:800 13px var(--ft);color:#1d1b18}
 .pcb{padding:16px 18px 18px;display:grid;gap:8px}.pcb .kick{color:#c0392b}.pcb h2{margin:0;font:900 calc(28px*var(--fs,1))/1.05 var(--fd);color:#1d1b18}

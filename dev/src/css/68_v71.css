@@ -34,7 +34,7 @@ html[data-theme=dark] #sgr7{opacity:.42}
 .nc7r{font:700 calc(13px*var(--fs,1))/1.2 var(--ft);color:var(--acct)}
 .nc7r.over{color:#e5484d}
 .nl7t{display:grid;margin-top:6px}
-.nl7h,.nl7r,.nl7s{display:grid;grid-template-columns:minmax(0,1fr) 58px 52px;align-items:center;gap:8px;padding:10px 2px}
+.nl7h,.nl7r,.nl7s{display:grid;grid-template-columns:minmax(0,1fr) max(58px,calc(42px*var(--fs,1))) 52px;align-items:center;gap:8px;padding:10px 2px}
 .nl7h{padding:0 2px 6px;font:700 calc(11.5px*var(--fs,1))/1 var(--ft);color:var(--mute)}
 .nl7h>span:not(:first-child),.nl7r>span:not(:first-child),.nl7s>span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .nl7r{width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0}

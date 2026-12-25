@@ -61,7 +61,7 @@ async function spDrainA(){let all=[];try{const db=await spIdb();all=await new Pr
   if(!all.length)return 0;let n=0;all.forEach(a=>{if(!a||a.k!=='take'||!spIsD(a.day))return;arr(a.keys).forEach(kk=>{const it=spDay(a.day).find(i=>i.key===kk);if(it&&!spTaken(spLog(a.day,kk))){const e0=spLog(a.day,kk);spSet(a.day,it,spTakeSt(a.day,it,+a.t||Date.now()),Object.assign({t:+a.t||Date.now(),via:'notif'},e0&&e0.k?{k:e0.k}:{}));n++}})});
   if(n){save();spRefresh()}return n}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(!e.data||!e.data.supp)return;if(e.data.supp==='open'){S.ntab='supp';SP().tab='today';if(location.hash==='#complements')route();else location.hash='#complements'}spDrain()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.supp){spDrain();spTick()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.supp)reveil(()=>{spDrain();spTick()})});
 /* ---- agenda du téléphone : fichier .ics d'un calendrier séparé ---- */
 const SP_HZ=183; /* 6 mois de rappels à l'avance */
 function spIcsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}

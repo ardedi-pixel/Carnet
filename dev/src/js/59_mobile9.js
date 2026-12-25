@@ -6,7 +6,7 @@
    4. Réordonner au doigt (r9Drag) : poignée, liste compacte pendant le geste, défilement automatique près des bords,
       rien ne bouge si le geste est interrompu (appel, notification, geste du système).
    5. Vibration discrète quand le téléphone le permet (Android ; Safari ne la donne pas aux applis web).
-   6. Garde contre le double toucher (once9) et contrôle que la séance est bien écrite sur le téléphone (m9Saved). */
+   6. Gardes contre le double toucher (once9 ; v9.3 : deuxième toucher tombé sur autre chose) et contrôle que la séance est bien écrite sur le téléphone (m9Saved). */
 const M9V=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 function m9En(){try{return S&&S.lang==='en'}catch(e){return false}}
 const m9Show=v=>{v=v===null||v===undefined?'':String(v);return m9En()?v.replace(',','.'):v.replace('.',',')};
@@ -18,7 +18,17 @@ try{new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType=
 m9Scan(document.body);
 /* ---- vibration et double toucher ---- */
 function hap9(ms){try{if(navigator.vibrate&&!document.documentElement.classList.contains('rm'))navigator.vibrate(ms||8)}catch(e){}}
+/* v9.3 : ce qui est tapé (note, brouillon de séance ou de programme) s'écrit à la fin de la frappe, ou tout de suite si l'appli passe en arrière-plan ou si la saisie
+   est fermée (avant : dans la demi-seconde, le dernier mot était perdu). tard(f,0) : plus rien à écrire ; tardNow(f) : écrire maintenant ce qui attend */
+const TARD=new Set(),tard=(f,ms)=>{TARD.add(f);clearTimeout(f._t);f._t=ms&&setTimeout(()=>{f._t=0;f()},ms)},tardNow=f=>{if(f._t){tard(f,0);f()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!window.CARNET_WIPED)TARD.forEach(tardNow)});
 function once9(k,ms){const n=Date.now(),T9=once9.t=once9.t||{};if(n-(T9[k]||0)<(ms||900))return false;T9[k]=n;return true}
+/* v9.3 : le deuxième toucher d'un double toucher tombait sur ce que le premier venait d'ouvrir ou de fermer (un type de séance coché, une prise notée) ou sur la
+   confirmation (« touche encore pour supprimer »). Il est ignoré, sauf sur le même bouton : un « + » touché vite compte à chaque fois. Un chiffre qui change (quantité, rang dans la liste) ne fait pas un autre bouton */
+(function(){let n=0,p=null;addEventListener('pointerdown',()=>{n++},true);
+  const quoi=t=>{const b=t.closest('button,a,label,summary,input,select,textarea,[role=button]');return b?(b.tagName+b.id+JSON.stringify(b.dataset)+(b.getAttribute('aria-label')||b.textContent)).replace(/\d+/g,''):t.matches('.sheet')?'#':''};
+  addEventListener('click',e=>{if(!e.isTrusted||!e.detail||(p&&p.n===n))return;const q={n,t:e.timeStamp,x:e.clientX,y:e.clientY,s:quoi(e.target)};
+    if(p&&p.s&&q.s!==p.s&&q.t-p.t<350&&Math.abs(q.x-p.x)<24&&Math.abs(q.y-p.y)<24){e.preventDefault();e.stopImmediatePropagation()}else p=q},true)})();
 /* la séance est-elle vraiment écrite sur ce téléphone ? (relue dans le stockage après l'enregistrement) */
 function m9Saved(id){try{const d=JSON.parse(localStorage.getItem('carnet-seances')||'null');return !!(d&&Array.isArray(d.sessions)&&d.sessions.some(s=>s&&s.id===id))}catch(e){return false}}
 /* ---- clavier ouvert : feuilles limitées à la partie visible ---- */

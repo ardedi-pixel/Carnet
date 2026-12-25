@@ -47,7 +47,7 @@ function nQuick(){const out=[],seen=new Set(),kf=x=>nrm(x.n)+'|'+Math.round(+x.k
   for(let i=0;i<30&&out.length<14;i++){const d=key(add(parse(TK),-i));nRows(d).slice().reverse().forEach(r=>{if(out.length>=14)return;const v=itv(r.it),x={n:itName(r.it),q:itQty(r.it),k:Math.round(v.k),p:r1(v.p)};const k=kf(x);if(seen.has(k))return;seen.add(k);out.push(x)})}
   return out}
 let nQ=[];
-function nutQuickHtml(){nQ=nQuick();if(!nQ.length)return '';return '<div class="nq8c" role="list" aria-label="Ajouter en un geste">'+nQ.map((x,i)=>'<button type="button" class="nq8k'+(x.pin!==undefined?' fav':'')+'" data-nqk="'+i+'" role="listitem"><span>'+(x.pin!==undefined?ico('star2'):'')+esc(x.n)+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span><small>'+kfmt(x.k)+' kcal · '+gfmt(x.p)+' g</small></button>').join('')+'</div>'}
+function nutQuickHtml(){nQ=nQuick();if(!nQ.length)return '';return '<div class="nq8c" role="list" aria-label="Ajouter en un geste">'+nQ.map((x,i)=>'<button type="button" class="nq8k'+(x.pin!==undefined?' fav':'')+'" data-nqk="'+i+'" role="listitem"><span>'+(x.pin!==undefined?ico('star2'):'')+'<i>'+esc(x.n)+'</i>'+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span><small>'+kfmt(x.k)+' kcal · '+gfmt(x.p)+' g</small></button>').join('')+'</div>'}
 function renderNut(){const v=$('vNut');if(!v)return;if(!nutD||nutD>TK)nutD=TK;const n=S.nut,x=dayTot(nutD),R=nRows(nutD),past=nutD<TK;
   let h='<section class="panel wide nc7 nc8"><div class="ndh"><button type="button" class="ib" data-nu="prev" aria-label="Jour précédent">'+ico('left')+'</button><label class="nd8d"><b>'+esc(nutHead())+'</b><input type="date" id="nuDate" value="'+nutD+'" max="'+TK+'" aria-label="Choisir un jour"></label><button type="button" class="ib" data-nu="next" aria-label="Jour suivant"'+(past?'':' disabled')+'>'+ico('right')+'</button></div>'
    +'<div class="nc7g">'+nCount('Kcal',x.k,n.kG,'','k')+nCount('Prot',x.p,n.pG,'g','p')+'</div>'
@@ -120,7 +120,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nu],[data-
       const old=itv(it),oldN=itName(it);L[+i]={f:'q',n:nn,q:qq,g:100,v:[r1(k),r1(p),0,0,0],t:it.t||0};if(!L[+i].t)delete L[+i].t;
       S.nut.pins=S.nut.pins.filter(x=>!(nrm(x.n)===nrm(oldN)&&Math.round(+x.k)===Math.round(old.k))&&!(nrm(x.n)===nrm(nn)&&Math.round(+x.k)===Math.round(k)));if(pin)S.nut.pins.unshift({n:nn,q:qq,k:r1(k),p:r1(p)});
       nSave();closeSheet();nutRefresh();return}
-    if(d.eq==='del'){const rm=L.splice(+i,1)[0];nSave();closeSheet();nutRefresh();snack('Retiré du journal','Annuler',()=>{nDayW(nutD)[m].splice(+i,0,rm);nSave();nutRefresh()});return}}});
+    if(d.eq==='del'){const day=nutD,rm=L.splice(+i,1)[0];nSave();closeSheet();nutRefresh();snack('Retiré du journal','Annuler',()=>{nDayW(day)[m].splice(+i,0,rm);nSave();nutRefresh()});return}}});
 /* suggestions pendant la frappe (base d'aliments), calcul selon la quantité, Entrée pour ajouter, changement de jour */
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='nqN'){nq.f=null;const q=t.value.trim(),box=$('nqS');if(!box)return;if(q.length<2){box.hidden=true;box.innerHTML='';return}
     const Q=nrm(q).split(/\s+/),L=Object.values(nfMap()).concat(arr(S.nut.my).map(u=>nf(u.id)).filter(Boolean)).filter(f=>{const s=nrm(f.n)+' '+nrm(typeof trS==='function'?trS(f.n):'');return Q.every(w=>s.includes(w))}).slice(0,4);

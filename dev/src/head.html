@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dem" style="background:#0b0b0c">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<!-- v9.3 : ouverture sans écran blanc : fond sombre dès la première balise, comme l'image de lancement ; classe « dem » : le reste de la page attend, caché, que l'appli soit prête (61_ui.css, 99_boot6.js, tail.html) -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- v9.3 : le navigateur bloque lui-même toute connexion vers l'extérieur ; seule exception, les aperçus des vidéos YouTube ajoutées par la personne -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-src 'none'">
+<!-- v9.3 : le navigateur bloque lui-même toute connexion vers l'extérieur ; seule exception, les aperçus des vidéos YouTube ajoutées par la personne ; il refuse aussi tout code placé dans une balise (onclick=…, onerror=…) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0b0c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,8 +41,24 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1206x2622.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1320x2868.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1260x2736.png">
-<script>addEventListener('error',function(e){window.CARNET_E0=window.CARNET_E0||e.message+' ('+e.lineno+')'}); /* v9.3 : lue par l'écran de secours */</script>
-<script>try{var d=document.documentElement,r=d.style,v=JSON.parse(localStorage.getItem("carnet-vars")||"null"),k=localStorage.getItem("carnet-icon")||"homme",u=localStorage.getItem("carnet-ati");if(v){for(var x in v)r.setProperty(x,v[x]);d.setAttribute("data-theme",localStorage.getItem("carnet-dt")||"dark")}else{var A={jaune:["#e4ff1a","#7d8c00","#5c6800"],vert:["#3dff8b","#0c8a45","#08773a"],orange:["#ff9f1c","#a35a00","#9a4f00"],bleu:["#38c8ff","#0a6f99","#0a6a92"],rose:["#ff5fa8","#a3245f","#a3245f"],violet:["#b18cff","#5b3fb0","#5b3fb0"]},a=A[localStorage.getItem("carnet-acc")]||A.jaune,l=localStorage.getItem("carnet-theme")==="light";d.setAttribute("data-theme",l?"light":"dark");r.setProperty("--lead",a[0]);r.setProperty("--hi",l?a[2]:a[0]);r.setProperty("--deep",a[1]);r.setProperty("--acct",l?a[2]:a[0])}if(/^(homme|femme|chat|loup|ours|gorille|panda)$/.test(k)){document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function(e){e.setAttribute("href",u||("icon-"+k+"-180.png"))});var ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute("href","manifest-"+k+".webmanifest")}if(localStorage.getItem("carnet-splash")==="off")d.classList.add("nosplash");if(localStorage.getItem("carnet-anim")==="os"&&matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("rm")}catch(e){}</script>
+<script>
+/* v9.3 : en haut de la page, pour servir même si la suite n'arrive pas ou ne peut pas être lue */
+addEventListener('error',function(e){window.CARNET_E0=window.CARNET_E0||e.message+' ('+e.lineno+')'}); /* première erreur, montrée par l'écran de secours */
+/* page coupée en route (réseau perdu à la toute première ouverture) : sa fin, tail.html, n'arrive jamais, et le navigateur ne le signale pas toujours. Message quand plus rien
+   n'arrive depuis 8 s ; jamais tant que la page avance, même lentement : « Réessayer » la reprendrait du début */
+(function(){var n=0;function vu(){if(window.CARNET_FIN)return;var l=document.documentElement.textContent.length;if(l===n)secours(1);n=l;setTimeout(vu,8000)}
+setTimeout(vu,7000);addEventListener('load',function(){if(!window.CARNET_FIN)secours(1)})})();
+/* écran de secours : si l'appli n'a pas fini de démarrer (donnée inattendue, code illisible pour un vieux téléphone), réessayer ou récupérer ses données. Ne dépend de rien d'autre */
+function secours(m){if(document.getElementById('secours'))return;var en=false,q='';try{en=(localStorage.getItem('carnet-lang')||navigator.language||'fr').slice(0,2)!=='fr';q=localStorage.getItem('carnet-seances')||''}catch(e){}
+var t=en?['Carnet could not open','Your data is still on this phone.','Try again','Save my data','Connection lost']:['Carnet n\'a pas pu s\'ouvrir','Tes données sont toujours sur ce téléphone.','Réessayer','Récupérer mes données','Connexion coupée'],
+d=document.createElement('div'),x=function(n,s,c){var e=document.createElement(n);e.textContent=s;e.style.cssText=c;d.appendChild(e);return e},bt='font:700 16px/1 system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:12px;cursor:pointer;border:1px solid #f3f3f1;';
+d.id='secours';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;justify-items:stretch;gap:14px;padding:24px;text-align:center;background:#0b0b0c;color:#f3f3f1;font:16px/1.5 system-ui,sans-serif';
+x('b',t[0],'font-size:22px;line-height:1.2');if(q)x('p',t[1],'margin:0 0 8px');x('button',t[2],bt+'background:#f3f3f1;color:#0b0b0c').onclick=function(){location.replace('?maj='+Date.now()+location.hash)};
+if(q)x('button',t[3],bt+'background:none;color:#f3f3f1').onclick=function(){var o;try{o=JSON.stringify({app:'carnet-de-seances',format:1,exported:new Date().toISOString(),data:JSON.parse(q)})}catch(e){o=q}
+var f=new File([o],'carnet-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click()}};
+x('small',m?t[4]:window.CARNET_E0||'','color:#9b9ba1;overflow-wrap:anywhere;max-width:32ch;justify-self:center');(document.body||document.documentElement).appendChild(d)}
+</script>
+<script>try{var d=document.documentElement,r=d.style,v=JSON.parse(localStorage.getItem("carnet-vars")||"null"),k=localStorage.getItem("carnet-icon")||"homme",u=localStorage.getItem("carnet-ati");if(v){for(var x in v)r.setProperty(x,v[x]);d.setAttribute("data-theme",localStorage.getItem("carnet-dt")||"dark")}else{var A={jaune:["#e4ff1a","#7d8c00","#5c6800"],vert:["#3dff8b","#0c8a45","#08773a"],orange:["#ff9f1c","#a35a00","#9a4f00"],bleu:["#38c8ff","#0a6f99","#0a6a92"],rose:["#ff5fa8","#a3245f","#a3245f"],violet:["#b18cff","#5b3fb0","#5b3fb0"]},a=A[localStorage.getItem("carnet-acc")]||A.jaune,l=localStorage.getItem("carnet-theme")==="light";d.setAttribute("data-theme",l?"light":"dark");r.setProperty("--lead",a[0]);r.setProperty("--hi",l?a[2]:a[0]);r.setProperty("--deep",a[1]);r.setProperty("--acct",l?a[2]:a[0])}if(/^(homme|femme|chat|loup|ours|gorille|panda)$/.test(k)){document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function(e){e.setAttribute("href",u||("icon-"+k+"-180.png"))});var ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute("href","manifest-"+k+".webmanifest")}if(localStorage.getItem("carnet-splash")==="off"){d.classList.add("nosplash");r.background=v&&v["--bg"]||""}if(localStorage.getItem("carnet-lang")==="en")d.lang="en";if(localStorage.getItem("carnet-anim")==="os"&&matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("rm")}catch(e){}</script>
 
 <title>Carnet de séances</title>
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>

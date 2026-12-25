@@ -14,16 +14,19 @@ const lire=()=>{try{const o=JSON.parse(lsG('carnet-seances')||'null');return o&&
 let mine=lsG('carnet-rev');const gen=lsG('carnet-gen');
 /* tout effacé depuis une autre fenêtre : wipeAll (16_priv.mjs) laisse une marque, un simple nombre au hasard. Une fenêtre qui dormait n'écrit donc
    plus rien à son réveil et repart de zéro ; ce qu'elle aurait écrit juste avant de l'apprendre est retiré */
-export function fini(){const g=lsG('carnet-gen');if(!g||g===gen)return false;if(!window.CARNET_WIPED){window.CARNET_WIPED=1;
-  try{if(lsG('carnet-rev')===mine)['carnet-seances','carnet-rev'].forEach(k=>localStorage.removeItem(k));Storage.prototype.setItem=function(){}}catch(e){}location.reload()}return true}
+export function fini(){const g=lsG('carnet-gen');if(!g||g===gen)return false;if(!window.CARNET_WIPED){try{if(lsG('carnet-rev')===mine)['carnet-seances','carnet-rev'].forEach(k=>localStorage.removeItem(k))}catch(e){}repart()}return true}
+/* repart de ce qui est vraiment sur le téléphone ; d'ici là, plus aucune écriture (le rechargement n'est pas immédiat) */
+function repart(){window.CARNET_WIPED=1;try{Storage.prototype.setItem=function(){}}catch(e){}location.reload()}
 export function revJoin(){if(fini())return false;const r=lsG('carnet-rev');if(r===mine)return false;mine=r;const o=lire();if(!o)return false;load(bkMerge(JSON.parse(JSON.stringify(packData())),o).data,1);return true}
 export function revNew(){const n=Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(lsS('carnet-rev',n))mine=n}
 function revPull(){if(window.CARNET_WIPED||fini()||document.hidden||lsG('carnet-rev')===mine||TM||saisie())return;const o=lire();
   if(!o){save();return} /* stockage vidé par le téléphone pendant que l'appli est ouverte : on réécrit ce qu'on a en mémoire */
   mine=lsG('carnet-rev');load(o,1);bkAfterLoad()}
-addEventListener('storage',e=>{if(fini())return;if(!lsG('carnet-seances')&&(e.key==='carnet-seances'||e.key===null)){location.reload();return} /* tout effacé depuis l'autre fenêtre */
+addEventListener('storage',e=>{if(window.CARNET_WIPED||fini())return;if(!lsG('carnet-seances')&&(e.key==='carnet-seances'||e.key===null)){repart();return} /* tout effacé depuis l'autre fenêtre */
   if(e.key==='carnet-rev')revPull()});
 document.addEventListener('visibilitychange',revPull);addEventListener('pageshow',revPull);
+/* au réveil d'une fenêtre, le téléphone lui donne ce que l'autre a écrit un court instant plus tard : rien n'est enregistré tout seul avant */
+export const reveil=f=>setTimeout(()=>{if(!document.hidden)f()},300);
 /* ---- 2. données illisibles ---- */
 export function abimeKeep(raw){const a=lsG('carnet-abime');try{localStorage.removeItem('carnet-seances')}catch(e){}if(!lsS('carnet-abime',a?a+'\n\n'+raw:raw))lsS('carnet-seances',raw)} /* déplacées, pas copiées : la place peut manquer ; une deuxième fois : à la suite des premières */
 export function abimeSheet(){openSheet('<h3>Données illisibles</h3><p class="findsub">Carnet n\'arrive pas à lire les données de ce téléphone. Elles sont gardées de côté : rien n\'est effacé.</p>'

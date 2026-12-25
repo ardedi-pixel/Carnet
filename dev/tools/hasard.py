@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 U=os.environ.get('CARNET','http://127.0.0.1:8768/')+'index.html';EXE='/opt/pw-browsers/chromium'
 PAGES='accueil calendrier programmes nutrition complements carnet mesures stats records skills outils preparation ressources tutos reglages reglages-data reglages-look'.split()
-XSS='<img src=x onerror="window.PIEGE=1">'
+XSS='\'"><img src=x onerror="window.PIEGE=1">'
 VAL=[None,'','abc',-1,0,1e9,1.5,True,[],{},[None],XSS,'2026-13-45','__DEL__']
 def chemins(o,p=(),out=None):
     out=[] if out is None else out
@@ -35,7 +35,7 @@ def casse(d,P,R):
 JS="""([L,P])=>{const E=[];window.CARNET_ERR=[];
  for(let i=0;i<L.length;i++){window.CARNET_ERR.length=0;const vu=(ou,e)=>E.push([i,ou,String(e&&(e.stack||e)||e).split('\\n').slice(0,3).join(' | ').replace(/https?:[^\\s)]*\\//g,'').slice(0,260)]);
   try{load(JSON.parse(L[i]),1)}catch(e){vu('chargement',e);continue}
-  for(const h of P){history.replaceState(null,'','#'+h);window.CARNET_ERR.length=0;try{route()}catch(e){vu(h,e)}for(const m of window.CARNET_ERR)vu(h,m)}
+  for(const h of P){history.replaceState(null,'','#'+h);window.CARNET_ERR.length=0;try{route()}catch(e){vu(h,e)}if(document.querySelector('img[src="x"]'))vu(h,'texte des données inséré comme du code');for(const m of window.CARNET_ERR)vu(h,m)}
   try{__t9.openForm()}catch(e){vu('nouvelle séance',e)}try{const s=__t9.S.sessions[__t9.S.sessions.length-1];if(s)__t9.openForm(s)}catch(e){vu('modifier la séance',e)}
   document.querySelector('#sheet').classList.remove('open');__t9.form=null;
   try{packData();JSON.stringify(packData())}catch(e){vu('enregistrement',e)}}

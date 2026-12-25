@@ -45,17 +45,20 @@ const EN0=/(^|[^\d.,])0 (set|session|step|exercise|rep|day|week|month|record|res
 function trS(t){if(S.lang==='fr'||!t)return t;const D=DICT[S.lang];if(!D)return t;t=String(t);
   const ck=S.lang+(S.emo?1:0),C=TRC[ck]||(TRC[ck]=new Map()),c=C.get(t);if(c!==undefined)return c;
   let r=trS0(t,D,0);if(r!==t)r=r.replace(EN0,(m,a,w)=>a+'0 '+w+'s'); /* v9.3 : zéro est au pluriel en anglais (« 0 sets »), au singulier en français (« 0 série ») */
-  if(C.size>6000)C.clear();C.set(t,r);return r}
-function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(!p||p.closest&&p.closest('textarea,script,style,.notr,.snote,code'))return;const o=n.data,v=trS(o);if(v!==o)n.data=v;return}
-  if(n.nodeType!==1)return;if(n.dataset&&n.dataset.tri){trTri(n);return}if(n.matches&&n.matches('textarea,script,style,.notr,.snote,code')){if(n.tagName==='TEXTAREA')['placeholder','aria-label','title'].forEach(a=>{if(n.hasAttribute(a)){const o=n.getAttribute(a),v=trS(o);if(v!==o)n.setAttribute(a,v)}});return} /* v7.4 : le texte d'aide des zones de texte se traduit aussi (jamais leur contenu) */
-  ['placeholder','aria-label','title','alt'].forEach(a=>{if(n.hasAttribute&&n.hasAttribute(a)){const o=n.getAttribute(a),v=trS(o);if(v!==o)n.setAttribute(a,v)}});
+  if(C.size>6000)C.clear();C.set(t,r);if(r!==t&&!C.has(r)&&trK(D,r)===undefined)C.set(r,r); /* v9.3 : un texte déjà traduit ne repasse pas par les modèles (« Record updated » devenait « updated record ») */return r}
+/* v9.3 : ce que l'appli vient d'écrire est retenu sur l'élément, pour ne pas traduire sa propre traduction (« Continuer » → « Continue » → « Continuous ») */
+const TRAT=['placeholder','aria-label','title','alt'];
+function trAt(n,L){(L||TRAT).forEach(a=>{const o=n.hasAttribute&&n.getAttribute(a),m=n._ta||{};if(!o||m[a]===o)return;const v=trS(o);if(v!==o){m[a]=v;n._ta=m;n.setAttribute(a,v)}})}
+function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(n._tr===n.data||!p||p.closest&&p.closest('textarea,script,style,.notr,.snote,code'))return;const o=n.data,v=trS(o);if(v!==o){n._tr=v;n.data=v}return}
+  if(n.nodeType!==1)return;if(n.dataset&&n.dataset.tri){trTri(n);return}if(n.matches&&n.matches('textarea,script,style,.notr,.snote,code')){if(n.tagName==='TEXTAREA')trAt(n,TRAT.slice(0,3));return} /* v7.4 : le texte d'aide des zones de texte se traduit aussi (jamais leur contenu) */
+  trAt(n);
   if(n.tagName==='INPUT'&&(n.type==='button'||n.type==='submit')&&n.value){const v=trS(n.value);if(v!==n.value)n.value=v}
-  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===1){if(x.dataset&&x.dataset.tri)trTri(x);['placeholder','aria-label','title','alt'].forEach(a=>{if(x.hasAttribute(a)){const o=x.getAttribute(a),v=trS(o);if(v!==o)x.setAttribute(a,v)}})}else trNode(x)}}
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===1){if(x.dataset&&x.dataset.tri)trTri(x);trAt(x)}else trNode(x)}}
 /* v7.8 : clé de contexte. <span class="notr" data-tri="Réduire l'écran">Réduire</span> : le texte français reste
    « Réduire », la traduction vient de la clé (« Minimize ») et non du mot seul (« Show less » pour une liste). */
 function trTri(n){if(S.lang==='fr')return;const v=trS(n.dataset.tri);if(v!==n.dataset.tri&&n.textContent!==v)n.textContent=v}
 let trObs=null;
-function i18nStart(){document.documentElement.lang=S.lang;if(S.lang==='fr'){if(trObs){trObs.disconnect();trObs=null}return}
+function i18nStart(){document.documentElement.lang=S.lang;try{localStorage.setItem('carnet-lang',S.lang)}catch(e){} /* v9.3 : lue dès l'en-tête à l'ouverture suivante */if(S.lang==='fr'){if(trObs){trObs.disconnect();trObs=null}return}
   if(!DICT[S.lang])return;trNode(document.body);document.title=trS('Carnet de séances');
   document.querySelectorAll('.dow span:not(.wn)').forEach((e,i)=>{e.textContent=DOWI()[i]});
   if(!trObs){trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else m.addedNodes.forEach(trNode)}});trObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']})}}

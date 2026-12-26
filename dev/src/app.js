@@ -640,7 +640,7 @@ function emHtml(){const c=S.tmc,P=S.presets.filter(p=>p.k==='emom');
    +'<h5 class="h5">Répétitions par intervalle <small>pour suivre ton total</small></h5><div class="fld"><input id="emT" type="text" inputmode="numeric" autocomplete="off" min="0" placeholder="Ex. 8" value="'+(c.emT||'')+'"></div>'
    +'<h5 class="h5">Exercice <small>facultatif, pour le noter dans ta séance</small></h5><div class="fld"><input id="emEx" list="exDl" maxlength="80" autocomplete="off" placeholder="Ex. Dips" value="'+esc(trS(c.emEx||''))+'"></div><datalist id="exDl">'+exOpts(allEx())+'</datalist>'
    +'<p class="pyprev" id="emPrev">'+emPrev()+'</p><button type="button" class="btn big" data-tmgo="emom">Lancer l\'EMOM</button>'
-   +'<h5 class="h5">Garder ce réglage</h5><div class="fld"><input id="preName" maxlength="30" placeholder="Nom du réglage" value="'+esc('EMOM '+c.emN+' × '+mmssL(+c.emI)+(c.emT?' · '+c.emT+' rép.':''))+'"><button type="button" class="btn ghost" data-presave="emom">Enregistrer</button></div>'}
+   +'<h5 class="h5">Garder ce réglage</h5><div class="fld"><input id="preName" maxlength="30" placeholder="Nom du réglage" value="'+esc('EMOM '+c.emN+' × '+mmssL(+c.emI)+(c.emT?' · '+trS(c.emT+' rép.'):''))+'"><button type="button" class="btn ghost" data-presave="emom">Enregistrer</button></div>'}
 function lestHtml(){const bw=lastBw();return '<p class="findsub">Pour les tractions et les dips lestés : ton lest en pourcentage de ton poids du corps.</p><div class="lc"><label>Poids du corps (kg)<input id="lcBw" type="text" inputmode="decimal" autocomplete="off" min="20" max="300" step="0.1" value="'+(bw||'')+'" placeholder="Ex. 75"></label><label>Lest (kg)<input id="lcL" type="text" inputmode="decimal" autocomplete="off" min="0" max="200" step="0.5" placeholder="Ex. 15"></label></div><div id="lcOut" class="lco"></div><h5 class="h5">Lest pour un pourcentage donné</h5><div class="lc"><label>Objectif (% du poids)<input id="lcP" type="text" inputmode="decimal" autocomplete="off" min="0" max="150" step="1" placeholder="Ex. 25"></label></div><div id="lcOut2" class="lco"></div><div id="lcTab" class="lctab"></div>'}
 function renderTm(){$('tmSeg').innerHTML=[['rest','Repos'],['emom','EMOM'],['pyr','Pyramide'],['lest','Lest']].map(x=>'<button type="button" data-tmtab="'+x[0]+'" aria-pressed="'+(tmTab===x[0])+'">'+x[1]+'</button>').join('');
   $('tmBox').innerHTML=tmTab==='rest'?'<p class="findsub">Touche une durée pour lancer le repos.</p><div class="tgrid">'+[30,45,60,90,120,150,165,180].map(s=>'<button type="button" class="tchip" data-rsec="'+s+'">'+mmssL(s)+'</button>').join('')+'</div><p class="note">Conseil : 2 min 45 à 3 min entre chaque série.</p>':tmTab==='emom'?emHtml():tmTab==='pyr'?pyHtml():lestHtml();
@@ -834,17 +834,18 @@ document.addEventListener('input',e=>{const t=e.target;
   if(form&&t.id==='fNote'){form.note=t.value;return}
   if(form&&t.id==='fDur'){form.dur=t.value?+t.value:'';$('cMeta').querySelectorAll('[data-dur]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dur===+form.dur)));return}
   if(t.id==='gxQ'){renderGuideList();return}
-  if(t.id==='gNote'&&guideFor){S.notes[guideFor]=t.value;return}
+  if(t.id==='gNote'&&guideFor){S.notes[guideFor]=t.value;tard(noteFiche,500);return}
+  if(['wuW','emT','emEx','pyEx'].includes(t.id))tard(save,500); /* v9.3 : gardé à la fin de la frappe, sans attendre que la case soit quittée */
   if(t.id==='wuW'){S.wuW=parseFloat(t.value)||0;$('wuCalc').innerHTML=wuCalc();return}
   if(t.id==='lcBw'||t.id==='lcL'||t.id==='lcP'){renderLC();return}
   if(t.id==='emT'){S.tmc.emT=t.value;const pv=$('emPrev');if(pv)pv.innerHTML=emPrev();return}
-  if(t.id==='emEx'){S.tmc.emEx=t.value.slice(0,80);return}
-  if(t.id==='pyEx'){S.tmc.pyEx=t.value.slice(0,80);const pn=$('preName');if(pn&&!S.tmc.pyId)pn.value=S.tmc.pyEx;return}});
+  if(t.id==='emEx'){S.tmc.emEx=exOf(t.value.slice(0,80));return}
+  if(t.id==='pyEx'){S.tmc.pyEx=exOf(t.value.slice(0,80));const pn=$('preName');if(pn&&!S.tmc.pyId)pn.value=t.value.slice(0,80);return}});
 document.addEventListener('change',e=>{const t=e.target;
   if(form&&t.id==='fDate'&&t.value){form.date=t.value>TK?TK:t.value;drawForm();return}
   if(t.id==='gEx'&&t.value){$('gUnit').value=isTimed(t.value)?'sec':isLoad(t.value)?'kg':'reps';return}
   if(t.id==='lkC'){lkKeys();return}
-  if(t.id==='emEx'||t.id==='pyEx')S.tmc[t.id]=exOf(t.value);if(t.id==='gNote'||t.id==='wuW'||t.id==='emT'||t.id==='emEx'||t.id==='pyEx'){save();return}});
+  if(t.id==='gNote'){tard(noteFiche,0);noteFiche();return}if(t.id==='wuW'||t.id==='emT'||t.id==='emEx'||t.id==='pyEx'){tard(save,0);save();return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('bil')?.remove();$('hey')?.remove()}
   if(e.key==='Enter'){const id=e.target.id;if(id==='fxQ'){e.preventDefault();const b=document.querySelector('[data-addq]');if(b)b.click()}else if(id==='gxQ'){e.preventDefault();const b=document.querySelector('[data-gadd]');if(b)b.click()}else if(id==='lkU'||id==='lkT'){e.preventDefault();$('lkAdd').click()}}});
 $('gsheet').addEventListener('click',e=>{if(e.target.id==='gsheet')closeSheet()});

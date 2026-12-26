@@ -43,7 +43,7 @@ function spHistV(){const s=SP(),k=spToday(),f=s.hf&&spById(s.hf)?s.hf:'',S7=spSt
   let h='<section class="panel wide sp7st"><h2 class="t">Suivi</h2><div class="sp7tiles">'+tile('7 jours',S7.pct===null?'—':S7.pct+' %',S7.plan?esc(S7.taken+'/'+S7.plan):'')+tile('30 jours',S30.pct===null?'—':S30.pct+' %',S30.plan?esc(S30.taken+'/'+S30.plan):'')+tile('Prises effectuées',String(tot),spS('au total'))+'</div>'
    +'<div class="sp7tiles sm">'+tile('Non prises',String(S30.miss+S30.unv),spS('30 jours'))+tile('Reportées',String(sn),spS('30 jours'))+tile('Ignorées',String(S30.skip),spS('30 jours'))+'</div>';
   const L=s.list.filter(x=>x.mode!=='def'&&(!f||x.id===f));
-  if(L.length)h+='<h3 class="sp7h3">Régularité sur 30 jours</h3>'+L.map(x=>{const t=spStats(spAdd(k,-29),k,x.id);return '<div class="sp7reg"><span class="sp7rgn"><i class="sp7dot" style="--c:'+spCol(x)+'"></i><span class="notr">'+esc(x.n)+'</span></span><span class="sp7bar" style="--c:'+spCol(x)+'"><i style="width:'+(t.pct||0)+'%"></i></span><b>'+(t.pct===null?'—':t.pct+' %')+'</b></div>'}).join('');
+  if(L.length)h+='<h3 class="sp7h3">Régularité sur 30 jours</h3><div class="sp7regs">'+L.map(x=>{const t=spStats(spAdd(k,-29),k,x.id);return '<div class="sp7reg"><span class="sp7rgn"><i class="sp7dot" style="--c:'+spCol(x)+'"></i><span class="notr">'+esc(x.n)+'</span></span><span class="sp7bar" style="--c:'+spCol(x)+'"><i style="width:'+(t.pct||0)+'%"></i></span><b>'+(t.pct===null?'—':t.pct+' %')+'</b></div>'}).join('')+'</div>';
   h+='<p class="sp7note">'+spS('Une prise non validée n\'est jamais comptée comme prise.')+'</p></section>';
   if(s.list.length+Object.keys(s.log).length===0)return h;
   const n=Math.max(14,+s.hn||14),hd=spIsD(s.hd)&&s.hd<=k?s.hd:k;let days='';
@@ -104,10 +104,12 @@ function spFormRead(){const f=spF;if(!f||!$('spN'))return;f.n=$('spN').value.tri
   document.querySelectorAll('#spTkT input[data-sptk]').forEach(i=>{const t=f.tk[+i.dataset.sptk];if(!t)return;const v=spIsT(i.value)?i.value:'';t.t=t.m==='a'?(v||'10:00'):(v&&v!==SP().mt[t.m]?v:'')});
   const on=$('spOn'),off=$('spOff');if(on){f._on=Math.max(1,Math.round((+on.value||0)*(+$('spOnU').value||1)));f._off=Math.max(0,Math.round((+off.value||0)*(+$('spOffU').value||1)));f._ou=+$('spOnU').value;f._fu=+$('spOffU').value;const a=$('spA');if(a&&a.value)f._a=a.value}
   if($('spSq')){f.stock.q=Math.max(0,+String($('spSq').value).replace(',','.')||0);f.stock.su=$('spSu').value;f.stock.pi=Math.max(0,+String($('spSp').value).replace(',','.')||1);f.stock.low=Math.max(1,Math.round(+$('spSl').value||7))}}
+/* « Par jour · 2 × 12 cuillères = 24 cuillères » : un morceau par quantité, sinon la phrase entière restait en français (v9.3) */
+function spDayT(f){const n=f.tk.length;return f.q===null||!n?'':spJ([spS('Par jour'),n>1?spS(n+' ×')+' '+spS(spU(f.q,f.u))+' = '+spS(spU(Math.round(f.q*n*1000)/1000,f.u)):spS(spU(f.q,f.u))])}
 /* parties qui changent pendant la saisie */
 function spFormSync(){const f=spF;if(!f||!$('spTkT'))return;const td=spToday(),mt=SP().mt;
   $('spTkT').innerHTML=f.tk.map((t,i)=>'<label class="sp7tkr"><span>'+esc(SPM[t.m][0])+'</span><input type="time" data-sptk="'+i+'" value="'+(t.t||mt[t.m]||'10:00')+'" aria-label="'+esc(trS('Heure')+' : '+trS(SPM[t.m][0]))+'"></label>').join('');
-  $('spDayQ').innerHTML=f.q!==null&&f.tk.length?spJ([spS('Par jour'),spS(f.tk.length>1?f.tk.length+' × '+spU(f.q,f.u)+' = '+spU(Math.round(f.q*f.tk.length*1000)/1000,f.u):spU(f.q,f.u))]):'';
+  $('spDayQ').innerHTML=spDayT(f);
   const M=$('spModeP'),ex=!f._new;let h='';
   if(f.mode==='cont')h='<p class="sp7mh">'+spS('Tous les jours, sans période d\'arrêt.')+'</p>';
   else if(f.mode==='cyc'){const ou=f._ou||7,fu=f._fu||7,a=f._a||(f._new?f.d0:td);
@@ -169,7 +171,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-spf],[data
   if(a==='end'){const x=spById(f.id);if(!x)return;const bk=x.d1;x.d1=spToday();const un=spEv(x,'end');save();closeSheet();spRefresh();snack('Complément terminé aujourd\'hui','Annuler',()=>{x.d1=bk;un();save();spRefresh()});return}
   if(a==='react'){const x=spById(f.id);if(!x)return;x.d1='';spEv(x,'react');save();closeSheet();toast('Complément réactivé');spRefresh();return}});
 document.addEventListener('input',e=>{if(!spF||!e.target.closest||!e.target.closest('.sp7f'))return;if(['spQ','spU','spOn','spOff','spOnU','spOffU','spA','spD0'].includes(e.target.id)||e.target.dataset.sptk!==undefined){spFormRead();
-  if(e.target.id==='spQ'||e.target.id==='spU'){const q=$('spDayQ');if(q)q.innerHTML=spF.q!==null&&spF.tk.length?spJ([spS('Par jour'),spS(spF.tk.length>1?spF.tk.length+' × '+spU(spF.q,spF.u)+' = '+spU(Math.round(spF.q*spF.tk.length*1000)/1000,spF.u):spU(spF.q,spF.u))]):'';const w=$('spWarnL');if(w){const W=spWarn(spF);w.innerHTML=W.length?'<div class="sp7wl2"><p class="sp7fl">Points à vérifier</p>'+W.map(t=>'<p>'+ico('warn')+spS(t)+'</p>').join('')+'</div>':''}}
+  if(e.target.id==='spQ'||e.target.id==='spU'){const q=$('spDayQ');if(q)q.innerHTML=spDayT(spF);const w=$('spWarnL');if(w){const W=spWarn(spF);w.innerHTML=W.length?'<div class="sp7wl2"><p class="sp7fl">Points à vérifier</p>'+W.map(t=>'<p>'+ico('warn')+spS(t)+'</p>').join('')+'</div>':''}}
   if(e.target.id==='spD0'&&spF._new&&spF.mode==='cyc'){const a=$('spA');if(a&&(!spF._aT)){a.value=spF.d0;spF._a=spF.d0}}
   if(e.target.id==='spA')spF._aT=1;spCyPrev()}
   if(e.target.id==='spPr'){spF.pr=e.target.value;const w=$('spWarnL');if(w){const W=spWarn(spF);w.innerHTML=W.length?'<div class="sp7wl2"><p class="sp7fl">Points à vérifier</p>'+W.map(t=>'<p>'+ico('warn')+spS(t)+'</p>').join('')+'</div>':''}}});

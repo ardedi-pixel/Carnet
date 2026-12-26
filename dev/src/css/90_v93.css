@@ -134,15 +134,15 @@ html.fs-l .lb8f{grid-template-columns:1fr}.dmin input{width:max(60px,calc(56px*v
 html.fs-l .calhead{min-height:min(13.7vw,60px)}html.fs-l #hStart .btn.big::after{display:none}@media(max-width:430px){html[data-season] #month::after{display:none}}
 /* défi : en grand texte, l'étiquette (« En pause ») passe sous le nom au lieu de le couper */
 html.fs-l .ch8h{flex-wrap:wrap}html.fs-l .ch8h>div{flex-basis:calc(100% - 60px)}html.fs-l .ch8h .pl7chip{order:1}
-/* grand texte : la barre de régularité d'un complément passe sous son nom ; semaine du calendrier : le dessin laisse la place aux exercices */
-html.fs-l .sp7reg{flex-wrap:wrap;gap:4px 10px}html.fs-l .sp7rgn{flex:1 1 0;width:auto}html.fs-l .sp7reg .sp7bar{order:1;flex:0 0 100%}html.fs-l .wpic{display:none}@media(max-width:350px){.wpic{display:none}}
+/* régularité d'un complément : barres alignées, la colonne des noms garde la place du mot le plus long ; en grand texte, la barre passe sous le nom ; semaine du calendrier : le dessin laisse la place aux exercices */
+html:not(.fs-l) .sp7regs{display:grid;grid-template-columns:minmax(min-content,40%) minmax(0,1fr) auto;gap:12px 10px;align-items:center;padding:6px 0}html:not(.fs-l) .sp7reg{display:contents}html:not(.fs-l) .sp7rgn{width:auto;min-width:auto;max-width:40vw}html.fs-l .sp7reg{flex-wrap:wrap;gap:4px 10px}html.fs-l .sp7rgn{flex:1 1 0;width:auto}html.fs-l .sp7reg .sp7bar{order:1;flex:0 0 100%}html.fs-l .wpic{display:none}@media(max-width:350px){.wpic{display:none}}
 /* iPhone à encoche (appli installée) : les boutons collés vont jusqu'au bord du bas ; avant, 34 px de contenu défilaient dessous, sous la barre d'accueil */
 #gbox .acts .btn{padding-left:14px;padding-right:14px}@media (max-width:340px){#gbox .acts .btn{padding-left:10px;padding-right:10px}}
 .box>.acts{bottom:calc(-12px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-1*env(safe-area-inset-bottom,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 /* appli installée sur iPhone : l'heure et la batterie sont toujours blanches, donc invisibles sur un ciel clair ; une ombre douce passe derrière elles (hauteur nulle partout ailleurs) */
 body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:101;pointer-events:none;background:linear-gradient(rgba(4,10,20,var(--o1,.5)),rgba(4,10,20,var(--o2,.34)) 70%,rgba(4,10,20,0))}html[data-theme=light],body:has(#bkWarn){--o1:.56;--o2:.46}
-/* formulaires : deux champs côte à côte seulement s'ils y tiennent en entier (date, « Poids du corps », « 8 semaines ») */
-.pl7f2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(150px*var(--fs,1))),1fr))}.nrow2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(130px*var(--fs,1))),1fr))}html.fs-l .pl7er2{grid-template-columns:repeat(2,1fr)}html.fs-l .pl7f select{font-size:min(calc(16px*var(--fs,1)),6.2vw)}
+/* formulaires : deux champs côte à côte seulement s'ils y tiennent en entier (date, « Poids du corps », « 8 semaines », « Haltères & charges », un nom d'exercice) */
+.pl7f2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(150px*var(--fs,1))),1fr))}.pl7f2:has(#lbC){grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(200px*var(--fs,1))),1fr))}.nrow2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(130px*var(--fs,1))),1fr))}html.fs-l .pl7er2{grid-template-columns:repeat(2,1fr)}html.fs-l .pl7f select{font-size:min(calc(16px*var(--fs,1)),6.2vw)}
 #guideList>.note{grid-column:1/-1;margin:0}
 /* ajouter un lien : deux listes côte à côte seulement si leur valeur y tient */
 .lrow{flex-wrap:wrap}.lrow select{flex:1 1 140px}html.fs-l .lrow select{flex-basis:100%}
@@ -155,6 +155,10 @@ html[data-season] h2.t:is(.notr,:has(button),:has(+button),:has(+#iconNote))::af
 /* ligne d'une prise : l'état reste à droite du nom s'il y tient en entier, sinon il passe dessous (le nom se retrouvait sur trois lignes) ; le point de couleur est dans la marge */
 .sp7rb{position:relative;flex-wrap:wrap;align-content:center;gap:2px 10px;padding-left:20px}.sp7r.ro .sp7rb{padding-left:24px}.sp7rb>.sp7dot{position:absolute;left:2px;top:50%;transform:translateY(-50%)}.sp7r.ro .sp7dot{left:6px}
 .sp7rn{flex:1 1 auto}.sp7rn small{width:0;min-width:100%}.sp7rs{flex:0 1 auto;max-width:100%}.sp7rs:empty{display:none}
+/* « Mes compléments » : l'état (« En pause ») passe dessous quand le nom n'a plus la place d'un mot entier */
+.sp7card{position:relative;flex-wrap:wrap;gap:6px 12px;padding-left:28px}.sp7card>.sp7dot{position:absolute;left:2px;top:13px}.sp7cn{display:flex;flex-direction:column;flex:1 1 0px;min-width:auto;max-width:100%;overflow-wrap:break-word}.sp7cn small{width:0;min-width:100%}
+/* éditeur de programme : un nom garde ses mots entiers ; s'il manque de place, les flèches passent l'une sous l'autre */
+.pl7ern{display:flex;flex-direction:column;min-width:auto;max-width:calc(100% - 96px)}.pl7ern b{overflow-wrap:break-word}.pl7mv{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;min-width:44px}@media(max-width:350px){.pl7ern b{font-size:min(calc(15px*var(--fs,1)),5vw)}}
 /* skills : « 30 s » coupé laissait un « s » seul à la ligne */
 .sk8st b{text-wrap:balance}
 /* grand texte : comparaison de deux périodes, le muscle passe au-dessus de ses barres ; minuteur réduit, le temps passe sous le nom */
@@ -175,7 +179,7 @@ html[data-season] .sp7lh h2.t::after{display:none}html[data-season] .st9h h2.t::
 /* un peu d'air là où deux blocs se touchaient presque (police ronde du printemps, grand texte) */
 .mz8c .mz8m{margin-bottom:8px}.sp7dw span{padding:2px 0 4px}.wbody{gap:5px}.pl7w .pl7chip{margin:3px 0}#icoWiz,#gbox .note+.btn{margin-top:8px}.rec6 h2{max-width:100%;overflow-wrap:anywhere}.nt9e{margin:2px 0 3px 4px}
 /* ajouter un record, un objectif : l'exercice sur toute la largeur (« Choisis un exercice… » et les noms longs étaient coupés), l'unité à sa vraie largeur */
-.addf .fld>select{flex:1 0 auto;min-width:96px}.addf .fld>select:first-child{flex:1 0 100%;max-width:100%;padding:0 6px;font-size:max(16px,min(calc(16px*var(--fs,1)),4.9vw))}.addf .fld>input{flex:1 1 calc(110px*var(--fs,1));min-width:calc(110px*var(--fs,1))}.addf .fld>#rOther{flex-basis:100%}#bdInfo{margin-bottom:8px}.dlab{flex-wrap:wrap}.dlab input{flex:1 0 calc(40px + 120px*var(--fs,1));max-width:100%}.pym b{overflow-wrap:anywhere}
+.addf .fld>select{flex:1 0 auto;min-width:96px}.addf .fld>select:first-child{flex:1 0 100%;max-width:100%;padding:0 6px;font-size:max(16px,min(calc(16px*var(--fs,1)),4.9vw))}.addf .fld>input{flex:1 1 calc(115px*var(--fs,1));min-width:calc(115px*var(--fs,1))}.addf .fld>#rOther{flex-basis:100%}#bdInfo{margin-bottom:8px}.dlab{flex-wrap:wrap}.dlab input{flex:1 0 calc(40px + 120px*var(--fs,1));max-width:100%}.pym b{overflow-wrap:anywhere}
 /* deux dates côte à côte seulement si elles tiennent en entier : l'icône du calendrier cachait l'année (320 px ; copier ou déplacer une séance à 375 px ; date d'un changement de dose, dès 390 px) */
 .nrow2:has(input[type=date]){grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(152px*var(--fs,1))),1fr))}.sp7add3{flex-wrap:wrap}.sp7add3 input{flex:1 0 calc(20px + 112px*var(--fs,1));max-width:100%}.sp7add3 input[type=date]{flex-basis:calc(30px + 112px*var(--fs,1))}.arow input[type=date]{flex-basis:calc(24px + 122px*var(--fs,1))}.pl7od{gap:6px 8px}html.fs-l .pl7od{grid-template-columns:1fr}html.fs-l .cmp8f{grid-template-columns:auto 1fr}html.fs-l .cmp8f input{grid-column:2}@media(max-width:350px){.cmp8f{grid-template-columns:auto 1fr}.cmp8f input{grid-column:2}}
 /* un mot plus long que sa case (un lien collé dans une note, une consigne, un défi) va à la ligne au lieu de sortir de sa carte ; textes écrits par la personne seulement : ailleurs, « reps » ou « Volume » seraient coupés en grand texte */

@@ -44,7 +44,7 @@ async function spNotifToggle(){if(!spNotifOk())return;const s=SP();if(s.ntf&&Not
 function spBanner(k,L){let b=$('sp7rb');if(!b){b=document.createElement('div');b.id='sp7rb';b.className='sp7bnr';b.setAttribute('role','status');document.body.appendChild(b)}
   const res=L.filter(it=>spIsRes(it.x,k));spBnr={k,keys:L.map(it=>it.key)};
   b.innerHTML='<div class="sp7bni"><span class="sp7bnic">'+ico('pill')+'</span><div class="sp7bnt"><b><span>'+esc(spMomL(L[0].m))+'</span> · <span>'+esc(L[0].t)+'</span></b>'+(res.length?'<small><span>Reprise aujourd\'hui</span> : <span class="notr">'+esc(res.map(it=>it.x.n).join(', '))+'</span></small>':'')
-   +'<small class="notr">'+esc(L.map(it=>it.x.n+(it.q!==null&&it.q!==undefined?' '+spU(it.q,it.x.u):'')).join(' · '))+'</small></div><button type="button" class="ib sp7bnx" data-sprb="x" aria-label="Fermer">'+ico('close')+'</button></div>'
+   +'<small>'+L.map(it=>'<span class="notr">'+esc(it.x.n)+'</span>'+(it.q!==null&&it.q!==undefined?' '+spS(spU(it.q,it.x.u)):'')).join(' · ')+'</small></div><button type="button" class="ib sp7bnx" data-sprb="x" aria-label="Fermer">'+ico('close')+'</button></div>'
    +'<div class="sp7bna"><button type="button" class="btn sm" data-sprb="ok">'+(L.length>1?'Tout pris':'Pris')+'</button><button type="button" class="btn sm ghost" data-sprb="snz">Dans 10 min</button><button type="button" class="btn sm ghost" data-sprb="go">Voir</button></div>';
   b.hidden=false;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');try{sTick(0)}catch(e){}}
 function spBannerHide(){const b=$('sp7rb');if(b){b.classList.remove('on');b.hidden=true}spBnr=null}

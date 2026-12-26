@@ -84,8 +84,8 @@ html.rm .pl7er.fl,html.rm .pf.fl{animation:none;box-shadow:0 0 0 2px var(--lead)
 .sk8x[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .sk8pl,.sk8tl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:9px}
 .sk8p{display:flex;align-items:flex-start;gap:10px;font-size:calc(14px*var(--fs,1));line-height:1.4}
-.sk8p>span:nth-child(2){flex:1;min-width:0}
-.sk8p small{color:var(--mute);font-size:calc(12px*var(--fs,1));white-space:nowrap}
+.sk8p>span:nth-child(2){flex:1 1 0px;min-width:min-content} /* v9.3 : « Handstand » touchait « Not completed yet » : c'est l'état qui passe à la ligne */
+.sk8p small{color:var(--mute);font-size:calc(12px*var(--fs,1));text-align:right;text-wrap:balance}
 .sk8pi{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;box-sizing:border-box;margin-top:0}
 .sk8p.ok .sk8pi{background:var(--lead);border-color:var(--lead);color:var(--on-lead,#101010)}
 .sk8p.ok small{color:var(--hi)}

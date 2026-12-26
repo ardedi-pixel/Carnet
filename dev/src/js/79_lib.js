@@ -152,7 +152,7 @@ function lbSave(){const x0=lbE&&lbE.x,n0=String(($('lbN')||{}).value||'').trim()
   lbSet(n,pt);if(S.tset){if(ty==='tenue')S.tset[n]=1;else if(n in S.tset||isTimed(n))S.tset[n]=0}
   lbE=null;save();closeSheet();if(form)drawForm();try{renderGuideList()}catch(e){}showGuide(n);
   snack(x0?'Fiche enregistrée':'Exercice ajouté à ta bibliothèque','Annuler',()=>{closeSheet();un()})}
-function lbMore(x){openSheet('<h3 class="notr">'+esc(x)+'</h3><div class="pl7opts">'
+function lbMore(x){openSheet('<h3>'+esc(x)+'</h3><div class="pl7opts">'
   +'<button type="button" class="pl7opt" data-lbnew="'+esc(x)+'"><b>Ajouter une variante</b><small>Un exercice proche avec son propre historique</small></button>'
   +'<button type="button" class="pl7opt" data-lbdup="'+esc(x)+'"><b>Dupliquer</b><small>Une copie de la fiche, sous un autre nom</small></button>'
   +'<button type="button" class="pl7opt" data-lbdel="'+esc(x)+'"><b>Retirer de ma liste</b><small>Ton historique est gardé ; tu peux le remettre plus tard</small></button></div>')}
@@ -175,7 +175,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='lbFm'){lbFm=t
 let lbRp=null; /* exercice à remplacer dans la séance en cours de saisie */
 const lbRpHtml=()=>lbAltHtml(lbAlts(lbRp,99).filter(o=>!form.ex.includes(o.x)).slice(0,6),'lbpick'); /* v9.3 : jamais un exercice déjà dans la séance */
 function lbReplSheet(x){lbRp=x;const E=Array.isArray(S.eqOk)?S.eqOk:[];
-  openSheet('<h3>Remplacer</h3><p class="findsub"><span class="notr">'+esc(x)+'</span><span> · </span><span>pour cette séance seulement</span></p>'
+  openSheet('<h3>Remplacer</h3><p class="findsub"><span>'+esc(x)+'</span><span> · </span><span>pour cette séance seulement</span></p>'
     +'<details class="sk8x"'+(E.length?' open':'')+'><summary><span>Mon matériel disponible</span><small>'+(E.length?E.length:esc(trS('Tout')))+'</small></summary>'+lbChips('eqok',LBEQ.filter(q=>q!=='Aucun'),E,1)+'</details>'
     +'<div id="lb8rl">'+lbRpHtml()+'</div>'
     +'<div class="pl7add"><input class="pl7in" id="lbRq" list="lb8rpl" placeholder="Autre exercice…" maxlength="80"><button type="button" class="btn sm" data-lbpickq="1">Choisir</button></div>'

@@ -2079,6 +2079,15 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
                 pg.evaluate(q);pg.wait_for_timeout(500)
                 with pg.expect_download(timeout=12000):pg.click('#gsheet [data-shf="carre"]')
             v+=' '.join(pg.evaluate('__tx'));pg.evaluate("showBilan('%d-10')"%AN);pg.wait_for_timeout(200);v+=T(pg,'#bil h2');k=[x for x in A if x not in v];ok(not k,'AM %s, un 5 octobre, prénom Émilie : %s'%(lg,'manque '+str(k)+' dans '+v[:400] if k else ' · '.join(A)))
+        u=pg.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),R=[],$=i=>document.getElementById(i);spEdit(null);await W(450);$('spQ').value='12';$('spQ').dispatchEvent(new Event('input',{bubbles:true}));
+          [...document.querySelectorAll('#spTk button')].slice(0,3).forEach(b=>{if(b.getAttribute('aria-pressed')!=='true'&&!b.classList.contains('on'))b.click()});for(let i=0;i<$('spU').options.length;i++){$('spU').selectedIndex=i;$('spU').dispatchEvent(new Event('input',{bubbles:true}));await W(60);R.push($('spDayQ').textContent)}return R}""")
+        ok(u==['Per day · 3 × 12 %s = 36 %s'%(x,x) for x in 'mg µg g IU capsules tablets drops ml doses sachets spoons'.split()],'AM en anglais, quantité par jour d\'un complément : chaque unité traduite (avant : « 3 × 12 gélules = 36 gélules ») %s'%u)
+        v=pg.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),$=i=>document.getElementById(i),Q=s=>document.querySelector(s),F=()=>$('gsheet').classList.remove('open'),J=new Date().toLocaleDateString('sv-SE'),R=[];
+          F();plEdit(null);await W(250);Q('[data-pla=addt]').click();await W(120);Q('[data-plt-rm]').click();await W(500);Q('[data-pla=addt]').click();await W(120);R.push([...document.querySelectorAll('#gbox [data-plt=n]')].map(i=>i.value).join(', '));
+          F();chEdit();await W(250);Q('[data-chsug]').click();await W(250);R.push($('chN').value);F();lbMore('Soulevé de terre');await W(120);R.push(Q('#gbox h3').textContent);
+          F();__t9.openForm(J);await W(300);lbReplSheet('Soulevé de terre');await W(120);R.push(Q('#gbox .findsub span').textContent);F();__t9.S.tmc.emT=10;location.hash='#outils-emom';await W(600);R.push($('preName').value);
+          spBanner(J,[{x:{n:'Magnésium',u:'gélule'},key:'a',q:2,m:'m',t:'08:00'}]);await W(120);R.push(Q('#sp7rb small').textContent);spBannerHide();return R}""")
+        ok(v==['Session B, Session C','100 pull-ups in one session','Deadlift','Deadlift','EMOM 10 × 1 min · 10 reps','Magnésium 2 capsules'],'AM en anglais, noms créés par l\'appli (séances d\'un programme, défi proposé, réglage EMOM) et noms d\'exercices traduits ; jamais deux séances du même nom %s'%v)
         r=pg.evaluate("['avril','août','octobre','mai','Émilie','Alex','Yves','Yann','Diego','Hip thrust','Abdos','L-sit'].map(deMot)");ok(r==["d'avril","d'août","d'octobre",'de mai',"d'Émilie","d'Alex","d'Yves",'de Yann','de Diego','de Hip thrust',"d'Abdos",'de L-sit'],'AM élisions : '+' · '.join(r))
     step('AM',AM)
     # moments de prise changés : les jours passés ne bougent pas (B-094) ; renommer quand une séance contient les deux noms (B-095)
@@ -2124,6 +2133,20 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
             n+=x[0];loin+=[h+' · '+y for y in x[1]];plat+=x[2]
         ok(n>15 and not loin,'AP « i » touché : l\'explication s\'ouvre juste en dessous '+str([n,loin]))
         ok(not plat,'AP lien dessiné en bouton : pas de bouton plat '+str(plat))
+        # un nom long garde ses mots entiers (l'état du complément passe dessous) ; la catégorie d'un exercice se lit en entier dans sa liste
+        v0=pg.viewport_size;pg.set_viewport_size({'width':320,'height':568})
+        m=pg.evaluate("""async()=>{const S=__t9.S,bk=JSON.stringify([S.supp||null,S.fsz||1]),W=t=>new Promise(r=>setTimeout(r,t)),j=new Date().toLocaleDateString('sv-SE');
+          const vu=window.__vu=(q,f,o=[])=>{S.fsz=f;applyAcc();const b=document.querySelector(q);if(!b.getClientRects().length)return ['caché'];for(const z of b.firstChild.data.matchAll(/[^ ]+/g)){const r=document.createRange();r.setStart(b.firstChild,z.index);r.setEnd(b.firstChild,z.index+z[0].length);if(new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size>1)o.push(z[0])}return o};
+          const va=async(n,t)=>{S.supp={list:[{id:'ap1',n,q:1,u:'gélule',tk:[{m:'s'}],mode:'cont',d0:j}],log:{},tab:t};spPause(SP().list[0],j);location.hash='#accueil';await W(200);location.hash='#complements';await W(400)};
+          const k=[];await va('Magnésium bisglycinate 300','list');k.push(vu('.sp7cn b',1.25),document.querySelector('.sp7b').textContent);await va('Multivitamines','hist');k.push(vu('.sp7rgn .notr',1));
+          const [x,f]=JSON.parse(bk);if(x)S.supp=x;else delete S.supp;S.fsz=f;applyAcc();return k}""")
+        u=pg.evaluate("""async()=>{const S=__t9.S,bk=JSON.stringify(PLN()),W=t=>new Promise(r=>setTimeout(r,t));PLN().progs.push({id:'apP',n:'Essai',ds:'',d0:'',wk:0,act:false,arch:false,ts:[{id:'apT',n:'A',dow:[],pl:'',no:'',ex:[{x:'Hyperextensions',s:3,r:'10'},{x:'Anticonstitutionnellementissimement',s:4,r:'8'}]}]});plEdit('apP');await W(450);
+          const L=[...document.querySelectorAll('.pl7ern')],k=[__vu('.pl7ern b',1),__vu('.pl7ern b',1.25),L.length===2&&L.every(e=>e.scrollWidth<=e.clientWidth+1)&&[...document.querySelectorAll('.pl7er1 .ib')].every(b=>{const r=b.getBoundingClientRect(),c=b.closest('.pl7er1').getBoundingClientRect();return r.width>=43.5&&r.height>=43.5&&r.right<=c.right+.5})];S.fsz=1;applyAcc();S.plan=JSON.parse(bk);return k}""")
+        pg.keyboard.press('Escape');pg.wait_for_timeout(300);ok(u==[[],[],True],'AP éditeur de programme, petit écran, texte à 100 et 125 %% : « Hyperextensions » en un seul mot, un nom sans coupure reste dans sa colonne, flèches de 44 px %s'%u)
+        pg.set_viewport_size({'width':375,'height':667});q=pg.evaluate("""async()=>{lbEdit('Bench press');await new Promise(r=>setTimeout(r,450));const e=document.getElementById('lbC'),s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');c.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;const t=e.selectedOptions[0].textContent,l=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-20;document.querySelector('[data-lba=cancel],#gbox .close,#gsheet .grab')?.click();return [t,Math.round(c.measureText(t).width),Math.round(l)]}""")
+        pg.set_viewport_size(v0);pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+        ok(m[:2]==[[],'En pause'],'AP « Mes compléments », petit écran, texte à 125 %% : « Magnésium bisglycinate 300 » en pause garde ses mots entiers %s'%m[:2]);ok(m[2]==[],'AP historique des compléments, petit écran : « Multivitamines » en un seul morceau %s'%m[2:])
+        ok(q[1]<=q[2],'AP fiche d\'exercice à 375 px : la catégorie se lit en entier %s'%q)
     step('AP',AP)
     # ce que l'appli dit avoir fait est vraiment fait : partage annulé (B-100), code copié (B-099), « J'ai un code » sur un téléphone déjà utilisé (B-098)
     def AQ():
@@ -2158,6 +2181,12 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
           scrollTo({top:1e6,behavior:'instant'});await new Promise(r=>setTimeout(r,200));const a=scrollY,n=document.querySelectorAll('.bk7row').length;let b=a,F=1;(function f(){b=Math.min(b,scrollY);if(F)requestAnimationFrame(f)})();
           document.querySelector('[data-bk=now]').click();await new Promise(r=>setTimeout(r,900));F=0;return [n,Math.round(a),Math.round(b),document.querySelectorAll('.bk7row').length]}""")
         ok(q[0]>5 and q[1]>300 and q[2]>=q[1]-2,'AQ créer une sauvegarde : l\'écran ne saute pas '+str(q))
+        # note d'un exercice écrite depuis « Mon carnet » : gardée à la fin de la frappe, tout de suite si l'appli est quittée ; la liste derrière la fiche la montre
+        pg.evaluate("()=>{__t9.S.notes={Tractions:'Ancien texte'};__t9.save()}");va('#carnet');L="()=>[JSON.parse(localStorage.getItem('carnet-seances')).notes.Tractions,(document.querySelector('.nb8x .nb8p')||{}).textContent]"
+        pg.click('.nb8x');pg.wait_for_timeout(350);pg.fill('#gNote','');pg.keyboard.type('Coudes serrés');pg.wait_for_timeout(700);k=[pg.evaluate(L)];pg.keyboard.type(' !')
+        pg.evaluate("()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden}");k.append(pg.evaluate(L));pg.click('#gClose');pg.wait_for_timeout(300);k.append(pg.evaluate(L))
+        ok([x[0] for x in k]==['Coudes serrés','Coudes serrés !','Coudes serrés !'],'AQ note d\'un exercice : gardée à la fin de la frappe, et tout de suite si l\'appli est quittée '+str([x[0] for x in k]))
+        ok(k[0][1]=='Coudes serrés' and k[2][1]=='Coudes serrés !','AQ note d\'un exercice : la liste de « Mon carnet » montre le nouveau texte '+str([x[1] for x in k]))
     step('AQ',AQ)
     ctx.close()
     b.close()

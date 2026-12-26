@@ -35,6 +35,8 @@ function noteSave(){if(!nEd)return;const ti=$('nbT'),bi=$('nbB');if(!ti||!bi)ret
   else{const n=S.carnet.find(x=>x.id===nEd.id);if(!n)return;if(n.t===t&&n.b===b&&n.c===nEd.c&&n.pin===nEd.pin)return;Object.assign(n,{t,b,c:nEd.c,pin:nEd.pin,u:now})}
   save();const d=$('nbD');if(d)d.textContent='Enregistré'}
 function notesRefresh(){if(curV==='notes')renderNotes();if(curV==='home')renderHome()}
+/* note écrite dans la fiche d'un exercice (v9.3) : gardée à la fin de la frappe, et la liste de « Mon carnet », derrière la fiche, la montre aussitôt (avant : l'ancien texte jusqu'au prochain passage) */
+function noteFiche(){save();if(curV==='notes')renderNotes()}
 /* fermeture de la feuille (bouton, toucher à côté, glisser) : on enregistre ce qui a été écrit */
 (()=>{const g=$('gsheet');if(!g)return;new MutationObserver(()=>{if(!g.classList.contains('open')&&nEd){tard(noteSave,0);noteSave();nEd=null;notesRefresh()}}).observe(g,{attributes:true,attributeFilter:['class']})})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nb],[data-nbc],[data-nbo],[data-nbe],[data-nbs],[data-nbx],[data-ncat]');if(!b)return;const d=b.dataset;

@@ -52,7 +52,7 @@ function chMore(id){const c=CH().find(z=>z.id===id);if(!c)return;openSheet('<h3 
   +'<button type="button" class="pl7opt" data-cha="del:'+id+'"><b>Supprimer</b></button></div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chnew],[data-chmore],[data-cha],[data-chsug],[data-chset]');if(!b)return;const d=b.dataset;
   if(d.chnew!==undefined){chEdit();return}if(d.chmore){chMore(d.chmore);return}
-  if(d.chsug!==undefined){const z=CHSUG[+d.chsug];chEdit('',z);return}
+  if(d.chsug!==undefined){const z=CHSUG[+d.chsug];chEdit('',Object.assign({},z,{n:trS(z.n)}));return}
   if(d.chset){const c=CH().find(z=>z.id===d.chset),i=document.querySelector('[data-chcur="'+d.chset+'"]');if(!c||!i)return;c.cur=Math.max(0,+String(i.value).replace(',','.')||0);c.u=Date.now();save();chSync(1);chPanel();return}
   const [a,id]=String(d.cha||'').split(':'),L=CH(),c=id?L.find(z=>z.id===id):null;
   if(a==='cancel'){chEd=null;closeSheet();return}if(a==='save'){chSave();return}

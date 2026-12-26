@@ -72,9 +72,9 @@
   "ok": true
  },
  "robot": {
-  "date": "2026-12-25T12:57",
-  "detail": "2048 touchers, 137 « Annuler » vérifiés, 744 sortes de boutons en français, 718 sortes de boutons en anglais, graine 739975 | ✗ l'écran saute de -81 px au toucher (button.btn.sm[data-spt=cal]) · Calendrier",
-  "empreinte": "2d9a1ae47cb65936",
+  "date": "2026-12-26T12:45",
+  "detail": "1298 touchers, 100 « Annuler » vérifiés, 1260 sortes de boutons en français, graine 739976 | ✗ largeur 320 px, texte 125 % : mot coupé « bisglycinate » · Mes compléments > Magnésium bisglycinate 3001 gélule · Soi > Mettre en pause > (tout remplir) > Mettre en pause | ✗ lisibilité : 1.50 (il faut 4.5) « {\"sessions\":[{\"id\":\"v20260627s » .bkT [craie, hiver] · Mes donnéesExport, sauvegarde, confident > Code de transfert (copier-coller) > (tout remplir) > Copier ma sauvegarde | ✗ largeur : valeur de liste coupée « Haltères & charges » (136 px pour 129) · Outils > Exercices > Bench press > Modifier la fiche (+4) | ✗ largeur 375 px, texte 100 % : valeur de liste coupée « Haltères & charges » (136 px pour 122) · Outils > Exercices > Bench press > Modifier la fiche (+4)",
+  "empreinte": "dde5ec5a0abfbf36",
   "ok": false
  },
  "securite": {

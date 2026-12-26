@@ -1,7 +1,7 @@
 {
- "date": "2026-12-27 00:13",
- "commit": "8baf1c9",
- "code": "214d18bfc541",
+ "date": "2026-12-27 00:16",
+ "commit": "3470f4d",
+ "code": "74e7db26a7b8",
  "files": {
   "dev/src/app.js": "264606eaac68",
   "dev/src/body.html": "369d078dd416",
@@ -53,13 +53,13 @@
   "dev/src/js/50_rewards6.js": "525af08c2531",
   "dev/src/js/56_ill7.js": "e3efdf867687",
   "dev/src/js/57_season7.js": "d76fc66185e8",
-  "dev/src/js/58_foods.js": "44f4e65ca6b7",
+  "dev/src/js/58_foods.js": "fa58950cb453",
   "dev/src/js/59_mobile9.js": "bc822ba3f278",
   "dev/src/js/60_form6.js": "a67f16b60797",
   "dev/src/js/60_voixmots.mjs": "6d2598771d93",
   "dev/src/js/61_seance9.js": "cf9702582672",
   "dev/src/js/61_voix.mjs": "cdc6794c6a90",
-  "dev/src/js/62_nutri.js": "c683a08364d2",
+  "dev/src/js/62_nutri.js": "af3bf8687477",
   "dev/src/js/62_nutri9.js": "c851caab1758",
   "dev/src/js/63_supp.js": "89d900dccdf8",
   "dev/src/js/63_suppn.js": "6d55bf208726",
@@ -94,7 +94,7 @@
   "dev/src/js/88_coach.mjs": "96dd6f256013",
   "dev/src/js/89_crypt.mjs": "8f792f2aebeb",
   "dev/src/js/90_settings6.js": "7c6ac9311ad3",
-  "dev/src/js/94_dict.js": "c1500aed0c3d",
+  "dev/src/js/94_dict.js": "ff90f8c24099",
   "dev/src/js/95_i18n.js": "d59ae2b795e8",
   "dev/src/js/99_boot6.js": "33da1e167aaf",
   "dev/src/style.css": "85980eea553f",
@@ -103,7 +103,7 @@
   "sw.js": "6b29d6f0ec9b",
   "version.json": "c435d111b029"
  },
- "memory": "d3df96181f9b",
+ "memory": "f3ce51bd2531",
  "functions": {
   "dev/src/app.js": {
    "deMot": "71513d43bc",
@@ -501,7 +501,7 @@
   "dev/src/js/62_nutri.js": {
    "nutOld": "80d0053a9e",
    "nutLoad": "6b483e7e16",
-   "nfMap": "b27fbf4fdb",
+   "nfMap": "ffac843e6d",
    "nf": "dec3d1c1fd",
    "itFood": "ed66b0fbfb",
    "itv": "15e06bde7c",

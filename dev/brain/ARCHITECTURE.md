@@ -46,7 +46,7 @@
 | `src/js/43_home72.js` | accueil v7.2 : scène de saison avec le perso, 3 chiffres, semaine en petites scènes, widgets Mesures / Nutrition / Carnet / Progrès (`home72()`, `w72()`) ; `renderHome()` (40_home6.js) n'ajoute que les cartes optionnelles |
 | `src/js/56_ill7.js` | **système central des illustrations de saison** (voir plus bas) |
 | `src/js/57_season7.js` | décor au trait des thèmes de saison (glyphes, liseré de la barre du bas), particules `#fx7`, `sea7Sync()` |
-| `src/js/58_foods.js` | base d'aliments (100 aliments, valeurs pour 100 g CIQUAL/USDA, portions) : aide à la saisie et lecture des anciennes entrées |
+| `src/js/58_foods.js` | base d'aliments (100 aliments, valeurs pour 100 g CIQUAL/USDA, portions) : aide à la saisie et lecture des anciennes entrées ; v9.3 : kcal, protéines et portions seulement, le reste (glucides, lipides, fibres, micronutriments) n'était plus affiché depuis la 9.0 : valeurs dans le commit 3470f4d |
 | `src/js/62_nutri.js` | nutrition « carnet » (v7.2) |
 | `src/js/61_voix.mjs`, `src/js/60_voixmots.mjs` | **séance dictée (v9.2.1)** : écoute, analyse de la phrase sur le téléphone (`voxParse`), aperçu, ajout au formulaire ; vocabulaire à part (ignoré par `i18n_static.py`) ; styles `89_voix.css` |
 | `src/js/62_nutri9.js` | **nutrition v9.0** : kcal et protéines seulement ; saisie en texte libre d'abord (`#tNt9in`, quantités comprises, question si un aliment est ambigu, revue avant d'enregistrer), revue en grammes modifiables (`[data-nt9g]`) ; la saisie manuelle et les favoris restent dans `62_nutri.js` (saisie manuelle repliée `details.nt9man`, état `localStorage carnet-ntman`) |

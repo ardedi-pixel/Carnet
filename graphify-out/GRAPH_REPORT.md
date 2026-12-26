@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8baf1c98`
+- Built from commit: `3470f4d7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -530,16 +530,16 @@ Nodes (6): Deuxième cerveau du projet Carnet, Fichiers du niveau 2, Les 4 nivea
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Modules importants` connect `Modules importants` to `Modules importants`, `ico`, `56_ill7.js`, `15_backup.js`, `20_chars.js`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `submitForm`, `68_graph.mjs`, `61_voix.mjs`, `74_install.js`, `66_mesures.js`, `14_sur.mjs`, `plSave`, `save`, `89_crypt.mjs`, `dataFix`, `home72`, `P`, `25_icon6.js`, `renderHome`, `70_prog.mjs`, `78_recov.js`, `drawForm`, `route`, `afterAdd`, `bilData`, `70_stats6.js`, `bkMerge`, `Modules importants`, `61_seance9.js`, `77_ana.js`, `Inventaire par onglet`, `snack`, `Architecture`, `72_tests.mjs`, `skTap`, `16_priv.mjs`, `67_plan.js`, `82_find.js`, `bkPreview`, `app.js`, `exIdAlign`, `fxDraw`, `88_coach.mjs`, `v8.5.0 (29/11/2026) : audit correctif, phase 1 (corrections urgentes)`, `bkTx`, `exNotesHtml`?**
-  _High betweenness centrality (0.227) - this node is a cross-community bridge._
+  _High betweenness centrality (0.202) - this node is a cross-community bridge._
 - **Are the 195 inferred relationships involving `Modules importants` (e.g. with `badgeList()` and `exOf()`) actually correct?**
   _`Modules importants` has 195 INFERRED edges - model-reasoned connections that need verification._
 - **Should `brain.py` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Why does `trS()` connect `trS` to `Modules importants`, `ico`, `15_backup.js`, `qualite.py`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `62_nutri.js`, `68_graph.mjs`, `61_voix.mjs`, `74_install.js`, `66_mesures.js`, `plSave`, `save`, `89_crypt.mjs`, `95_i18n.js`, `home72`, `70_prog.mjs`, `drawForm`, `bilData`, `Modules importants`, `Carnet v6 — plan de travail (source de vérité, à relire après chaque compaction)`, `61_seance9.js`, `Carnet de séances : instructions pour Claude Code`, `Inventaire par onglet`, `snack`, `16_priv.mjs`, `67_plan.js`, `Modules importants`, `82_find.js`, `app.js`, `exNotesHtml`?**
-  _High betweenness centrality (0.160) - this node is a cross-community bridge._
+  _High betweenness centrality (0.161) - this node is a cross-community bridge._
 - **Are the 83 inferred relationships involving `ico()` (e.g. with `boomMsg()` and `showOnb()`) actually correct?**
   _`ico()` has 83 INFERRED edges - model-reasoned connections that need verification._
 - **Should `ico` be split into smaller, more focused modules?**
   _Cohesion score 0.05740546641941466 - nodes in this community are weakly interconnected._
 - **Why does `Construire, tester, vérifier` connect `qualite.py` to `time`, `gFerme`, `Architecture`, `trS`, `tard`, `re`, `lisible.py`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._

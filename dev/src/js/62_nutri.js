@@ -20,7 +20,7 @@ function nutLoad(){const n=obj(S.nut);n.days=obj(n.days);n.my=arr(n.my).filter(x
   n.kG=Math.max(0,Math.min(9999,Math.round(+n.kG||0)));n.pG=Math.max(0,Math.min(999,Math.round(+n.pG||0)));n.pins=arr(n.pins).filter(x=>x&&x.n)} /* v9.3 : plus de limite à 12, le plus ancien favori disparaissait à l'ouverture suivante */
 /* ---- base d'aliments (aide à la saisie : calcul selon la quantité) ---- */
 let NF=null;
-function nfMap(){if(!NF){NF={};FOODS.forEach(x=>{NF[x[0]]={id:x[0],n:x[1],k:x[3],p:x[4],por:x[8]||[]}})}return NF}
+function nfMap(){if(!NF){NF={};FOODS.forEach(x=>{NF[x[0]]={id:x[0],n:x[1],k:x[2],p:x[3],por:x[4]}})}return NF}
 function nf(id){const b=nfMap()[id];if(b)return b;const u=arr(S.nut&&S.nut.my).find(x=>x.id===id);return u?{id:u.id,n:u.n,k:+u.k||0,p:+u.p||0,por:u.pg?[[u.pl||'1 portion',+u.pg]]:[],my:1}:null}
 function itFood(it){if(it.f==='q')return{n:it.n||'Aliment',k:+(it.v||[])[0]||0,p:+(it.v||[])[1]||0};const f=nf(it.f);if(f)return f;if(it.v)return{n:it.n||'Aliment',k:+it.v[0]||0,p:+it.v[1]||0};return null}
 function itv(it){const f=itFood(it),g=it.f==='q'?100:(+it.g||0);if(!f)return{k:0,p:0};return{k:f.k*g/100,p:f.p*g/100}}

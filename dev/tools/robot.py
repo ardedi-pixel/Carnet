@@ -10,13 +10,15 @@ serveur local sur le port 8768.
   robot.py --moteur webkit     dans WebKit, la famille de moteur de Safari (webkit.py ; sans --tailles, --contraste ni --css)
   robot.py --css ancien.html   en plus : compare le style de chaque élément avec celui d'une autre version
   robot.py --contraste 2       en plus : contraste et taille de chaque texte dans 2 thèmes tirés au sort pour chaque affichage (12 = tous)
-  robot.py --tailles 1         en plus : chaque affichage mesuré sur place en 5 tailles (320 à 430 px, texte de 90 à 150 %)
+  robot.py --tailles 1         en plus : chaque affichage mesuré sur place en 6 tailles (320 à 430 px, texte de 90 à 150 %)
   robot.py --max 30            au plus 30 touchers par écran (un échantillon) ; sans cette option, jusqu'au bout
   robot.py --noms 1            carnet aux noms les plus longs (exercices, compléments, programme, prénom)
   robot.py --photos dossier    une photo de chaque affichage différent, pour les regarder soi-même
   robot.py --partage 1         un même bouton est touché une fois pour toute l'appli, pas une fois par écran : le passage complet
 Vérifié à chaque étape : deux pièges de Safari sur iPhone (champ de moins de 16 px, élément qui ne reçoit pas le toucher), aucune erreur de code (même rattrapée par l'appli : journal CARNET_ERR), rien qui dépasse en largeur ni ne sort de sa carte ou de son bouton, aucun « undefined » ou « NaN » affiché, aucun
 identifiant en double, aucune requête vers l'extérieur, un texte piégé n'est jamais exécuté, aucune explication dépliée toute seule ni message caché, les séances sont toujours là, tout changement est écrit sur le téléphone tout de suite, « Annuler » remet le carnet et la saisie en cours exactement comme avant.
+Chaque formulaire est aussi rempli en entier (« (tout remplir) » dans le chemin ; une date devient celle d'un jour déjà noté) puis chacun de ses boutons touché, et sa date seule changée puis enregistrée : rien de ce que la personne a noté ne doit disparaître
+sans « Annuler » ni deuxième toucher de confirmation, et aucun brouillon ne doit rester quand rien n'a changé.
 Chromium simulé (390 × 844) : ni Safari ni un vrai iPhone."""
 import json,sys,os,re,time,random,threading,signal
 from concurrent.futures import ProcessPoolExecutor,as_completed
@@ -31,14 +33,24 @@ TEL={'iphone':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKi
 PIEGE='\'"><img src=x onerror="window.__xss=1">'
 AIDE=r"""
 window.__rb=(()=>{
-const vis=e=>{if(e.closest('[hidden]'))return false;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.pointerEvents!=='none'&&s.display!=='none'};
+/* dans un volet fermé, un élément a une taille mais personne ne le voit : seul le titre du volet se touche */
+const plie=e=>{const t=e.closest('summary');for(let d=e.closest('details:not([open])');d;d=d.parentElement&&d.parentElement.closest('details:not([open])'))if(!t||t.parentElement!==d)return true;return false};
+const vis=e=>{if(e.closest('[hidden]')||plie(e))return false;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.pointerEvents!=='none'&&s.display!=='none'};
 const box=()=>{const q=s=>[...document.querySelectorAll(s)].filter(vis).pop();return q('#boom.on')||q('#gsheet.open .box')||q('#s9pick')||q('#sheet.open .box')||q('#tmo')||document.body};
 /* sorte d'un bouton (sig) : deux boutons de la même sorte font la même chose, le robot n'en touche que deux. Un lien se distingue par son adresse (9 pages de Réglages), un volet par son titre, un champ par son nom.
    ce que dit la valeur d'un bouton, sans les numéros : « arch:p123 » et « del:p123 » sont deux sortes, « del:p123 » et « del:p456 » une seule ; « -1 » et « 1 » sont deux sortes */
 const sens=v=>{if(/^([a-z]|[a-z]{2,7}\d?)$/.test(v))return '='+v;const k=v.split(/[:|~]/).map(t=>/^[a-z]{1,12}$/.test(t)?t:/^-\d/.test(t)?'-':'').filter(Boolean).join(':');return k&&'='+k};
 const sig=e=>{const at=[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+sens(a.value)).sort().join(',');
   return e.tagName.toLowerCase()+(e.type&&e.tagName==='INPUT'?':'+e.type:'')+'.'+[...e.classList].filter(c=>c!=='on').slice(0,2).join('.')+(e.id&&!/\d{2,}/.test(e.id)?'#'+e.id:'')+(e.tagName==='A'?e.getAttribute('href'):e.tagName==='SUMMARY'?'='+e.firstChild.textContent.replace(/\d.*/s,'').trim().slice(0,24):'')+'['+at+']'};
-const list=()=>{const n={},b=box();return [...b.querySelectorAll('button,summary,select,input,textarea,a[href^="#"],[role=button],[data-x]:not(button *)')].filter(vis).filter(e=>b!==document.body||window.__tout||e.closest('main')&&!e.closest('#progSeg,#plusSeg,#nutSeg,#calSeg')).filter(e=>!e.disabled&&e.type!=='file'&&!(e.tagName==='INPUT'&&e.type==='date'&&!e.value)).map(e=>{const s=sig(e);n[s]=(n[s]||0)+1;return {s,i:n[s]-1,t:(e.getAttribute('aria-label')||e.textContent||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,40),e}})};
+/* formulaire entier : une sorte de geste à part remplit tous les champs (pour une date, le jour déjà noté qui contient le plus de données), puis chaque bouton du
+   formulaire est touché de nouveau (sorte suivie de §) : sans elle, « Enregistrer » n'était touché que sur un formulaire tel qu'il s'ouvre.
+   formulaire avec une date : un deuxième geste ne change que la date, puis enregistre (§d) : c'est ainsi qu'une mesure déplacée effaçait celles du jour d'arrivée (B-101) */
+let plein=null,date=0;const champs=b=>[...(b===document.body?document.querySelector('main'):b).querySelectorAll('input,textarea,select')].filter(vis).filter(e=>!e.disabled&&!/^(file|checkbox|radio|button|submit|range|color|search)$/.test(e.type));
+const list=()=>{const b=box(),L=touches();if(plein&&plein!==b)plein=null;
+  if(plein)return L.filter(x=>!/^(INPUT|TEXTAREA|SELECT)$/.test(x.e.tagName)&&(b!==document.body||x.e.closest('form,details,section')&&champs(b).some(c=>x.e.closest('form,details,section').contains(c)))&&(!date||x.e.matches('#ok,[type=submit],.btn:not(.ghost)'))).map(x=>({...x,s:x.s+(date?'§d':'§')}));
+  const C=champs(b);if(C.length){const n=(b===document.body?location.hash:'')+C.map(e=>e.id.replace(/\d+/g,'')||[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name).join()||e.className).filter((x,i,T)=>T.indexOf(x)===i).join(',').slice(0,160);
+    L.push({s:'§remplir '+n,i:0,t:'(tout remplir)',e:null});if(C.length>1&&C.some(e=>e.type==='date'))L.push({s:'§dater '+n,i:0,t:'(changer seulement la date)',e:null})}return L};
+const touches=()=>{const n={},b=box();return [...b.querySelectorAll('button,summary,select,input,textarea,a[href^="#"],[role=button],[data-x]:not(button *)')].filter(vis).filter(e=>b!==document.body||window.__tout||e.closest('main')&&!e.closest('#progSeg,#plusSeg,#nutSeg,#calSeg')).filter(e=>!e.disabled&&e.type!=='file'&&!(e.tagName==='INPUT'&&e.type==='date'&&!e.value)).map(e=>{const s=sig(e);n[s]=(n[s]||0)+1;return {s,i:n[s]-1,t:(e.getAttribute('aria-label')||e.textContent||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,40),e}})};
 /* deux différences de Safari sur iPhone que Chromium ne montre pas : la page zoome quand on touche un champ de moins de 16 px ; un élément qui n'est
    ni un bouton, ni un lien, ni un champ ne reçoit pas le toucher écouté sur document, sauf s'il a cursor:pointer */
 let SEL=null;const sels=()=>{if(SEL)return SEL;const L=new Set(),o=Element.prototype.closest,e=document.createElement('i');document.body.appendChild(e);Element.prototype.closest=function(s){L.add(s);return null};try{e.dispatchEvent(new MouseEvent('click',{bubbles:true}))}finally{Element.prototype.closest=o;e.remove()}return SEL=[...L]};
@@ -47,19 +59,39 @@ const iph=()=>{const b=box(),o=[];b.querySelectorAll('input,select,textarea').fo
   sels().forEach(s=>b.querySelectorAll(s).forEach(e=>{if(vis(e)&&!e.closest('a[href],button,input,select,textarea,label,summary')&&getComputedStyle(e).cursor!=='pointer')o.push('iPhone : toucher ignoré par Safari (ni bouton ni cursor:pointer) '+nom(e))}));return [...new Set(o)]};
 /* déplacements voulus : un jour de nutrition s'ouvre en haut de la page ; l'exercice déplacé dans un programme reste sous le doigt ; une fiche à laquelle il manque le nom montre ce champ ; « Voir l'analyse » ouvre une autre feuille au même titre ; un autre onglet de Compléments s'ouvre en haut */
 const VOULU=[/data-ple=(up|dn)|data-pfmv/,/data-(spf|lba|pla)=save/,/data-lbstats/,/=day(,|\])/,/data-spt=/];
+const fixe=e=>{for(let p=e;p&&p!==document.body;p=p.parentElement)if(/fixed|sticky/.test(getComputedStyle(p).position)&&!p.matches('.box,.sheet,#sheet,#gsheet'))return true;return false};
 const find=(s,i)=>{const L=list().filter(x=>x.s===s);return L[i]||null};
 return {
  vis,box,
- list:()=>list().map(({s,i,t,e})=>({s,i,t,n:!e.closest('main,.sheet,#sheet,#gsheet')||!!e.closest('#progSeg,#plusSeg,#nutSeg,#calSeg')})), /* n : navigation, mène à un autre écran */
- act(s,i,piege){const x=find(s,i);if(!x)return 0;const e=x.e;e.scrollIntoView({block:'center'});this.q0=this.ou();this.s0=s;
-   if(e.tagName==='SELECT'){e.selectedIndex=e.options.length-1;for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}));return 1}
+ list:()=>list().map(({s,i,t,e})=>({s,i,t,n:!!e&&!e.closest('main,.sheet,#sheet,#gsheet')||!!(e&&e.closest('#progSeg,#plusSeg,#nutSeg,#calSeg'))})), /* n : navigation, mène à un autre écran */
+ act(s,i,piege){const x=find(s,i);if(!x)return 0;const e=x.e;if(!e){this.q0=null;this.s0=s;this.r0=null;this.v0=null;this.sur=false;return this.remplir(piege,s.startsWith('§dater'))}e.scrollIntoView({block:'center'});this.q0=this.ou();this.s0=s;this.i0=i;this.r0=fixe(e)?null:e.getBoundingClientRect().top;const v=e.closest('details[open]>:not(summary)');this.v0=v&&v.parentElement.querySelector('summary');this.w0=this.v0&&this.v0.getBoundingClientRect().top;this.sur=!!e.dataset.sure;
+   if(e.tagName==='SELECT'){/* la valeur la plus longue : c'est elle qui risque d'être coupée (le formulaire entier prend la dernière) */e.selectedIndex=[...e.options].map((o,i)=>[i===e.selectedIndex?-1:o.textContent.trim().length,i]).sort((a,b)=>b[0]-a[0])[0][1];for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}));return 1}
    if(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(checkbox|radio|button|submit)$/.test(e.type)){e.focus();
      if(e.type==='range')e.value=e.max;else if(e.type==='number'||/decimal|numeric/.test(e.inputMode||''))e.value='12';else if(e.type==='date'||e.type==='time'||e.type==='month'||e.type==='color'){}else e.value=piege;
      for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}));e.blur();return 1}
    e.click();return 1},
+ remplir(p,dat){const b=box(),S=__t9.S,J={};[...S.bw,...Object.values(S.meas||{}).flatMap(L=>Array.isArray(L)?L:[])].forEach(x=>{J[x.d]=(J[x.d]||0)+1});S.sessions.forEach(s=>{J[s.date]=(J[s.date]||0)+1});const D=Object.keys(J).sort((a,b)=>J[b]-J[a]||(a<b?1:-1));
+   for(let i=0;i<80;i++){const e=champs(b)[i];if(!e)break;const v=e.value,mn=parseFloat(e.min),mx=parseFloat(e.max);if(dat&&e.type!=='date')continue; /* relu à chaque champ : la feuille peut être redessinée en route */
+     if(e.tagName==='SELECT')e.selectedIndex=e.options.length-1;
+     else if(e.type==='date'){const d=D.find(d=>d!==v&&(!e.max||d<=e.max)&&(!e.min||d>=e.min))||e.min||e.max;if(!d)continue;e.value=d}
+     else if(e.type==='time')e.value='07:35';else if(e.type==='month')continue;
+     else if(e.type==='number'||/decimal|numeric/.test(e.inputMode||'')){const x=parseFloat(v.replace(',','.')),y=x>0?x+1:mn>=0&&mx>mn?Math.ceil(mn+(mx-mn)*.2):12;e.value=String(mx&&y>mx?mx:y)}
+     else{const q=e.tagName==='TEXTAREA'?p+' https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLx0sYbCqOb8TBPRdmBHs':p; /* une note contient souvent un long lien */e.value=e.maxLength>0?q.slice(0,e.maxLength):q}
+     for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}))}
+   if(typeof plRead==='function')plRead(); /* l'éditeur de programme ne lit ses champs qu'au toucher : sans cela, « Annuler » serait comparé à une saisie pas encore lue */
+   plein=b;date=dat;return 1},
+ /* ce que la personne a noté, une ligne par donnée ; une ligne disparue sans « Annuler » ni deuxième toucher de confirmation est une perte silencieuse */
+ lignes(v){const A=x=>Array.isArray(x)?x.filter(Boolean):[],O=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},o=[],n={},m=k=>{n[k]=(n[k]||0)+1;o.push(k+(n[k]>1?' ×'+n[k]:''))},t=x=>String(x||'').trim();
+   A(v.sessions).forEach(s=>m('séance '+s.id));A(v.bw).forEach(x=>m('poids du '+x.d));for(const k in O(v.meas))A(v.meas[k]).forEach(x=>m('mesure '+k+' du '+x.d));
+   A(v.recs).forEach(r=>m('record '+r.name));A(v.goals).forEach(g=>m('objectif '+g.ex));A(v.carnet).forEach(c=>{if(t(c.t)+t(c.b))m('note '+c.id)});for(const k in O(v.notes))if(t(v.notes[k]))m('consigne '+k);
+   const N=O(v.nut),P=O(v.plan);for(const d in O(N.days))for(const s in O(N.days[d]))A(N.days[d][s]).forEach(x=>m('aliment du '+d));['pins','meals','my'].forEach(k=>A(N[k]).forEach(()=>m('nutrition '+k)));
+   A(O(v.supp).list).forEach(x=>m('complément '+x.id));A(P.progs).forEach(p=>m('programme '+p.id));A(P.it).forEach(i=>{if(i.sid)m('séance prévue faite '+i.id)});for(const d in O(v.recov))m('récupération du '+d);
+   A(v.chals).forEach(c=>m('défi '+c.id));A(v.links).forEach(l=>m('lien '+l.id));A(v.presets).forEach(p=>m('pyramide '+p.id));A(v.exg).forEach(g=>A(g[1]).forEach(()=>m('exercice de la liste')));for(const k in O(v.tests))for(const x in O(v.tests[k]))m('test max '+k+' '+x);return o},
+ perte(){if(this.un||this.bouton()||this.sur)return [];const v0=this.lignes(JSON.parse(this.a0)),v1=this.lignes(JSON.parse(JSON.stringify(packData()))),A=new Set(v0),B=new Set(v1),k=x=>x.replace(/\d{4}-\d\d(-\d\d)?/g,'(date)').replace(/ ×\d+$/,''),G=v1.filter(x=>!A.has(x)).map(k); /* G : déplacée à une autre date, pas perdue */
+   return v0.filter(x=>!B.has(x)).map(k).filter(x=>{const i=G.indexOf(x);if(i<0)return true;G.splice(i,1);return false}).slice(0,3).map(x=>'donnée disparue sans « Annuler » : '+x)},
  /* l'écran ne saute pas quand on touche un bouton : même page (ou même feuille), même titre, et pourtant l'affichage est ailleurs. Page devenue plus courte : normal */
  ou(){const b=box(),p=b===document.body,s=p?document.scrollingElement:b;return {b,h:location.hash,t:p?'':(b.querySelector('h3,h2')||{}).textContent,y:s.scrollTop,m:s.scrollHeight-s.clientHeight}},
- saut(){const a=this.q0,z=this.ou();if(!a||a.b!==z.b||a.h!==z.h||a.t!==z.t)return [];const d=Math.round(z.y-a.y);return (d>60||d<-60&&z.y<z.m-2)&&!VOULU.some(r=>r.test(this.s0))?['l\'écran saute de '+d+' px au toucher ('+this.s0+')']:[]},
+ saut(){const a=this.q0,z=this.ou();if(!a||a.b!==z.b||a.h!==z.h||a.t!==z.t)return [];const x=this.r0==null?null:find(this.s0,this.i0);if(x&&x.e&&Math.abs(x.e.getBoundingClientRect().top-this.r0)<=60)return []; /* le bouton touché n'a pas bougé sous le doigt : la page a suivi une liste qui grandit au-dessus */if(this.v0&&this.v0.isConnected&&Math.abs(this.v0.getBoundingClientRect().top-this.w0)<=60)return []; /* pareil quand le bouton était dans un volet qui se referme après l'ajout : c'est le titre du volet qui ne doit pas bouger */const d=Math.round(z.y-a.y);return (d>60||d<-60&&z.y<z.m-2)&&!VOULU.some(r=>r.test(this.s0))?['l\'écran saute de '+d+' px au toucher ('+this.s0+')']:[]},
  etat(){const b=box(),de=document.documentElement,p=[];
    if(Math.max(innerWidth,de.scrollWidth)>screen.width+1){/* innerWidth s'agrandit avec la page (Chrome Android) : seule la largeur de l'écran est sûre */const l=[...document.querySelectorAll('main *')].filter(vis).filter(e=>e.getBoundingClientRect().right>screen.width+1).pop();p.push('page plus large que l\'écran ('+Math.max(innerWidth,de.scrollWidth)+' px pour '+screen.width+') '+(l?l.tagName+'.'+l.className:''))}
    if(b!==document.body&&b.scrollWidth>b.clientWidth+1&&getComputedStyle(b).overflowX!=='hidden'){const l=[...b.querySelectorAll('*')].filter(vis).filter(e=>e.getBoundingClientRect().right>b.getBoundingClientRect().right+1).pop();p.push('feuille trop large ('+b.scrollWidth+'>'+b.clientWidth+') '+(l?l.tagName+'.'+(l.className.baseVal??l.className):''))}
@@ -89,7 +121,8 @@ return {
  /* brouillons : la séance ou le programme à l'écran est écrit, ou le sera à la fin de la frappe ; sinon il serait perdu si l'appli était fermée */
  brouillon(){const n=x=>JSON.parse(JSON.stringify(x||{},(k,v)=>/^(s9|_)|^(pick|drafted)$/.test(k)?undefined:v)),lis=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return {}}},f=__t9.form,p=__t9.plEd,o=[];if(typeof s9DraftNow!=='function')return o;
    if(f&&!s9DraftNow._t&&(f.ex.length||String(f.note||'').trim()))o.push(...this.ecart(n(lis('carnet-draft9').f),n(f),'brouillon de séance pas à jour : '));
-   if(p&&!plDrNow._t&&document.getElementById('plN')&&document.getElementById('gsheet').classList.contains('open')&&plChanged(p))o.push(...this.ecart(n(lis('carnet-pldraft9').p),n(p),'brouillon de programme pas à jour : '));return o},
+   if(p&&!plDrNow._t&&document.getElementById('plN')&&document.getElementById('gsheet').classList.contains('open')){if(plChanged(p))o.push(...this.ecart(n(lis('carnet-pldraft9').p),n(p),'brouillon de programme pas à jour : '));else if(localStorage.getItem('carnet-pldraft9'))o.push('brouillon de programme pas à jour : gardé alors que rien n\'a changé')}
+   if(f&&!s9DraftNow._t&&!f.ex.length&&!String(f.note||'').trim()&&localStorage.getItem('carnet-draft9'))o.push('brouillon de séance pas à jour : gardé alors que la saisie est vide');return o},
  avant(){const s=document.getElementById('snack');if(s){s.hidden=true;this.garde(s)}this.un=0;this.a0=JSON.stringify(packData());this.f0=this.saisie()},   /* le bandeau d'un geste précédent est retiré : le suivant est bien né du dernier geste */
  bouton(){return [...document.querySelectorAll('.snack button')].filter(vis).find(e=>/^(Annuler|Undo)$/.test(e.textContent.trim()))},
  /* un « Annuler » affiché reste à l'écran : mesurer l'affichage prend plus de temps que les 4 s du bandeau, et la vérification était sautée sans le dire */
@@ -99,8 +132,8 @@ return {
  saisie(){return JSON.stringify([__t9.form,__t9.plEd],(k,v)=>/^(s9|_)|^(pick|drafted)$/.test(k)?undefined:v)},
  remis(){return this.ecart(JSON.parse(this.a0),this.lu(),'« Annuler » ne remet pas tout : ').concat(this.ecart(JSON.parse(this.f0),JSON.parse(this.saisie()),'« Annuler » ne remet pas la saisie : ')).concat(this.brouillon())},   /* « Annuler » remet le carnet exactement comme avant le geste */
  base(){SP();PLN();__t9.save();this.h0=this.hash();this.s0=JSON.stringify(__t9.S)},
- async retour(){const g=document.getElementById('gsheet');if(g&&g.classList.contains('open')){g.click();await new Promise(r=>setTimeout(r,40))}window.__xss=0;scrollTo(0,0);return this.hash()===this.h0&&JSON.stringify(__t9.S)===this.s0&&!document.querySelector('.snack:not([hidden]),#toast.on')},
- hash(){const b=box();return (b.id||'page')+'|'+location.hash+'|'+list().map(x=>x.s).join()},
+ async retour(){plein=null;const g=document.getElementById('gsheet');if(g&&g.classList.contains('open')){g.click();await new Promise(r=>setTimeout(r,40))}window.__xss=0;scrollTo(0,0);return this.hash()===this.h0&&JSON.stringify(__t9.S)===this.s0&&!document.querySelector('.snack:not([hidden]),#toast.on')},
+ hash(){const b=box();return (b.id||'page')+(plein===b?'§':'')+'|'+location.hash+'|'+list().map(x=>x.s).join()},
  css(old){const P=['display','position','width','height','top','left','right','bottom','margin','padding','color','backgroundColor','backgroundImage','border','borderRadius','boxShadow','font','letterSpacing','textAlign','textTransform','textDecorationLine','textOverflow','whiteSpace','overflow','flex','flexDirection','flexWrap','alignItems','alignSelf','justifyContent','justifySelf','gridTemplateColumns','gridTemplateRows','gridColumn','gridAutoFlow','gap','zIndex','fill','stroke','strokeWidth','strokeDasharray','listStyle','cursor','pointerEvents','visibility','touchAction','verticalAlign','content','filter','clipPath','aspectRatio','minHeight','maxHeight','minWidth','maxWidth','order','outline','textShadow','wordBreak','overflowWrap','transform','opacity'];
    const Q=['animationName','animationDuration','transitionProperty'];const E=[...document.querySelectorAll('body,body *')].filter(e=>!/^(SCRIPT|STYLE|DEFS|STOP)$/i.test(e.tagName)&&e.getClientRects().length);
    const st=document.querySelectorAll('style'),gel=document.createElement('style');gel.textContent='*,*::before,*::after{animation:none!important;transition:none!important}';document.head.appendChild(gel);
@@ -123,7 +156,7 @@ def contrastes(g,m,n,H):
             if fs<10.95 and nav!='pin':out.append((('petit texte : '+t[:30],cl[:30]),fs,11,th))
     g.evaluate("([t,h])=>{__t9.S.th=t;applyAcc();const e=document.querySelector('#gsheet.open .box,#sheet.open .box');if(e&&h!==null)e.scrollTop=h}",[av,haut]);return out
 IMAGES='()=>new Promise(r=>{let n=4;const f=()=>--n?requestAnimationFrame(f):r();requestAnimationFrame(f)})'   # quatre images affichées : les calculs faits à l'image suivante sont finis
-TAILLES=[(320,568,1),(320,568,1.25),(360,640,1.12),(375,667,1.5),(430,932,.9)]
+TAILLES=[(320,568,1),(320,568,1.25),(360,640,1.12),(375,667,1),(375,667,1.5),(430,932,.9)]
 def tailles(g,w,h):
     """le même écran, sur place, en d'autres largeurs et tailles de texte : rien ne doit sortir ni se couper"""
     out=[];av=g.evaluate('__t9.S.fsz');haut=g.evaluate("()=>{const e=document.querySelector('#gsheet.open .box,#sheet.open .box');return e?e.scrollTop:null}")
@@ -203,7 +236,7 @@ def parcours(arg):
                 g.wait_for_timeout(30)
                 for m in g.evaluate('__rb.etat()'):pb.append((nom,m))
                 if ch:
-                    for m in g.evaluate('__rb.saut()'):pb.append((nom,m))
+                    for m in g.evaluate('__rb.saut()')+g.evaluate('__rb.perte()'):pb.append((nom,m))
                 if ch and g.evaluate('__rb.ecrit()'):   # certaines écritures attendent la fin de la frappe : deuxième lecture un peu plus tard
                     g.wait_for_timeout(1300)
                     for m in g.evaluate('__rb.ecrit()'):pb.append((nom,m))
@@ -225,7 +258,7 @@ def parcours(arg):
                             if v<z[0]:z[0]=v
                     if old:
                         for m in g.evaluate('o=>__rb.css(o)',old):diff.setdefault(m,nom)
-                    if len(ch)<opt.get('prof',4):
+                    if len(ch)<opt.get('prof',6):   # assez pour ouvrir un volet, une feuille, la remplir et l'enregistrer
                         L=g.evaluate('__rb.list()');par={}
                         if VU is not None:   # un autre écran de la liste : il a son propre passage, seule sa navigation est touchée ici
                             ici=g.evaluate("(__rb.box()===document.body)&&location.hash.slice(1)")

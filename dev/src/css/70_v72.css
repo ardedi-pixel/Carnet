@@ -9,7 +9,7 @@
 .nq8c::-webkit-scrollbar{display:none}
 .nq8k{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;max-width:calc(190px*var(--fs,1));padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:600 calc(13.5px*var(--fs,1)) var(--ft);cursor:pointer;scroll-snap-align:start}
 .nq8k>span{max-width:100%;display:flex;align-items:center;gap:5px;white-space:nowrap}.nq8k>span i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.nq8k>span small{flex:none;color:var(--mute);font-weight:600}
+.nq8k>span small{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-weight:600}
 .nq8k>small{white-space:nowrap;color:var(--mute);font:600 calc(12px*var(--fs,1)) var(--ft);font-variant-numeric:tabular-nums}
 .nq8k.fav{border-color:color-mix(in srgb,var(--acct) 45%,var(--line))}
 .nq8k .ico{width:14px;height:14px;flex:none;color:var(--acct);fill:currentColor}

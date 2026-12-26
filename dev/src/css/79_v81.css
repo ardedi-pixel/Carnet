@@ -76,10 +76,10 @@ html.rm .pl7er.fl,html.rm .pf.fl{animation:none;box-shadow:0 0 0 2px var(--lead)
 .sk8s li.next .sk8st small{color:var(--hi);font-weight:700}
 .sk8s li .btn.sm{flex:none}
 .sk8x{border-top:1px solid var(--line)}
-.sk8x>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:800;font-size:calc(15px*var(--fs,1))}
+.sk8x>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:800;font-size:min(calc(15px*var(--fs,1)),6.2vw)}
 .sk8x>summary::-webkit-details-marker{display:none}
-.sk8x>summary>span{flex:1}
-.sk8x>summary small{color:var(--mute);font-weight:700}
+.sk8x>summary>span{flex:1 1 0px;min-width:min-content} /* v9.3 : en grand texte, « Récupération » mordait sur « Sommeil 4 / 5 » : c'est le résumé qui passe à la ligne */
+.sk8x>summary small{color:var(--mute);font-weight:700;text-align:right;text-wrap:balance}
 .sk8x>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;margin:0 4px 4px 4px}
 .sk8x[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .sk8pl,.sk8tl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:9px}

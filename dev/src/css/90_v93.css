@@ -70,6 +70,8 @@ html.rm .gr9 .gl{stroke-dasharray:5 4}
 .mu9+.st9n{margin-bottom:10px}.sk8x .st9n{margin:0 0 10px}.sk8x .mz8m{margin-bottom:12px}.sk8x .h5:first-child{margin-top:4px}.sk8x .mu9l{margin-bottom:12px}
 .ob9{margin:0 0 10px;padding-left:18px;display:grid;gap:7px;font-size:calc(14px*var(--fs,1));line-height:1.4}
 .st9L>.sk8x:first-child{border-top:0}
+/* Stats > Récupération : « Récupération » entier en grand texte (deux colonnes), bouton détaché du volet suivant */
+.rc7t{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(88px*var(--fs,1))),1fr))}.rc7t div{padding:10px 4px}#rc7>.btn{margin:12px 0 14px}
 .st9r{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:800 calc(15px*var(--fs,1)) var(--ft);text-align:left;cursor:pointer}
 .st9r>span{flex:1}.st9r::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);margin:0 6px 0 4px}
 /* fiche d'un exercice */
@@ -168,3 +170,13 @@ html.fs-l #tpill #tpOpen{flex-wrap:wrap;gap:2px 10px}html.fs-l .tpt{flex:0 0 100
 .lb8nb .sk8x{border-top:0}.lb8nb .sk8x>summary{padding:6px 2px}.lb8nb .sk8x .lb8nbi{width:100%;margin-bottom:6px}
 /* emblème de saison : pas sur un titre qui partage sa ligne avec un bouton ou une date (il se posait sur l'icône du calendrier à 360 px) ; à côté d'un nombre, il a sa place dans la rangée */
 html[data-season] .sp7lh h2.t::after{display:none}html[data-season] .st9h h2.t::after{margin-right:0}
+/* nom et étiquette sur la même ligne (programme actif ou archivé, séance prévue, complément et son historique, sauvegarde) : un mot long passait sous l'étiquette à 320 px en texte 150 % ; c'est l'étiquette qui va à la ligne. Titre d'un bloc de l'accueil : une seule ligne avec son nombre et son lien */
+.pl7ph,.pl7h,.sp7ph,.sp7hr,.bk7row,.pl7ar{flex-wrap:wrap}.bk7ra{margin-left:auto}.sp7hs{margin-left:auto;max-width:75%}.sp7ht{width:calc(44px*var(--fs,1))}.sp7go input{max-width:min(100%,calc(150px*var(--fs,1)))}.pl7ph>div,.pl7h>div,.sp7ph>b,.sp7hr>.sp7hn,.bk7row>div:first-child,.pl7ar>span{flex:1 1 0px;min-width:auto;max-width:100%;overflow-wrap:break-word}.h72wh b{font-size:min(calc(12px*var(--fs,1)),4.2vw)}.h72wh a{white-space:nowrap}
+/* un peu d'air là où deux blocs se touchaient presque (police ronde du printemps, grand texte) */
+.mz8c .mz8m{margin-bottom:8px}.sp7dw span{padding:2px 0 4px}.wbody{gap:5px}.pl7w .pl7chip{margin:3px 0}#icoWiz,#gbox .note+.btn{margin-top:8px}.rec6 h2{max-width:100%;overflow-wrap:anywhere}.nt9e{margin:2px 0 3px 4px}
+/* ajouter un record, un objectif : l'exercice sur toute la largeur (« Choisis un exercice… » et les noms longs étaient coupés), l'unité à sa vraie largeur */
+.addf .fld>select{flex:1 0 auto;min-width:96px}.addf .fld>select:first-child{flex:1 0 100%;max-width:100%;padding:0 6px;font-size:max(16px,min(calc(16px*var(--fs,1)),4.9vw))}.addf .fld>input{flex:1 1 calc(110px*var(--fs,1));min-width:calc(110px*var(--fs,1))}.addf .fld>#rOther{flex-basis:100%}#bdInfo{margin-bottom:8px}.dlab{flex-wrap:wrap}.dlab input{flex:1 0 calc(40px + 120px*var(--fs,1));max-width:100%}.pym b{overflow-wrap:anywhere}
+/* deux dates côte à côte seulement si elles tiennent en entier : l'icône du calendrier cachait l'année (320 px ; copier ou déplacer une séance à 375 px ; date d'un changement de dose, dès 390 px) */
+.nrow2:has(input[type=date]){grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(152px*var(--fs,1))),1fr))}.sp7add3{flex-wrap:wrap}.sp7add3 input{flex:1 0 calc(20px + 112px*var(--fs,1));max-width:100%}.sp7add3 input[type=date]{flex-basis:calc(30px + 112px*var(--fs,1))}.arow input[type=date]{flex-basis:calc(24px + 122px*var(--fs,1))}.pl7od{gap:6px 8px}html.fs-l .pl7od{grid-template-columns:1fr}html.fs-l .cmp8f{grid-template-columns:auto 1fr}html.fs-l .cmp8f input{grid-column:2}@media(max-width:350px){.cmp8f{grid-template-columns:auto 1fr}.cmp8f input{grid-column:2}}
+/* un long lien collé dans une note va à la ligne au lieu de sortir de sa carte */
+.snote,.sp7nt,.pl7ds,.lb8d{overflow-wrap:anywhere}

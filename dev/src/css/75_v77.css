@@ -25,7 +25,7 @@
 .pl7chip.st-done{background:color-mix(in srgb,var(--pl-done) 22%,transparent)}
 .pl7chip.st-part{background:color-mix(in srgb,var(--pl-part) 24%,transparent)}
 .pl7chip.st-miss{background:color-mix(in srgb,var(--pl-miss) 22%,transparent)}
-.pl7chip.st-skip{background:var(--card2);color:var(--mute)}
+.pl7chip.st-skip{background:var(--card2);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .pl7chip.st-post{background:color-mix(in srgb,var(--lead) 14%,transparent);outline:1px dashed color-mix(in srgb,var(--lead) 70%,transparent)}
 /* carte de la séance prévue (détail du jour) */
 .pl7card{border:1.5px dashed color-mix(in srgb,var(--lead) 60%,transparent);border-radius:16px;padding:12px 14px;margin:0 0 12px;background:color-mix(in srgb,var(--lead) 5%,transparent)}
@@ -91,9 +91,9 @@ input.pl7in{-webkit-appearance:none;appearance:none;min-width:0}
 .pl7ers{display:grid;gap:8px}
 .pl7er{display:grid;gap:6px;padding:10px;border-radius:12px;background:var(--card2)}
 .pl7er1{display:flex;gap:6px;align-items:center}.pl7er1 .pl7in{font-weight:700;background:var(--card)}
-.pl7er2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pl7er2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px} /* v9.3 : « 5:00 » et la flèche de la liste tiennent */
 .pl7er2 label{display:grid;gap:2px;min-width:0}.pl7er2 small{font-size:calc(11px*var(--fs,1));color:var(--mute);font-weight:700}
-.pl7er2 input,.pl7er2 select{width:100%;min-width:0;box-sizing:border-box;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;font:inherit;font-size:max(16px,calc(15px*var(--fs,1)));flex:none}
+.pl7er2 input,.pl7er2 select{width:100%;min-width:0;box-sizing:border-box;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;font:inherit;font-size:max(16px,calc(15px*var(--fs,1)));flex:none}.pl7er2 select{padding-right:0}
 .pl7add{display:flex;gap:8px}.pl7add .pl7in{flex:1}
 .pl7rest{margin:10px 0;color:var(--mute);font-size:calc(13.5px*var(--fs,1))}.pl7rest b{color:var(--ink)}
 .pl7chk{display:flex;gap:10px;align-items:center;margin:6px 0;font-weight:700}

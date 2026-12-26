@@ -117,6 +117,8 @@ CAS=[
  ('lisible','la quantité d\'un aliment coupée dans son raccourci','dev/src/css/70_v72.css','.nq8k>span small{flex:none;','.nq8k>span small{','1 plate'),
  ('lisible','le choix actif d\'une rangée à moitié hors de l\'écran','dev/src/app.js','function rowSel(r){','function rowSel(r){return;','choix actif coupé'),
  ('lisible','une charge écrite avec une virgule en anglais','dev/src/app.js',"const numL=v=>String(+String(v).replace(',','.')||0).replace('.',DEC());","const numL=v=>String(+String(v).replace(',','.')||0).replace('.',',');",'87,5 kg'),
+ ('lisible','le titre d\'un volet qui mord sur son résumé en grand texte','dev/src/css/79_v81.css','.sk8x>summary>span{flex:1 1 0px;min-width:min-content}','.sk8x>summary>span{flex:1}','textes qui se touchent'),
+ ('lisible','l\'heure d\'une prise sous la pastille du complément en grand texte','dev/src/css/90_v93.css','.sp7ht{width:calc(44px*var(--fs,1))}','','texte posé sur un voisin'),
  ('lisible','les noms de six onglets collés dans la barre du bas',J+'30_ui6.js',"vis.length>5?'auto':'1fr'","'1fr'",'onglets du bas collés'),
  ('images','les couleurs brutes du thème sur les images partagées',J+'85_share6.js','at:chFit(a,fonds,!L),','at:a,','peu lisible'),
  ('robot','un bouton qui plante',J+'70_prog.mjs',"const d=b.dataset;","const d=b.dataset;if(d.evo)throw new Error('panne exprès');",'panne exprès'),
@@ -132,7 +134,11 @@ CAS=[
  ('robot','la page des réglages qui remonte quand on touche un choix','dev/src/app.js','function rowSel(r){requestAnimationFrame(()=>{','function rowSel(r){(f=>f())(()=>{','[data-c6='),
  ('robot','« 1 min 30 » coupé dans la liste du repos prévu',J+'67_plan.js',"v?v<60?v+' s':mmss(v):'–'","v?mmssL(v):'–'",'valeur de liste coupée'),
  ('robot','une carte redessinée qui déplie toutes ses explications',J+'59_mobile9.js','if(neuf)helpify()','','explication dépliée toute seule'),
- ('robot','un message caché derrière le « i » alors que sa zone est vide',J+'15_backup.js','<p class="note" data-h="1">Aucune sauvegarde','<p class="note">Aucune sauvegarde','sa zone paraît vide'),
+ ('robot','un message caché derrière le « i » alors que sa zone est vide','dev/src/app.js','<p class="note" data-h="1">Entre ta charge de travail','<p class="note">Entre ta charge de travail','sa zone paraît vide'),
+ ('robot','changer la date d\'une mesure efface les autres mesures du jour d\'arrivée, sans rien dire',J+'66_mesures.js','(x.d!==nd||vide&&nd!==od)','x.d!==nd','donnée disparue sans « Annuler »'),
+ ('robot','« Choisis un exercice… » coupé dans « + Ajouter un record »','dev/src/css/90_v93.css','.addf .fld>select:first-child{flex:1 0 100%;','.addf .fld>select:first-child{flex:1;min-width:0;','coupée « Choisis un exercice'),
+ ('robot','la date d\'un objectif coupée par l\'icône du calendrier en grand texte','dev/src/css/90_v93.css','.dlab{flex-wrap:wrap}.dlab input{flex:1 0 calc(40px + 120px*var(--fs,1));max-width:100%}','','date coupée'),
+ ('robot','un long lien collé dans une note, qui sort de sa carte','dev/src/css/90_v93.css','.snote,.sp7nt,.pl7ds,.lb8d{overflow-wrap:anywhere}','','youtube'),
  ('robot','le titre d\'une feuille collé contre son premier choix','dev/src/css/90_v93.css','#gbox h3+:is(.pl7opts,.seg),','','texte collé ('),
  ('mobile','le test max rouvre le clavier',J+'72_tests.mjs',"if(b.dataset.tstv){sel=b.dataset.tstv;","if(b.dataset.tstv){sel=b.dataset.tstv;ed=true;renderTests();document.querySelector('[data-tst]').focus();return;",'clavier'),
  ('regressions','un programme dont les jours changent sans que le calendrier suive',J+'67_plan.js','function plRegen(p){','function plRegen(p){if(1)return;','jour habituel changé'),
@@ -183,7 +189,7 @@ CAS=[
  ('robotwk','un bouton qui ne plante que dans la famille de moteur de l\'iPhone',J+'66_mesures.js',"[data-mzx],[data-mza]');if(!b)return;const d=b.dataset;","[data-mzx],[data-mza]');if(!b)return;const d=b.dataset;if(d.mzp&&!window.webkitRequestFileSystem)throw new Error('panne dans WebKit');",'panne dans WebKit'),
 ]
 # contrôles longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
-GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages'.split()}
+GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages preparation mesures'.split()}
 OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py','robotwk':'dev/tools/robot.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture ; « robotwk » : le robot dans WebKit, une partie du contrôle webkit
 RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
 def copie(d,k):

@@ -17,4 +17,5 @@ input{text-overflow:ellipsis}::placeholder{color:var(--mute);opacity:1;text-over
 /* halo du jour : quatre respirations à l'affichage puis repos (il repeignait la case sans fin, même sous l'écran) */
 .day.today{animation-iteration-count:4}
 /* petits téléphones : le « i » d'un titre reste sur sa ligne ; filtres de la bibliothèque lisibles en entier */
-@media (max-width:380px){h2.t{font-size:calc(18.5px*var(--fs,1))}.lb8f select{padding:0 1px 0 6px;font-weight:600;letter-spacing:-.03em}}
+@media (max-width:380px){h2.t{font-size:calc(18.5px*var(--fs,1))}}
+@media (max-width:411px){.lb8f select{padding:0 0 0 5px;font-weight:600;letter-spacing:-.03em}} /* v9.3 : « Barres parallèles » entier à 375 et 390 px */

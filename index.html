@@ -995,7 +995,7 @@ html[data-theme=dark] #sgr7{opacity:.42}
 .nq8c::-webkit-scrollbar{display:none}
 .nq8k{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;max-width:calc(190px*var(--fs,1));padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:600 calc(13.5px*var(--fs,1)) var(--ft);cursor:pointer;scroll-snap-align:start}
 .nq8k>span{max-width:100%;display:flex;align-items:center;gap:5px;white-space:nowrap}.nq8k>span i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.nq8k>span small{flex:none;color:var(--mute);font-weight:600}
+.nq8k>span small{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-weight:600}
 .nq8k>small{white-space:nowrap;color:var(--mute);font:600 calc(12px*var(--fs,1)) var(--ft);font-variant-numeric:tabular-nums}
 .nq8k.fav{border-color:color-mix(in srgb,var(--acct) 45%,var(--line))}
 .nq8k .ico{width:14px;height:14px;flex:none;color:var(--acct);fill:currentColor}
@@ -1471,7 +1471,7 @@ html.rm .snack.on,html.rm .snack.off{animation:none}
 .pl7chip.st-done{background:color-mix(in srgb,var(--pl-done) 22%,transparent)}
 .pl7chip.st-part{background:color-mix(in srgb,var(--pl-part) 24%,transparent)}
 .pl7chip.st-miss{background:color-mix(in srgb,var(--pl-miss) 22%,transparent)}
-.pl7chip.st-skip{background:var(--card2);color:var(--mute)}
+.pl7chip.st-skip{background:var(--card2);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .pl7chip.st-post{background:color-mix(in srgb,var(--lead) 14%,transparent);outline:1px dashed color-mix(in srgb,var(--lead) 70%,transparent)}
 .pl7card{border:1.5px dashed color-mix(in srgb,var(--lead) 60%,transparent);border-radius:16px;padding:12px 14px;margin:0 0 12px;background:color-mix(in srgb,var(--lead) 5%,transparent)}
 .pl7card.st-done,.pl7card.st-part{border-style:solid;border-color:var(--line);background:var(--card)}
@@ -1534,9 +1534,9 @@ input.pl7in{-webkit-appearance:none;appearance:none;min-width:0}
 .pl7ers{display:grid;gap:8px}
 .pl7er{display:grid;gap:6px;padding:10px;border-radius:12px;background:var(--card2)}
 .pl7er1{display:flex;gap:6px;align-items:center}.pl7er1 .pl7in{font-weight:700;background:var(--card)}
-.pl7er2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pl7er2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px} /* v9.3 : « 5:00 » et la flèche de la liste tiennent */
 .pl7er2 label{display:grid;gap:2px;min-width:0}.pl7er2 small{font-size:calc(11px*var(--fs,1));color:var(--mute);font-weight:700}
-.pl7er2 input,.pl7er2 select{width:100%;min-width:0;box-sizing:border-box;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;font:inherit;font-size:max(16px,calc(15px*var(--fs,1)));flex:none}
+.pl7er2 input,.pl7er2 select{width:100%;min-width:0;box-sizing:border-box;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;font:inherit;font-size:max(16px,calc(15px*var(--fs,1)));flex:none}.pl7er2 select{padding-right:0}
 .pl7add{display:flex;gap:8px}.pl7add .pl7in{flex:1}
 .pl7rest{margin:10px 0;color:var(--mute);font-size:calc(13.5px*var(--fs,1))}.pl7rest b{color:var(--ink)}
 .pl7chk{display:flex;gap:10px;align-items:center;margin:6px 0;font-weight:700}
@@ -1652,10 +1652,10 @@ html.rm .pl7er.fl,html.rm .pf.fl{animation:none;box-shadow:0 0 0 2px var(--lead)
 .sk8s li.next .sk8st small{color:var(--hi);font-weight:700}
 .sk8s li .btn.sm{flex:none}
 .sk8x{border-top:1px solid var(--line)}
-.sk8x>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:800;font-size:calc(15px*var(--fs,1))}
+.sk8x>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:800;font-size:min(calc(15px*var(--fs,1)),6.2vw)}
 .sk8x>summary::-webkit-details-marker{display:none}
-.sk8x>summary>span{flex:1}
-.sk8x>summary small{color:var(--mute);font-weight:700}
+.sk8x>summary>span{flex:1 1 0px;min-width:min-content} /* v9.3 : en grand texte, « Récupération » mordait sur « Sommeil 4 / 5 » : c'est le résumé qui passe à la ligne */
+.sk8x>summary small{color:var(--mute);font-weight:700;text-align:right;text-wrap:balance}
 .sk8x>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;margin:0 4px 4px 4px}
 .sk8x[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .sk8pl,.sk8tl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:9px}
@@ -2061,7 +2061,8 @@ html[data-season] h2.t::after{margin-right:-1.19em}
 .adv .btn{white-space:normal;max-width:100%;height:auto;min-height:44px;padding-top:8px;padding-bottom:8px;line-height:1.25;text-align:left}
 input{text-overflow:ellipsis}::placeholder{color:var(--mute);opacity:1;text-overflow:ellipsis}
 .day.today{animation-iteration-count:4}
-@media (max-width:380px){h2.t{font-size:calc(18.5px*var(--fs,1))}.lb8f select{padding:0 1px 0 6px;font-weight:600;letter-spacing:-.03em}}
+@media (max-width:380px){h2.t{font-size:calc(18.5px*var(--fs,1))}}
+@media (max-width:411px){.lb8f select{padding:0 0 0 5px;font-weight:600;letter-spacing:-.03em}} /* v9.3 : « Barres parallèles » entier à 375 et 390 px */
 .s9adds{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}.s9adds .btn{margin:0;border-style:dashed}.s9adds .s9addx{flex:1 1 auto;width:auto}
 .s9vox{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--hi)}.s9vox .ico,.vxb .ico{width:20px;height:20px;flex:none}
 .vxx{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:calc(14px*var(--fs,1));line-height:1.45}
@@ -2142,6 +2143,7 @@ html.rm .gr9 .gl{stroke-dasharray:5 4}
 .mu9+.st9n{margin-bottom:10px}.sk8x .st9n{margin:0 0 10px}.sk8x .mz8m{margin-bottom:12px}.sk8x .h5:first-child{margin-top:4px}.sk8x .mu9l{margin-bottom:12px}
 .ob9{margin:0 0 10px;padding-left:18px;display:grid;gap:7px;font-size:calc(14px*var(--fs,1));line-height:1.4}
 .st9L>.sk8x:first-child{border-top:0}
+.rc7t{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(88px*var(--fs,1))),1fr))}.rc7t div{padding:10px 4px}#rc7>.btn{margin:12px 0 14px}
 .st9r{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:800 calc(15px*var(--fs,1)) var(--ft);text-align:left;cursor:pointer}
 .st9r>span{flex:1}.st9r::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);margin:0 6px 0 4px}
 .fx9h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}#gbox .fx9h h3{margin:0 0 2px}
@@ -2208,6 +2210,11 @@ html.fs-l #tpill #tpOpen{flex-wrap:wrap;gap:2px 10px}html.fs-l .tpt{flex:0 0 100
 #wod8 .sk8x .wod8g{margin-bottom:12px}#gbox .sk8x>.bil8l{margin-bottom:8px}
 .lb8nb .sk8x{border-top:0}.lb8nb .sk8x>summary{padding:6px 2px}.lb8nb .sk8x .lb8nbi{width:100%;margin-bottom:6px}
 html[data-season] .sp7lh h2.t::after{display:none}html[data-season] .st9h h2.t::after{margin-right:0}
+.pl7ph,.pl7h,.sp7ph,.sp7hr,.bk7row,.pl7ar{flex-wrap:wrap}.bk7ra{margin-left:auto}.sp7hs{margin-left:auto;max-width:75%}.sp7ht{width:calc(44px*var(--fs,1))}.sp7go input{max-width:min(100%,calc(150px*var(--fs,1)))}.pl7ph>div,.pl7h>div,.sp7ph>b,.sp7hr>.sp7hn,.bk7row>div:first-child,.pl7ar>span{flex:1 1 0px;min-width:auto;max-width:100%;overflow-wrap:break-word}.h72wh b{font-size:min(calc(12px*var(--fs,1)),4.2vw)}.h72wh a{white-space:nowrap}
+.mz8c .mz8m{margin-bottom:8px}.sp7dw span{padding:2px 0 4px}.wbody{gap:5px}.pl7w .pl7chip{margin:3px 0}#icoWiz,#gbox .note+.btn{margin-top:8px}.rec6 h2{max-width:100%;overflow-wrap:anywhere}.nt9e{margin:2px 0 3px 4px}
+.addf .fld>select{flex:1 0 auto;min-width:96px}.addf .fld>select:first-child{flex:1 0 100%;max-width:100%;padding:0 6px;font-size:max(16px,min(calc(16px*var(--fs,1)),4.9vw))}.addf .fld>input{flex:1 1 calc(110px*var(--fs,1));min-width:calc(110px*var(--fs,1))}.addf .fld>#rOther{flex-basis:100%}#bdInfo{margin-bottom:8px}.dlab{flex-wrap:wrap}.dlab input{flex:1 0 calc(40px + 120px*var(--fs,1));max-width:100%}.pym b{overflow-wrap:anywhere}
+.nrow2:has(input[type=date]){grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(152px*var(--fs,1))),1fr))}.sp7add3{flex-wrap:wrap}.sp7add3 input{flex:1 0 calc(20px + 112px*var(--fs,1));max-width:100%}.sp7add3 input[type=date]{flex-basis:calc(30px + 112px*var(--fs,1))}.arow input[type=date]{flex-basis:calc(24px + 122px*var(--fs,1))}.pl7od{gap:6px 8px}html.fs-l .pl7od{grid-template-columns:1fr}html.fs-l .cmp8f{grid-template-columns:auto 1fr}html.fs-l .cmp8f input{grid-column:2}@media(max-width:350px){.cmp8f{grid-template-columns:auto 1fr}.cmp8f input{grid-column:2}}
+.snote,.sp7nt,.pl7ds,.lb8d{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -2266,8 +2273,8 @@ html[data-season] .sp7lh h2.t::after{display:none}html[data-season] .st9h h2.t::
  <div class="gr" id="vRe" hidden>
   <section class="panel wide" id="tstBox"></section>
   <section class="panel wide" id="rcP"><h2 class="t">Tes records</h2><div id="rList"></div>
-   <details class="addf" id="rForm"><summary><span class="btn ghost sm">+ Ajouter un record</span></summary><div class="fld" style="margin-top:12px"><select id="rEx" aria-label="Exercice"></select><input id="rOther" placeholder="Nom de l'exercice" maxlength="80" hidden><select id="rUnit" aria-label="Unité"><option value="reps">Répétitions</option><option value="kg">Kilos</option><option value="sec">Secondes</option></select><input id="rVal" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.5" placeholder="Valeur" style="max-width:120px"><button type="button" class="btn" id="rAdd">Ajouter</button></div></details><p class="msg" id="rMsg"></p></section>
-  <section class="panel wide"><h2 class="t">Mes objectifs</h2><div id="goalList"></div><details class="addf" id="gForm"><summary><span class="btn ghost sm">+ Nouvel objectif</span></summary><div class="fld" style="margin-top:12px"><select id="gEx" aria-label="Exercice"></select><input id="gVal" type="text" inputmode="decimal" autocomplete="off" min="1" placeholder="À atteindre" style="max-width:130px;min-width:110px"><select id="gUnit" aria-label="Unité" style="max-width:130px;min-width:96px"><option value="reps">rép.</option><option value="kg">kg</option><option value="sec">secondes</option></select><label class="dlab">Échéance<input id="gBy" type="date" aria-label="Échéance (facultatif)"></label><button type="button" class="btn" id="gAdd">Ajouter</button></div></details><p class="msg" id="gMsg"></p></section>
+   <details class="addf" id="rForm"><summary><span class="btn ghost sm">+ Ajouter un record</span></summary><div class="fld" style="margin-top:12px"><select id="rEx" aria-label="Exercice"></select><input id="rOther" placeholder="Nom de l'exercice" maxlength="80" hidden><select id="rUnit" aria-label="Unité"><option value="reps">Répétitions</option><option value="kg">Kilos</option><option value="sec">Secondes</option></select><input id="rVal" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.5" placeholder="Valeur"><button type="button" class="btn" id="rAdd">Ajouter</button></div></details><p class="msg" id="rMsg"></p></section>
+  <section class="panel wide"><h2 class="t">Mes objectifs</h2><div id="goalList"></div><details class="addf" id="gForm"><summary><span class="btn ghost sm">+ Nouvel objectif</span></summary><div class="fld" style="margin-top:12px"><select id="gEx" aria-label="Exercice"></select><input id="gVal" type="text" inputmode="decimal" autocomplete="off" min="1" placeholder="À atteindre"><select id="gUnit" aria-label="Unité"><option value="reps">rép.</option><option value="kg">kg</option><option value="sec">secondes</option></select><label class="dlab">Échéance<input id="gBy" type="date" aria-label="Échéance (facultatif)"></label><button type="button" class="btn" id="gAdd">Ajouter</button></div></details><p class="msg" id="gMsg"></p></section>
   <section class="panel wide" id="ch8"></section>
   <section class="panel wide"><h2 class="t">Tes badges</h2><p class="findsub" id="bdSub"></p><div class="badges" id="badges"></div></section>
  </div>

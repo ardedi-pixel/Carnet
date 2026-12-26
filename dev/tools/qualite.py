@@ -132,7 +132,7 @@ BILAN_ROBOT=r'^ROBOT : (\d+) touchers, (\d+) problème\(s\), (\d+) sortes de bou
 def robot(u,court=False):
     """Un robot touche chaque sorte de bouton de l'appli : aucune erreur, rien qui dépasse, rien d'illisible, rien d'extérieur, pas de français en anglais"""
     g=str(dt.date.today().toordinal());S=[]
-    # les deux premiers sont complets (--partage : chaque sorte de bouton de l'appli, une fois) et mesurent chaque affichage en 5 tailles d'écran et de
+    # les deux premiers sont complets (--partage : chaque sorte de bouton de l'appli, une fois) et mesurent chaque affichage en 6 tailles d'écran et de
     # texte (--tailles), le premier avec les noms les plus longs (--noms) ; les deux derniers sont des échantillons, différents chaque jour, en grand texte et avec un carnet vide
     P=[['--jeu','moyen','--max','14','--tel','iphone','accueil','stats','records','nouvelle','programmes','nutrition']] if court else [
         ['--jeu','moyen','--partage','1','--tel','iphone','--contraste','2','--tailles','1','--noms','1','--graine',g],['--jeu','moyen','--partage','1','--tel','android','--lang','en','--contraste','1','--tailles','1','--graine',g],

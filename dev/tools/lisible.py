@@ -3,7 +3,7 @@
   python3 dev/tools/copie.py python3 dev/tools/lisible.py                tous les thèmes, tous les écrans et les états rares (3 min)
   python3 dev/tools/copie.py python3 dev/tools/lisible.py nuit stats     seulement ce thème et cet écran
 Vérifié : contraste de chaque texte avec ce qui est derrière lui (WCAG AA : 4,5 ; 3 pour un grand texte), texte de moins de 11 px,
-bouton de moins de 24 px (WCAG 2.2 AA), bouton principal confondu avec le fond, champ resté avec le style du navigateur, rien qui dépasse en largeur (page, feuille, carte ou bouton), titre tronqué, mot coupé, texte sous un bouton voisin ou onglets collés, emblème de saison sur le voisin, de 320 à 430 px (360 compris : la largeur la plus courante sur Android), en français et en anglais, en très grand texte, et avec un nom d'exercice de 60 lettres.
+bouton de moins de 24 px (WCAG 2.2 AA), bouton principal confondu avec le fond, champ resté avec le style du navigateur, rien qui dépasse en largeur (page, feuille, carte ou bouton), titre tronqué, mot coupé, texte sous un bouton voisin ou onglets collés, deux textes qui se touchent, valeur choisie d'une liste ou date coupée, emblème de saison sur le voisin, de 320 à 430 px (360 compris : la largeur la plus courante sur Android), en français et en anglais, en très grand texte, et avec un nom d'exercice de 60 lettres.
 États rares (r-…) : ce que les données d'essai ne montrent pas d'elles-mêmes : bandeaux « nouvelle version » et « enregistrement impossible », premier lancement,
 carte du mois, nouveau record, minuteur plein écran ou réduit, séance non faite, défi en pause, compléments pris en retard ou ignorés, recherche.
 Chromium simulé : ni Safari ni un vrai iPhone."""
@@ -103,14 +103,16 @@ return {
      peint=e=>{const s=getComputedStyle(e);return e.tagName!=='BUTTON'&&fond(e)||!/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor)||s.backgroundImage!=='none'||parseFloat(s.borderRightWidth)>0&&!/, 0\)$/.test(s.borderRightColor)}, /* un lien sans fond ne cache rien : seule sa zone de toucher déborde */
      BT=[...R0.querySelectorAll('button,.btn,select,input:not([type=hidden])')].filter(e=>vis(e)&&peint(e)&&getComputedStyle(e).opacity!=='0'&&!e.closest('nav.tabs,svg')).map(e=>[e,coupe(e,e.getBoundingClientRect())]).filter(x=>x[1]),w2=document.createTreeWalker(R0,NodeFilter.SHOW_TEXT);
    while(n=w2.nextNode()){const p=n.parentElement;if(!n.data.trim()||!p||p.closest('svg,script,style,option,nav.tabs,.day,.pin')||!vis(p))continue;const Q=[...plage(n).getClientRects()].filter(q=>q.width>1&&q.height>4);
-     if(Q.length>1&&getComputedStyle(p).hyphens!=='auto')for(const m of n.data.matchAll(/(?<![\p{L}\d])[\p{L}\d]{4,14}(?![\p{L}\d])/gu)){const q0=n.data.slice(0,m.index).match(/\S*$/)[0].length+m[0].length+n.data.slice(m.index+m[0].length).match(/^\S*/)[0].length;if(q0>24)continue; /* suite sans espace (adresse, texte collé) : la couper est le seul moyen */
+     if(Q.length>1&&getComputedStyle(p).hyphens!=='auto')for(const m of n.data.matchAll(/(?<![\p{L}\d])[\p{L}\d]{4,14}(?![\p{L}\d])/gu)){const q0=n.data.slice(0,m.index).match(/\S*$/)[0]+m[0]+n.data.slice(m.index+m[0].length).match(/^\S*/)[0];if(q0.length>24||/[=<>]/.test(q0))continue; /* suite sans espace (adresse, texte collé, morceau de code) : la couper est le seul moyen */
        const z=[...plage(n,m.index,m.index+m[0].length).getClientRects()].filter(q=>q.width>1);if(z.length>1&&Math.abs(z[0].top-z[z.length-1].top)>4){o.push('mot coupé « '+m[0]+' »');break}}
      let z0=p;for(let i=0;i<3&&z0!==R0&&!/grid/.test(getComputedStyle(z0.parentElement).display);i++)z0=z0.parentElement; /* texte plus large que sa case de grille : il mord sur la colonne voisine (« Rép./min »). Coupé par une zone qui défile : normal */
      let zd=p;while(zd!==z0.parentElement&&!/auto|scroll/.test(getComputedStyle(zd).overflowX))zd=zd.parentElement; /* dans une rangée qui défile en largeur : normal aussi */
      if(z0!==R0&&zd===z0.parentElement&&/grid/.test(getComputedStyle(z0.parentElement).display)){const z=z0.getBoundingClientRect();if(z.width>2&&Q.map(q=>[q,coupe(p,q)]).some(([q,c])=>c&&q.right<=c.r+1&&q.left>=c.l-1&&(q.right>z.right+1.5||q.left<z.left-1.5)))o.push('texte plus large que sa colonne « '+n.data.trim().slice(0,30)+' »')}
      for(const q of Q){const c=coupe(p,q);if(!c)continue;const x=BT.find(([e,z])=>!e.contains(p)&&!p.contains(e)&&Math.min(z.r,c.r)-Math.max(z.l,c.l)>3&&Math.min(z.m,c.m)-Math.max(z.t,c.t)>(q.height)*.5);if(x){o.push('texte caché « '+n.data.trim().slice(0,30)+' » sous le bouton « '+(x[0].textContent.trim()||x[0].getAttribute('aria-label')||x[0].id).slice(0,20)+' »');break}}}
    /* la valeur choisie dans une liste se lit en entier (« 1 min 30 » s'affichait « 1 mi ») */
-   R0.querySelectorAll('select').forEach(e=>{if(!vis(e)||!e.selectedOptions[0])return;const s=getComputedStyle(e),c=(window.__cv=window.__cv||document.createElement('canvas')).getContext('2d');c.font=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily;const t=e.selectedOptions[0].textContent.trim(),l=c.measureText(t).width,p=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-(s.appearance==='none'?0:18);if(l>p+1)o.push('valeur de liste coupée « '+t.slice(0,30)+' » ('+Math.round(l)+' px pour '+Math.round(p)+')')});
+   R0.querySelectorAll('select').forEach(e=>{if(!vis(e)||!e.selectedOptions[0])return;const s=getComputedStyle(e),c=(window.__cv=window.__cv||document.createElement('canvas')).getContext('2d');c.font=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily;c.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing;const t=e.selectedOptions[0].textContent.trim(),l=c.measureText(t).width,p=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-(s.appearance==='none'?0:Math.max(20,Math.trunc(parseFloat(s.fontSize)+parseFloat(s.borderTopWidth))));/* la flèche : 20 px au plus dans Chromium ; dans Safari sur iPhone, la taille du texte et le bord (RenderThemeIOS.mm) */if(l>p)o.push('valeur de liste coupée « '+t.slice(0,30)+' » ('+Math.round(l)+' px pour '+Math.round(p)+')')});
+   /* date ou heure coupée par l'icône du calendrier : boîte interne de Chromium lue une fois pour toutes (chiffres + 6 px, icône de la taille du texte + 4 px) ; sur iPhone, « 26 sept. 2026 » sans icône tient dans la même largeur */
+   R0.querySelectorAll('input[type=date],input[type=time]').forEach(e=>{if(!vis(e)||getComputedStyle(e).opacity==='0')return;const s=getComputedStyle(e),en=document.documentElement.lang==='en',c=(window.__cv=window.__cv||document.createElement('canvas')).getContext('2d');c.font=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily;c.letterSpacing='0px';const t=e.type==='time'?(en?'10:00 AM':'10:00'):e.value?'00/00/0000':en?'dd/mm/yyyy':'jj/mm/aaaa',l=c.measureText(t).width+10+parseFloat(s.fontSize),p=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(l>p+.5)o.push('date coupée « '+t+' » ('+Math.round(l)+' px pour '+Math.round(p)+') '+(e.id?'#'+e.id:e.parentElement.className+' '+(e.getAttribute('aria-label')||'')))});
    /* rangée de puces qui défile en largeur : le choix actif est visible en entier */
    R0.querySelectorAll('[aria-pressed=true],.on').forEach(e=>{const r=e.parentElement;if(!r||!vis(e)||!/auto|scroll/.test(getComputedStyle(r).overflowX)||r.scrollWidth<=r.clientWidth+1)return;const a=e.getBoundingClientRect(),b=r.getBoundingClientRect();if(a.left<b.left-3||a.right>b.right+3)o.push('choix actif coupé « '+e.textContent.trim().slice(0,30)+' »')});
    /* emblème de saison d'un titre (flocon, fleur…) : dans la carte, jamais sur le voisin */
@@ -152,15 +154,26 @@ return {
  /* deux éléments posés l'un sur l'autre sans aucun espace : un bouton collé au trait, à la carte ou au texte suivant (0 à 2 px) */
  serre(){const R0=plein()||document.querySelector('main'),o=[],al=c=>{const m=c.match(/[\d.]+/g);return !m?0:m.length>3?+m[3]:1},
    fixe=e=>{for(let p=e;p&&p!==R0;p=p.parentElement)if(/fixed|sticky|absolute/.test(getComputedStyle(p).position))return true;return false},
-   coupe=(e,r)=>{let t=r.top,b=r.bottom,l=r.left,d=r.right;for(let p=e;p&&p!==R0;p=p.parentElement){const s=getComputedStyle(p);if(s.overflow==='visible')continue;const q=p.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom);l=Math.max(l,q.left);d=Math.min(d,q.right)}return b-t<4||d-l<4}, /* caché par un bloc qui coupe : les rouleaux du compteur animé */
+   /* la partie visible seulement (null : cachée par un bloc qui coupe) ; ct, cb : bord du haut ou du bas coupé par une zone qui défile, donc pas un vrai bord */
+   voit=(e,r)=>{let t=r.top,b=r.bottom,l=r.left,d=r.right;for(let p=e;p&&p!==R0;p=p.parentElement){const s=getComputedStyle(p);if(s.overflow==='visible')continue;const q=p.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom);l=Math.max(l,q.left);d=Math.min(d,q.right)}return b-t<4||d-l<4?null:{top:t,bottom:b,left:l,right:d,width:d-l,height:b-t,ct:t>r.top+.5,cb:b<r.bottom-.5}},
+   pc=document.querySelectorAll('.pcard'), /* carte postale penchée : mesurée droite */
    nom=e=>(e.id?'#'+e.id:'.'+[...e.classList].join('.'))+' « '+e.textContent.trim().replace(/\s+/g,' ').slice(0,28)+' »',B=[],T=[];
-  R0.querySelectorAll('*').forEach(e=>{if(e.closest('svg,[hidden]')||!vis(e)||op(e)<.05||fixe(e))return;const s=getComputedStyle(e),r=e.getBoundingClientRect();if(r.width<4||r.height<4||coupe(e.parentElement,r))return;
+  pc.forEach(e=>e.style.setProperty('transform','none','important'));
+  R0.querySelectorAll('*').forEach(e=>{if(e.closest('svg,[hidden],r-d')||!vis(e)||op(e)<.05||fixe(e))return;const s=getComputedStyle(e),r0=e.getBoundingClientRect(),r=r0.width<4||r0.height<4?null:voit(e.parentElement,r0);if(!r)return; /* r-d : compteur animé, un seul chiffre visible */
    const b=['Top','Right','Bottom','Left'].map(k=>parseFloat(s['border'+k+'Width'])>0&&s['border'+k+'Style']!=='none'&&al(s['border'+k+'Color'])>.05),p=al(s.backgroundColor)>.05||s.backgroundImage!=='none'||s.boxShadow!=='none'||b.every(x=>x);
-   if(p||b[0]||b[2])B.push({e,r,p,h:p||b[0],b:p||b[2]});
-   for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim()){const q=document.createRange();q.selectNodeContents(n);for(const z of q.getClientRects())if(z.width>4&&!coupe(e,z))T.push({e,r:z})}});
+   if(p||b[0]||b[2])B.push({e,r,p,h:(p||b[0])&&!r.ct,b:(p||b[2])&&!r.cb});
+   for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim()){const q=document.createRange();q.selectNodeContents(n);for(const z of q.getClientRects()){const v=z.width>4&&voit(e,z);if(v)T.push({e,r:v})}}});
+  pc.forEach(e=>e.style.removeProperty('transform'));
   const lx=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left);
   for(const a of B)for(const b of B){if(a===b||!a.b||!b.h||!(a.p||b.p)||a.e.contains(b.e)||b.e.contains(a.e)||a.e.className===b.e.className)continue;const d=b.r.top-a.r.bottom;if(d>-3&&d<3&&lx(a.r,b.r)>8)o.push('collés ('+d.toFixed(0)+' px) '+nom(a.e)+' et '+nom(b.e))}
-  for(const t of T)for(const a of B){if(!a.p||a.e.contains(t.e)||t.e.contains(a.e)||lx(a.r,t.r)<8)continue;const u=t.r.top-a.r.bottom,v=a.r.top-t.r.bottom,d=Math.abs(u)<Math.abs(v)?u:v;if(d>-3&&d<2)o.push('texte collé ('+d.toFixed(0)+' px) '+nom(t.e)+' et '+nom(a.e))}
+  for(const t of T)for(const a of B){if(!a.p||a.e.contains(t.e)||t.e.contains(a.e))continue;
+    /* texte sorti de sa case, posé sur un élément voisin (« 19:30 » sous la pastille d'un complément en texte 150 %) */
+    if(lx(a.r,t.r)>1.5&&Math.min(a.r.bottom,t.r.bottom)-Math.max(a.r.top,t.r.top)>Math.min(t.r.height,a.r.height)*.5){o.push('texte posé sur un voisin ('+lx(a.r,t.r).toFixed(0)+' px) '+nom(t.e)+' et '+nom(a.e));continue}
+    if(lx(a.r,t.r)<8)continue;const u=a.r.cb||t.r.ct?99:t.r.top-a.r.bottom,v=a.r.ct||t.r.cb?99:a.r.top-t.r.bottom,d=Math.abs(u)<Math.abs(v)?u:v;if(d>-3&&d<2.5)o.push('texte collé ('+d.toFixed(0)+' px) '+nom(t.e)+' et '+nom(a.e))}
+  /* deux textes d'une même ligne qui se touchent ou se chevauchent, chacun dans sa case (« RécupérationSommeil 4 / 5 » à 320 px, texte 125 %) */
+  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j];if(a.e===b.e||Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)<Math.min(a.r.height,b.r.height)*.5)continue;
+    const d=Math.max(a.r.left,b.r.left)-Math.min(a.r.right,b.r.right);if(d>=2.5||a.e.contains(b.e)||b.e.contains(a.e))continue;let c=a.e;while(!c.contains(b.e))c=c.parentElement;
+    if(d<-2||/flex|grid/.test(getComputedStyle(c).display))o.push('textes qui se touchent ('+d.toFixed(0)+' px) '+nom(a.e)+' et '+nom(b.e))}
   return [...new Set(o)]},
  suite(){const b=feuille(),e=b||document.scrollingElement,a=e.scrollTop;e.scrollTop=a+(b?b.clientHeight:innerHeight)*.8;return e.scrollTop>a+4},
  /* police chargée aussi : la police de secours de cette machine est bien plus large que celle de l'appli */
@@ -312,7 +325,7 @@ def largeur(a):
         for e in ecrans:
             va(g,e)
             if noms and e=='accueil':g.evaluate("t=>document.querySelector('.h72t .kick').textContent=t",'Wednesday 23 September' if k.get('lang')=='en' else 'mercredi 23 septembre')   # la date la plus longue de l'année
-            L=g.evaluate('__li.large()')+g.evaluate('__li.atteint()')+g.evaluate('__li.encoche()')
+            L=g.evaluate('__li.large()')+g.evaluate('__li.serre()')+g.evaluate('__li.atteint()')+g.evaluate('__li.encoche()')
             if L:out.append((e,'dépasse',' · '.join(L),0))
             for z in g.evaluate(TEXTE,k.get('lang')=='en'):out.append((e,'écriture',z,0))
         b.close()

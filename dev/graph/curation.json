@@ -4,126 +4,126 @@
   "why": "Appelé après presque chaque changement de séance ou de programme pour que le calendrier montre l'état réel.",
   "gotcha": "Lit les variables globales sel (jour choisi) et view (mois affiché) : les régler avant d'appeler render(). Le texte lu par VoiceOver et TalkBack est l'aria-label de la case : date, repos ou nombre de séances, séances prévues (plCellLab).",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::toast": {
   "what": "Affiche un message court en bas de l'écran pendant 1,9 s (un seul à la fois, le suivant remplace le précédent).",
   "why": "Retour discret après une action (« Séance modifiée ✓ », erreurs de saisie du mode séance).",
   "gotcha": "Texte passé tel quel : la traduction se fait ensuite par l'observateur de la page.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::close": {
   "what": "Ferme la feuille du formulaire et oublie le brouillon en mémoire (form = null, edit = false) ; redessine le calendrier si une nouvelle séance avec des exercices était en cours.",
   "why": "Point unique de sortie du formulaire : après enregistrement ou annulation.",
   "gotcha": "Le brouillon reste gardé à part (61_seance9.js) et peut être repris ; les gestionnaires qui lisent form doivent tester qu'il existe encore. Avant de fermer, la saisie en attente est écrite tout de suite (tardNow(s9DraftNow), B-064) : le dernier chiffre tapé est dans « Reprendre ma saisie ».",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::save": {
   "what": "Enregistre tout l'état S dans localStorage (clé carnet-seances) après avoir réuni ce qu'une autre fenêtre a écrit (revJoin, 14_sur.mjs), met à jour S.upd et les identifiants d'exercices ; signale un échec d'écriture.",
   "why": "Seul chemin d'écriture des données ; S.upd sert aussi de clé aux caches (pfRows, pfBW).",
   "gotcha": "Fonction async mais l'écriture est synchrone. Ne fait rien après une suppression complète (CARNET_WIPED), même faite dans une autre fenêtre (revJoin la voit, puis l'appli se relance). Oublier save() = changement perdu à la fermeture. S peut gagner des séances pendant l'appel (fusion avec l'autre fenêtre).",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::openSheet": {
   "what": "Ouvre la feuille générique #gsheet avec le HTML donné ; rd = 1 autorise la sélection du texte (textes à lire).",
   "why": "Toutes les feuilles secondaires (éditeur de programme, reporter, autres actions…) passent par elle.",
   "gotcha": "Remplace entièrement le contenu de #gbox : une seule feuille secondaire à la fois. Fermeture par closeSheet() (ou bouton Retour d'Android).",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::snack": {
   "what": "Bandeau du bas avec un bouton (« Annuler » par défaut) qui exécute la fonction donnée ; disparaît après 4 s (3 s sans action).",
   "why": "Décision de Diego : confirmations courtes et annulables au lieu de questions « Êtes-vous sûr ? ».",
   "gotcha": "Une seule fonction d'annulation à la fois : un nouvel « Annuler » remplace le précédent ; tout autre message (« Partager », « Ouvrir ») est ignoré tant qu'« Annuler » est à l'écran (undoOn, v9.3.0).",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::favList": {
   "what": "Les 6 exercices les plus souvent notés qui existent encore dans la liste d'exercices.",
   "why": "Section « Tes plus fréquents » en haut du choix des exercices du formulaire.",
   "gotcha": "Compte sur toutes les séances, sans filtre de lieu ; un exercice retiré de la liste n'apparaît plus.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::drawPerf": {
   "what": "Redessine la zone « Tes performances » du formulaire : renvoie simplement à s9Draw() (61_seance9.js, tableau Série · Charge · Répétitions · RIR).",
   "why": "Ancien nom gardé : beaucoup d'appels passent par lui.",
   "gotcha": "Aucune logique ici ; chercher dans 61_seance9.js.",
   "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::drawForm": {
   "what": "Dessine tout le formulaire de séance : lieux, types, recherche et choix des exercices (ou mode « Modifier la liste »), puis performances, moment et durée, et le choix « Séance du programme » (plPickDraw).",
   "why": "Point d'entrée de redessin après tout changement de structure du brouillon.",
   "gotcha": "En mode édition de liste (edit = true) la recherche est masquée ; une recherche sans résultat exact propose « + Ajouter ». Ordre des blocs fixé par body.html (ordre d'avant la v8.1 depuis v8.8.2).",
   "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::openForm": {
   "what": "Crée le brouillon form (vide ou copie d'une séance existante), applique le préremplissage du programme (plFormOpen), reprend la saisie en cours (s9Open, 61_seance9.js), puis ouvre la feuille.",
   "why": "Unique entrée du formulaire, pour une nouvelle séance comme pour une modification.",
   "gotcha": "Une date future est ramenée à aujourd'hui. Le lieu proposé est celui de la dernière séance.",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::perfSets": {
   "what": "Texte compact d'une performance : « 10/8/6 · 20 kg · assistance 15 kg · RPE 7–9 » ; un EMOM ou une pyramide est décrit par s9FmTxt.",
   "why": "Affichage partagé (calendrier, analyse, récap) du détail par série.",
   "gotcha": "« + » devant la charge pour un exercice au poids du corps (lest). Charges différentes = liste « 20/22,5/25 ». Les échauffements sont dans la liste, sans marque : ce texte montre ce qui a été noté, il ne sert à aucun calcul.",
   "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::perfTxt": {
   "what": "Texte HTML court de la performance d'un exercice dans une séance (détail par série ou résumé séries × rép. · kg).",
   "why": "Utilisé dans le détail d'une séance (calendrier) et dans « Dernière fois » de la bibliothèque (79_lib.js). Les fichiers à transmettre (PDF, CSV) passent par perfPlain : même contenu, sans balise, dans la langue de l'appli.",
   "gotcha": "Renvoie du HTML (<i>…</i>) : ne pas l'écrire dans un fichier, prendre perfPlain. Les charges passent par numL (virgule ou point selon la langue, jamais arrondies).",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::autoRecs": {
   "what": "Met à jour les records à partir des performances d'une séance ; crée le record d'un exercice nouveau ; renvoie le meilleur record battu.",
   "why": "« Si tu bats un record, l'appli le détecte toute seule ».",
   "gotcha": "EMOM et pyramide ignorés (noMax). Unité figée à la création du record (sec, kg ou reps). Une séance modifiée à la baisse ne fait pas baisser un record ici : c'est s9RecFix qui corrige après une modification ou une suppression.",
   "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::addExercise": {
-  "what": "Ajoute un nom d'exercice (80 caractères max) dans le groupe « Mes exercices », ou renvoie le nom existant s'il est déjà connu (comparaison sans accents ni casse).",
+  "what": "Ajoute un nom d'exercice (80 caractères max) dans le groupe « Mes exercices », ou renvoie le nom existant s'il est déjà connu (exOf : accents, majuscules, tirets et apostrophe de l'iPhone ne comptent pas ; en anglais, le nom affiché mène au même exercice).",
   "why": "Création d'exercice depuis la bibliothèque, les défis et le formulaire.",
-  "gotcha": "Enregistre aussitôt (save) ; ne crée pas de fiche de bibliothèque.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "a8b76098edc2"
+  "gotcha": "Enregistre aussitôt (save) ; ne crée pas de fiche de bibliothèque. Tout champ où l'on tape un exercice passe par exOf, jamais par une comparaison à part.",
+  "commit": "relu le 2026-12-26 (v9.3.0)",
+  "sha": "99c919862c49"
  },
  "app.js::drawMeta5": {
   "what": "Dessine les détails de la séance : jour (aujourd'hui, hier, autre), moment, durée, ressenti et note.",
   "why": "Partie « Détails » repliée du formulaire.",
   "gotcha": "Le ressenti est ajouté ensuite par feel6() dans la rangée vide .chips.feel : passer par drawMeta(), pas drawMeta5() seul.",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::ctxSnap": {
   "what": "Photo de la situation avant enregistrement : badges obtenus, séances de la semaine, dernière séance.",
   "why": "Comparée après l'enregistrement pour annoncer ce qui a changé (afterAdd).",
   "gotcha": "À prendre AVANT d'ajouter la séance, sinon rien ne semble nouveau.",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::submitForm": {
   "what": "Transforme le brouillon en séance : détail par série nettoyé (résumé recalculé), remplaçants, format, moment, durée, ressenti, note ; ajoute ou remplace, relie au programme, records, défis, messages.",
   "why": "Seul chemin d'enregistrement du formulaire.",
   "gotcha": "Date future ramenée à aujourd'hui ; un jour de repos noté à la même date est retiré ; séries vides ignorées. Le résumé (s, r, kg, sec) ignore les échauffements (t = « w »), comme plSets. L'ordre plOnSave → autoRecs → checkGoals (modification) → chSync → save compte : un calcul après save() ne serait écrit qu'au changement suivant. form.sid évite deux séances après un double toucher.",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "app.js::delSession": {
   "what": "Supprime une séance, délie la séance prévue liée, corrige le record qui venait de cette séance (s9RecFix) et rouvre l'objectif et le défi qu'elle avait fait atteindre (checkGoals, chSync), puis propose « Annuler » qui remet la séance, le lien, les records, les objectifs et les défis avec leur date.",
   "why": "Suppression sans question, réversible pendant 4 s.",
   "gotcha": "Copie S.recs avant de corriger : c'est cette copie que « Annuler » remet ; goalKeep() garde l'état des objectifs et des défis. chWon() se prend avant de retirer la séance : sans lui, chSync ne rouvre aucun défi.",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "a8b76098edc2"
+  "sha": "99c919862c49"
  },
  "js/60_form6.js": {
   "what": "Confort du formulaire : curseur de ressenti, champ actif jamais caché par le clavier, ordre des exercices (monter, descendre, retirer).",
@@ -185,71 +185,71 @@
   "what": "Module isolé v8.8 : effort RPE / RIR facultatif, proposition de séries expliquée (lvSugg), tableau « Ce qui a changé » de la fiche d'un exercice.",
   "why": "Décision de Diego : propositions toujours expliquées, jamais appliquées seules ; analyse = faits observés.",
   "gotcha": "Ajoute eff et sugg à EXTRA. Gestionnaire : choix du mode d'effort (data-effm).",
-  "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "f5e1539a3b57"
+  "commit": "relu le 2026-12-26 (v9.3.0)",
+  "sha": "07aa2ba3406f"
  },
  "js/87_effort.mjs::effMode": {
   "what": "Mode d'effort choisi : « rir » par défaut, « rpe », ou vide si la personne a choisi « Ne pas noter ».",
   "why": "Décide si le tableau de séries montre une colonne d'effort, et laquelle.",
   "gotcha": "S.eff absent = RIR (depuis v9.0.0) ; seule la chaîne vide veut dire « ne pas noter ».",
   "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "f5e1539a3b57"
+  "sha": "07aa2ba3406f"
  },
  "js/87_effort.mjs::effLab": {
   "what": "Libellé court du mode d'effort : « RPE » ou « RIR ».",
   "why": "Titre de la colonne d'effort dans la carte d'un exercice (`s9Card`, 61_seance9.js) ; le toucher change de mode.",
   "gotcha": "Signalée à tort comme code mort le 2026-11-29 (lecture d'une sortie de recherche tronquée, BUGS.md, B-003) : l'appel est dans un texte HTML assemblé.",
   "commit": "relu le 2026-12-25 (v9.3.0)",
-  "sha": "f5e1539a3b57"
+  "sha": "07aa2ba3406f"
  },
  "js/87_effort.mjs::effSum": {
   "what": "Résumé de l'effort d'un ensemble de séries : « RPE 7–9 » ou « RIR 1 » ; RPE prioritaire si les deux existent.",
   "why": "Ajouté à perfSets() (calendrier, analyse, rapport).",
   "gotcha": "",
   "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "f5e1539a3b57"
+  "sha": "07aa2ba3406f"
  },
  "js/87_effort.mjs::renderSeEd": {
   "what": "Réglages > Séance : choix Ne pas noter / RPE / RIR avec explication, et interrupteur « Proposer les séries ».",
   "why": "Rend l'effort et les propositions facultatifs.",
   "gotcha": "Écrit dans #seEd, absent si la page Réglages n'est pas affichée.",
   "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "f5e1539a3b57"
+  "sha": "07aa2ba3406f"
  },
  "js/87_effort.mjs::lvSugg": {
   "what": "Proposition pour la première série d'un exercice à partir de la dernière fois et du prévu, avec sa raison ; null si les données ne suffisent pas.",
   "why": "Surcharge progressive prudente : même charge après un effort maximal, +2,5 kg quand toutes les séries atteignent le haut de la fourchette, +1 rép. ou +5 s sinon.",
-  "gotcha": "Rien si moins de 2 séries la dernière fois ou si les charges variaient. Au poids du corps sans lest : +1 rép. au lieu de +2,5 kg. Désactivée par S.sugg = false.",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "f5e1539a3b57"
+  "gotcha": "Rien si moins de 2 séries la dernière fois ou si les charges variaient. Sans charge notée la dernière fois : +1 rép. au lieu de +2,5 kg. Désactivée par S.sugg = false.",
+  "commit": "relu le 2026-12-26 (v9.3.0)",
+  "sha": "07aa2ba3406f"
  },
  "js/87_effort.mjs::pfWhy": {
   "what": "Tableau « Ce qui a changé » de la fiche d'un exercice : 4 dernières semaines contre les 4 précédentes (meilleure série, séances, séries, sommeil et fatigue si notés).",
   "why": "Analyse explicable : faits observés, jamais de cause.",
   "gotcha": "Exige 4 séances en tout et 2 dans chaque période ; sommeil et fatigue seulement avec au moins 3 notes par période. La mesure comparée est celle de pfMain (la même que dans Progrès).",
   "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "f5e1539a3b57"
+  "sha": "07aa2ba3406f"
  },
  "js/86_saisie.mjs": {
   "what": "Module isolé : notes du carnet qui parlent d'un exercice, montrées dans sa fiche.",
   "why": "Retrouver ses repères (réglage, consigne) là où on en a besoin.",
   "gotcha": "Gestionnaires : data-nbgo / data-nbnew (ouvrir ou créer une note, après passage à #carnet).",
-  "commit": "relu le 2026-12-23 (v9.3.0)",
-  "sha": "bacf2e3a7b8e"
+  "commit": "relu le 2026-12-26 (v9.3.0)",
+  "sha": "77f7c2319d9e"
  },
  "js/86_saisie.mjs::exNotesOf": {
-  "what": "Notes du carnet dont le titre ou le texte contient le nom de l'exercice (sans accents ni casse), plus récentes d'abord.",
+  "what": "Notes du carnet dont le titre ou le texte contient le nom de l'exercice (accents, majuscules, tirets et apostrophes ne comptent pas ; en anglais, le nom affiché aussi), plus récentes d'abord.",
   "why": "Relier notes et exercices sans saisie supplémentaire.",
   "gotcha": "Recherche par texte : « Dips » trouve aussi « Dips lestés ».",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "bacf2e3a7b8e"
+  "commit": "relu le 2026-12-26 (v9.3.0)",
+  "sha": "77f7c2319d9e"
  },
  "js/86_saisie.mjs::exNotesHtml": {
-  "what": "Bloc de la fiche d'exercice : 4 notes liées au plus, et un bouton « Note dans le carnet ».",
+  "what": "Bloc de la fiche d'exercice : 4 notes liées, les autres derrière « +N autres » (plusL), et un bouton « Note dans le carnet ».",
   "why": "Affiché dans la fiche de la bibliothèque (79_lib).",
   "gotcha": "",
-  "commit": "travail 2026-11-30 (après 9080e96)",
-  "sha": "bacf2e3a7b8e"
+  "commit": "relu le 2026-12-26 (v9.3.0)",
+  "sha": "77f7c2319d9e"
  },
  "js/69_perf.js": {
   "what": "Données de performance par exercice, sans affichage : une ligne par séance (pfRows), mesures possibles, mesure principale (pfMain), meilleure valeur (pfTop) et écart entre deux périodes (pfDelta).",

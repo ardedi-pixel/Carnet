@@ -2,11 +2,11 @@
 """Sûreté des données et des erreurs (v9.3) : chaque cas où une séance pouvait être perdue, rejoué dans Chromium.
   python3 dev/tools/surete.py            -> tout (serveur local sur le port 8768 déjà lancé, ou variable CARNET)
 Cas : deux fenêtres ouvertes, tout effacé depuis l'autre fenêtre, stockage vidé pendant l'usage, données illisibles (avec et sans
-sauvegarde automatique), espace plein, page qui plante, démarrage qui plante, code illisible ou page coupée en route, fermeture puis réouverture, sauvegarde puis restauration à
+sauvegarde automatique), espace plein, horloge du téléphone avancée puis remise à l'heure ou reculée, sauvegarde plus ancienne fusionnée, page qui plante, démarrage qui plante, code illisible ou page coupée en route, fermeture puis réouverture, sauvegarde puis restauration à
 l'identique (fichier, mot de passe), anciennes données (v5) et données abîmées au hasard, « Annuler » après être passé à un autre jour ou dans
 une saisie, double toucher sur une corbeille, appli quittée ou saisie fermée aussitôt la dernière lettre tapée.
 Simulé dans Chromium : ni Safari ni un vrai iPhone."""
-import sys,os,json,random,copy,urllib.request
+import sys,os,re,json,random,copy,urllib.request
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright
@@ -48,6 +48,10 @@ def fenetres(b):
     c=ctx(b,jeux.donnees('peu'));c.add_init_script("addEventListener('storage',e=>e.stopImmediatePropagation())");A=page(c);B=page(c);go=efface(A);go();A.wait_for_timeout(3200)   # 2. réveillée plus tard, un nouveau carnet déjà commencé
     A.evaluate(NEW%'apres');A.wait_for_timeout(200);B.evaluate("document.dispatchEvent(new Event('visibilitychange'))");B.wait_for_timeout(1500);B.evaluate("__t9.save()");B.wait_for_timeout(200)
     ok(ids(A)==['apres'] and B.evaluate("__t9.S.sessions.map(s=>s.id)")==['apres'],'… même si un nouveau carnet a été commencé entre-temps : lui seul est gardé',ids(A));c.close()
+    # un exercice renommé dans une fenêtre pendant une saisie dans l'autre
+    c=ctx(b,jeux.donnees('moyen'));A=page(c,'',900);B=page(c,'',900);N="()=>{const D=JSON.parse(localStorage.getItem('carnet-seances')),n=x=>D.sessions.filter(s=>s.ex.includes(x)).length;return [n('Dips'),n('Dips barre'),D.recs.filter(r=>/^Dips/.test(r.name)).map(r=>r.name).join()]}";n=A.evaluate(N)[0]
+    A.evaluate("__t9.openForm()");B.evaluate("()=>{lbRename('Dips','Dips barre',1);__t9.save()}");B.wait_for_timeout(250);v=B.evaluate(N);A.evaluate(NEW%'renomme');A.wait_for_timeout(250);r=A.evaluate(N)
+    ok(v==[0,n,'Dips barre'] and r in ([n+1,0,'Dips'],[0,n+1,'Dips barre']) and not A.er+B.er,'deux fenêtres : un exercice renommé dans l\'une pendant une saisie dans l\'autre garde tout son historique',[n,v,r,A.er+B.er]);c.close()
 def vide(b):
     c=ctx(b,jeux.donnees('peu'));A=page(c);n=len(ids(A));A.evaluate("localStorage.removeItem('carnet-seances');localStorage.removeItem('carnet-rev');document.dispatchEvent(new Event('visibilitychange'))");A.wait_for_timeout(200)
     ok(len(ids(A))==n,'stockage vidé pendant que l\'appli est ouverte : réécrit depuis la mémoire');c.close()
@@ -55,6 +59,62 @@ def coupee(b):
     # l'iPhone coupe parfois la base des sauvegardes automatiques quand l'appli passe en arrière-plan
     c=ctx(b,jeux.donnees('peu'));A=page(c);r=A.evaluate("async()=>{await __t9.bkSnap('man');(await bkDb()).close();const vu=(await bkList()).length;(await bkDb()).close();const id=await __t9.bkSnap('man');return [vu,!!id,(await bkList()).length]}")
     ok(r==[1,True,2],'connexion aux sauvegardes automatiques coupée : rouverte toute seule, rien ne manque',r);c.close()
+def horloge(b):
+    # date du téléphone avancée (certains jeux s'y prêtent) puis remise à l'heure. Les deux attentes de l'appli (4 s, 5 s) sont raccourcies
+    c=ctx(b,jeux.donnees('moyen'));c.add_init_script("(()=>{const s=setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms===4000||ms===5000?60:ms,...a);if(!localStorage.getItem('futur')){localStorage.setItem('futur','1');['carnet-bkt','carnet-bkx'].forEach(k=>localStorage.setItem(k,String(Date.now()+400*864e5)))}})()")
+    A=page(c,'#reglages-sauve',900);N="async()=>(await bkList()).filter(o=>o.k==='auto').length";t=A.locator('#bk7 .bk7st').inner_text();n1=A.evaluate(N)
+    A.evaluate("localStorage.setItem('carnet-bkt',String(Date.now()+400*864e5))");A.evaluate(NEW%'apres');A.wait_for_timeout(600);n2=A.evaluate(N)
+    ok(n1>=1 and n2>n1 and not re.search(r'20\d\d|il y a -',t) and not A.er,'horloge avancée puis remise à l\'heure : les sauvegardes automatiques continuent, aucune date à venir affichée',[n1,n2,t,A.er])
+    A.evaluate("async()=>{const d=Date.now;Date.now=()=>d()+400*864e5;await __t9.bkSnap('man');Date.now=d}");A.evaluate(NEW%'recente');A.evaluate("async()=>{await __t9.bkSnap('man')}");n=len(ids(A))
+    A.evaluate("Object.defineProperty(document,'hidden',{value:true});localStorage.removeItem('carnet-seances')");A.reload();r=bientot(A,"()=>/Données retrouvées/.test(document.getElementById('gbox').innerText)");t=A.locator('#gbox').inner_text()
+    ok(r and '%d séances'%n in t,'… et la sauvegarde proposée est la plus récente, pas celle datée de l\'an prochain',[n,t[:160]]);c.close()
+    # horloge reculée d'une heure pendant que l'appli est ouverte (réglage de l'heure, réseau retrouvé) : les boutons répondent toujours
+    c=ctx(b,jeux.donnees('moyen'),reduced_motion='reduce');A=page(c,'#nutrition',900);A.evaluate("()=>{document.getElementById('nt9in').value='2 oeufs, 200 g de riz, 150 g de poulet';document.querySelector('[data-nt9=\"go\"]').click()}")
+    n=lambda:A.locator('[data-nt9rm]').count();RECULE="()=>{const d=Date.now;Date.now=()=>d()-36e5}";q=vise(A,'[data-nt9rm]');n0=n();A.mouse.click(*q);A.wait_for_timeout(500);n1=n();A.evaluate(RECULE);A.mouse.click(*vise(A,'[data-nt9rm]'));A.wait_for_timeout(300);n2=n()
+    ok([n0,n1,n2]==[3,2,1] and not A.er,'horloge reculée pendant l\'usage : les corbeilles répondent toujours',[n0,n1,n2,A.er]);c.close()
+    c=ctx(b,jeux.donnees('moyen'),reduced_motion='reduce');A=page(c,'#calendrier',900);A.locator('#grid .has').last.click();A.wait_for_timeout(300);A.locator('#detail .sess').first.scroll_into_view_if_needed();q=A.locator('#detail .sess').first.bounding_box();A.mouse.move(q['x']+40,q['y']+30);A.mouse.down();A.wait_for_timeout(650);A.mouse.up();A.wait_for_timeout(200);m=A.locator('#ctx').count()
+    A.evaluate("()=>closeCtx()");A.wait_for_timeout(700);A.evaluate(RECULE);A.click('nav [href="#progres"]',timeout=2500);A.wait_for_timeout(300);h=A.evaluate('location.hash')
+    ok(m==1 and h=='#progres' and not A.er,'horloge reculée après un appui long : l\'appli n\'est pas figée',[m,h,A.er]);c.close()
+# un carnet qui n'a fait que vivre depuis la sauvegarde (chaque pas date ce qu'il change, comme l'appli) : la fusionner ne doit rien changer du tout
+VIE=[('séance ajoutée',"D.sessions.push({id:'z1',date:TK,place:'street',types:[],ex:['Dips'],perf:{Dips:{s:3,r:10}},u:t})"),('séance modifiée',"const s=D.sessions[3];s.note='changée';s.u=t"),('séance déplacée',"const s=D.sessions[4];s.date=TK;s.u=t"),
+ ('jour de repos',"D.rest.push('2026-01-04')"),('repos devenu séance',"D.rest=D.rest.filter(k=>k!=='2026-01-04');D.sessions.push({id:'z2',date:'2026-01-04',place:'street',types:[],ex:['Dips'],perf:{},u:t})"),('record battu',"const r=D.recs[0];r.hist.push({d:TK,v:999});r.beat=(r.beat||0)+1"),
+ ('poids noté',"D.bw.unshift({d:'2020-01-05',v:80.5})"),('poids corrigé',"D.bw[0].v=81"),('mesure',"D.meas.taille=[{d:'2020-01-05',v:85}].concat(D.meas.taille||[])"),('note',"const n=D.carnet[0];n.b='autre';n.u=t"),('note d\'exercice',"D.notes.Tractions='prise large'"),
+ ('objectif ajouté',"D.goals.push({ex:'Tractions',target:30,unit:'reps',by:'',done:''})"),('objectif atteint',"D.goals[D.goals.length-1].done=TK"),('défi du mois noté',"D.chalH.push({m:'2020-11',k:'n',ex:'',t:9,done:false})"),('défi du mois corrigé',"D.chalH[D.chalH.length-1].done=true"),
+ ('étape de skill',"D.skills.frontlever={0:TK}"),('test max',"D.tests['2020-12']={Dips:33}"),('test max corrigé',"D.tests['2020-12'].Dips=30"),('aliment',"D.nut.days['2020-01-05']={d:[{f:'q',n:'Riz',q:'100 g',g:100,v:[130,3,0,0,0],t:1234}]}"),('aliment, quantité',"Object.assign(D.nut.days['2020-01-05'].d[0],{q:'200 g',v:[260,6,0,0,0]})"),
+ ('aliment renommé',"D.nut.days['2020-01-05'].d[0].n='Riz basmati'"),('objectifs de nutrition',"D.nut.kG=2222;D.nut.pG=111"),('complément',"const x=D.supp.list[0];x.q=3;x.up=t"),('prise',"D.supp.log[TK]={'s1@08:00':{s:'ok',t,n:'Magnésium',q:1,un:'g',m:'',h:'08:00'}}"),('prise corrigée',"Object.assign(D.supp.log[TK]['s1@08:00'],{s:'late',t})"),
+ ('récupération',"const k=Object.keys(D.recov)[0];D.recov[k]=Object.assign({},D.recov[k],{sq:1,u:t})"),('défi',"const c=D.chals[0];c.cur=5;c.u=t"),('programme modifié',"const p=D.plan.progs[0];p.ts[0].dow=[1,2,3];p.u=t;plRegen(p)"),('séance prévue reportée',"const i=D.plan.it.find(i=>i.d>TK&&i.st==='plan');i.d='2027-05-05';i.u=t"),
+ ('séance prévue faite',"const i=D.plan.it.find(i=>i.d>=TK&&i.st==='plan'&&i.d===i.d0);i.sid='z1';i.d=TK;i.u=t"),('séance prévue passée',"const i=D.plan.it.find(i=>i.d>TK&&i.st==='plan'&&!i.sid&&i.d===i.d0);i.st='skip';i.u=t"),('programme arrêté',"plStop(D.plan.progs[0].id)"),('exercice ajouté',"D.exg[0][1].push('Essai')"),
+ ('exercice changé de groupe',"D.exg[0][1].pop();D.exg[1][1].push('Essai')"),('exercice en secondes',"D.tset.Essai=1"),('lien',"D.links.push({id:'k1',t:'Lien',u:'https://exemple.org',c:'note',k:'',d:TK})"),('favori',"D.fav.push('Dips')"),('semaine légère',"D.deloads.push('2026-02-02')"),('réglage de minuteur',"D.presets.push({id:'q1',k:'emom',name:'EMOM',c:{emN:10}})"),
+ ('réglage de minuteur changé',"D.presets[D.presets.length-1].c.emN=12"),('fiche d\'exercice',"D.lib.Dips={mp:['Triceps'],u:t}"),('réglages',"D.th='minimal';D.fsz=1.25;D.name='Autre'")]
+def fusion(b):
+    c=ctx(b,jeux.donnees('moyen'));A=page(c,'',900);W="const TK=new Date().toLocaleDateString('sv-SE'),J=x=>JSON.parse(JSON.stringify(x)),D=__t9.S;"
+    r=A.evaluate("()=>{"+W+"""const R=[],T=x=>Array.isArray(x)?x.map(T):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,T(x[k])])):x,Z=d=>{const x=J(d);delete x.upd;delete x.lastSeen;return JSON.stringify(T(x))},d0=J(packData());
+      if(Z(bkMerge(d0,d0).data)!==Z(d0))R.push('la même sauvegarde');let t=Date.now();const P=["""+','.join('[%s,()=>{%s}]'%(json.dumps(n),f) for n,f in VIE)+"""];
+      for(const [n,f] of P){const a=J(packData());t+=5;f();const z=J(packData());if(Z(a)===Z(z))R.push(n+' (rien de changé)');else if(Z(bkMerge(z,a).data)!==Z(z))R.push(n)}return R}""")
+    ok(not r and not A.er,'fusionner une sauvegarde plus ancienne ne change rien à un carnet qui a vécu depuis (%d changements, un par un)'%len(VIE),[r,A.er]);c.close()
+    # exercice renommé puis séance corrigée depuis la sauvegarde
+    c=ctx(b,jeux.donnees('moyen'));A=page(c,'',900);r=A.evaluate("async()=>{"+W+"const w=ms=>new Promise(r=>setTimeout(r,ms)),a=J(packData());await w(5);lbRename('Dips','Dips barre',1);await w(5);const s=D.sessions.find(s=>s.ex.includes('Dips barre'));s.note='corrigée depuis';s.perf['Dips barre']={s:1,r:42};s.u=Date.now();__t9.save();const z=J(packData());await w(5);await __t9.bkApply('merge',a);const T=x=>Array.isArray(x)?x.map(T):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,T(x[k])])):x,K=Object.keys(z).filter(k=>!['upd','lastSeen'].includes(k)&&JSON.stringify(T(z[k]))!==JSON.stringify(T(packData()[k])));return [K,D===__t9.S?0:__t9.S.sessions.find(x=>x.id===s.id).note]}")
+    ok(r==[[],'corrigée depuis'] and not A.er,'fusion après un exercice renommé : les séances corrigées depuis ne sont pas écrasées, l\'ancien nom ne revient pas',[r,A.er]);c.close()
+    # séances prévues : [jours où une séance est prévue, le plus par jour, programme en cours]
+    c=ctx(b,jeux.donnees('peu'));A=page(c,'',900);r=A.evaluate("()=>{"+W+"""const R={},V=d=>{const o={};d.plan.it.filter(i=>i.d>=TK&&!i.sid).forEach(i=>{o[i.d]=(o[i.d]||0)+1});return [Object.keys(o).length,Math.max(0,...Object.values(o)),d.plan.progs.filter(p=>p.act).map(p=>p.id).join()]};
+      let t=Date.now()+5;const p=(id,dow)=>({id,n:id,wk:0,d0:TK,act:false,arch:false,ts:[{id:id+'t',n:id,pl:'street',dow,ex:[{x:'Tractions',s:4,r:8}]}],u:1}),base=()=>{D.plan={progs:[p('A',[1,3,5]),p('B',[2,4])],it:[]};plActivate('A');return J(packData())},
+        va=f=>{const q=plProg('A');f(q);q.u=t+=5;plRegen(q);return J(packData())},M=(n,x,y)=>{R[n]=[V(x),V(bkMerge(x,y).data)]};
+      let a=base();M('exercice changé',va(q=>{q.ts[0].ex[0].s=5}),a);a=base();M('jours changés',va(q=>{q.ts[0].dow=[2,4]}),a);a=base();const z=va(q=>{q.ts[0].dow=[2,4]});R['sauvegarde plus récente']=[V(z),V(bkMerge(a,z).data)];
+      a=base();plStop('A');M('arrêté',J(packData()),a);a=base();plActivate('B');plProg('B').u=t+=5;M('autre programme',J(packData()),a);const y=J(packData());R['autre programme, dans la sauvegarde']=[V(y),V(bkMerge(a,y).data)];a=base();const w=J(a);w.plan.it.forEach(i=>{i.id='z'+i.id});M('prévu sur deux téléphones',w,a);
+      a=base();const v=J(a);v.plan={progs:[],it:[]};R['téléphone neuf']=[V(a),V(bkMerge(v,a).data)];
+      a=base();const F=a.plan.it.filter(i=>i.d>TK);Object.assign(F[0],{id:'dep',d:'2027-06-01'});Object.assign(F[1],{id:'fait',sid:'s'});const k=J(packData());k.plan.progs[0].u=t+9;const I=bkMerge(k,a).data.plan.it;R['déplacée, faite']=[2,['dep','fait'].filter(i=>I.some(x=>x.id===i)).length];return R}""")
+    f={k:v for k,v in r.items() if v[0]!=v[1]};ok(len(r)==9 and not f and r['exercice changé'][0][0]>10 and not A.er,'fusion : ni deux séances prévues le même jour, ni programme arrêté qui revient ; celles déplacées ou faites restent (%d cas)'%len(r),[f,A.er]);c.close()
+def neuf(b):
+    # téléphone neuf : rien à fusionner. « Fusionner », coché d'avance, laissait de côté thème, taille du texte, objectif… et cachait Nutrition et Compléments
+    d=jeux.donnees('moyen');d.update(th='minimal',fsz=1.25,goal=5,name='Alex',acc='vert',icon='femme',vol=.4);c=ctx(b,d);v=page(c,'',900).evaluate("()=>JSON.parse(JSON.stringify(packData()))");c.close()
+    c=ctx(b,'');A=page(c,'',900);A.evaluate("()=>{const o=document.getElementById('onb');if(o)o.remove();__t9.S.onb=true;__t9.save();location.hash='#reglages-donnees'}");A.wait_for_selector('[data-bk="imp"]')
+    A.click('[data-bk="imp"]');A.fill('#bk7c',json.dumps(v));A.click('[data-bk="code"]');A.wait_for_selector('#bkGo');A.wait_for_timeout(450);t=A.locator('#gbox').inner_text();A.click('#bkGo');bientot(A,'n=>__t9.S.sessions.length===n',len(v['sessions']));A.wait_for_timeout(200)
+    e=A.evaluate("v=>{const T=x=>Array.isArray(x)?x.map(T):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,T(x[k])])):x,f=packData();return [...new Set([...Object.keys(v),...Object.keys(f)])].filter(k=>!['upd','lastSeen','lang'].includes(k)&&JSON.stringify(T(v[k]))!==JSON.stringify(T(f[k])))}",v)
+    ok(not e and 'Fusionner' not in t and not A.er,'téléphone neuf : une sauvegarde importée remet tout, réglages compris, en un toucher',[e,t[-120:],A.er])
+    A.click('#snack button');A.wait_for_timeout(400);ok(ids(A)==[],'… et « Annuler » le remet vide',len(ids(A)))
+    # une séance déjà notée avant d'importer : on fusionne ; les deux pages facultatives, encore masquées, reviennent avec leurs données
+    e=A.evaluate("v=>{const D=__t9.S,J=x=>JSON.parse(JSON.stringify(x)),V=d=>[!d.tabs.off.includes('nut'),d.suppOn!==false];D.sessions=[{id:'un',date:new Date().toLocaleDateString('sv-SE'),place:'street',ex:['Dips'],perf:{}}];const a=J(packData()),w=J(v);w.suppOn=false;w.tabs.off=['notes','nut'];const u=J(a);u.nut=J(v.nut);u.supp=J(v.supp);return [V(a),V(bkMerge(a,v).data),V(bkMerge(a,w).data),V(bkMerge(u,v).data)]}",v)
+    ok(e==[[False,False],[True,True],[False,False],[False,False]] and not A.er,'fusion : Nutrition et Compléments, masqués et vides, reviennent avec leurs données ; masqués exprès, ils le restent',[e,A.er]);c.close()
 def sansbase(b):
     # base des sauvegardes impossible (navigation privée, téléphone plein) : « Remplacer » doit le dire avant d'agir
     c=ctx(b,jeux.donnees('peu'));c.add_init_script("IDBFactory.prototype.open=function(){throw new Error('non')}");A=page(c,'#reglages-donnees',900);n=len(ids(A))
@@ -78,8 +138,8 @@ def illisible(b):
     c=ctx(b,'{"sessions":[{"id":"deux');c.add_init_script("if(!localStorage.getItem('carnet-abime'))localStorage.setItem('carnet-abime','{premier fichier, plus long que le deuxième, déjà mis de côté')");A=page(c)
     ok(A.evaluate("localStorage.getItem('carnet-abime')")=='{premier fichier, plus long que le deuxième, déjà mis de côté\n\n{"sessions":[{"id":"deux','données illisibles une deuxième fois : les deux fichiers sont gardés');c.close()
     c=ctx(b,jeux.donnees('peu'));A=page(c);n=len(ids(A));A.evaluate("__t9.bkSnap('man')");A.wait_for_timeout(250);A.evaluate("Object.defineProperty(document,'hidden',{value:true});localStorage.setItem('carnet-seances','{\"sessions\":[{\"id\":')");A.reload();A.wait_for_timeout(1200)
-    ok('Données retrouvées' in A.locator('#gbox').inner_text(),'données illisibles avec une sauvegarde automatique : elle est proposée');A.click('[data-bkr]');A.wait_for_selector('#bkGo');A.wait_for_timeout(450);A.click('#bkGo')
-    bientot(A,"()=>/Confirmer/.test((document.getElementById('bkGo')||{}).textContent||'')");A.wait_for_timeout(450);A.click('#bkGo');bientot(A,'n=>__t9.S.sessions.length===n',n);A.wait_for_timeout(200);ok(len(ids(A))==n,'… et la restauration remet toutes les séances',len(ids(A)));c.close()
+    ok('Données retrouvées' in A.locator('#gbox').inner_text(),'données illisibles avec une sauvegarde automatique : elle est proposée');A.click('[data-bkr]');A.wait_for_selector('#bkGo');A.wait_for_timeout(450);A.click('#bkGo') # rien à perdre : un seul toucher
+    bientot(A,'n=>__t9.S.sessions.length===n',n);A.wait_for_timeout(200);ok(len(ids(A))==n,'… et la restauration remet toutes les séances',len(ids(A)));c.close()
 def plein(b):
     c=ctx(b,jeux.donnees('peu'));A=page(c);A.evaluate("(()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='carnet-seances'&&!window.LIBRE)throw new DOMException('plein','QuotaExceededError');return o.call(this,k,v)}})()");A.evaluate(NEW%'plein');A.wait_for_timeout(250)
     ok(A.locator('#bkWarn').count()==1 and 'plein' in A.evaluate("__t9.S.sessions.map(s=>s.id)"),'espace plein : signalé, la séance reste en mémoire');A.evaluate("window.LIBRE=1;__t9.save()");A.wait_for_timeout(150);ok('plein' in ids(A) and A.locator('#bkWarn').count()==0,'place libérée : enregistrée, l\'alerte disparaît');c.close()
@@ -222,7 +282,7 @@ def double(b):
     try:A.click('#undo',timeout=1500);A.wait_for_timeout(300)
     except Exception:pass
     ok(a[0]>99 and a[1] and z==[0,False] and A.evaluate(P)==a and not A.er,'photo supprimée puis « Annuler » : elle revient, toujours affichée',[a,z,A.evaluate(P),A.er]);c.close()
-CAS={'fenetres':fenetres,'vide':vide,'coupee':coupee,'sansbase':sansbase,'essai':essai,'illisible':illisible,'plein':plein,'plante':plante,'secours':secours,'reouvre':reouvre,'annule':annule,'double':double,'frappe':frappe}
+CAS={'fenetres':fenetres,'vide':vide,'coupee':coupee,'horloge':horloge,'fusion':fusion,'neuf':neuf,'sansbase':sansbase,'essai':essai,'illisible':illisible,'plein':plein,'plante':plante,'secours':secours,'reouvre':reouvre,'annule':annule,'double':double,'frappe':frappe}
 if __name__=='__main__':
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=EXE)

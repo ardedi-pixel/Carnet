@@ -952,8 +952,8 @@ with sync_playwright() as p:
         ok(len([i for i in P['it'] if i['pid']=='pA' and (i['d']<TK0 or i.get('sid'))])==n_past,'P changer de programme garde l\'historique de l\'ancien')
     step('P4',P4)
     def P5():
-        m=pg.evaluate("(()=>{const c=JSON.parse(JSON.stringify(packData())),x=JSON.parse(JSON.stringify(c));x.plan.progs.push({id:'pZ',n:'Autre',ts:[],act:false,u:Date.now()});x.plan.it.push({id:'iZ',pid:'pZ',tid:'t',d:'"+DD(5)+"',d0:'"+DD(5)+"',st:'plan',sn:{n:'Z',ex:[]},u:Date.now()});const r=bkMerge(c,x);return [r.data.plan.progs.length,r.data.plan.it.some(i=>i.id==='iZ')]})()")
-        ok(m==[3,True],'P sauvegarde : programmes et séances prévues fusionnés')
+        m=pg.evaluate("(()=>{const c=JSON.parse(JSON.stringify(packData())),x=JSON.parse(JSON.stringify(c));x.plan.progs.push({id:'pZ',n:'Autre',ts:[],act:true,u:Date.now()+9});x.plan.it.push({id:'iZ',pid:'pZ',tid:'t',d:'"+DD(5)+"',d0:'"+DD(5)+"',st:'plan',sn:{n:'Z',ex:[]},u:Date.now()});const P=bkMerge(c,x).data.plan;return [P.progs.length,P.it.some(i=>i.id==='iZ'),P.progs.filter(p=>p.act).map(p=>p.id).join(),P.it.filter(i=>i.d>'"+TK0+"'&&!i.sid&&i.pid&&i.pid!=='pZ').length]})()")
+        ok(m==[3,True,'pZ',0],'P sauvegarde : programmes et séances prévues fusionnés, un seul programme en cours (le plus récent)')
         pg.evaluate("location.hash='#accueil'");pg.wait_for_timeout(600);ok('prévue' in T(pg,'#hStart').lower(),'P accueil : séance prévue rappelée sous « Noter une séance »')
     step('P5',P5)
     ctx.close()

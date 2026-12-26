@@ -29,7 +29,8 @@ function hap9(ms){try{if(navigator.vibrate&&!document.documentElement.classList.
    est fermée (avant : dans la demi-seconde, le dernier mot était perdu). tard(f,0) : plus rien à écrire ; tardNow(f) : écrire maintenant ce qui attend */
 const TARD=new Set(),tard=(f,ms)=>{TARD.add(f);clearTimeout(f._t);f._t=ms&&setTimeout(()=>{f._t=0;f()},ms)},tardNow=f=>{if(f._t){tard(f,0);f()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!window.CARNET_WIPED)TARD.forEach(tardNow)});
-function once9(k,ms){const n=Date.now(),T9=once9.t=once9.t||{};if(n-(T9[k]||0)<(ms||900))return false;T9[k]=n;return true}
+/* performance.now() : un temps écoulé, que l'heure du téléphone ne change pas (v9.3 : horloge reculée, le bouton ne répondait plus jusqu'à l'heure d'avant) */
+function once9(k,ms){const n=performance.now(),T9=once9.t=once9.t||{};if(n-(T9[k]||-1e9)<(ms||900))return false;T9[k]=n;return true}
 /* v9.3 : le deuxième toucher d'un double toucher tombait sur ce que le premier venait d'ouvrir ou de fermer (un type de séance coché, une prise notée) ou sur la
    confirmation (« touche encore pour supprimer »). Il est ignoré, sauf sur le même bouton : un « + » touché vite compte à chaque fois. Un chiffre qui change (quantité, rang dans la liste) ne fait pas un autre bouton */
 (function(){let n=0,p=null;addEventListener('pointerdown',()=>{n++},true);

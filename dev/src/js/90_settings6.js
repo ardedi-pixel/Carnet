@@ -89,7 +89,7 @@ function onbCode(){openSheet('<h3>J\'ai un code</h3><p class="findsub">Colle le 
   $('onbP').addEventListener('click',async()=>{try{$('onbC').value=await navigator.clipboard.readText()}catch(e){toast('Appuie longuement dans la case puis « Coller »')}});
   $('onbI').addEventListener('click',async()=>{const c=$('onbC').value;
     /* v9.3 : introduction revue sur un téléphone déjà utilisé : aperçu, puis « Fusionner » ou « Remplacer », comme tout import. Avant, tout était remplacé sans demander */
-    if(showOnb.re||Object.values(bkCount(packData())).some(v=>v>0)){if(await bkFromText(c)){bkOnbBack=1;$('onb')?.remove()}return}
+    if(showOnb.re||!bkVide(packData())){if(await bkFromText(c)){bkOnbBack=1;$('onb')?.remove()}return}
     if(await importCode(c)){closeSheet();$('onb')?.remove();const inst=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!inst)showOnb(2)}})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-onbcode]'))onbCode()});
 window.__t6={packCode,unpackCode};

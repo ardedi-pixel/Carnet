@@ -7,7 +7,7 @@
    3. Journal technique : les dernières erreurs (version, heure, page, message) restent sur le téléphone, sans donnée
       personnelle ; un testeur peut les copier depuis Réglages > Mes données. */
 /* module isolé : seuls les noms exportés sont visibles ailleurs */
-import { S, load, packData, save, bkMerge, bkAfterLoad, openSheet, shareFile, saisie, TM, TK, APP_V, toast } from './app'
+import { S, load, packData, save, bkMerge, exIdAlign, bkAfterLoad, openSheet, shareFile, saisie, TM, TK, APP_V, toast } from './app'
 const lsG=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsS=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const lire=()=>{try{const o=JSON.parse(lsG('carnet-seances')||'null');return o&&Array.isArray(o.sessions)?o:null}catch(e){return null}};
 /* ---- 1. plusieurs fenêtres ---- */
@@ -17,7 +17,7 @@ let mine=lsG('carnet-rev');const gen=lsG('carnet-gen');
 export function fini(){const g=lsG('carnet-gen');if(!g||g===gen)return false;if(!window.CARNET_WIPED){try{if(lsG('carnet-rev')===mine)['carnet-seances','carnet-rev'].forEach(k=>localStorage.removeItem(k))}catch(e){}repart()}return true}
 /* repart de ce qui est vraiment sur le téléphone ; d'ici là, plus aucune écriture (le rechargement n'est pas immédiat) */
 function repart(){window.CARNET_WIPED=1;try{Storage.prototype.setItem=function(){}}catch(e){}location.reload()}
-export function revJoin(){if(fini())return false;const r=lsG('carnet-rev');if(r===mine)return false;mine=r;const o=lire();if(!o)return false;load(bkMerge(JSON.parse(JSON.stringify(packData())),o).data,1);return true}
+export function revJoin(){if(fini())return false;const r=lsG('carnet-rev');if(r===mine)return false;mine=r;const o=lire();if(!o)return false;load(bkMerge(JSON.parse(JSON.stringify(packData())),exIdAlign(o)).data,1);return true} /* exIdAlign : un exercice renommé dans une fenêtre pendant une saisie dans l'autre coupait son historique en deux */
 export function revNew(){const n=Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(lsS('carnet-rev',n))mine=n}
 function revPull(){if(window.CARNET_WIPED||fini()||document.hidden||lsG('carnet-rev')===mine||TM||saisie())return;const o=lire();
   if(!o){save();return} /* stockage vidé par le téléphone pendant que l'appli est ouverte : on réécrit ce qu'on a en mémoire */

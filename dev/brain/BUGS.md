@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-107)._
+_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-111)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-107 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-111 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -451,6 +451,29 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction, au même endroit pour toutes (`RANG`, `rgBd`, `rang`, `59_mobile9.js`) : le bord s'estompe du côté où il reste quelque chose, et toute rangée redessinée montre son choix actif (`rowSel` n'est plus à appeler écran par écran).
 - Vus en même temps : quatre titres qui se déplient sans aucune marque (« Code de transfert », « Terminés », « Modifications des programmes », « Plus d'options ») ont maintenant une flèche ; dans Réglages > Langue, « Français » et « English » sont l'un sous l'autre ; « 120 g » ne se coupe plus entre le chiffre et le g.
 - Test : deux contrôles ajoutés à `large()` (`lisible.py`), pour tous les écrans et toutes les largeurs ; `t16.py`, étape N4 ; trois versions abîmées dans `epreuve.py`.
+
+### B-108 Horloge du téléphone changée : plus de sauvegarde automatique, boutons muets, appli figée [corrigé v9.3.0] [test]
+- Où : `15_backup.js`, `once9` (`59_mobile9.js`), appui long (`30_ui6.js`, `67_plan.js`, `70_stats6.js`), en 9.2.1 et avant.
+- Effet : horloge avancée (certains jeux s'y prêtent) puis remise à l'heure : aucune sauvegarde automatique jusqu'à cette date, sans rien dire ; « Dernier fichier exporté : il y a -400 jours » ; après une perte de données, la sauvegarde proposée était celle datée de l'an prochain, pas la dernière. Horloge reculée pendant l'usage : les corbeilles ne répondaient plus ; après un appui long, plus aucun toucher de l'appli.
+- Correction : une date à venir compte pour rien (`bkT`) ; les délais se mesurent avec `performance.now()`, qui ne dépend pas de l'horloge.
+- Test : `surete.py`, cas `horloge` (quatre contrôles, tous en échec avant la correction) ; quatre versions abîmées dans `epreuve.py`.
+
+### B-109 Fusionner une sauvegarde plus ancienne abîmait un carnet qui avait vécu depuis [corrigé v9.3.0] [test]
+- Où : `bkMerge` (`15_backup.js`), « Fusionner » (choix coché d'avance à l'import) et deux fenêtres ouvertes, en 9.2.1 et avant.
+- Effet : un objectif atteint depuis revenait en double, « pas atteint » ; un programme changé avait deux séances prévues par jour ; un programme arrêté revenait avec ses séances ; un aliment renommé comptait deux fois ; un exercice changé de groupe était listé deux fois ; un exercice en secondes revenait en répétitions.
+- Correction : les séances prévues suivent la version du programme qui est gardée, la plus récente (`bkPlan`) ; objectifs et défis du mois reconnus par ce qu'ils visent (`bkCible`) ; aliments reconnus par leur heure ; mes aliments et mes repas réunis par identifiant.
+- Test : `surete.py`, cas `fusion` : 42 changements faits un par un, et fusionner la sauvegarde d'avant ne doit rien changer (cinq se faisaient abîmer en 9.2.1) ; neuf cas de programme ; cinq versions abîmées dans `epreuve.py`.
+
+### B-110 Exercice renommé : la fusion écrasait les séances corrigées depuis, sans rien dire [corrigé v9.3.0] [test]
+- Où : `exIdAlign` (`13_exid.mjs`), depuis la v8.7 ; rejoué par les vrais écrans sur la 9.2.1.
+- Cause : pour suivre le nouveau nom, la sauvegarde était renommée elle aussi, et renommer date chaque séance d'aujourd'hui : ses vieilles séances passaient pour les plus récentes et remplaçaient les corrections (note et séries perdues). Autre effet, deux fenêtres ouvertes : exercice renommé dans l'une pendant une saisie dans l'autre, historique coupé en deux noms.
+- Correction : les séances de la sauvegarde gardent leurs dates ; `revJoin` (`14_sur.mjs`) reconnaît aussi un exercice renommé.
+- Test : `surete.py`, cas `fusion` et `fenetres` ; deux versions abîmées dans `epreuve.py`.
+
+### B-111 Téléphone neuf : une sauvegarde importée perdait les réglages et cachait Nutrition et Compléments [corrigé v9.3.0] [test]
+- Où : `bkPreview` (`15_backup.js`), en 9.2.1 et avant ; rejoué par les vrais écrans. « Fusionner », coché d'avance, garde les réglages de ce téléphone : thème, taille du texte, objectif de la semaine et minuteurs repartaient de zéro ; Nutrition et Compléments, masqués au départ, le restaient avec leurs données dedans, rappels compris.
+- Correction : rien de noté sur le téléphone (`bkVide`) = un seul bouton, « Restaurer », et tout revient, réglages compris. Quelque chose de déjà noté = les deux choix comme avant, mais une page facultative jamais utilisée ici revient si la sauvegarde la montre.
+- Test : `surete.py`, cas `neuf` ; deux versions abîmées dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

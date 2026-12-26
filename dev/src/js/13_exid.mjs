@@ -15,4 +15,5 @@ export function exIdSync(){if(!isObj(S.exid))S.exid={};const M=S.exid,used=new S
 /* fusion : un exercice de la sauvegarde dont l'identifiant correspond ici à un autre nom est renommé comme ici, partout dans la sauvegarde */
 export function exIdAlign(inc){const L=isObj(S.exid)?S.exid:{},I=inc&&isObj(inc.exid)?inc.exid:null;if(!I)return inc;const byId={};Object.keys(L).forEach(n=>{byId[L[n]]=n});
   const ren=Object.keys(I).filter(n=>byId[I[n]]&&byId[I[n]]!==n).map(n=>[n,byId[I[n]]]);if(!ren.length)return inc;
-  return bkWith(inc,()=>ren.forEach(z=>lbRename(z[0],z[1],1)))||inc}
+  /* v9.3 (B-110) : renommer date chaque séance d'aujourd'hui ; dans une sauvegarde plus ancienne, elles devenaient « les plus récentes » et écrasaient, sans rien dire, les séances corrigées depuis sur ce téléphone. Leurs dates restent celles de la sauvegarde */
+  return bkWith(inc,()=>{const U=[...S.sessions,...(S.chals||[])].map(o=>[o,o.u]);ren.forEach(z=>lbRename(z[0],z[1],1));U.forEach(([o,u])=>{if(u===undefined)delete o.u;else o.u=u})})||inc}

@@ -35,14 +35,14 @@ function sheetDrag(sheet,onClose,canClose){const box=sheet.querySelector('.box')
 function v6Saved(){['fab'].forEach(id=>{const b=$(id);if(!b)return;b.classList.remove('did');void b.offsetWidth;b.classList.add('did');setTimeout(()=>b.classList.remove('did'),1600)});
   document.querySelectorAll('[data-go="note"]').forEach(b=>{b.classList.remove('did');void b.offsetWidth;b.classList.add('did');setTimeout(()=>b.classList.remove('did'),1600)})}
 /* ---- N7 : appui long sur une séance ---- */
-let lpT=0,lpFired=0;
+let lpT=0,lpFired=-1e9; /* v9.3 : performance.now(), comme once9 */
 function lpTarget(el){const sess=el.closest('.sess');if(sess){const b=sess.querySelector('[data-edit]');return b?b.dataset.edit:null}
   const w=el.closest('.wrow.has,.hc[data-goday]');if(w){const k=w.dataset.k||w.dataset.goday,ss=sOf(k);return ss.length?ss[ss.length-1].id:null}return null}
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const id=lpTarget(e.target);if(!id)return;const x0=e.clientX,y0=e.clientY,el=e.target.closest('.sess,.wrow,.hc');
   clearTimeout(lpT);el.classList.add('lp');const cancel=()=>{clearTimeout(lpT);el.classList.remove('lp');document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',cancel);document.removeEventListener('pointercancel',cancel)};
   const mv=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>9)cancel()};document.addEventListener('pointermove',mv);document.addEventListener('pointerup',cancel);document.addEventListener('pointercancel',cancel);
-  lpT=setTimeout(()=>{cancel();lpFired=Date.now();ctxMenu(id,x0,y0)},470)});
-document.addEventListener('click',e=>{if(Date.now()-lpFired<600&&!(e.target.closest&&e.target.closest('#ctx'))){e.stopPropagation();e.preventDefault()}},true);
+  lpT=setTimeout(()=>{cancel();lpFired=performance.now();ctxMenu(id,x0,y0)},470)});
+document.addEventListener('click',e=>{if(performance.now()-lpFired<600&&!(e.target.closest&&e.target.closest('#ctx'))){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(lpTarget(e.target))e.preventDefault()});
 function ctxMenu(id,x,y){const s=S.sessions.find(q=>q.id===id);if(!s)return;closeCtx();const o=document.createElement('div');o.id='ctx';o.className='ctx';
   const rows=[['edit','edit','Modifier'],['dup','copy','Dupliquer aujourd\'hui'],['share','share','Partager en image'],['move','move','Déplacer ou dupliquer…'],['del','trash','Supprimer']];

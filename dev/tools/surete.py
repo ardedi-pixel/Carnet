@@ -2,7 +2,7 @@
 """Sûreté des données et des erreurs (v9.3) : chaque cas où une séance pouvait être perdue, rejoué dans Chromium.
   python3 dev/tools/surete.py            -> tout (serveur local sur le port 8768 déjà lancé, ou variable CARNET)
 Cas : deux fenêtres ouvertes, tout effacé depuis l'autre fenêtre, stockage vidé pendant l'usage, données illisibles (avec et sans
-sauvegarde automatique), espace plein, horloge du téléphone avancée puis remise à l'heure ou reculée, sauvegarde plus ancienne fusionnée, exercice renommé entre-temps, sauvegarde importée sur un téléphone neuf, page qui plante, démarrage qui plante, code illisible ou page coupée en route, fermeture puis réouverture, sauvegarde puis restauration à
+sauvegarde automatique), espace plein, horloge du téléphone avancée puis remise à l'heure ou reculée, sauvegarde plus ancienne fusionnée, exercice renommé entre-temps, sauvegarde importée sur un téléphone neuf, iPhone où l'appli n'est pas installée, page qui plante, démarrage qui plante, code illisible ou page coupée en route, fermeture puis réouverture, sauvegarde puis restauration à
 l'identique (fichier, mot de passe), anciennes données (v5) et données abîmées au hasard, « Annuler » après être passé à un autre jour ou dans
 une saisie, double toucher sur une corbeille, appli quittée ou saisie fermée aussitôt la dernière lettre tapée.
 Simulé dans Chromium : ni Safari ni un vrai iPhone."""
@@ -118,6 +118,31 @@ def neuf(b):
     # une séance déjà notée avant d'importer : on fusionne ; les deux pages facultatives, encore masquées, reviennent avec leurs données
     e=A.evaluate("v=>{const D=__t9.S,J=x=>JSON.parse(JSON.stringify(x)),V=d=>[!d.tabs.off.includes('nut'),d.suppOn!==false];D.sessions=[{id:'un',date:new Date().toLocaleDateString('sv-SE'),place:'street',ex:['Dips'],perf:{}}];const a=J(packData()),w=J(v);w.suppOn=false;w.tabs.off=['notes','nut'];const u=J(a);u.nut=J(v.nut);u.supp=J(v.supp);return [V(a),V(bkMerge(a,v).data),V(bkMerge(a,w).data),V(bkMerge(u,v).data)]}",v)
     ok(e==[[False,False],[True,True],[False,False],[False,False]] and not A.er,'fusion : Nutrition et Compléments, masqués et vides, reviennent avec leurs données ; masqués exprès, ils le restent',[e,A.er]);c.close()
+UA_SAF='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+UA_AND='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'
+def navigateur(b):
+    # iPhone, appli ouverte dans Safari sans être installée : Safari efface tout après 7 jours sans l'ouvrir, et l'appli installée commence vide. Chemin réel, du premier jour à l'appli installée
+    def tel(ua,data=None,inst=False):
+        c=b.new_context(viewport={'width':390,'height':664},service_workers='block',locale='fr-FR',user_agent=ua,has_touch=True,is_mobile=True,permissions=['clipboard-read','clipboard-write'])
+        if inst:c.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+        if data:c.add_init_script("if(!localStorage.getItem('carnet-seances'))localStorage.setItem('carnet-seances',%s)"%json.dumps(json.dumps(data)))
+        c.add_init_script("localStorage.setItem('carnet-info','1');window.__noSum9=1");return c,page(c,'',1900)
+    def va(A,s,ms=460):A.click(s,timeout=4000);A.wait_for_timeout(ms)   # 460 ms : un deuxième toucher au même endroit avant 350 ms ne compte pas (B-067)
+    c,A=tel(UA_SAF);va(A,'#inst .i8l');A.fill('#onbName','Alex');va(A,'[data-onb="1"]');va(A,'[data-onb="2"]');t=A.locator('#onb').inner_text();avant=A.evaluate('instWarn()');va(A,'[data-onb="done"]')
+    A.evaluate(NEW%'safari');A.evaluate("()=>{window.__noSum9=0;s9Sum(__t9.S.sessions[0],[])}");A.wait_for_timeout(460);r=A.locator('#gbox').inner_text()
+    ok('7 jours' in t and not avant and '7 jours' in r,'iPhone, pas installée : le risque d\'effacement est dit avant de commencer, puis dès la première séance notée',[t[-160:],avant,r[-160:]])
+    va(A,'#gbox [data-inst="open"]');ok(A.evaluate("()=>{const e=document.elementFromPoint(195,300);return !!(e&&e.closest('#inst'))&&!document.querySelector('#gsheet.open')}"),'… « Installer l\'appli » ouvre les étapes, devant tout le reste')
+    for k in('next','next','fin'):va(A,'#inst [data-inst="%s"]'%k)
+    va(A,'#i8code');code=A.evaluate('navigator.clipboard.readText()');v=A.evaluate("()=>[__t9.S.name,__t9.S.sessions]");e=A.er;c.close()
+    c,B=tel(UA_SAF,inst=True);vide=ids(B);va(B,'[data-onbcode]');B.evaluate('t=>navigator.clipboard.writeText(t)',code);va(B,'#onbP');va(B,'#onbI');bientot(B,"()=>__t9.S.sessions.length>0")
+    ok(code.startswith('CARNET6') and not vide and B.evaluate("()=>[__t9.S.name,__t9.S.sessions]")==v and B.locator('#onb,#inst').count()==0 and not e+B.er,'… et ce qui est noté suit dans l\'appli installée, avec le code proposé à la fin de l\'installation',[code[:12],vide,B.er]);c.close()
+    # rappel à l'ouverture : iPhone pas installée seulement, une fois par semaine au plus
+    d=jeux.donnees('peu');d['sessions']=d['sessions'][-2:];N=[]
+    for ua,inst in((UA_SAF,False),(UA_SAF,True),(UA_AND,False)):
+        c,A=tel(ua,d,inst);n=[]
+        for j in(0,6,8):A.evaluate("j=>{localStorage.setItem('carnet-bkn',j?String(Date.now()-j*864e5):'');snackHide()}",j);A.wait_for_timeout(260);A.evaluate('bkNudge()');A.wait_for_timeout(60);n.append(A.locator('#snack').is_visible() and 'Installe' in A.locator('#snack').inner_text())
+        N.append(n+[bool(A.evaluate('instWarn()'))]);c.close()
+    ok(N==[[True,False,True,True]]+[[False]*4]*2,'… rappelé une fois par semaine au plus ; jamais dans l\'appli installée ni sur Android',N)
 def sansbase(b):
     # base des sauvegardes impossible (navigation privée, téléphone plein) : « Remplacer » doit le dire avant d'agir
     c=ctx(b,jeux.donnees('peu'));c.add_init_script("IDBFactory.prototype.open=function(){throw new Error('non')}");A=page(c,'#reglages-donnees',900);n=len(ids(A))
@@ -285,7 +310,7 @@ def double(b):
     try:A.click('#undo',timeout=1500);A.wait_for_timeout(300)
     except Exception:pass
     ok(a[0]>99 and a[1] and z==[0,False] and A.evaluate(P)==a and not A.er,'photo supprimée puis « Annuler » : elle revient, toujours affichée',[a,z,A.evaluate(P),A.er]);c.close()
-CAS={'fenetres':fenetres,'vide':vide,'coupee':coupee,'horloge':horloge,'fusion':fusion,'neuf':neuf,'sansbase':sansbase,'essai':essai,'illisible':illisible,'plein':plein,'plante':plante,'secours':secours,'reouvre':reouvre,'annule':annule,'double':double,'frappe':frappe}
+CAS={'fenetres':fenetres,'vide':vide,'coupee':coupee,'horloge':horloge,'fusion':fusion,'neuf':neuf,'navigateur':navigateur,'sansbase':sansbase,'essai':essai,'illisible':illisible,'plein':plein,'plante':plante,'secours':secours,'reouvre':reouvre,'annule':annule,'double':double,'frappe':frappe}
 if __name__=='__main__':
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=EXE)

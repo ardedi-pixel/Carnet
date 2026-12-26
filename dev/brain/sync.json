@@ -1,9 +1,9 @@
 {
- "date": "2026-12-26 23:56",
- "commit": "ad2ab87",
- "code": "5c4684f30582",
+ "date": "2026-12-27 00:13",
+ "commit": "8baf1c9",
+ "code": "214d18bfc541",
  "files": {
-  "dev/src/app.js": "610b8f9a42ed",
+  "dev/src/app.js": "264606eaac68",
   "dev/src/body.html": "369d078dd416",
   "dev/src/css/60_theme.css": "9782b8e0ac41",
   "dev/src/css/61_ui.css": "e8947871ecb0",
@@ -41,7 +41,7 @@
   "dev/src/js/12_plat.js": "f4ec27d3794c",
   "dev/src/js/13_exid.mjs": "8d414e1f620c",
   "dev/src/js/14_sur.mjs": "3353a1b2646a",
-  "dev/src/js/15_backup.js": "24432a34d1a5",
+  "dev/src/js/15_backup.js": "27198f66a17f",
   "dev/src/js/16_priv.mjs": "7bf80f30551d",
   "dev/src/js/20_chars.js": "5b3175bc46bb",
   "dev/src/js/25_icon6.js": "b274a75ebf71",
@@ -57,7 +57,7 @@
   "dev/src/js/59_mobile9.js": "bc822ba3f278",
   "dev/src/js/60_form6.js": "a67f16b60797",
   "dev/src/js/60_voixmots.mjs": "6d2598771d93",
-  "dev/src/js/61_seance9.js": "6b628fab4fed",
+  "dev/src/js/61_seance9.js": "cf9702582672",
   "dev/src/js/61_voix.mjs": "cdc6794c6a90",
   "dev/src/js/62_nutri.js": "c683a08364d2",
   "dev/src/js/62_nutri9.js": "c851caab1758",
@@ -77,7 +77,7 @@
   "dev/src/js/72_skills.js": "275c2423433d",
   "dev/src/js/72_tests.mjs": "0c4266594775",
   "dev/src/js/73_records.mjs": "bd1696fcb071",
-  "dev/src/js/74_install.js": "c26d8694387b",
+  "dev/src/js/74_install.js": "041bc3cfb8fd",
   "dev/src/js/77_ana.js": "70fbd6f752f5",
   "dev/src/js/78_recov.js": "25730d5b6504",
   "dev/src/js/79_lib.js": "f22bb3f4254e",
@@ -93,8 +93,8 @@
   "dev/src/js/87_effort.mjs": "07aa2ba3406f",
   "dev/src/js/88_coach.mjs": "96dd6f256013",
   "dev/src/js/89_crypt.mjs": "8f792f2aebeb",
-  "dev/src/js/90_settings6.js": "a51f2fe65843",
-  "dev/src/js/94_dict.js": "755fd246dd5d",
+  "dev/src/js/90_settings6.js": "7c6ac9311ad3",
+  "dev/src/js/94_dict.js": "c1500aed0c3d",
   "dev/src/js/95_i18n.js": "d59ae2b795e8",
   "dev/src/js/99_boot6.js": "33da1e167aaf",
   "dev/src/style.css": "85980eea553f",
@@ -103,7 +103,7 @@
   "sw.js": "6b29d6f0ec9b",
   "version.json": "c435d111b029"
  },
- "memory": "b8826c16ee71",
+ "memory": "d3df96181f9b",
  "functions": {
   "dev/src/app.js": {
    "deMot": "71513d43bc",
@@ -134,7 +134,7 @@
    "wStreak": "fea95df358",
    "badgeList": "4fd5a7ac3f",
    "renderSet": "1751d8df8e",
-   "showOnb": "3fd3accfe8",
+   "showOnb": "1301a53957",
    "onbGo": "d96aac434c",
    "packData": "69f828ea79",
    "loadExtra": "d77581a1a3",
@@ -267,7 +267,7 @@
    "bkAfterLoad": "0191501a54",
    "bkWhen": "5419b149fb",
    "bkNTxt": "d09a301070",
-   "bkRender": "3d972018b0",
+   "bkRender": "5fc20da541",
    "bkHist": "af2bc7880d",
    "bkPreview": "8a048d8d63",
    "bkImport": "5e794ee000",
@@ -275,7 +275,7 @@
    "bkFromText": "d5c0e8de29",
    "bkRestore": "0723299320",
    "bkBoot": "8d7ca769ba",
-   "bkNudge": "cf36b50b87"
+   "bkNudge": "faa18af151"
   },
   "dev/src/js/16_priv.mjs": {
    "pvHtml": "d389648238",
@@ -472,7 +472,7 @@
    "lvBoot": "1eec0a5526",
    "s9Top": "d07dc61587",
    "s9Delta": "3b4904b3f6",
-   "s9Sum": "8ad26c1450",
+   "s9Sum": "c1befbbf93",
    "s9RecBest": "b021b4961d",
    "s9RecFix": "b633578b2b",
    "s9RecAsk": "8ad31ab600",
@@ -841,13 +841,14 @@
    "recEdit": "2ed11ecf93"
   },
   "dev/src/js/74_install.js": {
+   "instFirst": "4ac9c36cdd",
    "i8svg": "9b9c350191",
    "instSteps": "7fc4144582",
    "instHtml": "419918808a",
    "instRender": "9e0b14d6c2",
-   "instShow": "0c583a8df7",
+   "instShow": "3160fd8b6f",
    "instClose": "5f5705c7bb",
-   "instFin": "ae025f3d7e",
+   "instFin": "576bf8c0c4",
    "instCopy": "acbabd8d19",
    "appShare": "70e72cff93"
   },
@@ -1059,7 +1060,8 @@
    "unpackCode": "924a0a6078",
    "importCode": "7d28ad783d",
    "copyTxt": "8c4d1b5b1e",
-   "icoWizard": "cffb472eab",
+   "codeBtn": "564ff82f2d",
+   "icoWizard": "f8b1ccda06",
    "onbCode": "d423169f45"
   },
   "dev/src/js/94_dict.js": {},

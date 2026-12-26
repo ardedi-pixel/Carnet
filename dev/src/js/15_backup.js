@@ -127,7 +127,7 @@ function bkNTxt(n){if(!n)return '';const p=[n.s+' séance'+(n.s>1?'s':'')];if(n.
 function bkRender(){const el=$('bk7');if(!el)return;const x=bkT('carnet-bkx'),lt=bkT('carnet-bkt'),days=x?Math.floor((Date.now()-x)/864e5):-1,cnt=bkCount(packData());
   el.innerHTML='<div class="bk7st'+(bkErr?' err':'')+'"><span class="bk7ic">'+ico(bkErr?'warn':'check')+'</span><div><b>'+(bkErr?'Enregistrement impossible sur ce téléphone':'Enregistré sur ce téléphone')+'</b>'
     +'<small>'+(lt?'Sauvegarde automatique : '+bkWhen(lt):'Sauvegarde automatique : bientôt')+'</small>'
-    +'<small class="'+(cnt.s>=5&&(days<0||days>=30)?'bk7old':'')+'">'+(x?'Dernier fichier exporté : '+(days===0?'aujourd\'hui':days===1?'hier':'il y a '+days+' jours'):'Aucun fichier exporté pour l\'instant')+'</small></div></div>'
+    +'<small class="'+(cnt.s>=5&&(days<0||days>=30)?'bk7old':'')+'">'+(x?'Dernier fichier exporté : '+(days===0?'aujourd\'hui':days===1?'hier':'il y a '+days+' jours'):'Aucun fichier exporté pour l\'instant')+'</small></div></div>'+instWarn()
     +'<p class="note bk7tip">Un fichier de sauvegarde garde tout (séances, records, mesures, notes, nutrition, compléments, réglages). Range-le dans Fichiers, iCloud Drive ou Google Drive pour le retrouver sur un autre appareil.</p>'
     +'<div class="row bk7acts"><button type="button" class="btn" data-bk="exp">'+ico('dl')+' Exporter</button><button type="button" class="btn ghost" data-bk="imp">'+ico('ul')+' Importer</button></div><button type="button" class="btn ghost sm bk7enc" data-ckexp="1">Exporter avec un mot de passe</button>'
     +'<details class="bk7h" id="bk7h"'+(el._open?' open':'')+'><summary>Historique des sauvegardes</summary><div id="bk7l">'+(el._open&&$('bk7l')?$('bk7l').innerHTML:'<p class="note">Chargement…</p>')+'</div><button type="button" class="btn ghost sm" data-bk="now">Créer une sauvegarde maintenant</button></details>'+errHtml();
@@ -167,7 +167,7 @@ function bkBoot(hadLocal,illis){setTimeout(bkNudge,6000);if(!window.indexedDB)re
     openSheet('<h3>Données retrouvées</h3><p class="findsub">'+esc('Sauvegarde automatique · '+bkWhen(o.t))+'</p><p class="bk7nb">'+esc(bkNTxt(o.n))+'</p><p class="note">Ce téléphone n\'a plus tes données (stockage vidé ?). Tu peux les remettre maintenant.</p><div class="acts"><button type="button" class="btn ghost" data-bk="close">Plus tard</button><button type="button" class="btn" data-bkr="'+o.id+'">Voir et restaurer</button></div>')})}
 /* rappel discret (au plus une fois par mois, à partir de 10 séances) d'exporter un fichier : sans cloud, c'est la copie de
    sécurité hors du téléphone. Petit message en bas (6 s), jamais par-dessus une autre fenêtre ; sinon on réessaie plus tard. */
-function bkNudge(tr){const n=S.sessions.length,x=bkT('carnet-bkx'),r=bkT('carnet-bkn'),now=Date.now();if(n<10||now-x<30*864e5||now-r<30*864e5)return;
+function bkNudge(tr){const n=S.sessions.length,x=bkT('carnet-bkx'),r=bkT('carnet-bkn'),now=Date.now(),w=instRisk();if(w?now-r<7*864e5:n<10||now-x<30*864e5||now-r<30*864e5)return; /* v9.3 : iPhone, appli pas installée : l'installer d'abord, dès la première chose notée */
   const busy=$('onb')||$('inst')||$('hey')||$('bil')||$('rec6')||!$('snack').hidden||$('gsheet').classList.contains('open')||$('sheet').classList.contains('open');
   if(busy){if((tr||0)<4)setTimeout(()=>bkNudge((tr||0)+1),30000);return}
-  bkLs('carnet-bkn',now);snack(x?'Ta sauvegarde date de plus d\'un mois':'Pense à exporter une sauvegarde','Exporter',bkExport,6000)}
+  bkLs('carnet-bkn',now);if(w){snack('Installe l\'appli pour ne rien perdre','Installer',()=>instShow(),8000);return}snack(x?'Ta sauvegarde date de plus d\'un mois':'Pense à exporter une sauvegarde','Exporter',bkExport,6000)}

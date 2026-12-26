@@ -220,7 +220,7 @@ def ouvre(b,th,w=390,h=844,**k):
     g.goto(U,wait_until='domcontentloaded');g.wait_for_function('()=>!!(window.__li&&window.__t9)');g.wait_for_timeout(300);g.mouse.click(5,5)   # un toucher passe l'écran de démarrage
     g.wait_for_function("()=>{const s=document.getElementById('splash');return !s||getComputedStyle(s).display==='none'}",timeout=9000)
     g.evaluate(RAPPEL);return c,g
-PLEIN=('r-prenom','r-perso','r-bilan','r-installer','r-bonjour','r-plein','r-maj','r-minuteur','r-record','r-depart','r-emom','r-dernier','r-go','r-pause','r-fin','r-pyramide','r-rappel')   # plein écran : rien à faire défiler
+PLEIN=('r-prenom','r-perso','r-bilan','r-installer','r-emporter','r-bonjour','r-plein','r-maj','r-minuteur','r-record','r-depart','r-emom','r-dernier','r-go','r-pause','r-fin','r-pyramide','r-rappel')   # plein écran : rien à faire défiler
 def va(g,e):
     if e in RARES:return rare(g,e)
     f=g.evaluate("()=>{const n=document.querySelectorAll('#gsheet.open,#sheet.open').length;if(window.__dn)Date.now=__dn;const o=document.getElementById('tmo');if(o)o.style.animation='';['onb','bil','rec6','inst','hey','bkWarn','upd','sp7rb'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});document.querySelectorAll('[data-seul]').forEach(x=>{x.style.visibility='';delete x.dataset.seul});const tm=[...document.querySelectorAll('[data-tm=stop]')].find(e=>e.checkVisibility());if(tm)tm.click();const a=document.getElementById('gsheet');if(a&&a.classList.contains('open'))a.click();const s=document.querySelector('#sheet.open');if(s){__t9.form=null;s.classList.remove('open');document.body.classList.remove('lock')}scrollTo(0,0);return n}")
@@ -233,7 +233,7 @@ def va(g,e):
     g.wait_for_timeout(260)
     if e not in('nouvelle','fiche','testmax') and g.evaluate("location.hash")!='#'+e:raise SystemExit('écran inconnu : '+e+' (l\'appli est allée sur '+g.evaluate("location.hash")+')')
 # états rares : les données d'essai ne les montrent pas d'elles-mêmes (v9.3 : douze textes trop pâles s'y cachaient)
-RARES='r-prises r-semaine r-mois r-defis r-nonfaite r-recherche r-bravo r-prenom r-perso r-bilan r-installer r-bonjour r-plein r-maj r-minuteur r-pastille r-record r-jour r-avert'.split()
+RARES='r-prises r-semaine r-mois r-defis r-nonfaite r-recherche r-bravo r-prenom r-perso r-bilan r-installer r-emporter r-bonjour r-plein r-maj r-minuteur r-pastille r-record r-jour r-avert'.split()
 TMO={'r-depart':'prep','r-emom':'work','r-dernier':'work last','r-go':'go','r-pause':'pause','r-fin':'fin','r-pyramide':'work'};RARES+=TMO;RARES+=['r-formats','r-choix','r-cycles','r-histo','r-semcal','r-rapport','r-comp','r-phrase','r-rappel','r-six']   # les états du minuteur (data-ph)
 ETATS="""()=>{if(window.__rares)return;window.__rares=1;const S=__t9.S,j=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv-SE')},t=j(0),b=S.supp.list[0];
  S.supp.list=['Magnésium','Oméga 3','Vitamine D','Créatine','Zinc'].map((n,i)=>({...b,id:'s'+(i+1),n,tk:[{m:'s',t:''}],mode:i===4?'ponc':b.mode}));
@@ -273,6 +273,7 @@ def rare(g,e):
     elif e in('r-prenom','r-perso'):g.evaluate("n=>showOnb(n)",0 if e=='r-prenom' else 1)
     elif e=='r-bilan':g.evaluate("()=>{const d=new Date();d.setDate(0);showBilan(d.toLocaleDateString('sv-SE').slice(0,7))}");g.wait_for_timeout(1100)
     elif e=='r-installer':g.evaluate("()=>instShow()")
+    elif e=='r-emporter':g.evaluate("()=>{instShow();instFin(1)}")   # iPhone : emporter ce qui est noté dans Safari vers l'appli installée
     elif e=='r-bonjour':g.evaluate("()=>showHello()")
     elif e=='r-plein':g.evaluate("()=>bkSaveFail({name:'QuotaExceededError'})")
     elif e=='r-maj':g.evaluate("()=>{const f=window.fetch;window.fetch=(u,o)=>/version/.test(u)?Promise.resolve({ok:true,json:async()=>({v:'99.0.0'})}):f(u,o);document.dispatchEvent(new Event('visibilitychange'))}");g.wait_for_selector('#upd')

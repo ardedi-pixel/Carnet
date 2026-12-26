@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-111)._
+_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-112)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-111 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-112 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -474,6 +474,11 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Où : `bkPreview` (`15_backup.js`), en 9.2.1 et avant ; rejoué par les vrais écrans. « Fusionner », coché d'avance, garde les réglages de ce téléphone : thème, taille du texte, objectif de la semaine et minuteurs repartaient de zéro ; Nutrition et Compléments, masqués au départ, le restaient avec leurs données dedans, rappels compris.
 - Correction : rien de noté sur le téléphone (`bkVide`) = un seul bouton, « Restaurer », et tout revient, réglages compris. Quelque chose de déjà noté = les deux choix comme avant, mais une page facultative jamais utilisée ici revient si la sauvegarde la montre.
 - Test : `surete.py`, cas `neuf` (dont : la moindre chose créée ici, même un minuteur, redemande comment importer) ; trois versions abîmées dans `epreuve.py`.
+
+### B-112 iPhone, appli pas installée : l'effacement possible par Safari n'était pas dit, et l'appli installée repartait de zéro [corrigé v9.3.0] [test]
+- Où : `showOnb` (`app.js`), `instFin` (`74_install.js`), en 9.2.1 et avant. Safari efface ce qu'un site garde sur l'iPhone après 7 jours d'utilisation de Safari sans toucher ce site, sauvegardes automatiques comprises ; un site mis sur l'écran d'accueil n'est pas concerné (https://webkit.org/tracking-prevention/). C'est le cas d'un ami qui essaie avec le lien. L'appli ne le disait que dans la page Confidentialité ; l'introduction disait même « Tes séances restent sur ce téléphone ». Et ce qui est noté dans Safari ne suit pas dans l'appli installée : rien ne prévenait.
+- Correction, iPhone pas installée seulement (`instRisk`, `instWarn`) : dit dans l'introduction, dans le résumé de séance et dans « Mes données », avec « Installer l'appli » ; rappel à l'ouverture, une fois par semaine au plus (`bkNudge`) ; à la fin de l'installation, « Emporte ce que tu as noté » copie le code de transfert (`codeBtn`, commun avec la nouvelle icône) à coller dans l'appli installée. Rien de noté : rien n'est affiché.
+- Test : `surete.py`, cas `navigateur` (le chemin réel, de Safari à l'appli installée ; jamais sur Android ni dans l'appli installée) ; écran `r-emporter` dans `lisible.py` ; six versions abîmées dans `epreuve.py`. Simulé dans Chromium : l'effacement par Safari lui-même n'est pas rejoué.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

@@ -62,8 +62,9 @@ function countUp(root){if(!root)return;root.querySelectorAll('[data-n]').forEach
 
 /* ---- N9 : les longues explications deviennent des aides (i) qui s'ouvrent au toucher ; data-h dans le texte source : consigne ou résultat seul dans sa zone, toujours visible ---- */
 let hlpN=0;
-function helpify(){document.querySelectorAll('main section.panel p.findsub:not([id]):not([data-h]),main section.panel p.note:not([id]):not([data-h])').forEach(p=>{if(p.closest('#sheet,#gsheet,.onb,.hbx'))return;const t=p.textContent.trim();p.dataset.h='1';if(t.length<56)return;
-  const sec=p.closest('section'),h=sec&&sec.querySelector('h2,h3');if(!h)return;let b=h.querySelector('.hlpb');
+function helpify(){document.querySelectorAll('main section.panel p.findsub:not([id]):not([data-h]),main section.panel p.note:not([id]):not([data-h])').forEach(p=>{if(p.closest('#sheet,#gsheet,.onb,.hbx'))return;const t=p.textContent.trim();p.dataset.h='1';const sec=p.closest('section');if(t.length<56||sec.contains(p.closest('details')))return; /* dans un volet qu'on vient d'ouvrir : visible */
+  /* v9.3 : le « i » va sur le titre juste au-dessus du texte ; il allait toujours sur le premier de la section, et le texte s'ouvrait jusqu'à 1 500 px plus bas, hors de l'écran */
+  const h=[...sec.querySelectorAll('h2,h3,h4,h5')].filter(e=>e.compareDocumentPosition(p)&4&&(e.parentElement.contains(p)||e.parentElement.parentElement.contains(p))).pop();if(!h)return;let b=h.querySelector('.hlpb');
   if(!b){const id='hg'+(++hlpN);b=document.createElement('button');b.type='button';b.className='hlpb';b.dataset.hg=id;b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Aide');b.innerHTML=ico('info');h.appendChild(b)}
   p.classList.add('hlp');p.classList.toggle('open',b.getAttribute('aria-expanded')==='true');p.dataset.hgid=b.dataset.hg})}
 document.addEventListener('click',e=>{const b=e.target.closest('.hlpb');if(!b)return;e.stopPropagation();const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);document.querySelectorAll('p.hlp[data-hgid="'+b.dataset.hg+'"]').forEach(p=>p.classList.toggle('open',on))},true);

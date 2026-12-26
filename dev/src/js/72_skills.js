@@ -61,12 +61,12 @@ function skDetail(sk){const d=skDone(sk.k),t=sk.st.length,n=skN(sk.k),nx=sk.st.f
       +(st==='next'?'<button type="button" class="btn sm" data-sk="'+sk.k+':'+i+'">Valider</button>':'')+'</li>'};
   return '<section class="panel sk8d"><div class="sk8h"><div><h3>'+esc(sk.n)+'</h3><p class="sk8n">'+(n>=t?'<span>Toutes les étapes sont validées</span>':'<span>'+esc(n+' étape'+(n>1?'s':'')+' validée'+(n>1?'s':''))+'</span><span> · </span><span>'+esc((t-n)+' restante'+(t-n>1?'s':''))+'</span>')+'</p></div><b class="sk8f">'+n+'/'+t+'</b></div>'+skBar(n,t)
     +(D.d?'<p class="sk8desc">'+esc(D.d)+'</p>':'')
-    +'<h5 class="h5">Étapes</h5><ol class="sk8s">'+sk.st.map(step).join('')+'</ol>'
+    +'<h5 class="h5">Étapes</h5><p class="note">Touche une étape pour la valider (les précédentes aussi). Touche une étape validée pour l\'annuler.</p><ol class="sk8s">'+sk.st.map(step).join('')+'</ol>'
     +(pre.length?'<details class="sk8x"'+(n?'':' open')+'><summary><span>Prérequis</span>'+(preL?'<small>'+preOk+'/'+preL+'</small>':'')+'</summary><ul class="sk8pl">'+pre.map(skPre).join('')+'</ul></details>':'')
     +(D.tk?'<details class="sk8x"><summary><span>Points techniques</span></summary><ul class="sk8tl">'+D.tk.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'')
     +(D.ex?'<details class="sk8x"><summary><span>Exercices utiles</span></summary><div class="sk8ex">'+D.ex.map(x=>typeof GUIDE==='object'&&GUIDE[x]?'<button type="button" class="chip sm" data-guide="'+esc(x)+'">'+esc(x)+'</button>':'<span class="chip sm sk8nx">'+esc(x)+'</span>').join('')+'</div></details>':'')
     +'<details class="sk8x"'+(tut.length?' open':'')+'><summary><span>Tutos vidéo</span>'+(tut.length?'<small>'+tut.length+'</small>':'')+'</summary><div class="sktu">'+tut.map(l=>linkHtml(l,1)).join('')+'<button type="button" class="chip addx sm" data-lknew="skill:'+sk.k+'">+ Tuto vidéo</button></div></details>'
-    +'<p class="note">Touche une étape pour la valider (les précédentes aussi). Touche une étape validée pour l\'annuler.</p></section>'}
+    +'</section>'}
 function renderSkills(){const k=skCur(),sk=SKILLS.find(s=>s.k===k)||SKILLS[0];skSel=sk.k;
   $('skLv').innerHTML=skTop(sk.k);$('skList').innerHTML=skDetail(sk);
   rowSel(document.querySelector('.sk8pick'))}

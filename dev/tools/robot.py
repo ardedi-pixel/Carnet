@@ -12,7 +12,7 @@ serveur local sur le port 8768.
   robot.py --contraste 2       en plus : contraste et taille de chaque texte dans 2 thèmes tirés au sort pour chaque affichage (12 = tous)
   robot.py --tailles 1         en plus : chaque affichage mesuré sur place en 6 tailles (320 à 430 px, texte de 90 à 150 %)
   robot.py --max 30            au plus 30 touchers par écran (un échantillon) ; sans cette option, jusqu'au bout
-  robot.py --noms 1            carnet aux noms les plus longs (exercices, compléments, programme, prénom)
+  robot.py --noms 1            carnet aux noms les plus longs (exercices, compléments, programme, prénom) ; 2 : noms courts avec un mot long
   robot.py --photos dossier    une photo de chaque affichage différent, pour les regarder soi-même
   robot.py --partage 1         un même bouton est touché une fois pour toute l'appli, pas une fois par écran : le passage complet
 Vérifié à chaque étape : deux pièges de Safari sur iPhone (champ de moins de 16 px, élément qui ne reçoit pas le toucher), aucune erreur de code (même rattrapée par l'appli : journal CARNET_ERR), rien qui dépasse en largeur ni ne sort de sa carte ou de son bouton, aucun « undefined » ou « NaN » affiché, aucun
@@ -42,7 +42,7 @@ const box=()=>{const q=s=>[...document.querySelectorAll(s)].filter(vis).pop();re
 const sens=v=>{if(/^([a-z]|[a-z]{2,7}\d?)$/.test(v))return '='+v;const k=v.split(/[:|~]/).map(t=>/^[a-z]{1,12}$/.test(t)?t:/^-\d/.test(t)?'-':'').filter(Boolean).join(':');return k&&'='+k};
 const sig=e=>{const at=[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+sens(a.value)).sort().join(',');
   return e.tagName.toLowerCase()+(e.type&&e.tagName==='INPUT'?':'+e.type:'')+'.'+[...e.classList].filter(c=>c!=='on').slice(0,2).join('.')+(e.id&&!/\d{2,}/.test(e.id)?'#'+e.id:'')+(e.tagName==='A'?e.getAttribute('href'):e.tagName==='SUMMARY'?'='+e.firstChild.textContent.replace(/\d.*/s,'').trim().slice(0,24):'')+'['+at+']'};
-/* formulaire entier : une sorte de geste à part remplit tous les champs (pour une date, le jour déjà noté qui contient le plus de données), puis chaque bouton du
+/* formulaire entier : une sorte de geste à part ouvre les volets fermés de la feuille et remplit tous les champs (pour une date, le jour déjà noté qui contient le plus de données ; un long lien dans chaque note), puis chaque bouton du
    formulaire est touché de nouveau (sorte suivie de §) : sans elle, « Enregistrer » n'était touché que sur un formulaire tel qu'il s'ouvre.
    formulaire avec une date : un deuxième geste ne change que la date, puis enregistre (§d) : c'est ainsi qu'une mesure déplacée effaçait celles du jour d'arrivée (B-101) */
 let plein=null,date=0;const champs=b=>[...(b===document.body?document.querySelector('main'):b).querySelectorAll('input,textarea,select')].filter(vis).filter(e=>!e.disabled&&!/^(file|checkbox|radio|button|submit|range|color|search)$/.test(e.type));
@@ -70,7 +70,8 @@ return {
      if(e.type==='range')e.value=e.max;else if(e.type==='number'||/decimal|numeric/.test(e.inputMode||''))e.value='12';else if(e.type==='date'||e.type==='time'||e.type==='month'||e.type==='color'){}else e.value=piege;
      for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}));e.blur();return 1}
    e.click();return 1},
- remplir(p,dat){const b=box(),S=__t9.S,J={};[...S.bw,...Object.values(S.meas||{}).flatMap(L=>Array.isArray(L)?L:[])].forEach(x=>{J[x.d]=(J[x.d]||0)+1});S.sessions.forEach(s=>{J[s.date]=(J[s.date]||0)+1});const D=Object.keys(J).sort((a,b)=>J[b]-J[a]||(a<b?1:-1));
+ remplir(p,dat){const b=box(),S=__t9.S,J={};if(!dat&&b!==document.body)for(let i=0;i<8;i++){const d=[...b.querySelectorAll('details:not([open])')].find(d=>!d.__ro&&vis(d.firstElementChild)&&d.querySelector('input,textarea,select'));if(!d)break;d.__ro=1;d.firstElementChild.click()} /* les volets fermés d'une feuille aussi (description, plus d'options) */
+   [...S.bw,...Object.values(S.meas||{}).flatMap(L=>Array.isArray(L)?L:[])].forEach(x=>{J[x.d]=(J[x.d]||0)+1});S.sessions.forEach(s=>{J[s.date]=(J[s.date]||0)+1});const D=Object.keys(J).sort((a,b)=>J[b]-J[a]||(a<b?1:-1));
    for(let i=0;i<80;i++){const e=champs(b)[i];if(!e)break;const v=e.value,mn=parseFloat(e.min),mx=parseFloat(e.max);if(dat&&e.type!=='date')continue; /* relu à chaque champ : la feuille peut être redessinée en route */
      if(e.tagName==='SELECT')e.selectedIndex=e.options.length-1;
      else if(e.type==='date'){const d=D.find(d=>d!==v&&(!e.max||d<=e.max)&&(!e.min||d>=e.min))||e.min||e.max;if(!d)continue;e.value=d}
@@ -144,7 +145,7 @@ return {
 }})();
 """
 def graine(jeu,**k):
-    d=jeux.donnees(jeu);d=lisible.longs(d) if k.pop('noms',0) else d;d.update(k)
+    d=jeux.donnees(jeu);n=k.pop('noms',0);d=lisible.longs(d,lisible.MOTS if n==2 else lisible.NOMS) if n else d;d.update(k)
     return "try{localStorage.clear();sessionStorage.clear();localStorage.setItem('carnet-seances',%s);localStorage.setItem('carnet-info','x');localStorage.setItem('carnet-inst','1');localStorage.setItem('carnet-bkn',String(Date.now()))}catch(e){}window.__noSum9=1;window.print=()=>{};window.open=()=>null;navigator.share=async()=>{};window.confirm=()=>true;"%json.dumps(json.dumps(d))
 def contrastes(g,m,n,H):
     """contraste de ce qui est affiché, dans n thèmes : le thème change sur place, sans toucher au reste"""
@@ -241,7 +242,7 @@ def parcours(arg):
                     g.wait_for_timeout(1300)
                     for m in g.evaluate('__rb.ecrit()'):pb.append((nom,m))
                 h=g.evaluate('__rb.hash()')
-                if h not in etats:
+                if h not in etats or ch and ch[-1]['s'].endswith('§'):   # formulaire rempli puis enregistré : les mêmes boutons qu'avant, mais de longs textes à mesurer
                     etats.add(h)
                     for _ in range(25):   # une fois l'animation finie (mois du calendrier qui glisse, feuille qui monte)
                         if g.evaluate('__li.calme()'):break

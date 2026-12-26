@@ -140,6 +140,7 @@ def robot(u,court=False):
     for a in P:
         c,o=py('dev/tools/robot.py','--n','4',*a,CARNET=u);m=re.search(BILAN_ROBOT,o,re.M)
         S.append((c==0 and bool(m) and not('--partage' in a and (int(m[4]) or int(m[6]))),m,o))   # passage complet : aucun bouton laissé de côté
+        if not S[-1][0]:break   # déjà refusé : la réponse tout de suite, pas après les passages suivants
     return all(k for k,_,_ in S),'%d touchers, %d « Annuler » vérifiés'%tuple(sum(int(m[i]) for _,m,_ in S if m) for i in(1,5))+''.join(', %s sortes de boutons en %s'%(m[3],'anglais' if 'en' in a else 'français') for a,(_,m,_) in zip(P,S) if m and '--partage' in a)+', graine '+g+''.join(' | '+fautes(o) for k,_,o in S if not k)
 def lisible(u):
     """Contraste, taille, largeur : 12 thèmes, 320 à 430 px, grand texte"""

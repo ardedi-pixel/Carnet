@@ -159,7 +159,7 @@ return {
    pc=document.querySelectorAll('.pcard'), /* carte postale penchée : mesurée droite */
    nom=e=>(e.id?'#'+e.id:'.'+[...e.classList].join('.'))+' « '+e.textContent.trim().replace(/\s+/g,' ').slice(0,28)+' »',B=[],T=[];
   pc.forEach(e=>e.style.setProperty('transform','none','important'));
-  R0.querySelectorAll('*').forEach(e=>{if(e.closest('svg,[hidden],r-d')||!vis(e)||op(e)<.05||fixe(e))return;const s=getComputedStyle(e),r0=e.getBoundingClientRect(),r=r0.width<4||r0.height<4?null:voit(e.parentElement,r0);if(!r)return; /* r-d : compteur animé, un seul chiffre visible */
+  R0.querySelectorAll('*').forEach(e=>{if(e.closest('svg,[hidden],r-d')||!vis(e)||op(e)<.05||fixe(e))return;const s=getComputedStyle(e),q0=e.getBoundingClientRect(),z0=s.backgroundClip==='content-box'?['Left','Top','Right','Bottom'].map(k=>parseFloat(s['padding'+k])):[0,0,0,0],r0=new DOMRect(q0.x+z0[0],q0.y+z0[1],q0.width-z0[0]-z0[2],q0.height-z0[1]-z0[3]),r=r0.width<4||r0.height<4?null:voit(e.parentElement,r0);if(!r)return; /* r-d : compteur animé, un seul chiffre visible */
    const b=['Top','Right','Bottom','Left'].map(k=>parseFloat(s['border'+k+'Width'])>0&&s['border'+k+'Style']!=='none'&&al(s['border'+k+'Color'])>.05),p=al(s.backgroundColor)>.05||s.backgroundImage!=='none'||s.boxShadow!=='none'||b.every(x=>x);
    if(p||b[0]||b[2])B.push({e,r,p,h:(p||b[0])&&!r.ct,b:(p||b[2])&&!r.cb});
    for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim()){const q=document.createRange();q.selectNodeContents(n);for(const z of q.getClientRects()){const v=z.width>4&&voit(e,z);if(v)T.push({e,r:v})}}});

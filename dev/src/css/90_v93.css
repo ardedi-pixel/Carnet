@@ -128,7 +128,7 @@ html.fs-l .ordr{flex-wrap:wrap;justify-content:flex-end}html.fs-l .ordr b{flex-b
 html.fs-l .h72fi{display:none}html.fs-l .h72f{padding:0 8px}html.fs-l .w72k{letter-spacing:.02em}
 @media(max-width:350px){.w72k{font-size:min(calc(11.5px*var(--fs,1)),12.5px);letter-spacing:.02em}#tpill .tpr,.h72fi{display:none}.h72f{padding:0 8px}}html.fs-l #tpill .tpr{display:none}
 /* accueil : la date et le prénom s'arrêtent avant les deux boutons du haut (un long prénom passait sous la loupe) */
-.h72t{right:calc(max(4vw,16px) + 102px)}.h72t .hmsg,.h72t .h72o{margin-right:-46px}.h72t .kick{font-size:min(calc(13px*var(--fs,1)),3.8vw)}@media(max-width:350px){.h72t h2{font-size:min(calc(32px*var(--fs,1)),9vw)}}
+.h72h{height:auto;min-height:clamp(250px,40vh,330px)}.h72h.mini{min-height:clamp(190px,27vh,230px)}.h72t{position:relative;inset:auto;margin:calc(18px + env(safe-area-inset-top,0px)) calc(max(4vw,16px) + 102px) 0 max(4vw,18px);padding-bottom:46px}.h72t .hmsg,.h72t .h72o{margin-right:-46px}.h72t .kick{font-size:min(calc(13px*var(--fs,1)),3.8vw)}@media(max-width:350px){.h72t h2{font-size:min(calc(32px*var(--fs,1)),9vw)}}
 /* grand texte : filtres de la bibliothèque l'un sous l'autre, durée libre et compteur d'un skill à leur vraie largeur, noms courts des exercices sans césure */
 html.fs-l .lb8f{grid-template-columns:1fr}.dmin input{width:max(60px,calc(56px*var(--fs,1)))}.sk8f{flex:none}html.fs-l .gcard{font-size:min(calc(12px*var(--fs,1)),4.05vw)}.tst label{font-size:min(calc(13px*var(--fs,1)),4.6vw)}.mz8v{font-size:min(calc(32px*var(--fs,1)),10.5vw)}.wus h3{font-size:min(calc(18px*var(--fs,1)),6.6vw)}
 html.fs-l .calhead{min-height:min(13.7vw,60px)}html.fs-l #hStart .btn.big::after{display:none}@media(max-width:430px){html[data-season] #month::after{display:none}}
@@ -178,5 +178,9 @@ html[data-season] .sp7lh h2.t::after{display:none}html[data-season] .st9h h2.t::
 .addf .fld>select{flex:1 0 auto;min-width:96px}.addf .fld>select:first-child{flex:1 0 100%;max-width:100%;padding:0 6px;font-size:max(16px,min(calc(16px*var(--fs,1)),4.9vw))}.addf .fld>input{flex:1 1 calc(110px*var(--fs,1));min-width:calc(110px*var(--fs,1))}.addf .fld>#rOther{flex-basis:100%}#bdInfo{margin-bottom:8px}.dlab{flex-wrap:wrap}.dlab input{flex:1 0 calc(40px + 120px*var(--fs,1));max-width:100%}.pym b{overflow-wrap:anywhere}
 /* deux dates côte à côte seulement si elles tiennent en entier : l'icône du calendrier cachait l'année (320 px ; copier ou déplacer une séance à 375 px ; date d'un changement de dose, dès 390 px) */
 .nrow2:has(input[type=date]){grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(152px*var(--fs,1))),1fr))}.sp7add3{flex-wrap:wrap}.sp7add3 input{flex:1 0 calc(20px + 112px*var(--fs,1));max-width:100%}.sp7add3 input[type=date]{flex-basis:calc(30px + 112px*var(--fs,1))}.arow input[type=date]{flex-basis:calc(24px + 122px*var(--fs,1))}.pl7od{gap:6px 8px}html.fs-l .pl7od{grid-template-columns:1fr}html.fs-l .cmp8f{grid-template-columns:auto 1fr}html.fs-l .cmp8f input{grid-column:2}@media(max-width:350px){.cmp8f{grid-template-columns:auto 1fr}.cmp8f input{grid-column:2}}
-/* un long lien collé dans une note va à la ligne au lieu de sortir de sa carte */
-.snote,.sp7nt,.pl7ds,.lb8d{overflow-wrap:anywhere}
+/* un mot plus long que sa case (un lien collé dans une note, une consigne, un défi) va à la ligne au lieu de sortir de sa carte ; textes écrits par la personne seulement : ailleurs, « reps » ou « Volume » seraient coupés en grand texte */
+:where(.notr,.snote,.sp7nt,.sp7rb,.pl7strip,.pl7tl,.h72o,.tlab,#setMain){overflow-wrap:break-word}.tlab{max-width:100%}
+/* « i » au milieu de la ligne du titre (il était trop haut et faisait descendre le titre de 10 px) ; ouvert : rond de 28 px au milieu des 44 px touchables, plein il mordait sur le titre et sur le texte d'à côté */
+.hlpb{padding:8px;vertical-align:middle}.hlpb[aria-expanded=true]{background-clip:content-box}
+/* un lien dessiné en bouton a la hauteur d'un bouton (« Ouvrir les programmes », « Ouvrir le carnet » : 22 px de haut, soulignés) */
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}

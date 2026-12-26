@@ -450,6 +450,11 @@ with sync_playwright() as p:
         pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(400);pg.click('[data-c6="masc:mini"]');pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(500);hm=pg.evaluate("document.querySelector('.h72h').getBoundingClientRect().height")
         pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(400);pg.click('[data-c6="masc:on"]');pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(500);hb=pg.evaluate("document.querySelector('.h72h').getBoundingClientRect().height")
         ok(hm<hb-40,'J mascotte « Discrète » : scène plus basse ('+str(int(hm))+' / '+str(int(hb))+' px)')
+        v0=pg.viewport_size;s0=pg.evaluate("localStorage.getItem('carnet-seances')");s=st(pg);s.update(fsz=1.5,name='Maximilien',goalT="15 tractions strictes avant l'été, puis 10 dips lestés à 20 kg avant la rentrée",cards=[dict(c,on=True) if c['k']=='perso' else c for c in s['cards']])   # v9.3 : l'objectif passait sous la carte
+        pg.set_viewport_size({'width':375,'height':667});pg.evaluate("s=>localStorage.setItem('carnet-seances',JSON.stringify(s))",s);pg.reload();pg.wait_for_timeout(2300);pg.mouse.click(5,5);pg.wait_for_timeout(200)
+        y=pg.evaluate("()=>{const o=document.querySelector('.h72o');return [o?Math.round(o.getBoundingClientRect().bottom):9999,Math.round(document.querySelector('.h72h').nextElementSibling.getBoundingClientRect().top)]}")
+        ok(y[0]<=y[1],'J objectif écrit, texte à 150 %, petit téléphone : au-dessus de la carte, pas dessous '+str(y))
+        pg.evaluate("s=>localStorage.setItem('carnet-seances',s)",s0);pg.set_viewport_size(v0);pg.reload();pg.wait_for_timeout(2300);pg.mouse.click(5,5)
         s=st(pg);d90=time.strftime('%Y-%m-%d',time.localtime(time.time()-86400*90));cnt={}
         for x in s['sessions']:
             if x['date']>=d90:cnt[x['place']]=cnt.get(x['place'],0)+1
@@ -2109,6 +2114,16 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
         vide="q=>{const e=document.querySelector(q);e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))}"
         Z=[lu('#preparation',"()=>("+vide+")('#wuW')",'wuCalc'),lu('#minuteurs',"()=>{document.querySelector('[data-tmtab=lest]').click();("+vide+")('#lcBw')}",'lcOut'),lu('#reglages-donnees',"async()=>{const i=document.querySelector('section:has(.bk7tip) .hlpb');if(i.getAttribute('aria-expanded')==='true')i.click();await bkTx('readwrite',s=>s.clear());document.querySelector('#bk7h summary').click();bkHist()}",'bk7l')]
         ok([z.split(' ')[0] for z in Z]==['Entre','Entre','Aucune'],'AP une consigne seule dans sa zone reste visible (échauffement, lest, historique des sauvegardes) '+str(Z))
+        # chaque « i » est sur le titre juste au-dessus de son texte : une fois touché, l'explication s'ouvre à l'écran, pas trois écrans plus bas ; un lien dessiné en bouton n'est pas tout plat
+        n=0;loin=[];plat=[]
+        for h in ('records','programmes','skills','exercices','ressources','preparation','minuteurs','reglages-donnees','reglages-apparence','reglages-accueil','reglages-seance','reglages-perso','reglages-profil'):
+            pg.evaluate("h=>{location.hash='#'+h}",h);pg.wait_for_timeout(500)
+            if h=='minuteurs':pg.evaluate("()=>{document.querySelector('[data-tmtab=pyr]').click()}");pg.wait_for_timeout(300)
+            x=pg.evaluate("""()=>{const L=[...document.querySelectorAll('main .hlpb')].filter(b=>b.getClientRects().length),o=[];for(const b of L){b.click();for(const p of document.querySelectorAll('p.hlp[data-hgid="'+b.dataset.hg+'"]')){const d=Math.round(p.getBoundingClientRect().top-b.getBoundingClientRect().bottom);if(!p.getClientRects().length||d<-12||d>330)o.push(b.parentElement.textContent.trim().slice(0,24)+' : '+d+' px')}b.click()}
+              return [L.length,o,[...document.querySelectorAll('main a.btn')].filter(a=>a.getClientRects().length&&a.getBoundingClientRect().height<40).map(a=>a.textContent.trim())]}""")
+            n+=x[0];loin+=[h+' · '+y for y in x[1]];plat+=x[2]
+        ok(n>15 and not loin,'AP « i » touché : l\'explication s\'ouvre juste en dessous '+str([n,loin]))
+        ok(not plat,'AP lien dessiné en bouton : pas de bouton plat '+str(plat))
     step('AP',AP)
     # ce que l'appli dit avoir fait est vraiment fait : partage annulé (B-100), code copié (B-099), « J'ai un code » sur un téléphone déjà utilisé (B-098)
     def AQ():
@@ -2138,6 +2153,11 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
           for(const bw of [[{d:'2026-03-10',v:78}],[{d:'2026-03-10',v:78},{d:'2026-03-12',v:77}]]){S.bw=bw;S.meas={taille:[{d:'2026-03-12',v:82}]};mzEdit('2026-03-10');await W(350);document.getElementById('mzDt').value='2026-03-12';document.querySelector('#gbox [data-mzs]').click();await W(350);R.push(V())}
           document.getElementById('undo').click();await W(300);R.push(V());[S.bw,S.meas]=JSON.parse(bk);__t9.save();return R}""")
         ok(m==['[["12:78"],["12:82"]]','[["12:78"],["12:82"]]','[["10:78","12:77"],["12:82"]]'],'AQ mesure déplacée sur un jour déjà noté : le reste de ce jour ne disparaît pas, « Annuler » rend l\'ancienne '+str(m))
+        # « Créer une sauvegarde maintenant », en bas d'une longue liste : la page ne raccourcit pas pendant la relecture, l'écran ne remonte pas
+        va('#reglages-donnees');q=pg.evaluate("""async()=>{for(let i=0;i<6;i++)await __t9.bkSnap('man');const d=document.getElementById('bk7h');if(!d.open)d.querySelector('summary').click();await new Promise(r=>setTimeout(r,500));
+          scrollTo({top:1e6,behavior:'instant'});await new Promise(r=>setTimeout(r,200));const a=scrollY,n=document.querySelectorAll('.bk7row').length;let b=a,F=1;(function f(){b=Math.min(b,scrollY);if(F)requestAnimationFrame(f)})();
+          document.querySelector('[data-bk=now]').click();await new Promise(r=>setTimeout(r,900));F=0;return [n,Math.round(a),Math.round(b),document.querySelectorAll('.bk7row').length]}""")
+        ok(q[0]>5 and q[1]>300 and q[2]>=q[1]-2,'AQ créer une sauvegarde : l\'écran ne saute pas '+str(q))
     step('AQ',AQ)
     ctx.close()
     b.close()

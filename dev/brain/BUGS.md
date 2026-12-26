@@ -473,7 +473,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-111 Téléphone neuf : une sauvegarde importée perdait les réglages et cachait Nutrition et Compléments [corrigé v9.3.0] [test]
 - Où : `bkPreview` (`15_backup.js`), en 9.2.1 et avant ; rejoué par les vrais écrans. « Fusionner », coché d'avance, garde les réglages de ce téléphone : thème, taille du texte, objectif de la semaine et minuteurs repartaient de zéro ; Nutrition et Compléments, masqués au départ, le restaient avec leurs données dedans, rappels compris.
 - Correction : rien de noté sur le téléphone (`bkVide`) = un seul bouton, « Restaurer », et tout revient, réglages compris. Quelque chose de déjà noté = les deux choix comme avant, mais une page facultative jamais utilisée ici revient si la sauvegarde la montre.
-- Test : `surete.py`, cas `neuf` ; deux versions abîmées dans `epreuve.py`.
+- Test : `surete.py`, cas `neuf` (dont : la moindre chose créée ici, même un minuteur, redemande comment importer) ; trois versions abîmées dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

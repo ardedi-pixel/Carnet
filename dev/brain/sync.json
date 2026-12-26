@@ -1,7 +1,7 @@
 {
- "date": "2026-12-26 23:47",
- "commit": "ed0ea35",
- "code": "d57c57026033",
+ "date": "2026-12-26 23:56",
+ "commit": "ad2ab87",
+ "code": "5c4684f30582",
  "files": {
   "dev/src/app.js": "610b8f9a42ed",
   "dev/src/body.html": "369d078dd416",
@@ -41,7 +41,7 @@
   "dev/src/js/12_plat.js": "f4ec27d3794c",
   "dev/src/js/13_exid.mjs": "8d414e1f620c",
   "dev/src/js/14_sur.mjs": "3353a1b2646a",
-  "dev/src/js/15_backup.js": "ed1e672348d2",
+  "dev/src/js/15_backup.js": "24432a34d1a5",
   "dev/src/js/16_priv.mjs": "7bf80f30551d",
   "dev/src/js/20_chars.js": "5b3175bc46bb",
   "dev/src/js/25_icon6.js": "b274a75ebf71",
@@ -103,7 +103,7 @@
   "sw.js": "6b29d6f0ec9b",
   "version.json": "c435d111b029"
  },
- "memory": "ddaa8d2efde3",
+ "memory": "b8826c16ee71",
  "functions": {
   "dev/src/app.js": {
    "deMot": "71513d43bc",
@@ -241,7 +241,7 @@
    "bkDb": "07ba93eded",
    "bkTx": "a256fb98b8",
    "bkCount": "7f056f1744",
-   "bkVide": "c9c94941a4",
+   "bkVide": "754e2a72da",
    "bkZip": "24ef79cb09",
    "bkUnzip": "01700bec83",
    "bkSnap": "f4f44afce3",

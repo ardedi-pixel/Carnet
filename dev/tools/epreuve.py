@@ -57,6 +57,7 @@ CAS=[
  ('surete','un exercice renommé dans une fenêtre, historique coupé en deux dans l\'autre',J+'14_sur.mjs','exIdAlign(o)).data','o).data','garde tout son historique'),
  ('surete','une sauvegarde importée sur un téléphone neuf sans ses réglages',J+'15_backup.js','vide=bkVide(cur)','vide=false','téléphone neuf'),
  ('surete','des repas et des prises fusionnés dans une page qui reste masquée',J+'15_backup.js','if((j||c)&&vu&&m.tabs)','if(0)','reviennent avec leurs données'),
+ ('surete','un minuteur créé ici remplacé sans demander à l\'import',J+'15_backup.js','&&!arr(d.presets).some(p=>p&&!/^px\\d$/.test(p.id))','','la moindre chose créée ici'),
  ('surete','une version d\'essai qui efface la vraie appli','essai/index.html','/^carnet-essai-/i','/^carnet/i','version d\'essai'),
  ('surete','un test sauté sans le dire','dev/tools/surete.py',"def ok(c,t,x=''):R.append(","def ok(c,t,x=''):\n    if len(R)>20:return\n    R.append(",'n\'a pas tourné'),
  ('annuler','un aliment annulé qui revient dans le mauvais jour',J+'62_nutri.js','nDayW(day)[m].splice(+i,0,rm)','nDayW(nutD)[m].splice(+i,0,rm)','il revient dans son jour'),

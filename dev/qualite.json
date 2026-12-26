@@ -12,15 +12,15 @@
   "ok": true
  },
  "code": {
-  "date": "2026-12-26T20:18",
-  "detail": "5396 lignes vérifiées",
-  "empreinte": "df6462be7cd61e39",
+  "date": "2026-12-26T23:51",
+  "detail": "5405 lignes vérifiées",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-26T20:18",
+  "date": "2026-12-26T23:51",
   "detail": "1.41 Mo · 16 modules isolés · version 9.3.0 · 45 images d'installation",
-  "empreinte": "df6462be7cd61e39",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "images": {
@@ -30,9 +30,9 @@
   "ok": true
  },
  "iphone": {
-  "date": "2026-12-26T20:18",
+  "date": "2026-12-26T23:51",
   "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
-  "empreinte": "df6462be7cd61e39",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "lisible": {
@@ -42,9 +42,9 @@
   "ok": false
  },
  "majour": {
-  "date": "2026-12-26T01:01",
+  "date": "2026-12-26T23:55",
   "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 22 / 22",
-  "empreinte": "273d80e8ff08bb22",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "mobile": {
@@ -54,9 +54,9 @@
   "ok": true
  },
  "ouverture": {
-  "date": "2026-12-26T01:02",
-  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 496 ms (processeur ralenti 6 fois) · aucun problème",
-  "empreinte": "273d80e8ff08bb22",
+  "date": "2026-12-26T23:55",
+  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 396 ms (processeur ralenti 6 fois) · aucun problème",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "pieges": {
@@ -78,27 +78,27 @@
   "ok": false
  },
  "securite": {
-  "date": "2026-12-26T20:18",
+  "date": "2026-12-26T23:51",
   "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site, aucun fichier inattendu",
-  "empreinte": "df6462be7cd61e39",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "style": {
-  "date": "2026-12-26T20:18",
+  "date": "2026-12-26T23:51",
   "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 266822",
-  "empreinte": "df6462be7cd61e39",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "surete": {
-  "date": "2026-12-26T19:20",
-  "detail": "66 / 66",
-  "empreinte": "0da53a7ccff87189",
+  "date": "2026-12-26T23:54",
+  "detail": "78 / 78",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "textes": {
-  "date": "2026-12-26T20:18",
-  "detail": "2515 textes et 1357 phrases composées demandés à l'appli | total 0",
-  "empreinte": "df6462be7cd61e39",
+  "date": "2026-12-26T23:51",
+  "detail": "2516 textes et 1361 phrases composées demandés à l'appli | total 0",
+  "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
  "version": {

@@ -2,7 +2,7 @@
 """Sûreté des données et des erreurs (v9.3) : chaque cas où une séance pouvait être perdue, rejoué dans Chromium.
   python3 dev/tools/surete.py            -> tout (serveur local sur le port 8768 déjà lancé, ou variable CARNET)
 Cas : deux fenêtres ouvertes, tout effacé depuis l'autre fenêtre, stockage vidé pendant l'usage, données illisibles (avec et sans
-sauvegarde automatique), espace plein, horloge du téléphone avancée puis remise à l'heure ou reculée, sauvegarde plus ancienne fusionnée, page qui plante, démarrage qui plante, code illisible ou page coupée en route, fermeture puis réouverture, sauvegarde puis restauration à
+sauvegarde automatique), espace plein, horloge du téléphone avancée puis remise à l'heure ou reculée, sauvegarde plus ancienne fusionnée, exercice renommé entre-temps, sauvegarde importée sur un téléphone neuf, page qui plante, démarrage qui plante, code illisible ou page coupée en route, fermeture puis réouverture, sauvegarde puis restauration à
 l'identique (fichier, mot de passe), anciennes données (v5) et données abîmées au hasard, « Annuler » après être passé à un autre jour ou dans
 une saisie, double toucher sur une corbeille, appli quittée ou saisie fermée aussitôt la dernière lettre tapée.
 Simulé dans Chromium : ni Safari ni un vrai iPhone."""
@@ -112,6 +112,9 @@ def neuf(b):
     e=A.evaluate("v=>{const T=x=>Array.isArray(x)?x.map(T):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,T(x[k])])):x,f=packData();return [...new Set([...Object.keys(v),...Object.keys(f)])].filter(k=>!['upd','lastSeen','lang'].includes(k)&&JSON.stringify(T(v[k]))!==JSON.stringify(T(f[k])))}",v)
     ok(not e and 'Fusionner' not in t and not A.er,'téléphone neuf : une sauvegarde importée remet tout, réglages compris, en un toucher',[e,t[-120:],A.er])
     A.click('#snack button');A.wait_for_timeout(400);ok(ids(A)==[],'… et « Annuler » le remet vide',len(ids(A)))
+    # la moindre chose créée ici suffit pour redemander « Fusionner » ou « Remplacer »
+    e=A.evaluate("()=>{const V=o=>bkVide(Object.assign(JSON.parse(JSON.stringify(packData())),o)),n=packData().nut;return [V({}),...[{presets:[{id:'x',k:'emom'}]},{tpls:[1]},{tmH:[{n:1}]},{chal:{m:'2026-12'}},{fav:['Dips']},{notes:{Dips:'x'}},{tests:{'2026-12':{Dips:9}}},{carnet:[{id:'n'}]},{bw:[{d:'2026-12-01',v:70}]},{plan:{progs:[{id:'p'}],it:[]}},{nut:{...n,my:[{id:'a'}]}},{nut:{...n,meals:[{id:'a'}]}}].map(V)]}")
+    ok(e==[True]+[False]*12,'… et la moindre chose créée ici (minuteur, modèle, défi, note, mesure, aliment…) redemande comment importer',e)
     # une séance déjà notée avant d'importer : on fusionne ; les deux pages facultatives, encore masquées, reviennent avec leurs données
     e=A.evaluate("v=>{const D=__t9.S,J=x=>JSON.parse(JSON.stringify(x)),V=d=>[!d.tabs.off.includes('nut'),d.suppOn!==false];D.sessions=[{id:'un',date:new Date().toLocaleDateString('sv-SE'),place:'street',ex:['Dips'],perf:{}}];const a=J(packData()),w=J(v);w.suppOn=false;w.tabs.off=['notes','nut'];const u=J(a);u.nut=J(v.nut);u.supp=J(v.supp);return [V(a),V(bkMerge(a,v).data),V(bkMerge(a,w).data),V(bkMerge(u,v).data)]}",v)
     ok(e==[[False,False],[True,True],[False,False],[False,False]] and not A.er,'fusion : Nutrition et Compléments, masqués et vides, reviennent avec leurs données ; masqués exprès, ils le restent',[e,A.er]);c.close()

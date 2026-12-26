@@ -21,8 +21,8 @@ const passe=t=>t<=Date.now()+6e4,bkT=k=>{const t=+bkLs(k)||0;return passe(t)?t:0
 function bkCount(d){d=d||{};const ss=Array.isArray(d.sessions)?d.sessions:[],ds=ss.map(s=>s.date).filter(Boolean).sort(),meas=d.meas&&typeof d.meas==='object'?Object.values(d.meas).reduce((a,L)=>a+(Array.isArray(L)?L.length:0),0):0,
     nd=d.nut&&d.nut.days?Object.values(d.nut.days).filter(x=>x&&Object.values(x).some(L=>Array.isArray(L)&&L.length)).length:0;
   return {s:ss.length,d0:ds[0]||'',d1:ds[ds.length-1]||'',r:(d.recs||[]).length,m:(d.bw||[]).length+meas,n:(d.carnet||[]).length,c:d.supp&&Array.isArray(d.supp.list)?d.supp.list.length:0,j:nd,g:(d.goals||[]).length}}
-/* rien de noté : ni séance, ni mesure, ni programme… (les réglages ne comptent pas) */
-function bkVide(d){return !Object.values(bkCount(d)).some(Boolean)&&!((d.plan||{}).progs||[]).length&&!['rest','chals','links','fav','notes','skills','tests','lib','recov'].some(k=>Object.keys(d[k]||{}).length)}
+/* rien de noté : ni séance, ni mesure, ni programme… (les réglages et les trois pyramides fournies, px0 à px2, ne comptent pas) */
+function bkVide(d){return !Object.values(bkCount(d)).some(Boolean)&&!((d.plan||{}).progs||[]).length&&!arr(d.presets).some(p=>p&&!/^px\d$/.test(p.id))&&![d.nut,d].some(o=>o&&['my','meals','pins','rest','chal','chals','links','fav','notes','skills','tests','lib','recov','tpls','tmH'].some(k=>Object.keys(o[k]||{}).length))}
 /* ---- sauvegardes automatiques (IndexedDB) ---- */
 function bkZip(s){try{if(window.CompressionStream){const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'));return new Response(cs).arrayBuffer().then(b=>new Uint8Array(b)).catch(()=>null)}}catch(e){}return Promise.resolve(null)}
 function bkUnzip(u){const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return new Response(ds).text()}

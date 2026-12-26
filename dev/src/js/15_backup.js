@@ -41,7 +41,9 @@ function bkSaveFail(e){if(bkErr)return;bkErr=String(e&&e.name||'err');bkRender()
   b.innerHTML='<span>Impossible d\'enregistrer sur ce téléphone (espace plein ?). Exporte une sauvegarde pour ne rien perdre.</span><button type="button" class="btn sm" data-bk="exp">Exporter</button><button type="button" class="ib" data-bk="wx" aria-label="Fermer">✕</button>';document.body.prepend(b)}
 /* ---- fichier de sauvegarde ---- */
 function bkFile(){return new Blob([JSON.stringify({app:'carnet-de-seances',format:1,exported:new Date().toISOString(),appV:APP_V,data:bkCopie()})],{type:'application/json'})}
-function bkExport(){shareFile(bkFile(),'carnet-sauvegarde-'+TK+'.json');bkLs('carnet-bkx',Date.now());setTimeout(bkRender,300)}
+function bkExport(){bkSorti(shareFile(bkFile(),'carnet-sauvegarde-'+TK+'.json'))}
+/* v9.3 : date notée seulement si le fichier est parti ; un partage annulé comptait comme une sauvegarde, et le rappel se taisait pendant un mois */
+function bkSorti(p){p.then(ok=>{if(ok)bkLs('carnet-bkx',Date.now());bkRender()})}
 /* lire un fichier, un code de transfert (CARNET6…) ou un ancien code JSON ; renvoie {data, src} ou null */
 async function bkParse(txt){txt=String(txt||'').trim();if(!txt)return null;let v=null,meta={};
   try{if(txt.startsWith('CARNET6'))v=await unpackCode(txt);else{const j=JSON.parse(txt);if(ckIsEnc(j))return {enc:j}; /* v8.8 : sauvegarde chiffrée, mot de passe demandé (89_crypt.mjs) */if(j&&j.app==='carnet-de-seances'&&j.data){v=j.data;meta={at:j.exported,v:j.appV}}else v=j}}catch(e){return null}
@@ -114,7 +116,7 @@ function bkRender(){const el=$('bk7');if(!el)return;const x=+bkLs('carnet-bkx')|
     +'<div class="row bk7acts"><button type="button" class="btn" data-bk="exp">'+ico('dl')+' Exporter</button><button type="button" class="btn ghost" data-bk="imp">'+ico('ul')+' Importer</button></div><button type="button" class="btn ghost sm bk7enc" data-ckexp="1">Exporter avec un mot de passe</button>'
     +'<details class="bk7h" id="bk7h"'+(el._open?' open':'')+'><summary>Historique des sauvegardes</summary><div id="bk7l"><p class="note">Chargement…</p></div><button type="button" class="btn ghost sm" data-bk="now">Créer une sauvegarde maintenant</button></details>'+errHtml();
   if(el._open)bkHist()}
-function bkHist(){const box=$('bk7l');if(!box)return;bkList().then(L=>{if(!L.length){box.innerHTML='<p class="note">Aucune sauvegarde automatique pour l\'instant : la première sera faite après ta prochaine modification.</p>';return}
+function bkHist(){const box=$('bk7l');if(!box)return;bkList().then(L=>{if(!L.length){box.innerHTML='<p class="note" data-h="1">Aucune sauvegarde automatique pour l\'instant : la première sera faite après ta prochaine modification.</p>';return}
   box.innerHTML='<div class="bk7list">'+L.map(o=>'<div class="bk7row"><div><b>'+esc(bkWhen(o.t))+'</b><small>'+esc(o.k==='safe'?(BKW[o.why]||BKK.safe):(BKK[o.k]||BKK.auto))+'</small><small>'+esc(bkNTxt(o.n))+'</small></div>'
     +'<div class="bk7ra"><button type="button" class="btn ghost sm" data-bkr="'+o.id+'">Restaurer</button><button type="button" class="ib" data-bkx="'+o.id+'" aria-label="Exporter cette sauvegarde">'+ico('dl')+'</button></div></div>').join('')+'</div>'})}
 /* aperçu avant import / restauration */

@@ -2,7 +2,7 @@
    Le fichier de sauvegarde peut être protégé par un mot de passe : AES-GCM 256 bits, clé dérivée du mot de passe
    (PBKDF2, SHA-256, 310 000 tours, sel aléatoire). Tout se fait sur le téléphone (WebCrypto) ; le mot de passe n'est
    gardé nulle part : oublié = fichier illisible. À l'import, le mot de passe est demandé puis l'aperçu habituel s'affiche. */
-import { $, esc, openSheet, closeSheet, toast, trS, TK, packData, APP_V, shareFile, bkParse, bkPreview, bkLs, bkRender } from './app'
+import { $, esc, openSheet, closeSheet, toast, trS, TK, packData, APP_V, shareFile, bkParse, bkPreview, bkSorti } from './app'
 const IT=310000;
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -27,7 +27,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ckgo],[dat
   if(d.ckexp!==undefined){ckSheet();return}if(d.ckno!==undefined){closeSheet();return}
   if(d.ckgo!==undefined){const p1=($('ckP1')||{}).value||'',p2=($('ckP2')||{}).value||'';if(p1.length<8){err('Au moins 8 caractères.');return}if(p1!==p2){err('Les deux mots de passe ne sont pas identiques.');return}
     b.disabled=true;ckEnc(JSON.stringify({app:'carnet-de-seances',format:1,exported:new Date().toISOString(),appV:APP_V,data:JSON.parse(JSON.stringify(packData()))}),p1)
-      .then(t=>{closeSheet();shareFile(new Blob([t],{type:'application/json'}),'carnet-sauvegarde-chiffree-'+TK+'.json');try{bkLs('carnet-bkx',Date.now());setTimeout(bkRender,300)}catch(er){}})
+      .then(t=>{closeSheet();bkSorti(shareFile(new Blob([t],{type:'application/json'}),'carnet-sauvegarde-chiffree-'+TK+'.json'))})
       .catch(()=>{b.disabled=false;err('Chiffrement impossible sur ce téléphone.')});return}
   if(d.ckopen!==undefined){const pw=($('ckP')||{}).value||'';if(!pw||!ckEnv)return;b.disabled=true;
     ckDec(ckEnv,pw).then(t=>bkParse(t)).then(p=>{if(!p){err('Fichier illisible.');b.disabled=false;return}ckEnv=null;closeSheet();setTimeout(()=>bkPreview(p),250)}).catch(()=>{b.disabled=false;err('Mot de passe incorrect.')})}});

@@ -55,9 +55,10 @@ function mzRead(){const o={},num=id=>{const t=String(($(id)||{}).value||'').trim
   for(const f of MZF){let v=num('mz_'+f[0]);if(v===null)continue;if(f[0]==='h'&&v>=100&&v<=250)v=v/100; /* 175 → 1,75 m */
     if(!(v>=f[3]&&v<=f[4]))return {err:f[6]};o[f[0]]=f[0]==='h'?Math.round(v*100)/100:Math.round(v*10)/10}
   if(!Object.keys(o).length)return {err:'Note au moins une mesure'};return {v:o}}
-/* enregistre les valeurs à la date nd (modification : remplace celles de la date od ; add : seulement les champs remplis) */
-function mzWrite(v,nd,od,add){MZF.forEach(f=>{const k=f[0];if(add&&v[k]===undefined)return; /* ajout : on ne touche qu'aux mesures notées */
-  let L=mzSer(k).filter(x=>x.d!==nd&&(od===undefined||x.d!==od));if(v[k]!==undefined)L=L.concat({d:nd,v:v[k]});mzPut(k,L)})}
+/* enregistre les valeurs à la date nd (modification : remplace celles de la date od ; add : seulement les champs remplis)
+   v9.3 : mesure déplacée sur un jour qui en a déjà une : ce qu'elle ne remplace pas reste (un poids déplacé effaçait le tour de taille de ce jour-là, sans le dire) */
+function mzWrite(v,nd,od,add){MZF.forEach(f=>{const k=f[0],vide=v[k]===undefined;if(add&&vide)return; /* ajout : on ne touche qu'aux mesures notées */
+  const L=mzSer(k).filter(x=>x.d!==od&&(x.d!==nd||vide&&nd!==od));if(!vide)L.push({d:nd,v:v[k]});mzPut(k,L)})}
 /* modifier ou supprimer une mesure */
 function mzEdit(d){const r=mzRows().find(x=>x.d===d);if(!r)return;
   openSheet('<div class="nsh"><h2 class="t">Mesure</h2>'+mzFields(r)+'<label class="nfl">Date<input id="mzDt" type="date" value="'+d+'" max="'+TK+'"></label>'
@@ -69,8 +70,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mzm],[data
   if(d.mza){mzAll=!mzAll;renderMz();return}
   if(d.mze){mzEdit(d.mze);return}
   if(d.mzs){const o=d.mzs,nd=$('mzDt').value||o,r=mzRead();if(r.err){toast(r.err);return}if(nd>TK){toast('Choisis une date passée');return}
-    const old=mzRows().find(x=>x.d===o)||{};if(old.b!==undefined&&(r.v.bg!==undefined||r.v.bd!==undefined))mzPut('b',mzSer('b').filter(x=>x.d!==o)); /* l'ancien bras sans côté est remplacé par gauche/droit */
+    const rem=nd!==o&&MZF.some(f=>r.v[f[0]]!==undefined&&mzSer(f[0]).some(x=>x.d===nd)),av=JSON.stringify([S.bw,S.meas]),old=mzRows().find(x=>x.d===o)||{};if(old.b!==undefined&&(r.v.bg!==undefined||r.v.bd!==undefined))mzPut('b',mzSer('b').filter(x=>x.d!==o)); /* l'ancien bras sans côté est remplacé par gauche/droit */
     mzWrite(r.v,nd,o);if(old.b!==undefined&&nd!==o&&r.v.bg===undefined&&r.v.bd===undefined)mzPut('b',mzSer('b').map(x=>x.d===o?{d:nd,v:x.v}:x));
-    save();closeSheet();mzRefresh();toast('Mesure enregistrée');return}
+    save();closeSheet();mzRefresh();if(rem)snack('Mesure de ce jour-là remplacée','Annuler',()=>{[S.bw,S.meas]=JSON.parse(av);save();mzRefresh()});else toast('Mesure enregistrée');return}
   if(d.mzx){const o=d.mzx,keep={};['w','t','bg','bd','c','h','b'].forEach(k=>{keep[k]=mzSer(k).filter(x=>x.d===o);mzPut(k,mzSer(k).filter(x=>x.d!==o))});save();closeSheet();mzRefresh();
     snack('Mesure supprimée','Annuler',()=>{Object.entries(keep).forEach(([k,L])=>{if(L.length)mzPut(k,mzSer(k).concat(L).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0))});save();mzRefresh()});return}});

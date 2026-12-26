@@ -51,7 +51,7 @@ Provenance : `[code]` vérifié, `[test]`, `[décision]` de Diego, `[demande]` (
 ```bash
 python3 dev/build.py                                    # génère index.html, version.json et le cache de sw.js
 python3 dev/tools/qualite.py rapide                     # pendant le travail (~1 min)
-python3 dev/tools/qualite.py                            # tout, avant de dire « terminé » (~45 min) ; bilan : ce qui reste
+python3 dev/tools/qualite.py                            # tout, avant de dire « terminé » (~50 min) ; bilan : ce qui reste
 python3 dev/tools/copie.py python3 dev/t16_par.py 6     # tests Playwright seuls, sur une copie figée (aucun serveur à lancer)
 ```
 Vérifier en 390 × 844 et 375 × 667, 4 saisons, Nuit et Minimal, et regarder les captures. Publier (seulement avec accord) : version à un seul endroit (`APP_V`, `dev/src/app.js`), procédure complète dans ARCHITECTURE.md, « Publier ».

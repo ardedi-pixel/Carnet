@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le contrôle qualité est-il fiable ? Chaque contrôle reçoit une version de l'appli abîmée exprès et doit la refuser, pour la bonne raison.
   python3 dev/tools/epreuve.py                les contrôles rapides (environ 4 min)
-  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour ouverture film attente chiffres abime pieges vitesse lisible webkit images robot mobile regressions)
+  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour ouverture film attente chiffres abime pieges vitesse lisible webkit robotwk images robot mobile regressions)
 À refaire quand un outil de contrôle change. Tout se passe dans une copie temporaire : le projet n'est jamais touché."""
 import os,sys,re,shutil,subprocess,tempfile,time
 from concurrent.futures import ThreadPoolExecutor
@@ -132,6 +132,7 @@ CAS=[
  ('robot','la page des réglages qui remonte quand on touche un choix','dev/src/app.js','function rowSel(r){requestAnimationFrame(()=>{','function rowSel(r){(f=>f())(()=>{','[data-c6='),
  ('robot','« 1 min 30 » coupé dans la liste du repos prévu',J+'67_plan.js',"v?v<60?v+' s':mmss(v):'–'","v?mmssL(v):'–'",'valeur de liste coupée'),
  ('robot','une carte redessinée qui déplie toutes ses explications',J+'59_mobile9.js','if(neuf)helpify()','','explication dépliée toute seule'),
+ ('robot','un message caché derrière le « i » alors que sa zone est vide',J+'15_backup.js','<p class="note" data-h="1">Aucune sauvegarde','<p class="note">Aucune sauvegarde','sa zone paraît vide'),
  ('robot','le titre d\'une feuille collé contre son premier choix','dev/src/css/90_v93.css','#gbox h3+:is(.pl7opts,.seg),','','texte collé ('),
  ('mobile','le test max rouvre le clavier',J+'72_tests.mjs',"if(b.dataset.tstv){sel=b.dataset.tstv;","if(b.dataset.tstv){sel=b.dataset.tstv;ed=true;renderTests();document.querySelector('[data-tst]').focus();return;",'clavier'),
  ('regressions','un programme dont les jours changent sans que le calendrier suive',J+'67_plan.js','function plRegen(p){','function plRegen(p){if(1)return;','jour habituel changé'),
@@ -172,13 +173,18 @@ CAS=[
  # défauts qui n'existent pas dans Chromium (webkitRequestFileSystem n'existe que là) : seul le passage dans WebKit peut les voir
  ('webkit','un titre que seule la famille de moteur de l\'iPhone coupe','dev/src/app.js',"const w=L();h.style.cssText='';return w};","const g=document.createRange();g.selectNodeContents(h);const w=g.getBoundingClientRect().width;h.style.cssText='';return w};",'titre tronqué'),
  ('webkit','une erreur qui n\'arrive pas dans Chromium','dev/src/app.js','function fitHead(){',"function fitHead(){if(!window.webkitRequestFileSystem)setTimeout(()=>{throw new Error('épreuve')},0);",'erreur dans la page'),
+ ('regressions','une mesure déplacée qui efface celles du jour d\'arrivée',J+'66_mesures.js','(x.d!==nd||vide&&nd!==od)','x.d!==nd','le reste de ce jour ne disparaît pas'),
+ ('regressions','un partage annulé compté comme une sauvegarde','dev/src/app.js',"if(e&&e.name==='AbortError')return false}","if(e&&e.name==='AbortError')return true}",'partage annulé : rien n\'est noté'),
+ ('regressions','« Code copié » alors que rien n\'est copié',J+'90_settings6.js',"catch(e){}a.remove();return ok}","catch(e){}a.remove();return true}",'copié pour de vrai'),
+ ('regressions','« J\'ai un code » qui remplace tout sans demander',J+'90_settings6.js',"if(showOnb.re||Object.values(bkCount(packData())).some(v=>v>0)){","if(0){",'rien n\'est remplacé sans demander'),
  ('webkit','un nombre affiché autrement que dans Chromium',J+'62_nutri.js','gfmt=v=>fmtN(r1(v))','gfmt=v=>fmtN(r1(v)+(window.webkitRequestFileSystem?0:1))','affiché autrement'),
  ('webkit','un coin de page effacé par l\'ombre d\'un dessin','dev/src/css/71_v73.css','','\n.jkt>svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}','effacé dans WebKit'),
  ('webkit','une séance notée qui n\'est pas enregistrée','dev/src/app.js','async function save(){if(window.CARNET_WIPED)return;','async function save(){if(window.CARNET_WIPED||!window.webkitRequestFileSystem&&S.sessions.length===9)return;','une séance notée est enregistrée'),
+ ('robotwk','un bouton qui ne plante que dans la famille de moteur de l\'iPhone',J+'66_mesures.js',"[data-mzx],[data-mza]');if(!b)return;const d=b.dataset;","[data-mzx],[data-mza]');if(!b)return;const d=b.dataset;if(d.mzp&&!window.webkitRequestFileSystem)throw new Error('panne dans WebKit');",'panne dans WebKit'),
 ]
 # contrôles longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
-GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition'],'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages'.split()}
-OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture
+GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages'.split()}
+OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py','robotwk':'dev/tools/robot.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture ; « robotwk » : le robot dans WebKit, une partie du contrôle webkit
 RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
 def copie(d,k):
     L=subprocess.run(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=RAC,capture_output=True,text=True,check=True).stdout.split('\0')

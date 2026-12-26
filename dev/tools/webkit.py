@@ -19,11 +19,14 @@ def moteur(u,l,h):
     m.add_script(WebKit2.UserScript.new(d['avant'],X,I.START,None,None));m.add_script(WebKit2.UserScript.new(d['apres'],X,I.END,None,None))
     v=WebKit2.WebView(web_context=WebKit2.WebContext.new_ephemeral(),user_content_manager=m);r=v.get_settings();r.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.NEVER);r.set_user_agent(d['ua'])
     w=Gtk.OffscreenWindow();w.set_default_size(l,h);v.set_size_request(l,h);w.add(v);w.show_all()
+    # comme sous Playwright : choix de fichier, question du navigateur, autorisation et téléchargement ne bloquent rien
+    v.connect('run-file-chooser',lambda _,q:(q.cancel(),True)[1]);v.connect('script-dialog',lambda _,q:True);v.connect('permission-request',lambda _,q:(q.deny(),True)[1]);v.get_context().connect('download-started',lambda _,q:q.cancel())
     def dit(o):sys.stdout.write(json.dumps(o)+'\n');sys.stdout.flush()
     def recu(*_):
         t=sys.stdin.readline()
         if not t:Gtk.main_quit();return False
         o=json.loads(t)
+        if 'url' in o:v.load_uri(o['url']);dit({'r':1});return True
         if 'image' in o:w.get_pixbuf().savev(o['image'],'png',[],[]);dit({'r':1});return True
         def fini(z,res):
             try:dit({'r':json.loads(z.call_async_javascript_function_finish(res).to_string())})
@@ -47,15 +50,18 @@ def python():
         if not subprocess.run([p,'-c',"import gi;gi.require_version('Gtk','3.0');gi.require_version('WebKit2','4.1');from gi.repository import WebKit2"],capture_output=True,env=PROPRE()).returncode:return p
 class Page:
     """les mêmes gestes qu'une page Playwright (evaluate, wait_for_timeout, wait_for_selector), pour que les règles de lisible.py servent telles quelles"""
-    def __init__(s,d,l=390,h=844):
+    def __init__(s,d,l=390,h=844,scripts=None):
         r,w=os.pipe();s.x=subprocess.Popen(['Xvfb','-displayfd',str(w),'-screen','0','%dx%dx24'%(l,h),'-nolisten','tcp'],pass_fds=(w,),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);os.close(w)
         with os.fdopen(r) as f:n=f.readline().strip()
         s.p=subprocess.Popen([python(),MOI,'--moteur',L.U,str(l),str(h)],env=PROPRE(DISPLAY=':'+n,GDK_BACKEND='x11',NO_AT_BRIDGE='1'),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
-        try:s.demande({'avant':graines(d),'apres':L.JS,'ua':UA});s.pret()   # attendre sa réponse : la ligne suivante resterait sinon dans son tampon de lecture
+        try:   # attendre sa réponse : la ligne suivante resterait sinon dans son tampon de lecture
+            s.demande({'avant':scripts or graines(d),'apres':'0' if scripts else L.JS,'ua':UA})
+            if not scripts:s.pret()
         except BaseException:s.close();raise
     def demande(s,o):
-        s.p.stdin.write(json.dumps(o)+'\n');s.p.stdin.flush();t=select.select([s.p.stdout],[],[],25)[0] and s.p.stdout.readline()
-        if not t:raise RuntimeError('WebKit ne répond plus : '+str(o.get('js'))[:120])
+        try:s.p.stdin.write(json.dumps(o)+'\n');s.p.stdin.flush();t=select.select([s.p.stdout],[],[],25)[0] and s.p.stdout.readline()
+        except OSError:t=''   # fenêtre déjà fermée
+        if not t:s.close();raise RuntimeError('WebKit ne répond plus : '+str(o.get('js'))[:120])   # fermée : une réponse en retard serait prise pour la suivante
         r=json.loads(t)
         if 'e' in r:raise RuntimeError(r['e'])
         return r['r']
@@ -80,6 +86,40 @@ class Page:
     def rouvre(s):s.evaluate("()=>{window.__vieux=1;setTimeout(()=>location.reload(),50)}");time.sleep(.3);s.pret()
     def close(s):
         for p in(s.p,s.x):p.kill();p.wait()
+class Onglet:
+    """la page que robot.py commande (--moteur webkit)"""
+    ERREURS="window.__er=[];addEventListener('error',e=>__er.push(e.message+' '+String(e.error&&e.error.stack||'').split('\\n').slice(0,2).join(' ')));addEventListener('unhandledrejection',e=>__er.push('promesse : '+e.reason));\n"
+    def __init__(s,scripts):s.scripts=s.ERREURS+'\n;'.join(scripts);s.p=None;s.quand=[]
+    def set_default_timeout(s,ms):pass
+    def on(s,quoi,f):
+        if quoi=='pageerror':s.quand.append(f)
+    def goto(s,u,wait_until=None):
+        if not s.p or s.p.p.poll() is not None:s.p=Page(None,scripts=s.scripts)
+        s.p.demande({'url':u})
+        if u=='about:blank':s.p.attend("location.href==='about:blank'")
+    def wait_for_function(s,js,timeout=6000):
+        if not s.p.attend(js,timeout):raise RuntimeError('jamais vrai : '+js[:80])
+    def wait_for_timeout(s,ms):time.sleep(ms/1000)
+    def screenshot(s,path=None):return s.p.screenshot(path)
+    def evaluate(s,js,arg=None):
+        v=s.p.evaluate(js,arg)
+        if 'etat()' in js or 'retour()' in js:   # les erreurs de la page, après chaque geste
+            for e in s.p.evaluate('window.__er.splice(0)'):
+                for f in s.quand:f(e)
+        return v
+class Navigateur:
+    """ce que robot.py demande à Playwright, avec WebKit derrière"""
+    def __init__(s):s.chromium=s;s.onglets=[];s.scripts=[]
+    def __enter__(s):return s
+    def __exit__(s,*_):s.close()
+    def launch(s,**_):return s
+    def new_context(s,**_):s.scripts=[];return s
+    def add_init_script(s,t):s.scripts.append(t)
+    def route(s,*_):pass
+    def new_page(s):s.onglets.append(Onglet(s.scripts));return s.onglets[-1]
+    def close(s):
+        for o in s.onglets:
+            if o.p:o.p.close()
 TAILLES=[(390,844,'minimal',1,'fr',0),(320,568,'hiver',1.5,'fr',2),(375,667,'ete',1.25,'en',0),(375,667,'automne',1,'fr',1),(390,844,'printemps',1.12,'fr',1),(320,568,'ete',1,'en',2),(430,932,'nuit',1.5,'fr',1),(393,852,'automne',1.25,'en',2)]
 def mesure(a):
     (l,h,th,f,lg,n),E=a;d=jeux.donnees('moyen');o=[]

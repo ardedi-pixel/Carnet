@@ -101,9 +101,9 @@ function spSig(){const s=SP();return spHash(JSON.stringify([s.mt,s.list.map(x=>[
 function spIcsState(){const s=SP();if(!s.ics.at)return 'none';if(s.ics.sig!==spSig())return 'old';if(spDn(s.ics.to||s.ics.at)-spDn(spToday())<30)return 'soon';return 'ok'}
 const SP_ICSN='complements-alimentaires.ics';
 function spIcsOpen(mode){return spIcsOpenA(mode)}
-async function spIcsOpenA(mode){const txt=spIcs(),s=SP();s.ics={at:spToday(),sig:spSig(),to:spAdd(spToday(),SP_HZ-1)};save();
+async function spIcsOpenA(mode){const txt=spIcs(),s=SP(),av=s.ics;s.ics={at:spToday(),sig:spSig(),to:spAdd(spToday(),SP_HZ-1)};save();
   const blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
-  if(mode==='share'){try{const f=new File([blob],SP_ICSN,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:trS('Compléments alimentaires')});return 'share'}}catch(e){if(e&&e.name==='AbortError')return 'abort'}}
+  if(mode==='share'){try{const f=new File([blob],SP_ICSN,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:trS('Compléments alimentaires')});return 'share'}}catch(e){if(e&&e.name==='AbortError'){s.ics=av;save();return 'abort'}}} /* v9.3 : partage annulé, rien n'est ajouté : l'agenda n'est pas « À jour » */
   /* iPhone : ouvrir le fichier comme une vraie adresse (servie par le service worker, rien ne part sur internet) fait apparaître « Tout ajouter » de l'app Calendrier */
   if(PLAT.ios&&navigator.serviceWorker&&navigator.serviceWorker.controller&&'caches' in window){try{const c=await caches.open('carnet-ics');await c.put(SP_ICSN,new Response(blob,{headers:{'Content-Type':'text/calendar; charset=utf-8'}}));location.href=SP_ICSN+'?v='+Date.now();return 'open'}catch(e){}}
   const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=SP_ICSN;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);return 'file'}

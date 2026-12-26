@@ -60,7 +60,7 @@ function rollNum(el,to,txt){const t=String(txt!==undefined?txt:to);if(rmOn()){el
 function countUp(root){if(!root)return;root.querySelectorAll('[data-n]').forEach(el=>{const to=parseFloat(el.dataset.n);if(!(to>=0))return;const f=el.dataset.f||'',suf=el.dataset.suf||'',dec=el.dataset.d?+el.dataset.d:0;
   const txt=f==='dur'?fmtDur(to):f==='k'?fmtKg(to):(dec?to.toFixed(dec).replace('.',DEC()):String(Math.round(to)))+suf;rollNum(el,to,txt)})}
 
-/* ---- N9 : les longues explications deviennent des aides (i) qui s'ouvrent au toucher ---- */
+/* ---- N9 : les longues explications deviennent des aides (i) qui s'ouvrent au toucher ; data-h dans le texte source : consigne ou résultat seul dans sa zone, toujours visible ---- */
 let hlpN=0;
 function helpify(){document.querySelectorAll('main section.panel p.findsub:not([id]):not([data-h]),main section.panel p.note:not([id]):not([data-h])').forEach(p=>{if(p.closest('#sheet,#gsheet,.onb,.hbx'))return;const t=p.textContent.trim();p.dataset.h='1';if(t.length<56)return;
   const sec=p.closest('section'),h=sec&&sec.querySelector('h2,h3');if(!h)return;let b=h.querySelector('.hlpb');

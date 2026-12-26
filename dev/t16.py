@@ -2104,7 +2104,41 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
         ok(d[:2]==[1,'true'] and e==d,'AP explication ouverte par la personne : elle reste ouverte '+str([d,e]))
         pg.evaluate("location.hash='#skills'");pg.wait_for_timeout(600);V="()=>[...document.querySelectorAll('main .note,main .findsub')].filter(p=>p.textContent.trim().length>=56&&p.getClientRects().length).length";v=pg.evaluate(V);pg.evaluate("document.querySelector('#skList .sk8b').click()");pg.wait_for_timeout(500)
         ok(v==0 and pg.evaluate(V)==0,'AP étape de skill touchée : aucune explication ne se déplie '+str(v))
+        # à l'inverse, une consigne ou un résultat seul dans sa zone reste visible, sinon la zone paraît vide
+        def lu(h,js,z):pg.evaluate("h=>{location.hash=h}",h);pg.wait_for_timeout(600);pg.evaluate(js);pg.wait_for_timeout(500);return pg.evaluate("z=>document.getElementById(z).innerText.trim().slice(0,40)",z)
+        vide="q=>{const e=document.querySelector(q);e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+        Z=[lu('#preparation',"()=>("+vide+")('#wuW')",'wuCalc'),lu('#minuteurs',"()=>{document.querySelector('[data-tmtab=lest]').click();("+vide+")('#lcBw')}",'lcOut'),lu('#reglages-donnees',"async()=>{const i=document.querySelector('section:has(.bk7tip) .hlpb');if(i.getAttribute('aria-expanded')==='true')i.click();await bkTx('readwrite',s=>s.clear());document.querySelector('#bk7h summary').click();bkHist()}",'bk7l')]
+        ok([z.split(' ')[0] for z in Z]==['Entre','Entre','Aucune'],'AP une consigne seule dans sa zone reste visible (échauffement, lest, historique des sauvegardes) '+str(Z))
     step('AP',AP)
+    # ce que l'appli dit avoir fait est vraiment fait : partage annulé (B-100), code copié (B-099), « J'ai un code » sur un téléphone déjà utilisé (B-098)
+    def AQ():
+        def va(h):pg.evaluate("h=>{location.hash=h}",h);pg.wait_for_timeout(600)
+        pg.goto(U);pg.wait_for_timeout(2300);pg.mouse.click(5,5);va('#reglages-donnees');T="()=>document.getElementById('toast').textContent"
+        pg.evaluate("()=>{localStorage.removeItem('carnet-bkx');navigator.canShare=()=>true;window.__part=0;navigator.share=()=>window.__part?Promise.resolve():Promise.reject(new DOMException('','AbortError'))}")
+        def exp():pg.evaluate("document.querySelector('[data-bk=exp]').click()");pg.wait_for_timeout(500);return pg.evaluate("()=>[!!localStorage.getItem('carnet-bkx'),document.querySelector('#bk7').textContent.includes('exporté : aujourd')]")
+        a=exp();pg.evaluate("window.__part=1");c=exp()
+        z=pg.evaluate("async()=>{const s=SP(),k=s.ics;s.ics={};window.__part=0;const r=[await spIcsOpen('share'),spIcsState()];window.__part=1;r.push(await spIcsOpen('share'),spIcsState());s.ics=k;__t9.save();return r}")
+        ok(a==[False,False] and c==[True,True],'AQ « Exporter » puis partage annulé : rien n\'est noté ; partagé : « exporté : aujourd\'hui » '+str([a,c]))
+        ok(z==['abort','none','share','ok'],'AQ agenda des compléments : un partage annulé n\'est pas « À jour » '+str(z))
+        # comme Safari : copie acceptée seulement pendant le toucher
+        pg.evaluate("()=>{let g=0;window.__cp='';window.__peut=1;addEventListener('click',()=>{g=1;setTimeout(()=>{g=0},0)},true);document.execCommand=()=>false;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:t=>g&&window.__peut?(window.__cp=t,Promise.resolve()):Promise.reject(new DOMException('','NotAllowedError'))}})}")
+        va('#reglages-perso');pg.evaluate("document.getElementById('icoWiz').click()");pg.wait_for_timeout(600)
+        def cop():pg.evaluate("toast('-')");pg.locator('#wzCopy').click();pg.wait_for_timeout(500);return pg.evaluate(T)
+        t1=cop();n=pg.evaluate("async()=>window.__cp?(await __t6.unpackCode(window.__cp)).sessions.length:-1");pg.evaluate("window.__peut=0");t2=cop();v=pg.evaluate("()=>(document.getElementById('wzT')||{}).value||''")
+        av=pg.evaluate("__t9.S.sessions.length");ok(n==av>0 and 'copié' in t1 and 'copié' not in t2 and v.startswith('CARNET6'),'AQ « Copier mon code » : copié pour de vrai, ou le code est montré '+str([t1,n,av,t2,v[:8]]))
+        code=pg.evaluate("async()=>{const S=__t9.S,k=S.sessions;S.sessions=[{...k[0],id:'aq1'}];const c=await __t6.packCode();S.sessions=k;return c}")
+        def colle():pg.evaluate("document.getElementById('onbAgain').click()");pg.wait_for_timeout(300);pg.locator('[data-onbcode]').click();pg.wait_for_timeout(400);pg.locator('#onbC').fill(code);pg.locator('#onbI').click();pg.wait_for_timeout(700);return pg.evaluate("()=>[__t9.S.sessions.length,document.querySelectorAll('#gsheet.open [data-bkm]').length,document.querySelectorAll('#onb').length]")
+        pg.locator('#gClose').click();pg.wait_for_timeout(400);va('#reglages');e=colle();f=h=i=None
+        if e[1]:
+            pg.locator('#gsheet [data-bk=close]').click();pg.wait_for_timeout(500);f=pg.evaluate("()=>[__t9.S.sessions.length,document.querySelectorAll('#onb').length]")
+            h=colle();pg.locator('#bkGo').click();pg.wait_for_timeout(900);i=pg.evaluate("()=>[__t9.S.sessions.length,__t9.S.onb,document.querySelectorAll('#onb').length]")
+        ok(e==[av,2,0] and f==[av,1] and h==e and i==[av+1,True,0],'AQ « Revoir l\'introduction » puis « J\'ai un code » : aperçu d\'abord, rien n\'est remplacé sans demander '+str([av,e,f,h,i]))
+        # mesure déplacée sur un jour qui en a déjà une (B-101)
+        va('#mesures');m=pg.evaluate("""async()=>{const S=__t9.S,bk=JSON.stringify([S.bw,S.meas]),W=t=>new Promise(r=>setTimeout(r,t)),V=()=>JSON.stringify([S.bw.map(x=>x.d.slice(8)+':'+x.v).sort(),(S.meas.taille||[]).map(x=>x.d.slice(8)+':'+x.v)]),R=[];
+          for(const bw of [[{d:'2026-03-10',v:78}],[{d:'2026-03-10',v:78},{d:'2026-03-12',v:77}]]){S.bw=bw;S.meas={taille:[{d:'2026-03-12',v:82}]};mzEdit('2026-03-10');await W(350);document.getElementById('mzDt').value='2026-03-12';document.querySelector('#gbox [data-mzs]').click();await W(350);R.push(V())}
+          document.getElementById('undo').click();await W(300);R.push(V());[S.bw,S.meas]=JSON.parse(bk);__t9.save();return R}""")
+        ok(m==['[["12:78"],["12:82"]]','[["12:78"],["12:82"]]','[["10:78","12:77"],["12:82"]]'],'AQ mesure déplacée sur un jour déjà noté : le reste de ce jour ne disparaît pas, « Annuler » rend l\'ancienne '+str(m))
+    step('AQ',AQ)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

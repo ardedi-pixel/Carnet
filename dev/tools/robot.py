@@ -7,6 +7,7 @@ serveur local sur le port 8768.
   robot.py --lang en           en plus : aucun texte français resté à l'écran (hors textes de l'utilisateur)
   robot.py --graine 12         autre ordre de touchers (même graine = mêmes touchers : une erreur trouvée se rejoue)
   robot.py --tel iphone        se fait passer pour un iPhone (nom du navigateur, et sans les fonctions absentes de Safari : iphone.py), ou --tel android
+  robot.py --moteur webkit     dans WebKit, la famille de moteur de Safari (webkit.py ; sans --tailles, --contraste ni --css)
   robot.py --css ancien.html   en plus : compare le style de chaque élément avec celui d'une autre version
   robot.py --contraste 2       en plus : contraste et taille de chaque texte dans 2 thèmes tirés au sort pour chaque affichage (12 = tous)
   robot.py --tailles 1         en plus : chaque affichage mesuré sur place en 5 tailles (320 à 430 px, texte de 90 à 150 %)
@@ -15,13 +16,13 @@ serveur local sur le port 8768.
   robot.py --photos dossier    une photo de chaque affichage différent, pour les regarder soi-même
   robot.py --partage 1         un même bouton est touché une fois pour toute l'appli, pas une fois par écran : le passage complet
 Vérifié à chaque étape : deux pièges de Safari sur iPhone (champ de moins de 16 px, élément qui ne reçoit pas le toucher), aucune erreur de code (même rattrapée par l'appli : journal CARNET_ERR), rien qui dépasse en largeur ni ne sort de sa carte ou de son bouton, aucun « undefined » ou « NaN » affiché, aucun
-identifiant en double, aucune requête vers l'extérieur, un texte piégé n'est jamais exécuté, les séances sont toujours là, tout changement est écrit sur le téléphone tout de suite, « Annuler » remet le carnet et la saisie en cours exactement comme avant.
+identifiant en double, aucune requête vers l'extérieur, un texte piégé n'est jamais exécuté, aucune explication dépliée toute seule ni message caché, les séances sont toujours là, tout changement est écrit sur le téléphone tout de suite, « Annuler » remet le carnet et la saisie en cours exactement comme avant.
 Chromium simulé (390 × 844) : ni Safari ni un vrai iPhone."""
 import json,sys,os,re,time,random,threading,signal
 from concurrent.futures import ProcessPoolExecutor,as_completed
 from multiprocessing import Manager
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import jeux,lisible,iphone,i18n_static
+import jeux,lisible,iphone,i18n_static,webkit
 from playwright.sync_api import sync_playwright
 U=os.environ.get('CARNET','http://127.0.0.1:8768/');CH='/opt/pw-browsers/chromium'
 ECRANS=['accueil','calendrier','reglages','complements','skills','stats','records','carnet','programmes','minuteurs','nutrition','mesures','nouvelle','exercices','preparation','ressources']   # les plus longs d'abord : le passage dure moins longtemps
@@ -67,6 +68,8 @@ return {
    const ids={};document.querySelectorAll('[id]').forEach(e=>{if(e.closest('#splash'))return;if(ids[e.id])ids[e.id]++;else ids[e.id]=1});const du=Object.keys(ids).filter(k=>ids[k]>1);if(du.length)p.push('identifiant en double : '+du.slice(0,3).join(', '));
    /* une carte redessinée doit ranger de nouveau ses longues explications derrière leur « i » (helpify) : sinon elles se déplient toutes seules et poussent les boutons */
    document.querySelectorAll('main section.panel p.findsub:not([id]):not([data-h]),main section.panel p.note:not([id]):not([data-h])').forEach(e=>{const t=e.textContent.trim();if(t.length>=56&&vis(e)&&!e.closest('#sheet,#gsheet,.onb,.hbx')&&e.closest('section').querySelector('h2,h3'))p.push('explication dépliée toute seule : « '+t.slice(0,50)+'… »')});
+   /* à l'inverse, un message seul dans sa zone (consigne, résultat) ne se range pas : la zone paraîtrait vide. « Mes objectifs » sans objectif : son bouton suffit */
+   document.querySelectorAll('main section.panel p.hlp:not(.open)').forEach(e=>{const z=e.parentElement;if(z.matches('section,.panel,#goalList')||z.closest('details:not([open]),[hidden]')||!vis(z.closest('section'))||[...z.childNodes].some(n=>n!==e&&(n.nodeType===3?n.data.trim():n.nodeType===1&&vis(n))))return;p.push('message caché, sa zone paraît vide : « '+e.textContent.trim().slice(0,50)+'… »')});
    if(window.__xss)p.push('TEXTE PIÉGÉ EXÉCUTÉ');else if(document.querySelector('img[src="x"]'))p.push('TEXTE PIÉGÉ INSÉRÉ DANS LA PAGE');
    for(const m of (window.CARNET_ERR||[]).splice(0))p.push('erreur rattrapée : '+m.slice(0,200));
    try{const d=JSON.parse(localStorage.getItem('carnet-seances')||'{}');if(!Array.isArray(d.sessions))p.push('données illisibles')}catch(e){p.push('données illisibles')}
@@ -166,7 +169,7 @@ def parcours(arg):
         g.on('pageerror',lambda e:er.append(str(e)[:200]));g.on('console',lambda m:er.append('console : '+m.text[:200]) if m.type=='error' and 'ERR_FAILED' not in m.text and 'net::' not in m.text else None)
         g.on('dialog',lambda d:d.accept());return b,g,mes
     cle=lambda ch:tuple((x['s'],x['i']) for x in ch)
-    with sync_playwright() as p:
+    with (webkit.Navigateur() if opt.get('moteur')=='webkit' else sync_playwright()) as p:
         b,g,mes=neuf(p);file=[[]];propre=False;recharge=0;hist=[];av={}   # hist : chemins joués depuis le dernier chargement ; av : ceux d'avant chaque bouton trouvé
         def charge():
             g.goto('about:blank');g.goto(U+'#'+dep,wait_until='domcontentloaded')
@@ -269,6 +272,7 @@ if __name__=='__main__':
         if k=='css':opt['css']=re.search(r'<style[^>]*>(.*?)</style>',open(v,encoding='utf-8').read(),re.S).group(1)
         elif k=='jeu':jx=tuple(v.split(','))
         else:opt[k]=int(v) if v.isdigit() else v
+    if opt.get('moteur')=='webkit' and (not webkit.python() or {'css','tailles','contraste'}&set(opt)):sys.exit('--moteur webkit : WebKit absent de cette machine (webkit.py dit comment l\'installer), ou utilisé avec --css, --tailles ou --contraste')
     t=time.time();R=[];nb=0;D={};F={}
     for r in lance(a or None,jx,int(opt.pop('n',6)),**opt):   # chaque écran s'affiche dès qu'il est fini
         R.append(r);vu={}

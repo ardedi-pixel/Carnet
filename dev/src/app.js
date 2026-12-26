@@ -490,7 +490,7 @@ function checkGoals(){const hit=[];S.goals.forEach(g=>{if(g.done&&goalCur(g)<g.t
 /* v9.3 : à appeler avant un changement qu'on peut annuler ; rend la fonction qui remet les objectifs et les défis rouverts, avec leur date */
 function goalKeep(){const G=S.goals.map(g=>[g,g.done]),C=arr(S.chals).map(c=>[c,c.st,c.dn]);return()=>{G.forEach(([g,d])=>{g.done=d});C.forEach(([c,s,d])=>{c.st=s;c.dn=d});checkGoals()}}
 function renderGoals(){$('goalList').innerHTML=S.goals.length?S.goals.map((g,i)=>{const c=goalCur(g),p=Math.min(1,c/g.target),u=unitL(g.unit),done=c>=g.target,days=g.by?jEntre(TK,g.by):null;
-    return '<div class="goal'+(done?' done':'')+'"><div class="gh"><b>'+esc(g.ex)+' : '+fmtN(g.target)+' '+u+'</b><button type="button" class="ib sm2" data-gdel="'+i+'" aria-label="Supprimer l\'objectif">'+TRASH+'</button></div><span class="track big"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><p class="note">'+(done?'Objectif atteint ✓':fmtN(c)+' / '+fmtN(g.target)+' '+u+' · encore '+fmtN(g.target-c)+' '+u)+(days!==null&&!done?' · '+(days>0?'J-'+days:days===0?'échéance aujourd\'hui':'échéance passée'):'')+'</p></div>'}).join('')
+    return '<div class="goal'+(done?' done':'')+'"><div class="gh"><b>'+esc(g.ex)+' : '+fmtN(g.target)+' '+u+'</b><button type="button" class="ib sm2" data-gdel="'+i+'" aria-label="Supprimer l\'objectif">'+TRASH+'</button></div><span class="track big"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><p class="note" data-h="1">'+(done?'Objectif atteint ✓':fmtN(c)+' / '+fmtN(g.target)+' '+u+' · encore '+fmtN(g.target-c)+' '+u)+(days!==null&&!done?' · '+(days>0?'J-'+days:days===0?'échéance aujourd\'hui':'échéance passée'):'')+'</p></div>'}).join('')
    :'<p class="findsub">Aucun objectif pour l\'instant. Fixe-toi un défi, par exemple 20 tractions d\'ici mars.</p>';
   const cur=$('gEx').value;$('gEx').innerHTML='<option value="">Exercice…</option>'+allEx().map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('')}
 
@@ -518,9 +518,10 @@ function renderGuideList(){const raw=(($('gxQ')||{}).value||'').trim(),L=allEx()
 /* ---------- export ---------- */
 const exTr=t=>/\p{L}{3}/u.test(t)?trS(t):t; /* « 11/10/9 · 75 kg » n'a rien à traduire : 10 ans de séances s'exportent deux fois plus vite en anglais */
 const perfPlain=(s,x)=>{const p=s.perf&&s.perf[x];if(!p)return '';if(Array.isArray(p.sets)&&p.sets.length)return exTr(' '+perfSets(p,x));let t='';if(p.sec)t=' '+(p.s>1?p.s+'x':'')+p.sec+' s';else if(p.s&&p.r)t=' '+p.s+'x'+p.r;else if(p.r)t=' '+p.r+' rép.';else if(p.s)t=' '+p.s+' série'+(p.s>1?'s':'');if(p.kg)t+=' '+numL(p.kg)+' kg';return exTr(t)};
+/* v9.3 : rend vrai si le fichier est vraiment sorti de l'appli, faux si la personne a annulé le partage */
 async function shareFile(blob,name){let f=null;try{f=new File([blob],name,{type:blob.type})}catch(e){}
-  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},5000)}
+  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},5000);return true}
 function exportCSV(){const H=['Date','Jour','Moment','Lieu','Types','Exercices','Durée (min)','Ressenti','Volume (kg)','Note'].map(trS),q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v)&&!/^[+-]?[\d.,]+$/.test(v))v=' '+v;/* v9.3 : « - genou sensible » n'est pas une formule pour un tableur (il affichait une erreur) */return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=S.sessions.slice().sort((a,b)=>a.date<b.date?1:-1).map(s=>[s.date.split('-').reverse().join('/'),parse(s.date).toLocaleDateString(LOC(),{weekday:'long'}),trS(s.tod?todN[s.tod]:''),trS(plN[s.place]||s.place),s.types.filter(okT).map(t=>trS(tyN[t])).join(', '),s.ex.map(x=>trS(x)+perfPlain(s,x)).join(', '),s.dur||'',trS(feelOf(s)||''),sVol(s)?Math.round(sVol(s)):'',s.note||'']);
   shareFile(new Blob(['﻿'+[H].concat(rows).map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'carnet-seances-'+TK+'.csv')}
@@ -645,7 +646,7 @@ function renderTm(){$('tmSeg').innerHTML=[['rest','Repos'],['emom','EMOM'],['pyr
   $('tmBox').innerHTML=tmTab==='rest'?'<p class="findsub">Touche une durée pour lancer le repos.</p><div class="tgrid">'+[30,45,60,90,120,150,165,180].map(s=>'<button type="button" class="tchip" data-rsec="'+s+'">'+mmssL(s)+'</button>').join('')+'</div><p class="note">Conseil : 2 min 45 à 3 min entre chaque série.</p>':tmTab==='emom'?emHtml():tmTab==='pyr'?pyHtml():lestHtml();
   if(tmTab==='lest')renderLC()}
 function renderLC(){const bw=parseFloat(($('lcBw')||{}).value)||0,l=parseFloat(($('lcL')||{}).value)||0,p=parseFloat(($('lcP')||{}).value)||0,r5=v=>Math.round(v*2)/2;
-  $('lcOut').innerHTML=bw?(l?'<div><b>'+fmtN(l/bw*100)+' %</b><span>de ton poids du corps</span></div><div><b>'+fmtN(bw+l)+' kg</b><span>charge totale soulevée</span></div>':'<p class="note">Entre ton lest pour voir le pourcentage.</p>'):'<p class="note">Entre ton poids du corps. Il est repris de tes mesures (Progrès → Mesures) si tu l\'as noté.</p>';
+  $('lcOut').innerHTML=bw?(l?'<div><b>'+fmtN(l/bw*100)+' %</b><span>de ton poids du corps</span></div><div><b>'+fmtN(bw+l)+' kg</b><span>charge totale soulevée</span></div>':'<p class="note">Entre ton lest pour voir le pourcentage.</p>'):'<p class="note" data-h="1">Entre ton poids du corps. Il est repris de tes mesures (Progrès → Mesures) si tu l\'as noté.</p>';
   $('lcOut2').innerHTML=bw&&p?'<div><b>'+fmtN(r5(bw*p/100))+' kg</b><span>de lest pour '+fmtN(p)+' % de ton poids</span></div>':'';
   $('lcTab').innerHTML=bw?[10,20,30,40,50].map(q=>'<span>+'+q+' % <b>'+fmtN(r5(bw*q/100))+' kg</b></span>').join(''):''}
 
@@ -658,7 +659,7 @@ const WU={salle:[['5 min de vélo','Pour réveiller le cœur et le corps.','t300
  street:[['5 min de corde à sauter','Pour réveiller le cœur et le corps.','t300'],
   ['Élastique','Échauffe le haut du corps :',['Coiffe des rotateurs : rotations externes et internes','Omoplates','Pecs','Biceps','Triceps','Dislocations d\'épaule']],
   ['Anneaux','Rotations d\'épaule avec les anneaux.',null]]};
-function wuCalc(){const w=+S.wuW;if(!w)return '<p class="note">Entre ta charge de travail pour voir tes charges d\'échauffement.</p>';const r=v=>fmtN(Math.round(v/2.5)*2.5);return '<span>5 × <b>'+r(w*.5)+' kg</b></span><span>3 × <b>'+r(w*.75)+' kg</b></span><span>1 × <b>'+r(w*.9)+' kg</b></span>'}
+function wuCalc(){const w=+S.wuW;if(!w)return '<p class="note" data-h="1">Entre ta charge de travail pour voir tes charges d\'échauffement.</p>';const r=v=>fmtN(Math.round(v/2.5)*2.5);return '<span>5 × <b>'+r(w*.5)+' kg</b></span><span>3 × <b>'+r(w*.75)+' kg</b></span><span>1 × <b>'+r(w*.9)+' kg</b></span>'}
 const ramp=()=>'<div class="wuramp"><div><b>5 reps</b><span>50 %</span></div><div><b>3 reps</b><span>75 %</span></div><div><b>1 rep</b><span>90 %</span></div></div><label class="wuw">Ta charge de travail (kg)<input id="wuW" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.5" placeholder="Ex. 80" value="'+(S.wuW||'')+'"></label><div id="wuCalc" class="wucalc">'+wuCalc()+'</div>';
 function renderWU(){const sal=S.wuMode!=='street',L=WU[sal?'salle':'street'];
   $('wuBox').innerHTML='<div class="seg full" role="group" aria-label="Lieu"><button type="button" data-wum="salle" aria-pressed="'+sal+'">Salle</button><button type="button" data-wum="street" aria-pressed="'+!sal+'">Street</button></div>'
@@ -859,7 +860,7 @@ document.addEventListener('click',async e=>{
   else if(t.id==='fab')openForm();
   else if(t.id==='redo'&&form){const l=lastSess();if(l)s9Copy(l.id)}
   else if(t.dataset.onb!==undefined)onbGo(t.dataset.onb);
-  else if(t.id==='onbAgain'){S.onb=false;showOnb(0)}
+  else if(t.id==='onbAgain'){S.onb=false;showOnb.re=1;showOnb(0)}
   else if(t.id==='rest'){clearDemo();isRest(sel)?S.rest=S.rest.filter(k=>k!==sel):S.rest.push(sel);render();save()}
   else if(t.id==='cancel')s9Cancel();
   else if(form&&t.dataset.pl){form.place=t.dataset.pl;$('plHint').hidden=true;$('cPl').classList.remove('need');if($('err').textContent.includes('entraîné'))$('err').textContent='';drawForm()}

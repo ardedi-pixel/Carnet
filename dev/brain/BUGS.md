@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-097)._
+_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-101)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-097 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-101 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -373,14 +373,36 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-096 Records : un coin de page effacé dans WebKit [corrigé v9.3.0] [test]
 - Où : `.jkt>svg` (`71_v73.css`), Progrès > Records, depuis la v7.3. L'ombre posée sur le dessin de la veste des badges efface un rectangle de 44 × 56 px bien plus haut dans la page : le coin gauche de la carte « Test max du mois » et le « T » du titre (thème Hiver), le coin en haut à gauche de l'écran (thème Été).
 - Preuve : captures dans WebKit sous Linux, avec et sans l'ombre. Chromium dessine bien : rien ne le montrait avant. Pas confirmé sur un vrai iPhone.
-- Correction : ombre retirée (la veste a déjà son contour ; aucune différence visible en thème sombre, presque rien en thème clair). Plus aucune ombre de ce genre sur un dessin entier dans l'appli.
+- Correction : ombre retirée (la veste a déjà son contour ; aucune différence visible en thème sombre, presque rien en thème clair). Reste une lueur du même genre, autour de l'anneau de la semaine quand l'objectif est atteint (`.ring.full`, `61_ui.css`) : regardée dans WebKit à trois hauteurs de page, elle n'efface rien.
 - Test : `dev/tools/webkit.py` compare les points d'un noir absolu des 62 écrans avec Chromium ; une version abîmée dans `epreuve.py` (l'ombre remise).
 
 ### B-097 Une explication se dépliait toute seule et poussait les boutons [corrigé v9.3.0] [test]
 - Où : `helpify` (`30_ui6.js`), en 9.2.1 et avant. Les longues explications sont rangées derrière un « i », mais seulement à l'ouverture d'une page. Une carte redessinée ensuite les montrait en entier : « Mes données » quand la sauvegarde automatique se termine (« Exporter » descendait de 90 px sous le doigt), Skills (étape touchée), Records (« Noter décembre »), Préparation, Conseils, Personnage.
 - Trouvé en comparant les images de WebKit et de Chromium : la sauvegarde ne finissait pas au même moment.
 - Correction : le guetteur de `59_mobile9.js`, qui voit déjà passer tout ce qui est redessiné, range aussi les explications ; une explication ouverte par la personne reste ouverte. Valable pour toutes les cartes, présentes et futures.
-- Test : `t16.py`, étape AP ; règle du robot après chaque toucher (« explication dépliée toute seule ») ; une version abîmée dans `epreuve.py`.
+- À l'inverse, une consigne ou un résultat seul dans sa zone reste toujours visible (`data-h` dans le texte source) : « Entre ta charge de travail… » (Préparation, caché dès l'ouverture en 9.2.1 : la zone paraissait vide), « Entre ton poids du corps… » (Minuteurs, Lest), historique des sauvegardes vide, ligne de chaque objectif.
+- Test : `t16.py`, étape AP ; règles du robot après chaque toucher (« explication dépliée toute seule », « message caché, sa zone paraît vide ») ; deux versions abîmées dans `epreuve.py`.
+
+### B-098 « J'ai un code » pouvait remplacer tout le carnet sans demander [corrigé v9.3.0] [test]
+- Où : Réglages, « Revoir l'introduction », puis « J'ai un code de transfert » (`onbCode`, `importCode`, `90_settings6.js`), en 9.2.1 et avant. L'écran est prévu pour un téléphone neuf ; revu sur un téléphone déjà utilisé, il remplaçait tout, sans question ni « Annuler » (75 séances devenaient 2). Il ne restait que l'historique des sauvegardes.
+- Correction : si le téléphone a déjà servi, même aperçu que pour tout import (`bkFromText`) : « Fusionner » par défaut, « Remplacer » confirmé. Sur un téléphone neuf, rien ne change.
+- Test : `t16.py`, étape AQ ; une version abîmée dans `epreuve.py`.
+
+### B-099 « Copier mon code » disait « copié » sans avoir copié (iPhone) [corrigé v9.3.0] [test]
+- Où : assistant « Nouvelle icône » (`icoWizard`, `90_settings6.js`), en 9.2.1 et avant. Le code était préparé après le toucher ; Safari refuse une copie faite après une attente, et la solution de secours disait « Code copié ✓ » sans regarder le résultat. L'étape suivante demande de coller ce code, la dernière de supprimer l'ancienne icône.
+- Correction : code prêt avant le toucher, `copyTxt` rend vrai seulement si c'est copié ; sinon le code s'affiche, à copier à la main. Refus de Safari simulé, pas vu sur un vrai iPhone.
+- Test : `t16.py`, étape AQ ; une version abîmée dans `epreuve.py`.
+
+### B-100 Un partage annulé comptait comme une sauvegarde faite [corrigé v9.3.0] [test]
+- Où : « Exporter » (`bkExport`, `15_backup.js`) et « Exporter avec un mot de passe » (`89_crypt.mjs`), en 9.2.1 et avant : fenêtre de partage ouverte puis fermée, « Dernier fichier exporté : aujourd'hui » s'affichait, et le rappel mensuel se taisait. Même chose pour l'agenda des compléments (« À jour » sans rien d'ajouté, `spIcsOpenA`).
+- Correction : `shareFile` rend vrai seulement si le fichier est parti ; `bkSorti` note la date dans ce cas seulement.
+- Test : `t16.py`, étape AQ ; une version abîmée dans `epreuve.py`.
+
+### B-101 Changer la date d'une mesure effaçait les autres mesures du jour d'arrivée [corrigé v9.3.0] [test]
+- Où : `mzWrite` (`66_mesures.js`), Progrès > Mesures, en 9.2.1 et avant. Un poids du 10 déplacé au 12 effaçait le tour de taille noté le 12, sans message ni « Annuler ».
+- Trouvé en relisant tous les endroits du code qui retirent ou remplacent une donnée (150 passages).
+- Correction : seule la même mesure est remplacée, le reste du jour d'arrivée est gardé ; si une valeur est remplacée, le bandeau le dit et « Annuler » la rend.
+- Test : `t16.py`, étape AQ ; une version abîmée dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

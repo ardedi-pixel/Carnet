@@ -65,6 +65,8 @@ return {
    const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/\b(undefined|NaN|null|Infinity)\b|\[object /.test(n.data)&&n.parentElement&&!/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)&&vis(n.parentElement)){p.push('texte « '+n.data.trim().slice(0,60)+' »');break}}
    const nb=document.querySelector('nav');if(nb&&vis(nb)&&Math.abs(nb.getBoundingClientRect().bottom-innerHeight)>1||visualViewport.offsetTop>1)p.push('barre du bas décalée');
    const ids={};document.querySelectorAll('[id]').forEach(e=>{if(e.closest('#splash'))return;if(ids[e.id])ids[e.id]++;else ids[e.id]=1});const du=Object.keys(ids).filter(k=>ids[k]>1);if(du.length)p.push('identifiant en double : '+du.slice(0,3).join(', '));
+   /* une carte redessinée doit ranger de nouveau ses longues explications derrière leur « i » (helpify) : sinon elles se déplient toutes seules et poussent les boutons */
+   document.querySelectorAll('main section.panel p.findsub:not([id]):not([data-h]),main section.panel p.note:not([id]):not([data-h])').forEach(e=>{const t=e.textContent.trim();if(t.length>=56&&vis(e)&&!e.closest('#sheet,#gsheet,.onb,.hbx')&&e.closest('section').querySelector('h2,h3'))p.push('explication dépliée toute seule : « '+t.slice(0,50)+'… »')});
    if(window.__xss)p.push('TEXTE PIÉGÉ EXÉCUTÉ');else if(document.querySelector('img[src="x"]'))p.push('TEXTE PIÉGÉ INSÉRÉ DANS LA PAGE');
    for(const m of (window.CARNET_ERR||[]).splice(0))p.push('erreur rattrapée : '+m.slice(0,200));
    try{const d=JSON.parse(localStorage.getItem('carnet-seances')||'{}');if(!Array.isArray(d.sessions))p.push('données illisibles')}catch(e){p.push('données illisibles')}

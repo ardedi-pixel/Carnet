@@ -7,7 +7,8 @@
   python3 dev/tools/qualite.py en-ligne        après publication : le site en ligne est identique et démarre
 Chaque résultat est noté dans dev/qualite.json avec l'empreinte des fichiers publiés : on peut lancer les contrôles par morceaux, et le moindre
 changement de l'appli remet tout à faire. Les tests tournent sur une copie figée du site (copie.py) : rien à démarrer avant.
-Jamais couvert : un vrai iPhone, Safari. Tout est simulé dans Chromium ; la dernière minute se fait sur le téléphone."""
+Jamais couvert : un vrai iPhone, Safari. Tout est simulé dans Chromium et, pour les écrans et les gestes essentiels, dans WebKit (la famille de moteur
+de Safari) ; la dernière minute se fait sur le téléphone."""
 import sys,os,re,json,time,hashlib,subprocess,fcntl,shutil,tempfile,calendar,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 T=os.path.dirname(os.path.abspath(__file__));DEV=os.path.dirname(T);RAC=os.path.dirname(DEV);sys.path.insert(0,T)
@@ -142,16 +143,19 @@ def robot(u,court=False):
 def lisible(u):
     """Contraste, taille, largeur : 12 thèmes, 320 à 430 px, grand texte"""
     c,o=py('dev/tools/lisible.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
+def webkit(u):
+    """Dans WebKit, la famille de moteur de Safari : rien de coupé, les mêmes textes et courbes que dans Chromium, une séance notée reste après fermeture"""
+    c,o=py('dev/tools/webkit.py',CARNET=u);return (None if c==3 else c==0),fin(o,1) if c in(0,3) else fautes(o)
 def images(u):
     """Images à partager : rien de caché, rien de coupé, texte lisible dans les 12 thèmes, en français et en anglais"""
     c,o=py('dev/tools/images.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
 def vitesse(u):
     """Rapide avec 10 ans de séances sur un téléphone 4 fois plus lent"""
     c,o=py('dev/tools/vitesse.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
-ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,ouverture,chiffres,abime,pieges,vitesse,lisible,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
+ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,ouverture,chiffres,abime,pieges,vitesse,lisible,webkit,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
 # un contrôle qui réussit doit aussi avoir fait tout son travail : nombre de vérifications lu dans son compte rendu, minimum attendu
 # (un test sauté sans erreur passerait sinon inaperçu). À relever quand des tests sont ajoutés, à baisser seulement si un test est retiré exprès.
-MINI={'code':[(r'(\d+) lignes',4000)],'textes':[(r'(\d+) textes et',2000),(r'(\d+) phrases composées',1200)],'surete':[(r'(\d+) / ',66)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',20000),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',355),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',61)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',1600),(r'(\d+) « Annuler »',110)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',850)]}
+MINI={'code':[(r'(\d+) lignes',4000)],'textes':[(r'(\d+) textes et',2000),(r'(\d+) phrases composées',1200)],'surete':[(r'(\d+) / ',66)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',20000),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',355),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',62)],'webkit':[(r'(\d+) écrans',62),(r'(\d+) textes comparés',15000),(r'(\d+) parcours',6)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',1600),(r'(\d+) « Annuler »',110)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',850)]}
 def assez(k,det):
     for motif,mini in MINI.get(k,()):
         n=sum(map(int,re.findall(motif,det)))

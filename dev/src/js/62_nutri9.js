@@ -129,15 +129,15 @@ let NT=null;
 function n9Html(){const L=NT&&NT.items||[];
   let h='<div class="nt9"><label class="nt9l" for="nt9in">Qu\'as-tu mangé ?</label><div class="nt9a"><input id="nt9in" autocomplete="off" maxlength="300" enterkeyhint="go" placeholder="3 œufs, 100 g de riz" value="'+esc(NT&&NT.text||'')+'"><button type="button" class="btn sm" data-nt9="go">Calculer</button></div>';
   if(L.length){const ok=L.filter(it=>!it.need&&it.k!==null),tk=ok.reduce((a,it)=>a+it.k,0),tp=ok.reduce((a,it)=>a+it.p,0),wait=L.filter(it=>it.need).length;
-    h+='<div class="nt9v" role="group" aria-label="À vérifier avant d\'ajouter"><div class="nl7h"><span>À vérifier</span><span>Kcal</span><span>Prot</span></div>'+L.map((it,i)=>n9Row(it,i)).join('')
-      +'<div class="nl7s"><span>Total</span><span>'+nfmt(tk)+'</span><span>'+gfmt(tp)+'</span></div>'
+    h+='<div class="nt9v" role="group" aria-label="À vérifier avant d\'ajouter"><div class="nl7h"><span>À vérifier</span>'+nl7x('Kcal','Prot')+'</div>'+L.map((it,i)=>n9Row(it,i)).join('')
+      +'<div class="nl7s"><span>Total</span>'+nl7x(nfmt(tk),gfmt(tp))+'</div>'
       +(wait?'<p class="nt9w">'+esc(wait===1?'Une précision à donner avant d\'ajouter.':wait+' précisions à donner avant d\'ajouter.')+'</p>':'')
       +'<div class="nt9b"><button type="button" class="btn ghost sm" data-nt9="clear">Effacer</button><button type="button" class="btn sm" data-nt9="add"'+(ok.length&&!wait?'':' disabled')+'>Ajouter au jour</button></div>'
       +'<p class="nt9s">Valeurs moyennes (tables CIQUAL et USDA, plats : estimation). Touche une valeur pour la corriger.</p></div>'}
   return h+'</div>'}
 function n9Row(it,i){const tag=it.f&&(it.f.est||it.est)?' <small class="nt9e">estimation</small>':'',num=(k,v,st)=>'<input type="text" inputmode="decimal" autocomplete="off" min="0" step="'+st+'" value="'+(v===null?'':esc(String(k==='k'?Math.round(v):r1(v))))+'" data-nt9v="'+i+':'+k+'" aria-label="'+esc(it.name+' · '+(k==='k'?'kcal':'protéines (g)'))+'">';
   let h='<div class="nt9r'+(it.need?' need':'')+'"><span class="nl7n"><span>'+esc(it.name)+tag+'</span><small>'+esc(it.need==='unk'?'Pas trouvé : entre les valeurs ou retire-le':it.need?'« '+it.raw+' »':n9Qty(it))+'</small></span>'
-    +(it.need&&it.need!=='unk'?'<span></span><span></span>':num('k',it.k,'1')+num('p',it.p,'0.1'))+'<button type="button" class="ib sm2" data-nt9rm="'+i+'" aria-label="'+esc('Retirer '+it.name)+'">'+ico('close')+'</button></div>';
+    +'<span class="nl7x">'+(it.need&&it.need!=='unk'?'':num('k',it.k,'1')+num('p',it.p,'0.1'))+'<button type="button" class="ib sm2" data-nt9rm="'+i+'" aria-label="'+esc('Retirer '+it.name)+'">'+ico('close')+'</button></span></div>';
   if(it.need==='size'||it.need==='qty'){const c=it.n&&it.n>0?it.n:1;
     h+='<div class="nt9q"><span>'+esc(it.need==='size'?(c>1?fmtN(c)+' × quelle taille ?':'Quelle taille ?'):'Combien ?')+'</span><div class="chips">'+it.f.por.map((p,j)=>'<button type="button" class="chip" data-nt9p="'+i+':'+j+'">'+esc(p[0]+' · '+gfmt(p[1]*(it.need==='size'?c:1))+' g')+'</button>').join('')
       +'<label class="nt9g"><input type="text" inputmode="decimal" autocomplete="off" min="1" step="1" placeholder="g" data-nt9g="'+i+'" aria-label="'+esc(it.name+' · grammes')+'"><span>g</span></label></div></div>'}

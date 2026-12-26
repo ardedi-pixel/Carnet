@@ -14,7 +14,8 @@ function m9Dec(el){if(el.__m9||!M9V||!M9V.get)return;el.__m9=1;const raw=M9V.get
   Object.defineProperty(el,'value',{configurable:true,get(){return M9V.get.call(this).replace(/\s+/g,'').replace(',','.')},set(v){M9V.set.call(this,m9Show(v))}});
   if(raw&&/[.,]/.test(raw))M9V.set.call(el,m9Show(raw))}
 function m9Scan(r){if(!r||!r.querySelectorAll)return;if(r.matches&&r.matches('input[inputmode="decimal"]'))m9Dec(r);r.querySelectorAll('input[inputmode="decimal"]').forEach(m9Dec)}
-try{new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)m9Scan(n)}))).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+/* tout ce qui est redessiné passe ici ; v9.3 : une carte redessinée toute seule range aussi ses longues explications derrière leur « i » (elles se dépliaient et poussaient les boutons) */
+try{new MutationObserver(L=>{let neuf=0;L.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){m9Scan(n);neuf=1}}));if(neuf)helpify()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 m9Scan(document.body);
 /* ---- vibration et double toucher ---- */
 function hap9(ms){try{if(navigator.vibrate&&!document.documentElement.classList.contains('rm'))navigator.vibrate(ms||8)}catch(e){}}

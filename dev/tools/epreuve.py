@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le contrôle qualité est-il fiable ? Chaque contrôle reçoit une version de l'appli abîmée exprès et doit la refuser, pour la bonne raison.
   python3 dev/tools/epreuve.py                les contrôles rapides (environ 4 min)
-  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour ouverture film attente chiffres abime pieges vitesse lisible images robot mobile regressions)
+  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour ouverture film attente chiffres abime pieges vitesse lisible webkit images robot mobile regressions)
 À refaire quand un outil de contrôle change. Tout se passe dans une copie temporaire : le projet n'est jamais touché."""
 import os,sys,re,shutil,subprocess,tempfile,time
 from concurrent.futures import ThreadPoolExecutor
@@ -89,15 +89,16 @@ CAS=[
  ('vitesse','un écran lent',J+'70_prog.mjs','export function renderStatsPage(){','export function renderStatsPage(){for(const t=performance.now();performance.now()-t<350;);','stats'),
  ('lisible','un texte trop pâle','dev/src/css/90_v93.css','','\n.rw9b small{opacity:.3}','× 0.30'),
  ('lisible','un bouton qui sort de sa carte','dev/src/css/90_v93.css','','\n.acts{flex-wrap:nowrap!important}.acts .btn{white-space:nowrap!important;min-width:260px!important}','bouton hors de sa carte'),
- ('lisible','un titre d\'écran coupé par « … »','dev/src/app.js','if(w>l+.05)h.style','if(w>l+9e9)h.style','titre tronqué'),
+ ('lisible','un titre d\'écran coupé par « … »','dev/src/app.js','if(w<=l+.05)return;','if(w<=l+9e9)return;','titre tronqué'),
  ('lisible','un mot coupé en deux en grand texte','dev/src/css/90_v93.css','','\n.rw9n{max-width:52px}','mot coupé'),
  ('lisible','un texte illisible dans un écran rare (nouvelle version)','dev/src/style.css','.upd button{border:0;background:var(--on-lead,#101010);color:var(--lead);','.upd button{border:0;background:#101010;color:var(--hi);','bouton « Mettre à jour » confondu'),
  ('lisible','un bouton noir sur fond noir (minuteur, thème Minimal)','dev/src/css/64_v62.css','--lead:var(--lead-dk);--acct','--acct','bouton « Terminer le repos » confondu'),
  ('lisible','le minuteur en pause blanc sur blanc (thèmes clairs)','dev/src/style.css','.tmo{position:fixed;inset:0;z-index:45;','[data-theme=light] .tmo{background:rgba(243,243,239,.98)}\n.tmo{position:fixed;inset:0;z-index:45;','r-pause'),
- ('lisible','le nom d\'un complément écrasé par son état','dev/src/css/90_v93.css','.sp7rn b,.nl7n>span,.tpt #tpL','.nl7n>span,.tpt #tpL','texte coupé « Magnésium'),
+ ('lisible','le nom d\'un complément écrasé par son état','dev/src/css/90_v93.css','.sp7rn b,.tpt #tpL','.tpt #tpL','texte coupé « Magnésium'),
  ('lisible','la date et le prénom de l\'accueil sous la loupe','dev/src/css/90_v93.css','.h72t{right:calc(max(4vw,16px) + 102px)}','.h72t{right:76px}','sous le bouton « Rechercher »'),
  ('lisible','un en-tête plus large que sa colonne (EMOM, pyramide)','dev/src/css/90_v93.css','.s9ef2 small{font-size:min(calc(11px*var(--fs,1)),3.5vw);overflow:visible}html.fs-l .s9em{grid-template-columns:repeat(2,minmax(0,1fr))}','.s9ef2 small{overflow:visible}','plus large que sa colonne'),
  ('lisible','un nom d\'exercice coupé par le bouton de son format','dev/src/css/90_v93.css','.s9top b{flex:1 1 auto;width:min-content;','.s9top b{flex:1 1 0;min-width:0;','mot coupé « Rétractions »'),
+ ('lisible','un aliment coupé en morceaux dans la phrase à vérifier (grand texte)','dev/src/css/68_v71.css','.nl7n{flex:1 1 0px;min-width:auto;','.nl7n{flex:1 1 0px;min-width:0;','r-phrase'),
  ('lisible','un champ laissé avec le style du navigateur','dev/src/css/90_v93.css','','\n#fNote{border:2px inset gray!important}','fNote'),
  ('images','le personnage dessiné par-dessus les chiffres du mois',J+'85_share6.js','sz=Math.min(560,H-106-y-ht)','sz=900','caché par un autre dessin'),
  ('lisible','le bilan du mois impossible à fermer sur un petit écran','dev/src/css/90_v93.css','','\n.pcard{overflow:hidden}','hors d\'atteinte « Continuer'),
@@ -130,6 +131,7 @@ CAS=[
  ('robot','la page qui remonte toute seule quand on valide une étape',J+'72_skills.js',"rowSel(document.querySelector('.sk8pick'))","{const a=document.querySelector('.sk8pick .on');if(a)a.scrollIntoView({block:'nearest',inline:'center'})}",'[data-sk='),
  ('robot','la page des réglages qui remonte quand on touche un choix','dev/src/app.js','function rowSel(r){requestAnimationFrame(()=>{','function rowSel(r){(f=>f())(()=>{','[data-c6='),
  ('robot','« 1 min 30 » coupé dans la liste du repos prévu',J+'67_plan.js',"v?v<60?v+' s':mmss(v):'–'","v?mmssL(v):'–'",'valeur de liste coupée'),
+ ('robot','une carte redessinée qui déplie toutes ses explications',J+'59_mobile9.js','if(neuf)helpify()','','explication dépliée toute seule'),
  ('robot','le titre d\'une feuille collé contre son premier choix','dev/src/css/90_v93.css','#gbox h3+:is(.pl7opts,.seg),','','texte collé ('),
  ('mobile','le test max rouvre le clavier',J+'72_tests.mjs',"if(b.dataset.tstv){sel=b.dataset.tstv;","if(b.dataset.tstv){sel=b.dataset.tstv;ed=true;renderTests();document.querySelector('[data-tst]').focus();return;",'clavier'),
  ('regressions','un programme dont les jours changent sans que le calendrier suive',J+'67_plan.js','function plRegen(p){','function plRegen(p){if(1)return;','jour habituel changé'),
@@ -167,9 +169,15 @@ CAS=[
  ('regressions','les jours passés d\'un complément qui changent quand on ajoute une prise',J+'63_supp.js','const spTk=(x,k)=>((x.tkh&&x.tkh.find(h=>k<=h.to))||x).tk;','const spTk=(x,k)=>x.tk;','AO ajouter « Midi »'),
  ('regressions','des séries perdues en renommant un exercice',J+'79_lib.js','if(i<0||p[a]&&p[b])return;','if(i<0)return;','AO renommer vers'),
  ('regressions','des tractions en L-sit créées en secondes','dev/src/app.js',"if(isTimed(n)&&REPS_RE.test(norm(n)))S.tset[n]=0;",'','AL « Tractions L-sit »'),
+ # défauts qui n'existent pas dans Chromium (webkitRequestFileSystem n'existe que là) : seul le passage dans WebKit peut les voir
+ ('webkit','un titre que seule la famille de moteur de l\'iPhone coupe','dev/src/app.js',"const w=L();h.style.cssText='';return w};","const g=document.createRange();g.selectNodeContents(h);const w=g.getBoundingClientRect().width;h.style.cssText='';return w};",'titre tronqué'),
+ ('webkit','une erreur qui n\'arrive pas dans Chromium','dev/src/app.js','function fitHead(){',"function fitHead(){if(!window.webkitRequestFileSystem)setTimeout(()=>{throw new Error('épreuve')},0);",'erreur dans la page'),
+ ('webkit','un nombre affiché autrement que dans Chromium',J+'62_nutri.js','gfmt=v=>fmtN(r1(v))','gfmt=v=>fmtN(r1(v)+(window.webkitRequestFileSystem?0:1))','affiché autrement'),
+ ('webkit','un coin de page effacé par l\'ombre d\'un dessin','dev/src/css/71_v73.css','','\n.jkt>svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}','effacé dans WebKit'),
+ ('webkit','une séance notée qui n\'est pas enregistrée','dev/src/app.js','async function save(){if(window.CARNET_WIPED)return;','async function save(){if(window.CARNET_WIPED||!window.webkitRequestFileSystem&&S.sessions.length===9)return;','une séance notée est enregistrée'),
 ]
 # contrôles longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
-GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages'.split()}
+GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition'],'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages'.split()}
 OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture
 RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
 def copie(d,k):

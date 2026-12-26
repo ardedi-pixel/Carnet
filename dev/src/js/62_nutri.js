@@ -8,7 +8,7 @@
    Clés des versions précédentes gardées telles quelles (goal, sex, age, ht, act, tf, auto, tgt, fav, my, meals, rec, w) : rien n'est supprimé. */
 const NSLOT=['b','l','s','d'],NSORD={b:1,l:2,s:3,d:4};
 let nutD='',nutHN=7;
-const r1=v=>Math.round(v*10)/10,nfmt=v=>fmtN(Math.round(v)),gfmt=v=>fmtN(r1(v)),kfmt=v=>{const r=Math.round(v);return Math.abs(r)>=1000?r.toLocaleString(LOC()):String(r)}; /* kfmt : chiffre seul dans son élément (séparateur de milliers) */
+const r1=v=>Math.round(v*10)/10,nfmt=v=>fmtN(Math.round(v)),gfmt=v=>fmtN(r1(v)),kfmt=v=>{const r=Math.round(v);return Math.abs(r)>=1000?r.toLocaleString(LOC()):String(r)},nl7x=(k,p)=>'<span class="nl7x"><span>'+k+'</span><span>'+p+'</span></span>'; /* kfmt : chiffre seul dans son élément (séparateur de milliers) */
 const nrm=s=>String(s||'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'');
 /* objectifs affichés par les v7.0-7.1 (estimation ou valeurs perso) : repris une seule fois, puis l'utilisateur décide */
 function nutOld(n){if(!n.goal)return null;if(n.auto===false&&n.tgt&&+n.tgt.kcal)return{kcal:+n.tgt.kcal,p:+n.tgt.p||0};
@@ -53,9 +53,9 @@ function renderNut(){const v=$('vNut');if(!v)return;if(!nutD||nutD>TK)nutD=TK;co
   let h='<section class="panel wide nc7 nc8"><div class="ndh"><button type="button" class="ib" data-nu="prev" aria-label="Jour précédent">'+ico('left')+'</button><label class="nd8d"><b>'+esc(nutHead())+'</b><input type="date" id="nuDate" value="'+nutD+'" max="'+TK+'" aria-label="Choisir un jour"></label><button type="button" class="ib" data-nu="next" aria-label="Jour suivant"'+(past?'':' disabled')+'>'+ico('right')+'</button></div>'
    +'<div class="nc7g">'+nCount('Kcal',x.k,n.kG,'','k')+nCount('Prot',x.p,n.pG,'g','p')+'</div>'
    +(past?'<button type="button" class="nlink nc8b" data-nu="today">Revenir à aujourd\'hui</button>':'')+'</section>';
-  h+='<section class="panel wide nl7 nl8"><h2 class="t">Journal</h2>'+(R.length?'<div class="nl7t"><div class="nl7h"><span>Aliment</span><span>Kcal</span><span>Prot</span></div>'
-     +R.map(r=>{const vv=itv(r.it),q=itQty(r.it);return '<button type="button" class="nl7r" data-ne="'+r.m+':'+r.i+'"><span class="nl7n"><span>'+esc(itName(r.it))+'</span>'+(q?'<small>'+esc(q)+'</small>':'')+'</span><span>'+kfmt(vv.k)+'</span><span>'+gfmt(vv.p)+'</span></button>'}).join('')
-     +'<div class="nl7s"><span>Total</span><span>'+kfmt(x.k)+'</span><span>'+gfmt(x.p)+'</span></div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant.')+'</p>')
+  h+='<section class="panel wide nl7 nl8"><h2 class="t">Journal</h2>'+(R.length?'<div class="nl7t"><div class="nl7h"><span>Aliment</span>'+nl7x('Kcal','Prot')+'</div>'
+     +R.map(r=>{const vv=itv(r.it),q=itQty(r.it);return '<button type="button" class="nl7r" data-ne="'+r.m+':'+r.i+'"><span class="nl7n"><span>'+esc(itName(r.it))+'</span>'+(q?'<small>'+esc(q)+'</small>':'')+'</span>'+nl7x(kfmt(vv.k),gfmt(vv.p))+'</button>'}).join('')
+     +'<div class="nl7s"><span>Total</span>'+nl7x(kfmt(x.k),gfmt(x.p))+'</div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant.')+'</p>')
    +'<div id="nt9box">'+n9Html()+'</div>'
    +'<details class="nt9man"'+(nManOpen()?' open':'')+'><summary>Saisie manuelle</summary><div class="nq7"><div class="nq7a"><label class="nq7f nq7n"><span>Aliment</span><input id="nqN" autocomplete="off" maxlength="60" placeholder="Œufs, riz, poulet…"></label><label class="nq7f nq7q"><span>Quantité</span><input id="nqQ" autocomplete="off" maxlength="30" placeholder="200 g"></label></div><div class="nq7s" id="nqS" hidden></div>'
    +'<div class="nq7a"><label class="nq7f"><span>Kcal</span><input id="nqK" type="text" inputmode="decimal" autocomplete="off" min="0" step="1"></label><label class="nq7f"><span>Prot (g)</span><input id="nqP" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.1"></label><button type="button" class="btn nq7b" data-nu="qadd">Ajouter</button></div></div></details>'

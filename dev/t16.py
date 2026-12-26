@@ -2094,6 +2094,17 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
           S.sessions.push(n('an2',['Tractions','Tractions AO']),n('an3',['Tractions']));lbRename('Tractions','Tractions AO',1);const o=['an2','an3'].map(i=>{const s=S.sessions.find(s=>s.id===i);return JSON.stringify([s.ex,Object.entries(s.perf).map(([x,p])=>x+' '+p.r)])});load(JSON.parse(bk));__t9.save();return o}""")
         ok(r==['[["Tractions","Tractions AO"],["Tractions 10","Tractions AO 11"]]','[["Tractions AO"],["Tractions AO 10"]]'],'AO renommer vers un nom déjà présent dans la même séance : aucune série perdue '+str(r))
     step('AO',AO)
+    # une carte redessinée garde ses longues explications rangées derrière leur « i » : elles se dépliaient toutes seules et poussaient les boutons (B-097)
+    def AP():
+        pg.goto(U);pg.wait_for_timeout(2300);pg.mouse.click(5,5);pg.evaluate("location.hash='#reglages-donnees'");pg.wait_for_timeout(600)
+        E="()=>{const p=document.querySelector('.bk7tip'),b=p.closest('section').querySelector('.hlpb');return [p.getClientRects().length,b.getAttribute('aria-expanded'),Math.round(document.querySelector('[data-bk=exp]').getBoundingClientRect().top)]}"
+        def sauve():pg.evaluate("__t9.bkSnap('man')");pg.wait_for_timeout(300);return pg.evaluate(E)
+        a=pg.evaluate(E);c=sauve();pg.locator('section:has(.bk7tip) .hlpb').click();pg.wait_for_timeout(400);d=pg.evaluate(E);e=sauve()
+        ok(a[:2]==[0,'false'] and c==a,'AP sauvegarde automatique pendant que « Mes données » est ouvert : l\'explication reste rangée, « Exporter » ne bouge pas '+str([a,c]))
+        ok(d[:2]==[1,'true'] and e==d,'AP explication ouverte par la personne : elle reste ouverte '+str([d,e]))
+        pg.evaluate("location.hash='#skills'");pg.wait_for_timeout(600);V="()=>[...document.querySelectorAll('main .note,main .findsub')].filter(p=>p.textContent.trim().length>=56&&p.getClientRects().length).length";v=pg.evaluate(V);pg.evaluate("document.querySelector('#skList .sk8b').click()");pg.wait_for_timeout(500)
+        ok(v==0 and pg.evaluate(V)==0,'AP étape de skill touchée : aucune explication ne se déplie '+str(v))
+    step('AP',AP)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

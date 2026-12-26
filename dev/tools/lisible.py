@@ -89,7 +89,8 @@ return {
      if(l<Math.min(parseFloat(getComputedStyle(e).maxWidth)||1e9,p.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-v)-1)o.push('titre coupé en deux « '+e.textContent.trim().slice(0,30)+' »')});
    /* v9.3, trouvé à l'œil en très grand texte : titre d'écran tronqué (« Complémen… »), mot coupé au milieu (« Decemb/er »), texte caché sous un bouton voisin, onglets qui se touchent */
    const plage=(x,i,j)=>{const g=document.createRange();if(j)g.setStart(x,i),g.setEnd(x,j);else g.selectNodeContents(x);return g},R0=rac(),h1=document.getElementById('hello');
-   if(!b&&h1&&vis(h1)&&plage(h1).getBoundingClientRect().width>h1.getBoundingClientRect().width+.05)o.push('titre tronqué « '+h1.textContent.trim().slice(0,30)+' »');
+   const seule=e=>{const a=e.style.cssText;e.style.cssText=a+';position:absolute;width:max-content;max-width:none';const l=e.getBoundingClientRect().width;e.style.cssText=a;return l}; /* largeur de tout le titre ; une plage de texte oublie la première lettre dans Safari */
+   if(!b&&h1&&vis(h1)&&seule(h1)>h1.getBoundingClientRect().width+.05)o.push('titre tronqué « '+h1.textContent.trim().slice(0,30)+' »');
    if(!b){const L=[...document.querySelectorAll('nav.tabs a span')].filter(vis).map(e=>plage(e).getBoundingClientRect());L.forEach((q,i)=>{if(i&&q.left-L[i-1].right<3)o.push('onglets du bas collés : '+[...document.querySelectorAll('nav.tabs a span')].filter(vis).slice(i-1,i+1).map(e=>e.textContent).join(' / '))})}
    /* texte coupé par « … » : seuls des extraits ont le droit de l'être (résultats de recherche, adresse d'un lien, début d'une note, aliment à toucher d'un geste) */
    R0.querySelectorAll('*').forEach(e=>{if(e.tagName==='INPUT'||getComputedStyle(e).textOverflow!=='ellipsis'||e.closest('svg,.fd8r,.lkt,.lb8nbi,.nq8k')||!vis(e)||e.clientWidth<2)return;if(e.scrollWidth>e.clientWidth+1)o.push('texte coupé « '+e.textContent.trim().slice(0,40)+' »')});
@@ -177,9 +178,11 @@ MES=r"""async([b64,T])=>{const im=new Image();im.src='data:image/png;base64,'+b6
  return o}"""
 # des noms longs comme dans un vrai carnet (l'essai « nom de 60 lettres » vérifie l'extrême, celui-ci l'ordinaire)
 NOMS={'Développé militaire':'Développé couché haltères prise neutre','Curl haltères':'Extension triceps à la poulie haute','Rowing haltère':'Rowing buste penché à la barre','Magnésium':'Magnésium bisglycinate 300','Poulet et riz':'Poulet rôti, riz basmati et haricots verts','Street et salle':'Programme street workout et salle','Jambes':'Bas du corps et gainage','Mes repères':'Mes repères techniques pour les tractions','100 tractions':'100 tractions par semaine en décembre'}
-def longs(d):
+# des noms courts dont un mot est long (12 à 14 lettres) : en grand texte, il se coupait en deux au lieu de prendre la place des chiffres
+MOTS={'Poulet et riz':'Pamplemousse vinaigrette','Pâtes bolognaise':'Champignons et concombres','Skyr':'Cacahuètes caramélisées','Magnésium':'Multivitamines électrolytes','Street et salle':'Hypertrophie préparatoire','Tirage':'Renforcement','Poussée':'Étirements respiratoires','Jambes':'Quadriceps ischiojambiers','Mes repères':'Performances personnelles','100 tractions':'Respirations quotidiennes','Curl haltères':'Rapprochements pectoraux','Rowing haltère':'Extensions unilatérales','Bench press':'Soulèvements australiens'}
+def longs(d,noms):
     t=json.dumps(d,ensure_ascii=False)
-    for x,y in NOMS.items():
+    for x,y in noms.items():
         if '"%s"'%x not in t:raise SystemExit('nom absent des données d\'essai : '+x)
         t=t.replace('"%s"'%x,'"%s"'%y)
     d=json.loads(t);d['name']='Maximilien';return d
@@ -188,7 +191,8 @@ def encoche(c,g,haut=59,bas=34):
     c.new_cdp_session(g).send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':haut,'topMax':haut,'bottom':bas,'bottomMax':bas,'left':0,'leftMax':0,'right':0,'rightMax':0}})
 def ouvre(b,th,w=390,h=844,**k):
     d=jeux.donnees('moyen');enc=k.pop('enc',0)
-    if k.pop('noms',0):d=longs(d)
+    n=k.pop('noms',0)
+    if n:d=longs(d,MOTS if n==2 else NOMS)
     d.update(th=th,splash='off',**k);c=b.new_context(viewport={'width':w,'height':h},locale='fr-FR',reduced_motion='reduce',service_workers='block',has_touch=True,timezone_id='Europe/Brussels')
     c.add_init_script("localStorage.setItem('carnet-seances',%s);['carnet-info','carnet-inst'].forEach(k=>localStorage.setItem(k,'x'));localStorage.setItem('carnet-bkn',String(Date.now()));window.__noSum9=1;"%json.dumps(json.dumps(d))+("Object.defineProperty(navigator,'standalone',{value:true});" if enc else '')+"addEventListener('DOMContentLoaded',()=>{"+JS+"});")
     g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:160]))
@@ -198,7 +202,8 @@ def ouvre(b,th,w=390,h=844,**k):
 PLEIN=('r-prenom','r-perso','r-bilan','r-installer','r-bonjour','r-plein','r-maj','r-minuteur','r-record','r-depart','r-emom','r-dernier','r-go','r-pause','r-fin','r-pyramide')   # plein écran : rien à faire défiler
 def va(g,e):
     if e in RARES:return rare(g,e)
-    g.evaluate("()=>{if(window.__dn)Date.now=__dn;const o=document.getElementById('tmo');if(o)o.style.animation='';['onb','bil','rec6','inst','hey','bkWarn','upd'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});const tm=[...document.querySelectorAll('[data-tm=stop]')].find(e=>e.checkVisibility());if(tm)tm.click();const a=document.getElementById('gsheet');if(a&&a.classList.contains('open'))a.click();const s=document.querySelector('#sheet.open');if(s){__t9.form=null;s.classList.remove('open');document.body.classList.remove('lock')}scrollTo(0,0)}")
+    f=g.evaluate("()=>{const n=document.querySelectorAll('#gsheet.open,#sheet.open').length;if(window.__dn)Date.now=__dn;const o=document.getElementById('tmo');if(o)o.style.animation='';['onb','bil','rec6','inst','hey','bkWarn','upd'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});const tm=[...document.querySelectorAll('[data-tm=stop]')].find(e=>e.checkVisibility());if(tm)tm.click();const a=document.getElementById('gsheet');if(a&&a.classList.contains('open'))a.click();const s=document.querySelector('#sheet.open');if(s){__t9.form=null;s.classList.remove('open');document.body.classList.remove('lock')}scrollTo(0,0);return n}")
+    if f:g.wait_for_timeout(80)   # l'appli retire sa ligne d'historique (retour d'une page) : changer de page dans les 3 ms qui suivent serait annulé
     if e=='nouvelle':g.evaluate("()=>{location.hash='#accueil'}");g.wait_for_timeout(120);g.evaluate("()=>__t9.openForm(new Date().toLocaleDateString('sv-SE'))")
     elif e=='fiche':g.evaluate("()=>{location.hash='#stats'}");g.wait_for_timeout(200);g.evaluate("()=>exSheet('Tractions')")
     elif e=='testmax':
@@ -208,7 +213,7 @@ def va(g,e):
     if e not in('nouvelle','fiche','testmax') and g.evaluate("location.hash")!='#'+e:raise SystemExit('écran inconnu : '+e+' (l\'appli est allée sur '+g.evaluate("location.hash")+')')
 # états rares : les données d'essai ne les montrent pas d'elles-mêmes (v9.3 : douze textes trop pâles s'y cachaient)
 RARES='r-prises r-semaine r-mois r-defis r-nonfaite r-recherche r-bravo r-prenom r-perso r-bilan r-installer r-bonjour r-plein r-maj r-minuteur r-pastille r-record r-jour r-avert'.split()
-TMO={'r-depart':'prep','r-emom':'work','r-dernier':'work last','r-go':'go','r-pause':'pause','r-fin':'fin','r-pyramide':'work'};RARES+=TMO;RARES+=['r-formats','r-choix','r-cycles','r-histo','r-semcal','r-rapport','r-comp','r-six']   # les états du minuteur (data-ph)
+TMO={'r-depart':'prep','r-emom':'work','r-dernier':'work last','r-go':'go','r-pause':'pause','r-fin':'fin','r-pyramide':'work'};RARES+=TMO;RARES+=['r-formats','r-choix','r-cycles','r-histo','r-semcal','r-rapport','r-comp','r-phrase','r-six']   # les états du minuteur (data-ph)
 ETATS="""()=>{if(window.__rares)return;window.__rares=1;const S=__t9.S,j=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv-SE')},t=j(0),b=S.supp.list[0];
  S.supp.list=['Magnésium','Oméga 3','Vitamine D','Créatine','Zinc'].map((n,i)=>({...b,id:'s'+(i+1),n,tk:[{m:'s',t:''}],mode:i===4?'ponc':b.mode}));
  const R=spDay(t);['ok','late','skip'].forEach((e,i)=>{const it=R.find(r=>r.x.id==='s'+(i+1));if(it)spSet(t,it,e)}); /* prise, prise en retard, ignorée, à prendre, à la demande */
@@ -218,13 +223,18 @@ def touche(g,s):
     if not g.evaluate("s=>{const e=[...document.querySelectorAll(s)].find(b=>(window.__voir||Element.prototype.checkVisibility).call(b));if(!e)return 0;e.click();return 1}",s):raise RuntimeError('état introuvable, bouton absent : '+s)   # jamais mesurer un autre écran sans le dire
     g.wait_for_timeout(300)
 def rare(g,e):
-    g.evaluate(ETATS);va(g,{'r-prises':'complements','r-semaine':'complements','r-mois':'complements','r-defis':'records','r-nonfaite':'calendrier','r-jour':'calendrier','r-avert':'programmes','r-minuteur':'minuteurs','r-pastille':'minuteurs','r-formats':'nouvelle','r-choix':'nouvelle','r-cycles':'complements','r-histo':'complements','r-semcal':'calendrier','r-rapport':'stats','r-comp':'stats'}.get(e,'accueil'))
+    g.evaluate(ETATS);va(g,{'r-prises':'complements','r-semaine':'complements','r-mois':'complements','r-defis':'records','r-nonfaite':'calendrier','r-jour':'calendrier','r-avert':'programmes','r-minuteur':'minuteurs','r-pastille':'minuteurs','r-formats':'nouvelle','r-choix':'nouvelle','r-cycles':'complements','r-histo':'complements','r-semcal':'calendrier','r-rapport':'stats','r-comp':'stats','r-phrase':'nutrition'}.get(e,'accueil'))
     if e in('r-semaine','r-mois'):touche(g,'[data-spt=cal]');touche(g,'[data-spcv=%s]'%('w' if e=='r-semaine' else 'm'))
     elif e in('r-cycles','r-histo'):touche(g,'[data-spt=%s]'%('cyc' if e=='r-cycles' else 'hist'))
     elif e=='r-semcal':touche(g,'[data-cal=w]')
     elif e=='r-choix':touche(g,'#s9add')
     elif e=='r-six':g.evaluate("()=>{__t9.S.tabs.off=[];renderTabs()}")   # Carnet affiché en plus dans la barre du bas ; en dernier : la barre reste ainsi
     elif e in('r-rapport','r-comp'):g.evaluate("()=>bilSheet('m')" if e=='r-rapport' else "()=>cmpSheet('m')");g.wait_for_timeout(300)
+    elif e=='r-phrase':   # Nutrition : la phrase comprise, à vérifier avant d'ajouter (trouvé : ce qui y était écrit en grand texte ne se lisait pas, « Cha/mpi/gno/ns », et « 12,6 » s'affichait « 1… »)
+        touche(g,'[data-nt=meal]')   # Nutrition rouvre l'onglet vu en dernier (Repas ou Compléments)
+        g.evaluate("()=>{document.getElementById('nt9in').value='250 g de champignons, 2 pamplemousses, 180 g de pâtes bolognaise, une banane, du riz'}");touche(g,'[data-nt9=go]')
+        n=g.evaluate("()=>[document.querySelectorAll('.nt9r').length,document.querySelectorAll('.nt9r.need').length,document.querySelectorAll('.nt9e').length,document.querySelectorAll('.nt9q').length]")
+        if n[0]!=5 or not(n[1] and n[2] and n[3]):raise RuntimeError('phrase : lignes, à préciser, estimations, questions = '+str(n))
     elif e=='r-defis':g.evaluate("()=>document.querySelector('.ch8c.st-pause').scrollIntoView({block:'center'})")
     elif e=='r-nonfaite':g.evaluate("()=>document.querySelector('.pl7card.st-skip').scrollIntoView({block:'center'})")
     elif e=='r-recherche':g.evaluate("()=>{fdOpen();const i=document.getElementById('fdQ');i.value='tra';i.dispatchEvent(new Event('input',{bubbles:true}))}");g.wait_for_timeout(250)
@@ -306,12 +316,12 @@ def largeur(a):
             if L:out.append((e,'dépasse',' · '.join(L),0))
             for z in g.evaluate(TEXTE,k.get('lang')=='en'):out.append((e,'écriture',z,0))
         b.close()
-    return ' '.join(map(str,['%d px'%w]+[th]*(th!='minimal')+[v for x,v in k.items() if x not in('noms','enc')]+['encoche']*k.get('enc',0)+['noms longs']*noms+['nom de 60 lettres']*long)),out
+    return ' '.join(map(str,['%d px'%w]+[th]*(th!='minimal')+[v for x,v in k.items() if x not in('noms','enc')]+['encoche']*k.get('enc',0)+['noms longs']*(noms==1)+['mots longs']*(noms==2)+['nom de 60 lettres']*long)),out
 def lance(themes=THEMES,ecrans=ECRANS,n=4,larg=True):
     with ProcessPoolExecutor(n) as ex:
         A=[ex.submit(theme,(t,ecrans)) for t in themes]
-        if larg:A+=[ex.submit(largeur,x) for x in ((320,568,{'th':'ete'},ecrans),(320,568,{'lang':'en'},ecrans),(375,667,{},ecrans),(375,667,{'lang':'en','th':'automne'},ecrans),(375,667,{'fsz':1.5},ecrans),(320,568,{'fsz':1.25,'lang':'en'},ecrans),(320,568,{'fsz':1.5},ecrans),(375,667,{'th':'hiver'},ecrans),(375,667,{'th':'printemps','fsz':1.5},ecrans),(375,667,{'nomlong':1},ecrans),(375,667,{'noms':1},ecrans),(320,568,{'noms':1,'lang':'en'},ecrans),(360,740,{'noms':1,'fsz':1.25,'th':'automne'},ecrans),(390,844,{'noms':1,'fsz':1.5,'lang':'en'},ecrans),(360,740,{'th':'hiver'},ecrans),(360,640,{'lang':'en','th':'printemps'},ecrans),
-            (393,852,{'enc':1,'th':'hiver'},ecrans),(393,852,{'enc':1,'th':'ete','fsz':1.5},ecrans),(375,812,{'enc':1,'th':'automne','lang':'en','noms':1},ecrans),(430,932,{'enc':1,'th':'printemps','noms':1},ecrans))]
+        if larg:A+=[ex.submit(largeur,x) for x in ((320,568,{'th':'ete'},ecrans),(320,568,{'lang':'en'},ecrans),(375,667,{},ecrans),(375,667,{'lang':'en','th':'automne'},ecrans),(375,667,{'fsz':1.5},ecrans),(320,568,{'fsz':1.25,'lang':'en'},ecrans),(320,568,{'fsz':1.5,'noms':2},ecrans),(390,844,{'fsz':1.25,'noms':2,'th':'hiver'},ecrans),(375,667,{'th':'hiver'},ecrans),(375,667,{'th':'printemps','fsz':1.5},ecrans),(375,667,{'nomlong':1},ecrans),(375,667,{'noms':1},ecrans),(320,568,{'noms':1,'lang':'en'},ecrans),(360,740,{'noms':1,'fsz':1.25,'th':'automne'},ecrans),(390,844,{'noms':1,'fsz':1.5,'lang':'en'},ecrans),(360,740,{'th':'hiver'},ecrans),(360,640,{'lang':'en','th':'printemps'},ecrans),
+            (393,852,{'enc':1,'th':'hiver'},ecrans),(430,932,{'enc':1,'th':'ete','fsz':1.5},ecrans),(375,812,{'enc':1,'th':'automne','lang':'en','noms':1},ecrans),(430,932,{'enc':1,'th':'printemps','noms':1},ecrans))]
         return [f.result() for f in A]
 if __name__=='__main__':
     a=sys.argv[1:];th=[x for x in a if x in THEMES] or THEMES;ec=[x for x in a if x in ECRANS+RARES] or ECRANS+RARES;t=time.time();G={}

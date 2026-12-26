@@ -17,7 +17,7 @@
 .lb8hist input{flex:none;margin-top:1px}
 /* liste : filtres */
 #lb8fb{margin:0 0 10px}
-.lb8f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.lb8f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(132px*var(--fs,1))),1fr));gap:8px} /* côte à côte tant que « Muscles : tous » se lit en entier */
 .lb8f select{height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:max(16px,calc(14px*var(--fs,1)));font-weight:700;padding:0 8px;min-width:0;width:100%;text-overflow:ellipsis}
 .lb8f .btn{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px}
 .lb8f .btn .ico{width:16px;height:16px}

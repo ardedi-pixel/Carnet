@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-095)._
+_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-097)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-095 : trouvés par l'audit des 2026-12-23 au 25 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-097 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -56,6 +56,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-032 Textes coupés ou chevauchés sur petit écran et en anglais [corrigé v9.3.0] [test]
 - Mesuré sur la 9.2.1 avec les contrôles d'aujourd'hui, à taille de texte normale : 4 écrans en anglais à 375 et 390 px (« Measurements » sous « Stats », « Your performances » coupé), 5 en français à 360 px (« Tes performances » coupé), 11 en français à 320 px.
 - Correction : `fitHead` (`app.js`) compare les largeurs exactes (un demi-pixel de trop suffisait pour « … »), onglets et rangées de boutons qui passent à la ligne. Test : `dev/tools/lisible.py`.
+- Suite (2026-12-26) : dans WebKit (la famille de moteur de Safari), le titre restait coupé (« Tes performan… », même en taille normale) : la première lettre, dessinée à part pour la majuscule (`::first-letter`), n'était pas mesurée. `fitHead` mesure maintenant la boîte entière, puis vérifie que le titre tient. Test : contrôle `webkit` (`dev/tools/webkit.py`), une version abîmée dans `epreuve.py`.
 
 ### B-033 Texte agrandi : mots coupés, libellés sous un bouton, onglets collés [corrigé v9.3.0] [test]
 - Mesuré sur la 9.2.1 : 11 écrans à 375 px avec le texte à 150 %, 16 à 320 px à 125 % en anglais.
@@ -220,6 +221,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Suite, trouvée à l'œil sur 285 captures du robot : « 1 min 30 » coupé en « 1 mi » dans la liste du repos prévu (`67_plan.js`, « 1:30 » maintenant), « Repos 1 / min 30 » coupé en deux lignes, quantité d'un aliment coupée dans son raccourci (`.nq8k`), nom d'un complément sur trois lignes à cause de son état (`.sp7rb`), emblème de saison d'un titre à moitié sous le bouton voisin ou hors de la feuille, note de la dictée sous les boutons, « Modifier / Partager / Fermer » sur deux lignes, « surélevées » coupé en très grand texte, explication collée au champ dans « Remplacer », « (copie) » pas traduit en anglais. `lisible` vérifie depuis : valeur choisie d'une liste lisible en entier, choix actif d'une rangée visible en entier, emblème dans sa carte, texte coupé net dans un bloc flex.
 - Suite, trouvée par le robot dans 5 tailles d'écran (2026-12-25), dans les formulaires : date et durée d'un programme (`.pl7f2`, 320 px en 125 %), repos d'un exercice prévu (`.pl7er2`, 375 px en 150 %), catégorie d'une nouvelle variante (« Poids du corps » coupé à 320 px en texte normal), « Ce qui compte » d'un défi (libellé raccourci : « Total de rép. par séance »), total des kcal (`.nl7s`, 150 %). Deux champs ne restent côte à côte que s'ils y tiennent en entier.
 - Suite, trouvée par le robot le 2026-12-26 : à partir de 1 000 kcal par jour, le total du journal et du mois débordait de sa colonne en 150 %, et le grand chiffre du jour sortait de sa carte à 320 px (`.nl7s`, `.nc7v`) ; le carnet d'essai n'avait que des journées de 776 kcal, il a maintenant un vrai dîner (1 666 kcal, `jeux.py`).
+- Suite, trouvée par `lisible` le 2026-12-26 (« bolognaise » coupé en deux), puis cherchée partout avec des mots longs, présente en 9.2.1 : en grand texte, la phrase à vérifier avant d'ajouter un repas était illisible (« Cha / mpi / gno / ns », 12,6 affiché « 1… ») et un mot long était coupé en deux dans le journal de Nutrition, Records, Progrès, le bilan du mois et la liste des muscles. Cause : `min-width:0` posé sur tous les éléments (`style.css`) laisse une colonne de noms devenir plus étroite que son mot le plus long. Correction : le nom garde la largeur de ce mot, les chiffres passent dessous seulement si la place manque (`.nl7n`, `.nl7x`, `.rw9n`, `.bil8l`) ; en texte normal, mêmes captures au pixel près sur 8 écrans (seule la phrase à vérifier change). `lisible` : écran `r-phrase` et noms courts contenant un mot long (`MOTS`) ; une version abîmée dans `epreuve.py`.
 - Même passage, à l'œil : « Nouvel exercice » et « Ajouter une séance » montraient une grille au lieu d'un « + » ; « Aucun exercice avec ces filtres » écrit dans un tiers de la largeur ; nom d'un programme dupliqué coupé au milieu d'un mot ; copie d'un exercice nommée « (copie) » en anglais.
 - Éléments collés, sans aucun espace : « + Ajouter une tranche » et « + Nouvelle » contre la carte d'une pyramide, « + Note dans le carnet » contre le trait suivant, titre du jour contre la séance prévue, titre d'une feuille contre son premier choix. `lisible.serre()` les cherche (0 à 2 px), appelé par le robot sur chaque affichage.
 - Pastilles de couleur du personnage : « Noir » invisible sur les thèmes sombres, et l'anneau autour de la couleur choisie prenait cette même couleur, donc invisible aussi. Bord fin et anneau dans la couleur du texte (`.acsw`).
@@ -367,6 +369,18 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-095 Renommer un exercice pouvait effacer des séries [corrigé v9.3.0] [test]
 - Où : `lbRename` (`79_lib.js`), en 9.2.1 et avant. Cas rare : le nouveau nom est celui d'un exercice retiré de la liste, et une même séance contient les deux ; les séries de l'exercice renommé disparaissaient de cette séance.
 - Correction : cette séance garde l'ancien nom et toutes ses séries ; les autres suivent. Test : `t16.py`, étape AO ; une version abîmée dans `epreuve.py`.
+
+### B-096 Records : un coin de page effacé dans WebKit [corrigé v9.3.0] [test]
+- Où : `.jkt>svg` (`71_v73.css`), Progrès > Records, depuis la v7.3. L'ombre posée sur le dessin de la veste des badges efface un rectangle de 44 × 56 px bien plus haut dans la page : le coin gauche de la carte « Test max du mois » et le « T » du titre (thème Hiver), le coin en haut à gauche de l'écran (thème Été).
+- Preuve : captures dans WebKit sous Linux, avec et sans l'ombre. Chromium dessine bien : rien ne le montrait avant. Pas confirmé sur un vrai iPhone.
+- Correction : ombre retirée (la veste a déjà son contour ; aucune différence visible en thème sombre, presque rien en thème clair). Plus aucune ombre de ce genre sur un dessin entier dans l'appli.
+- Test : `dev/tools/webkit.py` compare les points d'un noir absolu des 62 écrans avec Chromium ; une version abîmée dans `epreuve.py` (l'ombre remise).
+
+### B-097 Une explication se dépliait toute seule et poussait les boutons [corrigé v9.3.0] [test]
+- Où : `helpify` (`30_ui6.js`), en 9.2.1 et avant. Les longues explications sont rangées derrière un « i », mais seulement à l'ouverture d'une page. Une carte redessinée ensuite les montrait en entier : « Mes données » quand la sauvegarde automatique se termine (« Exporter » descendait de 90 px sous le doigt), Skills (étape touchée), Records (« Noter décembre »), Préparation, Conseils, Personnage.
+- Trouvé en comparant les images de WebKit et de Chromium : la sauvegarde ne finissait pas au même moment.
+- Correction : le guetteur de `59_mobile9.js`, qui voit déjà passer tout ce qui est redessiné, range aussi les explications ; une explication ouverte par la personne reste ouverte. Valable pour toutes les cartes, présentes et futures.
+- Test : `t16.py`, étape AP ; règle du robot après chaque toucher (« explication dépliée toute seule ») ; une version abîmée dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

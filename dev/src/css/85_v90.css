@@ -91,15 +91,14 @@ html.rm .pf.s9c.drag{transition:none}
 .nt9a{display:flex;gap:8px;align-items:center}
 .nt9a input{flex:1;min-width:0;height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 max(16px,calc(15px*var(--fs,1))) var(--ft)}
 .nt9a .btn{height:46px}
-.nt9v{display:grid;margin-top:4px;padding:10px 10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
-.nt9v .nl7h,.nt9v .nl7s{grid-template-columns:minmax(0,1fr) 64px 56px 36px}
-.nt9v .nl7s::after{content:""}
-.nt9r{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px 36px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.nt9r .nl7n{display:grid;gap:2px;min-width:0}
-.nt9r .nl7n>span{font-weight:700;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.nt9v{--nk:max(64px,calc(50px*var(--fs,1)));--np:max(56px,calc(46px*var(--fs,1)));display:grid;margin-top:4px;padding:10px 10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.nt9v .nl7h,.nt9v .nl7s{padding-left:0;padding-right:49px} /* la croix (36 + 6) et le bord du champ (7) : titres et totaux tombent sur les chiffres */
+.nt9v .nl7x{gap:6px}
+.nt9r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.nt9r .nl7n>span{font-weight:700;line-height:1.25}
 .nt9r .nl7n small{color:var(--mute);font-size:calc(12.5px*var(--fs,1))}
 .nt9r.need .nl7n small{color:var(--ink)}
-.nt9r input{width:100%;min-width:0;height:38px;padding:0 6px;-moz-appearance:textfield;appearance:textfield;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 max(16px,calc(15px*var(--fs,1))) var(--ft);text-align:right;font-variant-numeric:tabular-nums}
+.nt9r input{flex:none;height:38px;padding:0 6px;-moz-appearance:textfield;appearance:textfield;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 max(16px,calc(15px*var(--fs,1))) var(--ft);text-align:right;font-variant-numeric:tabular-nums}
 .nt9e{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;border:1px solid var(--line);color:var(--mute);font-size:calc(11px*var(--fs,1));font-weight:700}
 .nt9q{display:grid;gap:6px;padding:0 0 8px}
 .nt9q>span{font-weight:800;font-size:calc(13.5px*var(--fs,1))}
@@ -116,6 +115,6 @@ html.rm .pf.s9c.drag{transition:none}
 .nt9man>summary::before{content:"+ "}
 .nt9man[open]>summary::before{content:"− "}
 .nt9r input::-webkit-outer-spin-button,.nt9r input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.nt9r .ib{color:var(--mute);background:none;border:0}
+.nt9r .ib{flex:none;width:44px;margin-right:-8px;color:var(--mute);background:none;border:0} /* 44 px à toucher, 36 de place */
 .nt9r .ib .ico{width:18px;height:18px}
 /* Progrès : trois cartes, le reste sur demande */

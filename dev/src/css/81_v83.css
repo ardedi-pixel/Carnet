@@ -5,7 +5,7 @@
 .bil8b{display:grid;gap:8px}
 .bil8k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .bil8k div{padding:12px;border-radius:14px;background:var(--card2);display:grid;gap:2px}
-.bil8k b{font:900 calc(22px*var(--fs,1))/1.1 var(--fd)}
+.bil8k b{font:900 min(calc(22px*var(--fs,1)),9.8vw)/1.1 var(--fd)}
 .bil8k span{color:var(--mute);font-size:calc(12.5px*var(--fs,1));font-weight:700}
 .bil8b .h5{margin:10px 0 0}
 .bil8p{margin:0;font-size:calc(14px*var(--fs,1));line-height:1.45}
@@ -13,10 +13,10 @@
 .bil8w i{flex:1;max-width:44px;height:var(--h);min-height:4px;border-radius:6px 6px 2px 2px;background:var(--lead);position:relative}
 .bil8w i b{position:absolute;top:-17px;left:0;right:0;text-align:center;font:800 calc(11px*var(--fs,1)) var(--ft);color:var(--mute)}
 .bil8l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.bil8l li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 10px;border-radius:12px;background:var(--card2);font-size:calc(14px*var(--fs,1))}
-.bil8l li span{min-width:0;overflow-wrap:anywhere}
-.bil8l li b{font-weight:800;text-align:right}
-.bil8l li small{grid-column:1/-1;color:var(--mute);font-size:calc(12px*var(--fs,1))}
+.bil8l li{display:flex;flex-wrap:wrap;gap:1px 10px;padding:8px 10px;border-radius:12px;background:var(--card2);font-size:calc(14px*var(--fs,1))}
+.bil8l li span{flex:1 1 0px;min-width:auto;max-width:100%;overflow-wrap:break-word}
+.bil8l li b{margin-left:auto;font-weight:800;text-align:right}
+.bil8l li small{flex:0 0 100%;color:var(--mute);font-size:calc(12px*var(--fs,1))}
 .bil8l li.st-up small{color:var(--pl-done,#22c55e)}
 .bil8m,.cmp8m{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .bil8m li{display:grid;grid-template-columns:110px 1fr 2.8em;gap:8px;align-items:center;font-size:calc(13.5px*var(--fs,1))}

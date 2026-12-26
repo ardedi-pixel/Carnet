@@ -65,5 +65,5 @@ let hlpN=0;
 function helpify(){document.querySelectorAll('main section.panel p.findsub:not([id]):not([data-h]),main section.panel p.note:not([id]):not([data-h])').forEach(p=>{if(p.closest('#sheet,#gsheet,.onb,.hbx'))return;const t=p.textContent.trim();p.dataset.h='1';if(t.length<56)return;
   const sec=p.closest('section'),h=sec&&sec.querySelector('h2,h3');if(!h)return;let b=h.querySelector('.hlpb');
   if(!b){const id='hg'+(++hlpN);b=document.createElement('button');b.type='button';b.className='hlpb';b.dataset.hg=id;b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Aide');b.innerHTML=ico('info');h.appendChild(b)}
-  p.classList.add('hlp');p.dataset.hgid=b.dataset.hg})}
+  p.classList.add('hlp');p.classList.toggle('open',b.getAttribute('aria-expanded')==='true');p.dataset.hgid=b.dataset.hg})}
 document.addEventListener('click',e=>{const b=e.target.closest('.hlpb');if(!b)return;e.stopPropagation();const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);document.querySelectorAll('p.hlp[data-hgid="'+b.dataset.hg+'"]').forEach(p=>p.classList.toggle('open',on))},true);

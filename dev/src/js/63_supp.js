@@ -121,7 +121,7 @@ function spNext(x,from,days){const E=[];let prev=spPk(spPh(x,spAdd(from,-1)));
   for(let n=0;n<=days;n++){const k=spAdd(from,n),p=spPh(x,k),pk=spPk(p);
     if(pk!==prev){if(pk==='on'&&x.mode==='cyc'&&prev==='off')E.push({d:k,k:'res',len:p.len});else if(pk==='on'&&prev==='pre')E.push({d:k,k:'start',len:p.len});
       else if(pk==='off')E.push({d:k,k:'off',len:p.len});else if(pk==='on'&&prev==='sus')E.push({d:k,k:'back'});else if(pk==='sus')E.push({d:k,k:'sus'});else if(pk==='end')E.push({d:k,k:'end'})}
-    x.dz.forEach(z=>{if(z.d===k&&n>0)E.push({d:k,k:'dose',q:z.q})});prev=pk}
+    x.dz.forEach(z=>{if(z.d===k)E.push({d:k,k:'dose',q:z.q})});prev=pk}
   return E}
 /* cycles ON terminés (avant aujourd'hui), pour l'historique */
 function spDoneCycles(x){if(x.mode!=='cyc')return [];const td=spToday(),R=[];let st=null;

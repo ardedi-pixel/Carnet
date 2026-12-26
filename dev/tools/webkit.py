@@ -56,7 +56,7 @@ class Page:
         s.p=subprocess.Popen([python(),MOI,'--moteur',L.U,str(l),str(h)],env=PROPRE(DISPLAY=':'+n,GDK_BACKEND='x11',NO_AT_BRIDGE='1'),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
         try:   # attendre sa réponse : la ligne suivante resterait sinon dans son tampon de lecture
             s.demande({'avant':scripts or graines(d),'apres':'0' if scripts else L.JS,'ua':UA})
-            if not scripts:s.pret()
+            if not scripts:s.pret();s.evaluate(L.RAPPEL);time.sleep(1.2)   # l'accueil redessiné : ses chiffres remontent de 0
         except BaseException:s.close();raise
     def demande(s,o):
         try:s.p.stdin.write(json.dumps(o)+'\n');s.p.stdin.flush();t=select.select([s.p.stdout],[],[],25)[0] and s.p.stdout.readline()
@@ -152,7 +152,7 @@ def memes(a):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=L.CH);c=b.new_context(viewport={'width':390,'height':844},locale='fr-FR',user_agent=UA,service_workers='block',timezone_id='Europe/Brussels')
-        c.add_init_script(graines(d)+"addEventListener('DOMContentLoaded',()=>{"+L.JS+"})");q=c.new_page();q.goto(L.U,wait_until='domcontentloaded');q.wait_for_function('()=>!!(window.CARNET_OK&&window.__li&&window.__t9)');q.wait_for_timeout(400);tour(q)
+        c.add_init_script(graines(d)+"addEventListener('DOMContentLoaded',()=>{"+L.JS+"})");q=c.new_page();q.goto(L.U,wait_until='domcontentloaded');q.wait_for_function('()=>!!(window.CARNET_OK&&window.__li&&window.__t9)');q.evaluate(L.RAPPEL);q.wait_for_timeout(1200);tour(q)
         for e,J in I.items():
             if len(J)==2:
                 w,k=(q.evaluate(NOIR,x) for x in J)

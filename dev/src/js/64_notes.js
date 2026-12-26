@@ -21,14 +21,14 @@ function renderNotes(){const v=$('vNotes');if(!v)return;const all=S.carnet,Q=nrm
   if(!L.length&&!X.length){const sug=ncat?NSUG[ncat]:NSUG.nut.slice(0,2).concat(NSUG.train.slice(0,1)),c0=ncat||'';
     h+='<section class="panel wide nb8e0"><b>'+(Q?'Aucune note ne correspond.':ncat?'Rien dans « '+NCN[ncat]+' » pour l\'instant.':'Ton carnet est vide.')+'</b>'+(Q?'':'<p class="nfs">Garde ici tes repères, tes observations et ce que tu apprends. Pour commencer :</p><div class="nb8sg">'+sug.map((t,i)=>'<button type="button" class="chip" data-nbs="'+(c0||(i<2?'nut':'train'))+'|'+esc(t)+'">'+ico('add')+'<span>'+esc(t)+'</span></button>').join('')+'</div>')+'</section>'}
   else h+='<div class="wide nb8l">'+L.map(noteCard).join('')+X.map(e=>'<button type="button" class="nb8n nb8x" data-nbx="'+esc(e.x)+'"><span class="nb8h"><b>'+esc(e.x)+'</b></span><span class="nb8p">'+esc(e.t.split('\n').filter(Boolean).slice(0,3).join(' · '))+'</span><span class="nb8m"><span>Exercices</span><span>Guide de l\'exercice</span></span></button>').join('')+'</div>';
-  v.innerHTML=h;rowSel(v.querySelector('.nb8c'))}
+  v.innerHTML=h}
 /* ---- éditeur (feuille du bas), enregistrement automatique ---- */
 function noteOpen(id,preset){const n=id?S.carnet.find(x=>x.id===id):null;if(id&&!n)return;nEd={id:n?n.id:'',c:n?n.c:(preset&&preset.c)||ncat||'misc',pin:n?n.pin:false};
   openSheet('<div class="nsh nb8ed"><div class="nb8ec" role="group" aria-label="Catégorie">'+NCATS.map(c=>'<button type="button" class="nb8k" data-nbe="c:'+c[0]+'" aria-pressed="'+(nEd.c===c[0])+'"><span>'+c[1]+'</span></button>').join('')+'</div>'
    +'<input id="nbT" class="nb8tt" maxlength="120" placeholder="Titre" value="'+esc(n?n.t:(preset&&preset.t)||'')+'" autocomplete="off" enterkeyhint="next">'
    +'<textarea id="nbB" class="nb8tx" rows="8" maxlength="'+NBMAX+'" placeholder="Écris ta note…">'+esc(n?n.b:'')+'</textarea>'
    +'<div class="nb8ef"><button type="button" class="ib" data-nbe="pin" aria-pressed="'+nEd.pin+'" aria-label="Épingler en haut du carnet">'+ico('pin')+'</button>'+(n?'<button type="button" class="ib" data-nbe="del" aria-label="Supprimer la note">'+ico('trash')+'</button>':'')+'<span class="nb8d" id="nbD">'+(n?ico('edit')+'<span>'+esc(nbDate(n.u))+'</span>':'')+'</span><button type="button" class="btn nb8ok" data-nbe="ok">OK</button></div></div>');
-  rowSel(document.querySelector('.nb8ec'));nbGrow();setTimeout(()=>{const t=$(n||(preset&&preset.t)?'nbB':'nbT');if(t&&!n)t.focus()},260)}
+  nbGrow();setTimeout(()=>{const t=$(n||(preset&&preset.t)?'nbB':'nbT');if(t&&!n)t.focus()},260)}
 function nbGrow(){const t=$('nbB');if(!t)return;t.style.height='auto';t.style.height=Math.min(innerHeight*.55,Math.max(180,t.scrollHeight+4))+'px'}
 function noteSave(){if(!nEd)return;const ti=$('nbT'),bi=$('nbB');if(!ti||!bi)return;const t=ti.value.trim(),b=bi.value.replace(/\s+$/,''),now=Date.now();
   if(!nEd.id){if(!t&&!b.trim())return;nEd.id='n'+now.toString(36);S.carnet.push({id:nEd.id,c:nEd.c,t,b,pin:nEd.pin,d:now,u:now})}

@@ -115,6 +115,11 @@ return {
    R0.querySelectorAll('input[type=date],input[type=time]').forEach(e=>{if(!vis(e)||getComputedStyle(e).opacity==='0')return;const s=getComputedStyle(e),en=document.documentElement.lang==='en',c=(window.__cv=window.__cv||document.createElement('canvas')).getContext('2d');c.font=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily;c.letterSpacing='0px';const t=e.type==='time'?(en?'10:00 AM':'10:00'):e.value?'00/00/0000':en?'dd/mm/yyyy':'jj/mm/aaaa',l=c.measureText(t).width+10+parseFloat(s.fontSize),p=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(l>p+.5)o.push('date coupée « '+t+' » ('+Math.round(l)+' px pour '+Math.round(p)+') '+(e.id?'#'+e.id:e.parentElement.className+' '+(e.getAttribute('aria-label')||'')))});
    /* rangée de puces qui défile en largeur : le choix actif est visible en entier */
    R0.querySelectorAll('[aria-pressed=true],.on').forEach(e=>{const r=e.parentElement;if(!r||!vis(e)||!/auto|scroll/.test(getComputedStyle(r).overflowX)||r.scrollWidth<=r.clientWidth+1)return;const a=e.getBoundingClientRect(),b=r.getBoundingClientRect();if(a.left<b.left-3||a.right>b.right+3)o.push('choix actif coupé « '+e.textContent.trim().slice(0,30)+' »')});
+   /* ce qui reste caché dans une rangée qui défile se devine : bord estompé, ou une puce coupée par le bord (v9.3 : à 390 px, rien ne disait qu'il y avait d'autres thèmes) */
+   R0.querySelectorAll('*').forEach(e=>{if(e.scrollWidth<=e.clientWidth+6||e.clientWidth<60||e.clientHeight<8||e.matches('input,textarea,pre'))return;const s=getComputedStyle(e);if(!/auto|scroll/.test(s.overflowX)||(s.maskImage||s.webkitMaskImage||'none')!=='none'||!vis(e))return;const r=e.getBoundingClientRect(),g=e.scrollLeft,F=[...e.querySelectorAll('button,a,label,td,th')].map(x=>x.getBoundingClientRect());
+     if(e.scrollWidth-e.clientWidth-g>6&&!F.some(b=>b.left<r.right-9&&b.right>r.right+3)||g>6&&!F.some(b=>b.right>r.left+9&&b.left<r.left-3))o.push('la suite de la rangée ne se devine pas .'+[...e.classList].join('.')+' « '+e.textContent.trim().slice(0,24)+' »')});
+   /* un titre qui se déplie a une marque (flèche, +, bouton) */
+   R0.querySelectorAll('summary').forEach(e=>{const s=getComputedStyle(e);if(!vis(e)||s.display==='list-item'&&s.listStyleType!=='none'||e.querySelector('svg,.btn')||['::before','::after'].some(q=>{const z=getComputedStyle(e,q);return z.content!=='none'&&z.content!=='normal'&&z.display!=='none'}))return;o.push('titre qui se déplie sans rien qui le montre « '+e.textContent.trim().slice(0,30)+' »')});
    /* emblème de saison d'un titre (flocon, fleur…) : dans la carte, jamais sur le voisin */
    R0.querySelectorAll('h2.t').forEach(e=>{const s=getComputedStyle(e,'::after');if(!vis(e)||s.content==='none'||s.display==='none')return;const dern=()=>[...plage(e).getClientRects()].filter(q=>q.width>1).pop();let q=dern();if(!q)return;
      const P=[];if(q.top<0||q.bottom>innerHeight){for(let p=e.parentElement;p;p=p.parentElement)P.push([p,p.scrollLeft,p.scrollTop]);e.scrollIntoView({block:'center',behavior:'instant'});q=dern()} /* titre plus bas que l'écran : on y va (sinon elementsFromPoint ne voit rien), puis on revient */
@@ -131,7 +136,7 @@ return {
      if(s.position==='fixed')return}
      note(S);const r=(f||(()=>e.getBoundingClientRect()))();S.scrollTop+=r.top+r.height/2-innerHeight/2};
    R0.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button]').forEach(e=>{if(!vis(e)||e.disabled||e.closest('svg,[inert],[aria-hidden=true]')||getComputedStyle(e).pointerEvents==='none')return;const a=e.getBoundingClientRect();if(a.width<2||a.height<2)return;
-     mene(e);const r=e.getBoundingClientRect();if([[.5,.5],[.2,.5],[.8,.5],[.5,.2],[.5,.8]].some(([x,y])=>{const X=r.left+r.width*x,Y=r.top+r.height*y;if(X<0||Y<0||X>=innerWidth||Y>=innerHeight)return false;const t=document.elementFromPoint(X,Y);return t&&(t===e||e.contains(t)||t.closest('.snack,#toast,#upd')||[...(e.labels||[])].some(l=>l.contains(t)))}))return;
+     mene(e);const r=e.getBoundingClientRect();if([[.5,.5],[.2,.5],[.8,.5],[.5,.2],[.5,.8]].some(([x,y])=>{const X=r.left+r.width*x,Y=r.top+r.height*y;if(X<0||Y<0||X>=innerWidth||Y>=innerHeight)return false;const t=document.elementFromPoint(X,Y);return t&&(t===e||e.contains(t)||t.closest('.snack,#toast,#upd,#sp7rb')||[...(e.labels||[])].some(l=>l.contains(t)))}))return;
      const t=document.elementFromPoint(Math.min(Math.max(r.left+r.width/2,0),innerWidth-1),Math.min(Math.max(r.top+r.height/2,0),innerHeight-1));o.push('bouton hors d\'atteinte « '+nom(e)+' »'+(r.top>=innerHeight||r.bottom<=0?' (hors de l\'écran)':t?' (derrière '+(t.id||(t.className&&t.className.baseVal===undefined?t.className:'')||t.tagName).toString().split(' ')[0]+')':''))});
    const w=document.createTreeWalker(R0,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!n.data.trim()||!p||p.closest('svg,script,style,option,r-d,nav.tabs,.top,#mini,.snack,#toast,#upd,.fd8r,.lkt,.lb8nbi,.nq8k')||!vis(p)||getComputedStyle(p).opacity==='0')continue;const g=document.createRange();g.selectNodeContents(n);const f=()=>g.getClientRects()[0]||g.getBoundingClientRect(),a=f();if(a.width<2||a.height<4)continue;
      mene(p,f);const r=f();if(r.top<-2||r.bottom>innerHeight+2||r.left<-2||r.right>innerWidth+2)o.push('texte hors d\'atteinte « '+n.data.trim().slice(0,34)+' »')}
@@ -165,7 +170,7 @@ return {
    for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim()){const q=document.createRange();q.selectNodeContents(n);for(const z of q.getClientRects()){const v=z.width>4&&voit(e,z);if(v)T.push({e,r:v})}}});
   pc.forEach(e=>e.style.removeProperty('transform'));
   const lx=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left);
-  for(const a of B)for(const b of B){if(a===b||!a.b||!b.h||!(a.p||b.p)||a.e.contains(b.e)||b.e.contains(a.e)||a.e.className===b.e.className)continue;const d=b.r.top-a.r.bottom;if(d>-3&&d<3&&lx(a.r,b.r)>8)o.push('collés ('+d.toFixed(0)+' px) '+nom(a.e)+' et '+nom(b.e))}
+  for(const a of B)for(const b of B){if(a===b||!a.b||!b.h||!(a.p||b.p)||a.e.contains(b.e)||b.e.contains(a.e)||a.e.className===b.e.className||a.e.parentElement===b.e.parentElement&&a.e.closest('.sp7ml'))continue;const d=b.r.top-a.r.bottom; /* .sp7ml : les traits d'un jour, un par cycle, dessinés serrés */if(d>-3&&d<3&&lx(a.r,b.r)>8)o.push('collés ('+d.toFixed(0)+' px) '+nom(a.e)+' et '+nom(b.e))}
   for(const t of T)for(const a of B){if(!a.p||a.e.contains(t.e)||t.e.contains(a.e))continue;
     /* texte sorti de sa case, posé sur un élément voisin (« 19:30 » sous la pastille d'un complément en texte 150 %) */
     if(lx(a.r,t.r)>1.5&&Math.min(a.r.bottom,t.r.bottom)-Math.max(a.r.top,t.r.top)>Math.min(t.r.height,a.r.height)*.5){o.push('texte posé sur un voisin ('+lx(a.r,t.r).toFixed(0)+' px) '+nom(t.e)+' et '+nom(a.e));continue}
@@ -202,6 +207,8 @@ def longs(d,noms):
 def encoche(c,g,haut=59,bas=34):
     """appli installée sur un iPhone à encoche : l'heure et la batterie se posent sur les 59 px du haut, la barre d'accueil sur les 34 px du bas"""
     c.new_cdp_session(g).send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':haut,'topMax':haut,'bottom':bas,'bottomMax':bas,'left':0,'leftMax':0,'right':0,'rightMax':0}})
+# à l'heure d'une prise du carnet d'essai (19:30, puis 20 minutes), le rappel se poserait sur tous les écrans : noté comme déjà montré ; il a son propre écran, r-rappel
+RAPPEL="()=>{spTick();const b=document.getElementById('sp7rb');if(b)b.remove()}"
 def ouvre(b,th,w=390,h=844,**k):
     d=jeux.donnees('moyen');enc=k.pop('enc',0)
     n=k.pop('noms',0)
@@ -211,11 +218,12 @@ def ouvre(b,th,w=390,h=844,**k):
     g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:160]))
     if enc:encoche(c,g)
     g.goto(U,wait_until='domcontentloaded');g.wait_for_function('()=>!!(window.__li&&window.__t9)');g.wait_for_timeout(300);g.mouse.click(5,5)   # un toucher passe l'écran de démarrage
-    g.wait_for_function("()=>{const s=document.getElementById('splash');return !s||getComputedStyle(s).display==='none'}",timeout=9000);return c,g
-PLEIN=('r-prenom','r-perso','r-bilan','r-installer','r-bonjour','r-plein','r-maj','r-minuteur','r-record','r-depart','r-emom','r-dernier','r-go','r-pause','r-fin','r-pyramide')   # plein écran : rien à faire défiler
+    g.wait_for_function("()=>{const s=document.getElementById('splash');return !s||getComputedStyle(s).display==='none'}",timeout=9000)
+    g.evaluate(RAPPEL);return c,g
+PLEIN=('r-prenom','r-perso','r-bilan','r-installer','r-bonjour','r-plein','r-maj','r-minuteur','r-record','r-depart','r-emom','r-dernier','r-go','r-pause','r-fin','r-pyramide','r-rappel')   # plein écran : rien à faire défiler
 def va(g,e):
     if e in RARES:return rare(g,e)
-    f=g.evaluate("()=>{const n=document.querySelectorAll('#gsheet.open,#sheet.open').length;if(window.__dn)Date.now=__dn;const o=document.getElementById('tmo');if(o)o.style.animation='';['onb','bil','rec6','inst','hey','bkWarn','upd'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});const tm=[...document.querySelectorAll('[data-tm=stop]')].find(e=>e.checkVisibility());if(tm)tm.click();const a=document.getElementById('gsheet');if(a&&a.classList.contains('open'))a.click();const s=document.querySelector('#sheet.open');if(s){__t9.form=null;s.classList.remove('open');document.body.classList.remove('lock')}scrollTo(0,0);return n}")
+    f=g.evaluate("()=>{const n=document.querySelectorAll('#gsheet.open,#sheet.open').length;if(window.__dn)Date.now=__dn;const o=document.getElementById('tmo');if(o)o.style.animation='';['onb','bil','rec6','inst','hey','bkWarn','upd','sp7rb'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});document.querySelectorAll('[data-seul]').forEach(x=>{x.style.visibility='';delete x.dataset.seul});const tm=[...document.querySelectorAll('[data-tm=stop]')].find(e=>e.checkVisibility());if(tm)tm.click();const a=document.getElementById('gsheet');if(a&&a.classList.contains('open'))a.click();const s=document.querySelector('#sheet.open');if(s){__t9.form=null;s.classList.remove('open');document.body.classList.remove('lock')}scrollTo(0,0);return n}")
     if f:g.wait_for_timeout(80)   # l'appli retire sa ligne d'historique (retour d'une page) : changer de page dans les 3 ms qui suivent serait annulé
     if e=='nouvelle':g.evaluate("()=>{location.hash='#accueil'}");g.wait_for_timeout(120);g.evaluate("()=>__t9.openForm(new Date().toLocaleDateString('sv-SE'))")
     elif e=='fiche':g.evaluate("()=>{location.hash='#stats'}");g.wait_for_timeout(200);g.evaluate("()=>exSheet('Tractions')")
@@ -226,18 +234,24 @@ def va(g,e):
     if e not in('nouvelle','fiche','testmax') and g.evaluate("location.hash")!='#'+e:raise SystemExit('écran inconnu : '+e+' (l\'appli est allée sur '+g.evaluate("location.hash")+')')
 # états rares : les données d'essai ne les montrent pas d'elles-mêmes (v9.3 : douze textes trop pâles s'y cachaient)
 RARES='r-prises r-semaine r-mois r-defis r-nonfaite r-recherche r-bravo r-prenom r-perso r-bilan r-installer r-bonjour r-plein r-maj r-minuteur r-pastille r-record r-jour r-avert'.split()
-TMO={'r-depart':'prep','r-emom':'work','r-dernier':'work last','r-go':'go','r-pause':'pause','r-fin':'fin','r-pyramide':'work'};RARES+=TMO;RARES+=['r-formats','r-choix','r-cycles','r-histo','r-semcal','r-rapport','r-comp','r-phrase','r-six']   # les états du minuteur (data-ph)
+TMO={'r-depart':'prep','r-emom':'work','r-dernier':'work last','r-go':'go','r-pause':'pause','r-fin':'fin','r-pyramide':'work'};RARES+=TMO;RARES+=['r-formats','r-choix','r-cycles','r-histo','r-semcal','r-rapport','r-comp','r-phrase','r-rappel','r-six']   # les états du minuteur (data-ph)
 ETATS="""()=>{if(window.__rares)return;window.__rares=1;const S=__t9.S,j=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv-SE')},t=j(0),b=S.supp.list[0];
  S.supp.list=['Magnésium','Oméga 3','Vitamine D','Créatine','Zinc'].map((n,i)=>({...b,id:'s'+(i+1),n,tk:[{m:'s',t:''}],mode:i===4?'ponc':b.mode}));
  const R=spDay(t);['ok','late','skip'].forEach((e,i)=>{const it=R.find(r=>r.x.id==='s'+(i+1));if(it)spSet(t,it,e)}); /* prise, prise en retard, ignorée, à prendre, à la demande */
  S.chals.push({...S.chals[0],id:'c2',n:'Défi en pause',st:'pause'},{...S.chals[0],id:'c3',n:'Défi réussi',st:'done',dn:t});
- const P=S.plan;P.it=P.it.filter(i=>i.d>j(1));[['skip',0],['plan',-1],['plan',1]].forEach(([st,k],i)=>P.it.push({id:'z'+i,pid:'p1',tid:'t1',d:j(k),d0:j(k),st,sid:'',u:1,sn:{n:'Tirage',pl:'street',no:'Sans élan',ex:P.progs[0].ts[0].ex}}));__t9.save()}"""
+ const P=S.plan;P.it=P.it.filter(i=>i.d>j(1));[['skip',0],['plan',-1],['plan',1]].forEach(([st,k],i)=>P.it.push({id:'z'+i,pid:'p1',tid:'t1',d:j(k),d0:j(k),st,sid:'',u:1,sn:{n:'Tirage',pl:'street',no:'Sans élan',ex:P.progs[0].ts[0].ex}}));__t9.save();spTick()}"""
+# calendrier du mois : un cycle, une pause et un changement de dose, pour que chaque signe et sa légende soient mesurés
+CYCLES="""()=>{const s=__t9.S.supp,j=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv-SE')},t=j(0),m=t.slice(0,8),L=s.list;window.__spl=JSON.stringify(L);
+ L[1].mode='cyc';L[1].cy=[{f:L[1].d0,a:m+'05',on:6,off:4}];L[2].sus=[{a:m+'10',b:m+'13'}];L[3].dz=[{d:m+'15',q:2}]}"""
 def touche(g,s):
     if not g.evaluate("s=>{const e=[...document.querySelectorAll(s)].find(b=>(window.__voir||Element.prototype.checkVisibility).call(b));if(!e)return 0;e.click();return 1}",s):raise RuntimeError('état introuvable, bouton absent : '+s)   # jamais mesurer un autre écran sans le dire
     g.wait_for_timeout(300)
 def rare(g,e):
     g.evaluate(ETATS);va(g,{'r-prises':'complements','r-semaine':'complements','r-mois':'complements','r-defis':'records','r-nonfaite':'calendrier','r-jour':'calendrier','r-avert':'programmes','r-minuteur':'minuteurs','r-pastille':'minuteurs','r-formats':'nouvelle','r-choix':'nouvelle','r-cycles':'complements','r-histo':'complements','r-semcal':'calendrier','r-rapport':'stats','r-comp':'stats','r-phrase':'nutrition'}.get(e,'accueil'))
-    if e in('r-semaine','r-mois'):touche(g,'[data-spt=cal]');touche(g,'[data-spcv=%s]'%('w' if e=='r-semaine' else 'm'))
+    if e in('r-semaine','r-mois'):
+        if e=='r-mois':g.evaluate(CYCLES)
+        touche(g,'[data-spt=cal]');touche(g,'[data-spcv=%s]'%('w' if e=='r-semaine' else 'm'))
+        if e=='r-mois':g.evaluate("()=>{const n=document.querySelectorAll('.sp7lg span').length;if(n<7)throw new Error('légende incomplète : '+n);__t9.S.supp.list=JSON.parse(window.__spl)}")   # les écrans suivants gardent les cinq compléments simples
     elif e in('r-cycles','r-histo'):touche(g,'[data-spt=%s]'%('cyc' if e=='r-cycles' else 'hist'))
     elif e=='r-semcal':touche(g,'[data-cal=w]')
     elif e=='r-choix':touche(g,'#s9add')
@@ -248,6 +262,10 @@ def rare(g,e):
         g.evaluate("()=>{document.getElementById('nt9in').value='250 g de champignons, 2 pamplemousses, 180 g de pâtes bolognaise, une banane, du riz'}");touche(g,'[data-nt9=go]')
         n=g.evaluate("()=>[document.querySelectorAll('.nt9r').length,document.querySelectorAll('.nt9r.need').length,document.querySelectorAll('.nt9e').length,document.querySelectorAll('.nt9q').length]")
         if n[0]!=5 or not(n[1] and n[2] and n[3]):raise RuntimeError('phrase : lignes, à préciser, estimations, questions = '+str(n))
+    elif e=='r-rappel':   # rappel à l'écran, seul : dans l'appli il ne vient que dans les 20 minutes après l'heure d'une prise ; quatre compléments, l'un en reprise après une pause
+        g.evaluate("""()=>{const j=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv-SE')},t=j(0),L=spDay(t),x=L[0].x;
+          L[0]={...L[0],x:{...x,mode:'cyc',d0:j(-14),cy:[{f:j(-14),a:j(-14),on:7,off:7}]}};spBanner(t,L);if(L.length<4||!document.querySelector('#sp7rb.on small+small'))throw new Error('rappel incomplet');
+          [...document.body.children].forEach(e=>{if(e.id!=='sp7rb'&&!/^(SCRIPT|STYLE)$/.test(e.tagName)){e.dataset.seul=1;e.style.visibility='hidden'}})}""")
     elif e=='r-defis':g.evaluate("()=>document.querySelector('.ch8c.st-pause').scrollIntoView({block:'center'})")
     elif e=='r-nonfaite':g.evaluate("()=>document.querySelector('.pl7card.st-skip').scrollIntoView({block:'center'})")
     elif e=='r-recherche':g.evaluate("()=>{fdOpen();const i=document.getElementById('fdQ');i.value='tra';i.dispatchEvent(new Event('input',{bubbles:true}))}");g.wait_for_timeout(250)

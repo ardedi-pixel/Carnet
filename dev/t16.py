@@ -7,9 +7,11 @@ import datetime as _dt
 def DD(n):return (_dt.date.fromisoformat(TK0)+_dt.timedelta(days=n)).isoformat()   # le jour d'il y a (ou dans) n jours : des données de test en dates fixes vieillissent, et le test échoue quelques semaines plus tard sans que l'appli ait changé
 log=[];errs=[];PG=[]
 def ok(c,m):log.append(('OK   ' if c else 'FAIL ')+m)
+# un rappel de compléments vient à l'heure d'une prise (8:00, 17:30, 19:30, puis 20 minutes) et couvre les onglets : il laisse passer les clics, sinon le résultat dépendrait de l'heure ; N6 teste ce rappel
+CALME="addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.id='calme';s.textContent='#sp7rb,#sp7rb *{pointer-events:none!important}';document.head.append(s)})"
 def mk(b,data=None,vw=390,vh=844,locale='fr-FR',ua=None):
     ctx=b.new_context(viewport={'width':vw,'height':vh},device_scale_factor=2,has_touch=True,accept_downloads=True,locale=locale,**({'user_agent':ua} if ua else {}))
-    ctx.add_init_script('window.__noSum9=1') # v9.0 : pas de résumé de séance différé pendant les tests (testé à part en Y3)
+    ctx.add_init_script(CALME);ctx.add_init_script('window.__noSum9=1') # v9.0 : pas de résumé de séance différé pendant les tests (testé à part en Y3)
     if data is not None: ctx.add_init_script('if(!sessionStorage.getItem("seeded")){localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(data))+');localStorage.setItem("carnet-info","x");localStorage.setItem("carnet-bkn",String(Date.now()));sessionStorage.setItem("seeded","1")}')
     pg=ctx.new_page();PG.clear();PG.append(pg);pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m:errs.append('console: '+m.text) if m.type=='error' and 'fonts.g' not in m.text and 'Failed to load resource' not in m.text and 'ERR_' not in m.text else None)
@@ -528,7 +530,7 @@ with sync_playwright() as p:
     FAKEBIP="window.addEventListener('load',()=>setTimeout(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__pr=1;return Promise.resolve()};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e)},300))"
     def mku(ua,data=None,init=None,locale='fr-FR',vw=412,vh=915):
         c=b.new_context(viewport={'width':vw,'height':vh},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=ua,locale=locale)
-        c.add_init_script('window.__noSum9=1')
+        c.add_init_script(CALME);c.add_init_script('window.__noSum9=1')
         if data is not None:c.add_init_script('if(!sessionStorage.getItem("seeded")){localStorage.setItem("carnet-seances",'+json.dumps(json.dumps(data))+');localStorage.setItem("carnet-info","x");localStorage.setItem("carnet-bkn",String(Date.now()));sessionStorage.setItem("seeded","1")}')
         if init:c.add_init_script(init)
         pgx=c.new_page();PG.clear();PG.append(pgx);pgx.on('pageerror',lambda e:errs.append(str(e)));return c,pgx
@@ -720,6 +722,19 @@ with sync_playwright() as p:
         ok('Semaine 5 sur 8' in T(pg,'#vSupp .sp7pg') and 'Reprise dans 8 jours' in T(pg,'#vSupp .sp7pg'),'N progression : « Semaine 5 sur 8 », OFF jusqu\'à la reprise')
         pg.locator('#vSupp .sp7tr[data-spe="ash"]').click();pg.wait_for_timeout(300);ok('Ashwagandha' in pg.input_value('#spN'),'N toucher la frise ouvre la fiche');pg.evaluate(CLEAN)
         pg.click('#vSupp [data-spt="cal"]');pg.wait_for_timeout(300);pg.click('#vSupp [data-spcv="m"]');pg.wait_for_timeout(300);ok(pg.locator('#vSupp .sp7mc').count() in (35,42),'N calendrier mensuel des compléments')
+        # B-107 : le filtre touché en bout de rangée reste à l'écran (redessinée, la rangée repartait au début), et un bord estompé dit de quel côté il en reste
+        rg="()=>{const r=document.querySelector('#vSupp .sp7cf'),b=r.querySelector('[aria-pressed=true]').getBoundingClientRect(),z=r.getBoundingClientRect();return [r.scrollWidth>r.clientWidth+30,r.classList.contains('rgG'),r.classList.contains('rgD'),b.left>=z.left-1&&b.right<=z.right+1]}"
+        a=[pg.evaluate(rg)];pg.evaluate("()=>{const L=document.querySelectorAll('#vSupp .sp7cf button');L[L.length-1].click()}");pg.wait_for_timeout(300);a.append(pg.evaluate(rg));pg.evaluate("()=>document.querySelector('#vSupp .sp7cf button').click()");pg.wait_for_timeout(300)
+        ok(a==[[True,False,True,True],[True,True,False,True]],'N filtre touché en bout de rangée : toujours visible, bords estompés du bon côté '+str(a))
+        # B-106 : la légende dit ce qui est affiché, ni plus ni moins ; un changement de dose se voit le jour même (mois, jour) et s'annonce dès la veille
+        lg=lambda:pg.evaluate("""()=>{const N={'l-on':'ON','l-off':'OFF','l-sus':'Pause',res:'Début ou reprise',dz:'Nouvelle dose','k-full':'Tout pris','k-part':'Pris en partie','k-none':'Rien de pris','k-todo':'À prendre'};
+          return [Object.keys(N).filter(c=>document.querySelector('#vSupp .sp7mgr .'+c)).map(c=>N[c]).join(),[...document.querySelectorAll('#vSupp .sp7lg span')].map(e=>e.textContent).join()]}""")
+        a=lg();pg.evaluate("(()=>{const s=SP();s.cf='mg';s.list.find(z=>z.id==='mg').dz=[{d:'"+TK0+"',q:200},{d:'"+DD(1)+"',q:250}]})()");pg.click('#vSupp [data-spcv="m"]');pg.wait_for_timeout(300);c=lg()
+        z=[pg.locator('#vSupp .sp7mc[data-spd="'+TK0+'"] .dz').count()];pg.locator('#vSupp .sp7mc[data-spd="'+TK0+'"]').click();pg.wait_for_timeout(300);z.append('Nouvelle dose' in T(pg,'#vSupp .sp7de') if pg.locator('#vSupp .sp7de').count() else False)
+        ok(a[0]==a[1] and c[0]==c[1] and 'ON' in a[1] and a[1]!=c[1],'N légende du mois : exactement ce qui est affiché '+str([a,c]))
+        ok(z==[1,True],'N nouvelle dose : visible le jour même, au mois et au jour '+str(z))
+        pg.click('#vSupp [data-spt="today"]');pg.wait_for_timeout(300);t=T(pg,'#vSupp .sp7nx') if pg.locator('#vSupp .sp7nx').count() else '';ok('Nouvelle dose' in t and '250' in t,'N nouvelle dose de demain : annoncée dans « Prochains changements » '+t[:120])
+        pg.evaluate("(()=>{const s=SP();s.cf='';s.list.find(z=>z.id==='mg').dz=[]})()");pg.click('#vSupp [data-spt="cal"]');pg.wait_for_timeout(300);pg.click('#vSupp [data-spcv="m"]');pg.wait_for_timeout(300)
         pg.locator('#vSupp .sp7mc[data-spd="'+TK0+'"]').click();pg.wait_for_timeout(300);ok(pg.locator('#vSupp [data-spcv="d"][aria-pressed="true"]').count()==1 and pg.locator('#vSupp .sp7g').count()>=1,'N toucher un jour : vue du jour')
         pg.click('#vSupp [data-spcv="w"]');pg.wait_for_timeout(300);ok(pg.locator('#vSupp .sp7wd').count()==7,'N vue semaine : 7 jours')
         pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(500);ok(pg.locator('#calSeg [data-cal="c"]').count()==1,'N onglet Calendrier : 3e choix « Compléments »')
@@ -749,8 +764,14 @@ with sync_playwright() as p:
         ok(e.get('s') in ('ok','late') and e.get('via')=='notif','N « Pris » depuis la notification : enregistré dans le suivi '+('(service worker)' if sw else '(file)'))
         pg.evaluate("(t=>{SP().list.push(spFix({id:'r5',n:'Rappel C',q:1,u:'dose',tk:[{m:'a',t}],mode:'cont',d0:'"+DD(-1)+"'}))})('"+t+"')");pg.evaluate("spTick()");pg.wait_for_timeout(600)
         ok(pg.locator('#sp7rb.on').count()==1 and 'Rappel C' in T(pg,'#sp7rb'),'N appli à l\'écran : bandeau de rappel')
-        pg.click('#sp7rb [data-sprb="ok"]');pg.wait_for_timeout(300);ok(st(pg)['supp']['log'][TK0]['r5|0']['s'] in ('ok','late'),'N bandeau : « Pris »')
+        pg.evaluate("document.getElementById('calme').disabled=true");pg.click('#sp7rb [data-sprb="ok"]');pg.evaluate("document.getElementById('calme').disabled=false");pg.wait_for_timeout(300);ok(st(pg)['supp']['log'][TK0]['r5|0']['s'] in ('ok','late'),'N bandeau : « Pris »')
         nt=st(pg)['supp']['nt'][TK0];ok(len([k for k in nt if k.startswith('r1|0@')])==1,'N rappels mémorisés : jamais deux fois le même')
+        z=pg.evaluate("""([t,k])=>{const R=[],h=location.hash,on=()=>document.querySelectorAll('#sp7rb.on:not([hidden])').length,q=a=>document.querySelector('#sp7rb [data-sprb='+a+']').click(),l=()=>((__t9.S.supp.log[k]||{})['r6|0']||{}),D=Date.now;
+          SP().list.push(spFix({id:'r6',n:'Rappel D',q:1,u:'dose',tk:[{m:'a',t}],mode:'cont',d0:k}));spTick();R.push(on());q('x');R.push(on(),l().s||'');
+          spBanner(k,spDay(k).filter(i=>i.x.id==='r6'));q('snz');R.push(on(),l().s);spTick();R.push(on());
+          const n=D()+601000;Date.now=()=>n;spTick();Date.now=D;R.push(on());q('go');R.push(on(),location.hash);
+          SP().list=SP().list.filter(x=>x.id!=='r6');delete __t9.S.supp.log[k]['r6|0'];__t9.save();location.hash=h||'#accueil';return R}""",[t,TK0]);pg.wait_for_timeout(300)
+        ok(z==[1,0,'',0,'snz',0,1,0,'#complements'],'N bandeau : « Fermer » n\'écrit rien, « Dans 10 min » le fait revenir 10 minutes après, « Voir » ouvre les compléments '+str(z))
     step('N6',N6)
     def N7():
         ics=pg.evaluate("spIcs()");L=ics.split('\r\n');uids=[l for l in L if l.startswith('UID:')]
@@ -1313,6 +1334,12 @@ with sync_playwright() as p:
         ok(all(w in t for w in ['Exercices','Performances','Groupes musculaires','Récupération','Mensurations']),'V bilan du mois : exercices, performances, muscles, récupération, mensurations')
         ok(pg.get_attribute('#gbox [data-bilnav="1"]','disabled') is not None,'V pas de période future')
         l0=T(pg,'#gbox .bil8n b');pg.click('#gbox [data-bilnav="-1"]');pg.wait_for_timeout(300);ok(T(pg,'#gbox .bil8n b')!=l0,'V mois précédent')
+        # B-105 : les barres sont des semaines ; chacune porte la date de son lundi, et la toucher dit laquelle
+        pg.evaluate("bilSheet('m','"+DD(-20)+"')");pg.wait_for_timeout(500);r=pg.evaluate("""()=>{const b=document.getElementById('bilW');if(!b||!b._g)return null;const s=b.querySelector('svg');s.scrollIntoView({block:'center'});const R=s.getBoundingClientRect();
+          return {l:b._g.P.map(p=>p.l),t:[...s.querySelectorAll('text')].map(t=>t.textContent),x:R.left+b._g.Q[1][0],y:R.top+R.height/2,g:s.querySelectorAll('line,path').length}}""")
+        if r:pg.mouse.click(r['x'],r['y']);pg.wait_for_timeout(300);r['d']=T(pg,'#bilW .gr9r')
+        m=_dt.date.fromisoformat(DD(-20)).replace(day=1);m-=_dt.timedelta(m.weekday());M=['%d/%d'%(x.day,x.month) for x in (m+_dt.timedelta(7*i) for i in range(6))]
+        ok(r and len(r['l'])>1 and r['l']==M[:len(r['l'])] and M[0] in r['t'] and M[1] in r['t'] and 'semaine du' in r['d'],'V bilan du mois : une barre par semaine, datée de son lundi, nommée au toucher '+str(r))
         D=pg.evaluate("(()=>{const R=bilRange('m',TK_dbg);return 0})()".replace('TK_dbg',"'"+TK0+"'")) if False else None
         r=pg.evaluate("(()=>{const R=bilRange('w','"+TK0+"');const D=bilData(R.from,R.to);return [R.from<=R.to,D.n>=0,Array.isArray(D.weeks)]})()");ok(r==[True,True,True],'V calcul du bilan (période, séances, semaines)')
         e=pg.evaluate("(()=>{const D=bilData('1990-01-01','1990-01-31');return [D.n,D.vol,D.recs.length,D.mz.length,D.rc.n]})()");ok(e==[0,0,0,0,0],'V période vide : aucune donnée inventée')

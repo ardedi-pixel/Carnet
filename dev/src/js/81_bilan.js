@@ -40,7 +40,7 @@ function bilHtml(D,R){const P=[],mus=Object.entries(D.mus||{}).filter(e=>e[1].v>
   P.push('<div class="bil8k">'+bilKpi(D.n,D.n>1?'séances':'séance')+bilKpi(D.dur?fmtDur(D.dur):'–','temps total')+bilKpi(D.vol?fmtKg(D.vol):'–','volume')+bilKpi(D.recs.length,D.recs.length>1?'records battus':'record battu')+'</div>');
   const reg=[D.days+' jour'+(D.days>1?'s':'')+' actif'+(D.days>1?'s':''),D.rest?D.rest+' jour'+(D.rest>1?'s':'')+' de repos noté'+(D.rest>1?'s':''):'',D.goal&&D.weeks.length>1?D.goalHit+' semaine'+(D.goalHit>1?'s':'')+' sur '+D.goalN+' avec l\'objectif atteint':'',D.wod?D.wod+' résultat'+(D.wod>1?'s':'')+' EMOM, AMRAP ou For Time':''].filter(Boolean);
   P.push('<h5 class="h5">Régularité</h5><p class="bil8p">'+reg.map(x=>'<span>'+esc(x)+'</span>').join('<span> · </span>')+'</p>');
-  if(D.weeks.length>1)P.push('<div class="bil8w">'+D.weeks.map(w=>'<i style="--h:'+Math.min(100,w.n/Math.max(1,...D.weeks.map(z=>z.n))*100).toFixed(0)+'%"><b>'+w.n+'</b></i>').join('')+'</div>');
+  if(D.weeks.length>1)P.push('<div id="bilW"></div>');
   if(D.ex.length)P.push('<h5 class="h5">Exercices</h5>'+bilUl(D.ex,8,e=>'<li><span>'+esc(e[0])+'</span><b>'+esc(e[1]+' fois')+'</b></li>'));
   if(D.prog.length){const up=D.prog.filter(p=>p.st==='up'),dn=D.prog.filter(p=>p.st==='down');P.push('<h5 class="h5">Performances</h5>'+bilUl(bilTri(D.prog),10,p=>'<li class="st-'+p.st+'"><span>'+esc(p.x)+'</span><b>'+esc(pfTxt(p.m,p.x,p.b))+'</b><small>'+esc(bilAv(p))+'</small></li>')+(up.length||dn.length?'<p class="note">'+esc(up.length+' exercice'+(up.length>1?'s':'')+' en progrès, '+dn.length+' en dessous de leur meilleur')+'</p>':''))}
   if(D.recs.length)P.push('<h5 class="h5">Records battus</h5><ul class="bil8l">'+D.recs.map(r=>'<li><span>'+esc(r.x)+'</span><b>'+esc(fmtN(r.v)+' '+unitL(r.u))+'</b><small>'+esc(dLong(r.d))+'</small></li>').join('')+'</ul>');
@@ -53,7 +53,9 @@ function bilDraw(){const R=bilRange(bilK,bilRef),D=bilData(R.from,R.to),cur=bilR
   openSheet('<h3>Bilan</h3><div class="seg bil8s" role="group" aria-label="Période">'+['w','m'].map(k=>'<button type="button" data-bilk="'+k+'" aria-pressed="'+(bilK===k)+'">'+BILK[k]+'</button>').join('')+'</div>'
     +'<div class="bil8n"><button type="button" class="ib" data-bilnav="-1" aria-label="Période précédente">'+ico('chev','flip')+'</button><b>'+esc(bilLab(R))+'</b><button type="button" class="ib" data-bilnav="1" aria-label="Période suivante"'+(R.from>=cur.from?' disabled':'')+'>'+ico('chev')+'</button></div>'
     +'<div class="bil8b rdx">'+bilHtml(D,R)+'</div>'
-    +'<div class="acts"><button type="button" class="btn ghost" data-bilcmp="1">Comparer</button><button type="button" class="btn" data-bilpdf="1">'+ico('share')+' PDF</button></div>')}
+    +'<div class="acts"><button type="button" class="btn ghost" data-bilcmp="1">Comparer</button><button type="button" class="btn" data-bilpdf="1">'+ico('share')+' PDF</button></div>');
+  /* v9.3 : le même graphique que « Régularité » ; avant, des barres sans date : la première semaine peut commencer le mois d'avant, et la somme ne tombait pas sur le nombre de séances */
+  if($('bilW'))grBars('bilW',D.weeks.map(w=>({v:w.n,l:dShort(w.w),a:w.n?w.n+' séance'+(w.n>1?'s':''):'aucune séance',b:w.w===wkOf(TK)?'cette semaine':'semaine du '+dLong(w.w),hi:!D.goal||w.n>=D.goal})),{h:130,int:1,lab:'Séances',goal:D.goal?{v:D.goal}:null})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bilk],[data-bilnav],[data-bilpdf],[data-bilcmp],[data-bilopen],[data-cmpgo]');if(!b)return;const d=b.dataset;
   if(d.bilopen!==undefined){const o=$('bil');if(o&&b.closest('#bil'))o.remove();bilSheet(d.bilopen||'w',d.bilref||(d.bilopen===bilK&&bilRef?bilRef:TK));return}
   if(d.bilk){bilK=d.bilk;bilRef=TK;bilDraw();return}

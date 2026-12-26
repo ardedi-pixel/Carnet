@@ -39,8 +39,7 @@ function renderApEd(){const th=S.th,a=curAcc();
    +'<h5 class="h5">Densité</h5>'+chips6('dens',[['conf','Confortable'],['comp','Compacte']],S.dens)
    +'<h5 class="h5">Mascotte sur l\'accueil</h5>'+chips6('masc',[['on','Visible'],['mini','Discrète'],['off','Masquée']],S.masc)
    +'<h5 class="h5">Écran de démarrage</h5>'+chips6('splash',[['anim','Animé'],['logo','Logo'],['off','Aucun']],S.splash)
-   +'<h5 class="h5">Animations</h5>'+chips6('anim',[['always','Toujours'],['os','Selon le téléphone']],S.anim)+'<p class="note">« Selon le téléphone » les coupe si la réduction des animations est activée dans les réglages d\'accessibilité.</p>';
-  $('apEd').querySelectorAll('.thg,.sws,.chips').forEach(rowSel)}
+   +'<h5 class="h5">Animations</h5>'+chips6('anim',[['always','Toujours'],['os','Selon le téléphone']],S.anim)+'<p class="note">« Selon le téléphone » les coupe si la réduction des animations est activée dans les réglages d\'accessibilité.</p>'}
 /* ---- accueil et onglets (P9 P10) ---- */
 function renderHoEd(){const row=(k,lab,icn,on,i,n,fixed,kind)=>'<div class="ordr"><span class="sic">'+ico(icn)+'</span><b>'+lab+'</b><button type="button" class="ib" data-mv="'+kind+':'+k+':-1" aria-label="Monter"'+(i===0?' disabled':'')+'>'+ico('up')+'</button><button type="button" class="ib" data-mv="'+kind+':'+k+':1" aria-label="Descendre"'+(i===n-1?' disabled':'')+'>'+ico('down')+'</button>'+(fixed?'<span class="fix6">'+ico('lock')+'</span>':kind==='tab'&&k==='nut'?'<span class="fix6"></span>':'<button type="button" class="tgl6" data-onoff="'+kind+':'+k+'" aria-pressed="'+on+'" aria-label="Afficher">'+sw(on)+'</button>')+'</div>'; /* v8.6 : Nutrition se règle dans « Sections facultatives » */
   const opt=(on,attr,t,sub)=>'<button type="button" class="tglrow" '+attr+' aria-pressed="'+!!on+'"><span><b>'+t+'</b>'+sub+'</span><i></i></button>';

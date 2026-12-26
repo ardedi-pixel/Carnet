@@ -136,7 +136,7 @@ function n9Html(){const L=NT&&NT.items||[];
       +'<p class="nt9s">Valeurs moyennes (tables CIQUAL et USDA, plats : estimation). Touche une valeur pour la corriger.</p></div>'}
   return h+'</div>'}
 function n9Row(it,i){const tag=it.f&&(it.f.est||it.est)?' <small class="nt9e">estimation</small>':'',num=(k,v,st)=>'<input type="text" inputmode="decimal" autocomplete="off" min="0" step="'+st+'" value="'+(v===null?'':esc(String(k==='k'?Math.round(v):r1(v))))+'" data-nt9v="'+i+':'+k+'" aria-label="'+esc(it.name+' · '+(k==='k'?'kcal':'protéines (g)'))+'">';
-  let h='<div class="nt9r'+(it.need?' need':'')+'"><span class="nl7n"><span>'+esc(it.name)+tag+'</span><small>'+esc(it.need==='unk'?'Pas trouvé : entre les valeurs ou retire-le':it.need?'« '+it.raw+' »':n9Qty(it))+'</small></span>'
+  let h='<div class="nt9r'+(it.need?' need':'')+'"><span class="nl7n"><span>'+esc(it.name)+tag+'</span><small>'+esc(it.need==='unk'?'Pas trouvé : entre les valeurs ou retire-le':it.need?'« '+it.raw+' »':n9Qty(it).replace(/ g$/,'\u00a0g'))+'</small></span>'
     +'<span class="nl7x">'+(it.need&&it.need!=='unk'?'':num('k',it.k,'1')+num('p',it.p,'0.1'))+'<button type="button" class="ib sm2" data-nt9rm="'+i+'" aria-label="'+esc('Retirer '+it.name)+'">'+ico('close')+'</button></span></div>';
   if(it.need==='size'||it.need==='qty'){const c=it.n&&it.n>0?it.n:1;
     h+='<div class="nt9q"><span>'+esc(it.need==='size'?(c>1?fmtN(c)+' × quelle taille ?':'Quelle taille ?'):'Combien ?')+'</span><div class="chips">'+it.f.por.map((p,j)=>'<button type="button" class="chip" data-nt9p="'+i+':'+j+'">'+esc(p[0]+' · '+gfmt(p[1]*(it.need==='size'?c:1))+' g')+'</button>').join('')

@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-104)._
+_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-107)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-104 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-107 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -435,6 +435,22 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction : `gFerme` (`app.js`) : si quelque chose a été changé, « Pas encore enregistré · Reprendre » rouvre la fiche telle quelle ; rien n'a changé, ou « Annuler » touché exprès : aucun message. Programme : la page derrière montre tout de suite « Reprendre » (`67_plan.js`), et « Annuler » efface aussi ce bandeau.
 - Vu en même temps, par le nouveau contrôle `muet` : six champs sans nom pour un lecteur d'écran (cycle ON / OFF d'un complément, dates de « Comparer deux périodes »).
 - Test : `t16.py`, étape AR ; deux versions abîmées dans `epreuve.py`.
+
+### B-105 Bilan du mois : des barres sans date, dont la somme ne tombait pas sur le nombre de séances [corrigé v9.3.0] [test]
+- Où : `bilHtml` (`81_bilan.js`), feuille « Bilan », depuis la v8.3. Sous « Régularité », des barres 2, 2, 5, 3 sans aucune légende : rien ne disait que ce sont des semaines, ni que la première commence le 30 novembre (12 séances dans les barres, « 11 séances » en haut).
+- Correction : même graphique que « Régularité » dans Stats (`grBars`, `68_graph.mjs`) : date du lundi sous chaque barre, trait de l'objectif, semaines sous l'objectif plus claires, et toucher une barre dit laquelle (« 2 séances, semaine du 30 novembre »). C'était le dernier graphique fait à part.
+- Trouvé en relisant une à une les captures de Progrès, pas par un contrôle : tous mesuraient les textes présents, aucun ne disait qu'il en manquait un. Test : valeurs, dates et teintes comparées au calcul indépendant (`dev/tools/chiffres.py`), `t16.py` étape V1 ; deux versions abîmées dans `epreuve.py`.
+
+### B-106 Calendrier des compléments : légende fausse, changement de dose jamais affiché [corrigé v9.3.0] [test]
+- Où : `63_suppv.js` et `spNext` (`63_supp.js`), depuis la v7.5. Au mois, la légende montrait toujours les cinq mêmes signes : « Reprise » en rond alors que c'est un trait, et rien pour « pris en partie », « rien de pris » et « à prendre », les plus fréquents. Un changement de dose programmé n'apparaissait dans aucun calendrier le jour même, et celui du lendemain manquait dans « Prochains changements ». En grand texte, le point du jour se posait sur le chiffre.
+- Correction : `SPLG` : la légende montre exactement les signes affichés ce mois-là ; l'état du jour est aussi dit au lecteur d'écran ; la nouvelle dose se voit au mois, à la semaine et au jour ; le point est sous le chiffre.
+- Test : `t16.py`, étape N4 ; deux versions abîmées dans `epreuve.py` ; mois avec cycle, pause et changement de dose mesuré dans les 12 thèmes (`lisible.py`, `r-mois`).
+
+### B-107 Rangées qui défilent : rien ne montrait la suite, et le choix touché sortait de l'écran [corrigé v9.3.0] [test]
+- Où : les huit rangées de puces de l'appli (filtres de Compléments, Carnet et Mesures, saisie rapide de Nutrition, skills, thèmes, couleurs et tailles de texte dans Apparence), depuis la v7.2. Selon la largeur du téléphone, la dernière puce visible s'arrêtait pile au bord : à 390 px, rien ne disait qu'il y avait d'autres thèmes ni la saison « Hiver » ; à 430 px, deux onglets de Compléments restaient cachés. Dans le calendrier et l'historique des compléments, le filtre touché en bout de rangée repartait hors de l'écran.
+- Correction, au même endroit pour toutes (`RANG`, `rgBd`, `rang`, `59_mobile9.js`) : le bord s'estompe du côté où il reste quelque chose, et toute rangée redessinée montre son choix actif (`rowSel` n'est plus à appeler écran par écran).
+- Vus en même temps : quatre titres qui se déplient sans aucune marque (« Code de transfert », « Terminés », « Modifications des programmes », « Plus d'options ») ont maintenant une flèche ; dans Réglages > Langue, « Français » et « English » sont l'un sous l'autre ; « 120 g » ne se coupe plus entre le chiffre et le g.
+- Test : deux contrôles ajoutés à `large()` (`lisible.py`), pour tous les écrans et toutes les largeurs ; `t16.py`, étape N4 ; trois versions abîmées dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

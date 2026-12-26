@@ -8,19 +8,21 @@ function spCalHtml(){const s=SP(),k=spToday();if(!spIsD(s.cd))s.cd=k;const cv=['
   let h='<div class="sp7ch"><div class="seg sm" role="group" aria-label="Affichage">'+[['d','Jour'],['w','Semaine'],['m','Mois']].map(v=>'<button type="button" data-spcv="'+v[0]+'" aria-pressed="'+(cv===v[0])+'">'+v[1]+'</button>').join('')+'</div>'
    +'<div class="sp7cnv"><button type="button" class="ib" data-spcn="-1" aria-label="Précédent">'+ico('left')+'</button><h3>'+(cv==='m'?esc(title):title)+'</h3><button type="button" class="ib" data-spcn="0" aria-label="Aujourd\'hui">'+ico('target')+'</button><button type="button" class="ib" data-spcn="1" aria-label="Suivant">'+ico('right')+'</button></div></div>';
   if(s.list.length>1)h+='<div class="mz8m sp7cf" role="group" aria-label="Filtrer">'+'<button type="button" data-spcf="" aria-pressed="'+!s.cf+'">Tous</button>'+s.list.filter(x=>x.mode!=='def').map(x=>'<button type="button" data-spcf="'+x.id+'" aria-pressed="'+(s.cf===x.id)+'"><i class="sp7dot" style="--c:'+spCol(x)+'"></i><span class="notr">'+esc(x.n)+'</span></button>').join('')+'</div>';
-  h+=cv==='m'?spMonth(d,F):cv==='w'?spWeek(d,F):spDayV(d,F);
-  if(cv==='m')h+='<div class="sp7lg"><span><i class="r-on"></i>ON</span><span><i class="r-off"></i>OFF</span><span><i class="r-sus"></i>Pause</span><span><i class="r-res"></i>Reprise</span><span><i class="r-ok"></i>Tout pris</span></div>';
+  if(cv==='m'){const M=spMonth(d,F);h+=M+'<div class="sp7lg">'+SPLG.filter(z=>new RegExp('class="[^"]*\\b'+z[0]+'\\b').test(M)).map(z=>'<span><i class="'+z[1]+'"></i>'+z[2]+'</span>').join('')+'</div>'}
+  else h+=cv==='w'?spWeek(d,F):spDayV(d,F);
   h+='<button type="button" class="sp7ag" data-sp="agenda">'+ico('cal')+'<span><b>Agenda du téléphone</b><small>'+esc(({none:'Ajoute les rappels à un calendrier séparé « Compléments alimentaires »',old:'À mettre à jour : ton programme a changé',soon:'Rappels bientôt finis : ajoute-les à nouveau',ok:''})[spIcsState()]||'')+(spIcsState()==='ok'?spP([spS('Rappels ajoutés jusqu\'au'),spS(spDl(s.ics.to||k))]):'')+'</small></span>'+ico('right')+'</button>';
   return h}
 const spMon=k=>spAdd(k,-(spDow(k)-1));
+/* légende du mois : ce qui est affiché, rien d'autre. v9.3 ; avant : toujours les cinq mêmes, « Reprise » en rond alors que c'est un trait, et rien sur les jours où tout n'est pas pris */
+const SPLG=[['l-on','r-on','ON'],['l-off','r-off','OFF'],['l-sus','r-sus','Pause'],['res','r-res','Début ou reprise'],['dz','r-dz','Nouvelle dose'],['k-full','sp7mk k-full','Tout pris'],['k-part','sp7mk k-part','Pris en partie'],['k-none','sp7mk k-none','Rien de pris'],['k-todo','sp7mk k-todo','À prendre']];
 /* transitions d'un jour (début, OFF, reprise, pause, fin, dose) */
 function spDayEv(x,k){return spNext(x,k,0)}
 function spMonth(d,F0){const F=SP().cf?F0:F0.filter(x=>x.mode==='cyc'||x.mode==='ponc'||x.sus.length||x.dz.length),k=spToday(),m0=d.slice(0,8)+'01',st=spMon(m0),mm=d.slice(5,7);let h='<div class="sp7mg"><div class="sp7dw">'+DOWI().split('').map(c=>'<span>'+c+'</span>').join('')+'</div><div class="sp7mgr">';
   for(let i=0;i<42;i++){const day=spAdd(st,i);if(i%7===0&&i>=28&&day>m0&&day.slice(5,7)!==mm)break;const P=spDay(day).filter(it=>F0.includes(it.x)),T=P.filter(it=>spTaken(spLog(day,it.key))).length;
     const lines=F.slice(0,4).map(x=>{const p=spPh(x,day),t=p.k==='on'?'on':p.k==='off'?'off':p.k==='sus'?'sus':'no',E=spDayEv(x,day);
       return '<i class="l-'+t+(E.some(e=>e.k==='res'||e.k==='start'||e.k==='back')?' res':'')+(E.some(e=>e.k==='dose')?' dz':'')+'" style="--c:'+spCol(x)+'"></i>'}).join('');
-    const mk=day<=k&&P.length?'<i class="sp7mk '+(T===P.length?'k-full':T?'k-part':day<k?'k-none':'k-todo')+'"></i>':'';
-    h+='<button type="button" class="sp7mc'+(day.slice(5,7)!==mm?' out':'')+(day===k?' td':'')+(day===d?' sel':'')+'" data-spd="'+day+'" aria-label="'+esc(spDL(day))+'"><b>'+(+day.slice(8))+'</b>'+mk+'<span class="sp7ml">'+lines+(F.length>4?'<em>+'+(F.length-4)+'</em>':'')+'</span></button>'}
+    const c=day<=k&&P.length?T===P.length?'k-full':T?'k-part':day<k?'k-none':'k-todo':'',mk=c?'<i class="sp7mk '+c+'"></i>':'';
+    h+='<button type="button" class="sp7mc'+(day.slice(5,7)!==mm?' out':'')+(day===k?' td':'')+(day===d?' sel':'')+'" data-spd="'+day+'" aria-label="'+esc(spDL(day)+(c?', '+trS(SPLG.find(z=>z[0]===c)[2]):''))+'"><b>'+(+day.slice(8))+'</b>'+mk+'<span class="sp7ml">'+lines+(F.length>4?'<em>+'+(F.length-4)+'</em>':'')+'</span></button>'}
   return h+'</div></div>'}
 function spWeek(d,F){const k=spToday(),m=spMon(d);let h='<div class="sp7wk">';
   for(let i=0;i<7;i++){const day=spAdd(m,i),P=spDay(day).filter(it=>F.includes(it.x)),T=P.filter(it=>spTaken(spLog(day,it.key))).length,E=[];

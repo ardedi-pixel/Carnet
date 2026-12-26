@@ -24,7 +24,7 @@ function renderSupp(){const v=$('vSupp');if(!v)return;const s=SP(),T5=[['today',
   if(!s.list.length&&s.tab!=='hist')h+=spEmpty();
   else h+=s.tab==='list'?spLib():s.tab==='cyc'?spCycV():s.tab==='cal'?'<section class="panel wide sp7cal">'+spCalHtml()+'</section>':s.tab==='hist'?spHistV():spTodayV();
   h+='<p class="wide sp7disc">'+ico('info')+'<span>Outil d\'organisation et de suivi : il ne remplace pas l\'avis d\'un professionnel de santé. Suis la notice de chaque produit.</span></p>';
-  v.innerHTML=h;rowSel(v.querySelector('.sp7nav .mz8m'))}
+  v.innerHTML=h}
 function spEmpty(){return '<section class="panel wide sp7emp"><span class="sp7empi">'+ico('pill')+'</span><h2 class="t">Tes compléments, au même endroit</h2>'
   +'<p>Ajoute un complément : l\'appli calcule ses cycles, prépare ta routine du jour, te le rappelle et garde l\'historique.</p>'
   +'<button type="button" class="btn big" data-sp="add">'+ico('add')+'<span>Ajouter un complément</span></button></section>'}

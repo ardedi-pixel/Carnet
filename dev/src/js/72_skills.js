@@ -68,8 +68,7 @@ function skDetail(sk){const d=skDone(sk.k),t=sk.st.length,n=skN(sk.k),nx=sk.st.f
     +'<details class="sk8x"'+(tut.length?' open':'')+'><summary><span>Tutos vidéo</span>'+(tut.length?'<small>'+tut.length+'</small>':'')+'</summary><div class="sktu">'+tut.map(l=>linkHtml(l,1)).join('')+'<button type="button" class="chip addx sm" data-lknew="skill:'+sk.k+'">+ Tuto vidéo</button></div></details>'
     +'</section>'}
 function renderSkills(){const k=skCur(),sk=SKILLS.find(s=>s.k===k)||SKILLS[0];skSel=sk.k;
-  $('skLv').innerHTML=skTop(sk.k);$('skList').innerHTML=skDetail(sk);
-  rowSel(document.querySelector('.sk8pick'))}
+  $('skLv').innerHTML=skTop(sk.k);$('skList').innerHTML=skDetail(sk)}
 /* valider / annuler une étape (message court avec « Annuler ») */
 function skTap(v){const [k,ii]=v.split(':'),i=+ii,sk=SKILLS.find(x=>x.k===k);if(!sk||!(i>=0&&i<sk.st.length))return;if(!once9('sk'+v,350))return; /* v9.3 : double toucher : l'étape était validée puis aussitôt annulée */
   const d=Object.assign({},skDone(k)),bk=JSON.stringify(d);

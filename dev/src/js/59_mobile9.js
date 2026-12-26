@@ -13,7 +13,13 @@ const m9Show=v=>{v=v===null||v===undefined?'':String(v);return m9En()?v.replace(
 function m9Dec(el){if(el.__m9||!M9V||!M9V.get)return;el.__m9=1;const raw=M9V.get.call(el);
   Object.defineProperty(el,'value',{configurable:true,get(){return M9V.get.call(this).replace(/\s+/g,'').replace(',','.')},set(v){M9V.set.call(this,m9Show(v))}});
   if(raw&&/[.,]/.test(raw))M9V.set.call(el,m9Show(raw))}
-function m9Scan(r){if(!r||!r.querySelectorAll)return;if(r.matches&&r.matches('input[inputmode="decimal"]'))m9Dec(r);r.querySelectorAll('input[inputmode="decimal"]').forEach(m9Dec)}
+/* v9.3 : une rangée qui défile de côté le montre, son bord s'estompe tant qu'il reste quelque chose derrière. Avant, selon la largeur, la suite tombait juste hors de l'écran et rien ne le disait :
+   à 390 px le thème « Hiver », à 393 px la plus grande taille de texte, à 430 px deux onglets de Compléments. Et chaque rangée redessinée montre son choix actif (rowSel) : dans le calendrier
+   des compléments, le filtre touché en bout de rangée repartait hors de l'écran */
+const RANG='.mz8m,.nb8c,.nb8ec,.nq8c,.sk8pick,#apEd .thg,#apEd .sws,#apEd .chips',rgBd=r=>{const g=r.scrollLeft;r.classList.toggle('rgG',g>4);r.classList.toggle('rgD',r.scrollWidth-r.clientWidth-g>4)},
+  rgRO=new ResizeObserver(L=>L.forEach(e=>rgBd(e.target))),rang=r=>{rgRO.observe(r);rowSel(r)};
+document.addEventListener('scroll',e=>{const r=e.target;if(r.nodeType===1&&r.matches(RANG))rgBd(r)},{capture:true,passive:true});
+function m9Scan(r){if(!r||!r.querySelectorAll)return;if(r.matches&&r.matches(RANG))rang(r);r.querySelectorAll(RANG).forEach(rang);if(r.matches&&r.matches('input[inputmode="decimal"]'))m9Dec(r);r.querySelectorAll('input[inputmode="decimal"]').forEach(m9Dec)}
 /* tout ce qui est redessiné passe ici ; v9.3 : une carte redessinée toute seule range aussi ses longues explications derrière leur « i » (elles se dépliaient et poussaient les boutons) */
 try{new MutationObserver(L=>{let neuf=0;L.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){m9Scan(n);neuf=1}}));if(neuf)helpify()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 m9Scan(document.body);

@@ -83,6 +83,7 @@ Pas un coach (voir § Nutrition « carnet » plus bas) ; masquée pour un nouvel
 
 ### F-complements Compléments alimentaires [fait v7.5.0, facultatifs v8.6.0]
 Cycles ON/OFF, routine, rappels, calendrier, historique, stock, agenda du téléphone (`63_supp.js`, `spPh`, `spTick`, `spIcs`, `spCalHtml`) ; section activable (`S.suppOn`).
+- Calendrier du mois depuis v9.3 (B-106) : la légende (`SPLG`, `63_suppv.js`) montre exactement les signes affichés, jamais une liste fixe ; un changement de dose se voit le jour même et s'annonce dès la veille dans « Prochains changements » (`spNext`). [fait, non publié]
 
 ### F-minuteurs Minuteurs et minuteur indépendant [fait v7.4.0]
 EMOM et autres, mini-lecteur sur toutes les pages, reprise exacte (`80_timers6.js`, `tmShow`, `tmRestore`).
@@ -131,7 +132,7 @@ Avancent seuls avec les séances ; pause, modification, fin, historique (`81_def
 
 ### F-bilans Bilans et comparaison de périodes [fait v8.3.0]
 Semaine et mois, rapport PDF, comparaison sans interprétation (`81_bilan.js`, `bilData`, `bilPdfDoc`, `cmpSheet`).
-- Règles de calcul depuis v9.3 (B-077) : semaines entières, du lundi au dimanche, même à cheval sur deux mois ; aucune semaine à venir ; la semaine en cours ne compte pour l'objectif que s'il est déjà atteint ; une performance est mesurée comme dans Progrès (`pfMain`, `pfTop`, `pfTxt`) et comparée à la meilleure de toutes celles d'avant la période ; une période en cours s'arrête aujourd'hui et l'écrit, « séances par semaine » ne divise que par les jours déjà passés ; dans la comparaison, l'écart d'abord, les deux valeurs dessous. [fait, non publié]
+- Règles de calcul depuis v9.3 (B-077) : semaines entières, du lundi au dimanche, même à cheval sur deux mois ; aucune semaine à venir ; la semaine en cours ne compte pour l'objectif que s'il est déjà atteint ; une performance est mesurée comme dans Progrès (`pfMain`, `pfTop`, `pfTxt`) et comparée à la meilleure de toutes celles d'avant la période ; une période en cours s'arrête aujourd'hui et l'écrit, « séances par semaine » ne divise que par les jours déjà passés ; dans la comparaison, l'écart d'abord, les deux valeurs dessous. « Régularité » : une barre par semaine, datée de son lundi, même graphique que dans Stats (`grBars`, B-105). [fait, non publié]
 
 ### F-coach Rapport pour un coach [fait v8.8.0]
 PDF créé sur le téléphone, période et contenu choisis (`88_coach.mjs`, `coachSheet`, `coachPdf`).

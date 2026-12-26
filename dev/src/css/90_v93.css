@@ -188,3 +188,9 @@ html[data-season] .sp7lh h2.t::after{display:none}html[data-season] .st9h h2.t::
 .hlpb{padding:8px;vertical-align:middle}.hlpb[aria-expanded=true]{background-clip:content-box}
 /* un lien dessiné en bouton a la hauteur d'un bouton (« Ouvrir les programmes », « Ouvrir le carnet » : 22 px de haut, soulignés) */
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+/* rangée qui défile de côté : le bord s'estompe là où il reste quelque chose (rgBd, 59_mobile9.js) */
+.rgD,.rgG{--g:0px;--d:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--g),#000 calc(100% - var(--d)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--g),#000 calc(100% - var(--d)),transparent)}.rgG{--g:28px}.rgD{--d:28px}
+/* un titre qui se déplie le montre : rien ne l'indiquait sur « Code de transfert », « Terminés », « Modifications des programmes » et « Plus d'options » */
+.bk>summary{justify-content:space-between}:is(.bk,.sp7fin,.sp7evs>details,.sp7more2)>summary::after{content:"";display:inline-block;flex:none;width:8px;height:8px;margin:0 6px 0 10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-3px) rotate(45deg);transition:transform .2s}:is(.bk,.sp7fin,.sp7evs>details,.sp7more2)[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+/* « FR » et « EN » : un carré à gauche, le nom juste après (ils se partageaient la ligne en deux, et les deux noms n'étaient pas l'un sous l'autre) */
+.arow>.lgc{flex:none}

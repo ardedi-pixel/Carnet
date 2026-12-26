@@ -1,21 +1,21 @@
-# Graph Report - Carnet  (2026-12-27)
+# Graph Report - Carnet  (2026-12-26)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2253 nodes · 6915 edges · 79 communities (71 shown, 8 thin omitted)
-- Extraction: 64% EXTRACTED · 36% INFERRED · 0% AMBIGUOUS · INFERRED: 2464 edges (avg confidence: 0.91)
+- 2253 nodes · 6917 edges · 79 communities (71 shown, 8 thin omitted)
+- Extraction: 64% EXTRACTED · 36% INFERRED · 0% AMBIGUOUS · INFERRED: 2465 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4d069f72`
+- Built from commit: `37042cb2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - brain.py
-- Modules importants
+- 79_lib.js
 - ico
 - 56_ill7.js
 - 15_backup.js
@@ -34,7 +34,7 @@
 - 68_graph.mjs
 - 61_voix.mjs
 - openSheet
-- 66_mesures.js
+- 74_install.js
 - 14_sur.mjs
 - PLN
 - dataFix
@@ -54,20 +54,20 @@
 - 70_prog.mjs
 - 78_recov.js
 - chiffres.py
-- 87_effort.mjs
+- lisible.py
 - submitForm
 - tour921.py
-- Exigences et préférences de Diego
+- Préférences validées depuis la v8.8.0
 - Cahier 9.1 : application mobile, fiabilité, expérience au toucher
+- 87_effort.mjs
 - route
 - 71_jacket7.js
 - webkit.py
-- anPanel
-- lisible.py
+- Modules importants
 - 94_dict.js
 - session_start.sh
 - 58_foods.js
-- Modules importants
+- 79_wod.js
 - Version d'essai 9.1 : fiche de test sur vrais téléphones
 - Carnet v6 — plan de travail (source de vérité, à relire après chaque compaction)
 - 90_settings6.js
@@ -76,7 +76,7 @@
 - Décisions de Diego (à respecter)
 - time
 - Inventaire par onglet
-- LISEZMOI.md
+- mobile91/LISEZMOI.md
 - s9RecFix
 - mobile92/LISEZMOI.md
 - 72_tests.mjs
@@ -90,7 +90,7 @@
 - fxDraw
 - close
 - afterAdd
-- hasard.py
+- pieges.py
 
 ## God Nodes (most connected - your core abstractions)
 1. `Modules importants` - 196 edges
@@ -98,7 +98,7 @@
 3. `ico()` - 84 edges
 4. `save()` - 84 edges
 5. `trS()` - 73 edges
-6. `openSheet()` - 54 edges
+6. `openSheet()` - 55 edges
 7. `Inventaire par onglet` - 50 edges
 8. `toast()` - 49 edges
 9. `SP()` - 47 edges
@@ -107,14 +107,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Règles absolues` --references--> `trS()`  [INFERRED]
   CLAUDE.md → dev/src/js/95_i18n.js
+- `B-084 Renommer : les défis ne suivaient jamais, et une séance en cours arrêtait tout au milieu [corrigé v9.3.0] [test]` --references--> `lbRename()`  [INFERRED]
+  dev/brain/BUGS.md → dev/src/js/79_lib.js
+- `B-095 Renommer un exercice pouvait effacer des séries [corrigé v9.3.0] [test]` --references--> `lbRename()`  [INFERRED]
+  dev/brain/BUGS.md → dev/src/js/79_lib.js
 - `Minuteur (v7.4)` --references--> `tmRestore()`  [INFERRED]
   dev/brain/FEATURES.md → dev/src/js/80_timers6.js
 - `v8.2.0 (28/11/2026) : PUBLIÉE (bibliothèque d'exercices, remplacements, lest et assistance, EMOM / AMRAP / For Time)` --references--> `mgOf()`  [INFERRED]
   dev/PLAN.md → dev/src/app.js
-- `Modules importants` --references--> `coachRange()`  [INFERRED]
-  dev/brain/ARCHITECTURE.md → dev/src/js/88_coach.mjs
-- `B-060 Résumé de séance affiché par-dessus « Annuler » [corrigé v9.3.0] [test]` --references--> `snack()`  [INFERRED]
-  dev/brain/BUGS.md → dev/src/app.js
 
 ## Import Cycles
 - None detected.
@@ -125,7 +125,7 @@
 Cohesion: 0.09
 Nodes (43): Architecture, Architecture, Outils de mémoire (deuxième cerveau, 2026-11-29) [fait, non publié], Publier (seulement avec l'accord de Diego), Version d'essai (`essai/`, v9.1) [fait v9.1.0-essai.1], Deuxième cerveau du projet Carnet, Fichiers du niveau 2, Les 4 niveaux (+35 more)
 
-### Community 1 - "Modules importants"
+### Community 1 - "79_lib.js"
 Cohesion: 0.12
 Nodes (48): B-079 Défi sur un exercice tapé sans accent ou en minuscules : il restait à 0 [corrigé v9.3.0] [test], B-081 Renommer un exercice dans « Modifier la liste » effaçait les séries tapées et coupait l'historique [corrigé v9.3.0] [test], B-090 Exercices de salle ajoutés à la main, mal devinés d'après leur nom [corrigé v9.3.0] [test], F-bibliotheque Bibliothèque d'exercices [fait v8.2.0], mgOf(), perfTxt(), renderGuideList(), showGuide() (+40 more)
 
@@ -201,7 +201,7 @@ Nodes (28): s9PyFrom(), draw(), fail(), glued(), halt(), index(), kbd(), keep (+
 Cohesion: 0.14
 Nodes (14): F-coach Rapport pour un coach [fait v8.8.0], openSheet(), perfSets(), snackHide(), wipeSheet(), s9Sum(), filt(), lbMore() (+6 more)
 
-### Community 20 - "66_mesures.js"
+### Community 20 - "74_install.js"
 Cohesion: 0.10
 Nodes (33): B-104 Fiche fermée en touchant à côté : ce qui était tapé disparaissait sans un mot [corrigé v9.3.0] [test], B-112 iPhone, appli pas installée : l'effacement possible par Safari n'était pas dit, et l'appli installée repartait de zéro [corrigé v9.3.0] [test], B-113 Une feuille ouverte depuis une autre s'affichait au milieu ou tout en bas, titre caché [corrigé v9.3.0] [test], Carnet de notes (v7.2, `src/js/64_notes.js`), F-installation Installation, partage, iPhone et Android [fait v7.4.0], Fonctionnalités, iPhone et Android, installation, partage (v7.4), Minuteur (v7.4) (+25 more)
 
@@ -281,9 +281,9 @@ Nodes (11): D-v8.0 journal de récupération [décision], F-recuperation Journal
 Cohesion: 0.08
 Nodes (47): battus(), bilan(), carnet(), compare(), dates(), an(), mois(), duree() (+39 more)
 
-### Community 40 - "87_effort.mjs"
-Cohesion: 0.70
-Nodes (4): F-effort Effort RPE / RIR [fait v8.8.0], effMode(), effSum(), renderSeEd()
+### Community 40 - "lisible.py"
+Cohesion: 0.08
+Nodes (20): B-071 iPhone à encoche : titres sur le décor, heure illisible, contenu sous les boutons [corrigé v9.3.0] [test], theme(), calme(), encoche(), lance(), largeur(), longs(), mesure() (+12 more)
 
 ### Community 41 - "submitForm"
 Cohesion: 0.10
@@ -293,13 +293,17 @@ Nodes (28): B-002 « needPlace » (retirée) n'est jamais appelée (code mort) [
 Cohesion: 0.23
 Nodes (12): donnees(), ecrans(), jour(), ok(), opn(), reseau(), compte(), do_GET() (+4 more)
 
-### Community 43 - "Exigences et préférences de Diego"
+### Community 43 - "Préférences validées depuis la v8.8.0"
 Cohesion: 0.20
 Nodes (9): Comment travailler avec Diego, Exigences et préférences de Diego, Le projet et la personne, Préférences validées depuis la v8.8.0, R-cerveau-central Cerveau central personnel, multimodal et permanent (2026-11-30) [demande] [fait, non publié], R-cerveau Deuxième cerveau permanent (2026-11-29) [demande] [fait, non publié], R-plugins Outils demandés [demande], R-qualite Contrôle qualité avant de dire « terminé » (2026-12-23) [demande] [fait, non publié] (+1 more)
 
 ### Community 44 - "Cahier 9.1 : application mobile, fiabilité, expérience au toucher"
 Cohesion: 0.33
 Nodes (5): Cahier 9.1 : application mobile, fiabilité, expérience au toucher, Décisions de Diego (2026-12-13) [décision], Ordre de priorité (mot pour mot), Texte complet (mot pour mot), Étude : déverrouillage par Face ID / empreinte (décision de Diego : « Étude seulement (Recommandé) », aucun code) [envisagé]
+
+### Community 45 - "87_effort.mjs"
+Cohesion: 0.70
+Nodes (4): F-effort Effort RPE / RIR [fait v8.8.0], effMode(), effSum(), renderSeEd()
 
 ### Community 48 - "route"
 Cohesion: 0.14
@@ -313,15 +317,11 @@ Nodes (11): JK_FN, JK_SR, JK_XY, jkAutumn(), jkBase(), jkM(), jkP(), jkS() (+3 m
 Cohesion: 0.05
 Nodes (12): graines(), main(), memes(), mesure(), moteur(), dit(), recu(), fini() (+4 more)
 
-### Community 52 - "anPanel"
+### Community 52 - "Modules importants"
 Cohesion: 0.17
 Nodes (22): Modules importants, B-026 Échauffements comptés comme de vraies séries [corrigé v9.3.0] [test], D-v7.9 répartition, plateaux, surcharge [décision], F-outils Outils rangés et glossaire [fait v8.6.0], F-repartition Répartition musculaire et observations d'équilibre [fait v7.9.0, v8.4.0], v8.6.0 (29/11/2026) : audit correctif, phase 2 (simplification), plSets(), anBody() (+14 more)
 
-### Community 53 - "lisible.py"
-Cohesion: 0.08
-Nodes (20): B-071 iPhone à encoche : titres sur le décor, heure illisible, contenu sous les boutons [corrigé v9.3.0] [test], theme(), calme(), encoche(), lance(), largeur(), longs(), mesure() (+12 more)
-
-### Community 61 - "Modules importants"
+### Community 61 - "79_wod.js"
 Cohesion: 0.28
 Nodes (14): D-v8.2 fiches, remplacements, poids du corps, formats [décision], F-wod EMOM, AMRAP, For Time [fait v8.2.0], wodForm(), wodHtml(), WODK, wodN(), wodOf(), wodPanel() (+6 more)
 
@@ -401,7 +401,7 @@ Nodes (6): close(), form(), s9Cancel(), s9DraftDel(), s9DraftNow(), s9DraftSave(
 Cohesion: 0.42
 Nodes (8): v6Saved(), afterAdd(), helloPick(), MSG, msg2(), msg(), msgBank(), msgFill()
 
-### Community 99 - "hasard.py"
+### Community 99 - "pieges.py"
 Cohesion: 0.09
 Nodes (14): Heure, Jour, casse(), chemins(), lot(), complet(), lire(), main() (+6 more)
 
@@ -411,17 +411,17 @@ Nodes (14): Heure, Jour, casse(), chemins(), lot(), complet(), lire(), main() (+
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Modules importants` connect `anPanel` to `brain.py`, `Modules importants`, `ico`, `56_ill7.js`, `15_backup.js`, `10_core6.js`, `20_chars.js`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `59_mobile9.js`, `68_graph.mjs`, `61_voix.mjs`, `openSheet`, `66_mesures.js`, `14_sur.mjs`, `PLN`, `dataFix`, `save`, `P`, `64_notes.js`, `ref_app`, `bkMerge`, `renderHome`, `70_prog.mjs`, `78_recov.js`, `87_effort.mjs`, `submitForm`, `route`, `Modules importants`, `90_settings6.js`, `61_seance9.js`, `Décisions de Diego (à respecter)`, `Inventaire par onglet`, `s9RecFix`, `72_tests.mjs`, `skTap`, `67_plan.js`, `70_stats6.js`, `toast`, `fxDraw`, `afterAdd`?**
-  _High betweenness centrality (0.237) - this node is a cross-community bridge._
+- **Why does `Modules importants` connect `Modules importants` to `brain.py`, `79_lib.js`, `ico`, `56_ill7.js`, `15_backup.js`, `10_core6.js`, `20_chars.js`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `59_mobile9.js`, `68_graph.mjs`, `61_voix.mjs`, `openSheet`, `74_install.js`, `14_sur.mjs`, `PLN`, `dataFix`, `save`, `P`, `64_notes.js`, `ref_app`, `bkMerge`, `renderHome`, `70_prog.mjs`, `78_recov.js`, `submitForm`, `87_effort.mjs`, `route`, `79_wod.js`, `90_settings6.js`, `61_seance9.js`, `Décisions de Diego (à respecter)`, `Inventaire par onglet`, `s9RecFix`, `72_tests.mjs`, `skTap`, `67_plan.js`, `70_stats6.js`, `toast`, `fxDraw`, `afterAdd`?**
+  _High betweenness centrality (0.215) - this node is a cross-community bridge._
 - **Are the 195 inferred relationships involving `Modules importants` (e.g. with `badgeList()` and `exOf()`) actually correct?**
   _`Modules importants` has 195 INFERRED edges - model-reasoned connections that need verification._
 - **Should `brain.py` be split into smaller, more focused modules?**
   _Cohesion score 0.08644067796610169 - nodes in this community are weakly interconnected._
-- **Why does `trS()` connect `67_plan.js` to `Modules importants`, `ico`, `qualite.py`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `62_nutri.js`, `68_graph.mjs`, `61_voix.mjs`, `openSheet`, `66_mesures.js`, `PLN`, `Carnet de séances : instructions pour Claude Code`, `save`, `64_notes.js`, `ref_app`, `renderHome`, `70_prog.mjs`, `submitForm`, `anPanel`, `Modules importants`, `Décisions de Diego (à respecter)`, `s9RecFix`, `v6Init`, `toast`, `app.js`, `fxDraw`?**
-  _High betweenness centrality (0.161) - this node is a cross-community bridge._
+- **Why does `Construire, tester, vérifier` connect `qualite.py` to `brain.py`, `ouverture.py`, `lisible.py`, `tard`, `re`, `67_plan.js`, `openSheet`, `74_install.js`?**
+  _High betweenness centrality (0.143) - this node is a cross-community bridge._
 - **Are the 83 inferred relationships involving `ico()` (e.g. with `boomMsg()` and `showOnb()`) actually correct?**
   _`ico()` has 83 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Modules importants` be split into smaller, more focused modules?**
+- **Should `79_lib.js` be split into smaller, more focused modules?**
   _Cohesion score 0.12074829931972789 - nodes in this community are weakly interconnected._
-- **Why does `Construire, tester, vérifier` connect `qualite.py` to `brain.py`, `ouverture.py`, `tard`, `re`, `67_plan.js`, `66_mesures.js`, `lisible.py`?**
-  _High betweenness centrality (0.133) - this node is a cross-community bridge._
+- **Why does `trS()` connect `67_plan.js` to `79_lib.js`, `ico`, `qualite.py`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `62_nutri.js`, `68_graph.mjs`, `61_voix.mjs`, `openSheet`, `74_install.js`, `PLN`, `Carnet de séances : instructions pour Claude Code`, `save`, `64_notes.js`, `ref_app`, `renderHome`, `70_prog.mjs`, `submitForm`, `Modules importants`, `79_wod.js`, `Décisions de Diego (à respecter)`, `s9RecFix`, `v6Init`, `toast`, `app.js`, `fxDraw`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._

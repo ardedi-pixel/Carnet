@@ -51,8 +51,8 @@ const NXA={'x_eau':['eau','water'],
  'x_burger':['hamburger','burger','cheeseburger'],
  'x_frites':['frite','fries'],
  'x_kebab':['kebab','pita','durum'],
- 'x_lasagne':['lasagne'],
- 'x_bolo':['bolognaise','bolo'],
+ 'x_lasagne':['lasagne','lasagna'],
+ 'x_bolo':['bolognaise','bolo','bolognese','spaghetti bolognese'],
  'x_croissant':['croissant'],
  'x_painchoc':['pain au chocolat','chocolatine'],
  'x_baguette':['baguette'],
@@ -63,7 +63,7 @@ const NXA={'x_eau':['eau','water'],
  'x_gaufre':['gaufre','waffle'],
  'x_speculoos':['speculoos','speculos'],
  'x_biscuit':['biscuit','cookie'],
- 'x_cereales':['cereale','corn flakes','cornflakes','muesli','granola'],
+ 'x_cereales':['cereale','cereal','corn flakes','cornflakes','muesli','granola'],
  'x_barre_prot':['barre proteinee','barre de proteine','protein bar'],
  'x_chips':['chips','crisps'],
  'x_soupe':['soupe','potage','soup'],
@@ -91,7 +91,7 @@ const NU=[[/^(kg|kilos?)\b/,'m',1000],[/^(g|gr|grammes?|grams?)\b/,'m',1],[/^(ml
 const n9Sing=t=>t.split(' ').map(w=>w.length>3&&/[sx]$/.test(w)&&!/(ss|ous|ais|nanas|ananas|cottage|noix|riz)$/.test(w)?w.slice(0,-1):w).join(' ');
 const n9Norm=s=>nrm(s).replace(/[’'`]/g,' ').replace(/(\d),(\d)/g,'$1.$2').replace(/[^a-z0-9.,;+\/\n ]/g,' ').replace(/[ \t]+/g,' ');
 let N9A=null;
-function n9Alias(){if(N9A)return N9A;const L=[];Object.entries(NA).forEach(([a,id])=>{if(nfMap()[id])L.push([n9Sing(a),'f',id])});NX.forEach(x=>(NXA[x[0]]||[]).forEach(a=>L.push([n9Sing(nrm(a)),'x',x[0]])));
+function n9Alias(){if(N9A)return N9A;const L=[];Object.entries(NA).forEach(([a,id])=>{if(nfMap()[id])L.push([n9Sing(a),'f',id])});NX.forEach(x=>(NXA[x[0]]||[]).forEach(a=>{if(a!=='the'||S.lang!=='en')L.push([n9Sing(nrm(a)),'x',x[0]])})); /* v9.3 : « the » en anglais est un article, pas du thé */
   arr(S.nut&&S.nut.my).forEach(u=>{if(u&&u.id&&u.n)L.push([n9Sing(n9Norm(u.n).trim()),'f',u.id])});N9A=L.sort((a,b)=>b[0].length-a[0].length);return L}
 function n9Food(kind,id){if(kind==='x'){const x=NX.find(q=>q[0]===id);return x?{id,n:x[1],k:x[2],p:x[3],por:x[4],amb:!!x[5],est:1}:null}const f=nf(id);return f?{id,n:f.n,k:+f.k||0,p:+f.p||0,por:f.por||[],amb:false}:null}
 /* un morceau de texte → un élément à vérifier */

@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-102)._
+_Aucun bug de l'appli ouvert connu au 2026-12-26 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-104)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-102 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-104 : trouvés par l'audit des 2026-12-23 au 26 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -336,6 +336,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-088 Petit écran et grand texte : deux textes serrés [corrigé v9.3.0] [test]
 - Où : écran de 320 px, texte à 125 % : « Comment c'était ? » plus large que sa place (saisie) ; en anglais, la date collée à « Day without doses » (historique des compléments).
 - Correction : `90_v93.css`. Trouvé et revérifié par `dev/tools/robot.py`.
+- Suite (2026-12-26) : le nom d'un record battu était coupé en plein mot dans l'écran « Nouveau record » (« Rapprochement / s » à 320 px, ou en grand texte jusqu'à 375 px) : titre un peu plus petit sur ces écrans (`61_ui.css`).
 
 ### B-089 Le flocon d'un titre sur l'icône voisine, un nom très long hors de sa puce [corrigé v9.3.0] [test]
 - Constat (robot, dernier passage) : à 360 px, largeur la plus courante sur Android, l'emblème de saison du titre « Historique » (Compléments) se posait sur l'icône du calendrier. Un nom de plus de 25 lettres sans espace sortait de sa puce dans la liste des exercices, et la feuille devenait plus large que l'écran.
@@ -359,6 +360,8 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction : 26 clés ajoutées (`94_dict.js`), `trS` autour des noms du message (`72_tests.mjs`).
 - Contrôle `textes` refait : `i18n_static.py` demande maintenant à l'appli elle-même de traduire les 2 506 textes complets, puis les 1 353 phrases composées du code (`dev/tools/phrases.js` les reconstruit, branche par branche, et met des valeurs réelles dans les trous) ; refusé si un mot seulement français reste, ou la ponctuation française quand tous les mots existent aussi en anglais (« Format : Dips »). Le robot reçoit la même liste de mots. Il passe de 45 s à 13 s (les clés sans émoji étaient recalculées à chaque texte). Trois versions abîmées de plus dans `epreuve.py` ; `t16.py`, étape AG.
 - Suite, trouvée par le robot le 2026-12-26, présente en 9.2.1 : dans le formulaire d'un complément en anglais, la quantité par jour restait en français pour toutes les unités (« Per day · 3 × 12 gélules = 36 gélules »). Une phrase par quantité maintenant, écrite à un seul endroit au lieu de deux (`spDayT`, `63_suppv.js`) ; « 1 dose » disait « 1 scoop » et « 2 doses » disait « 2 doses » : « dose » partout. `t16.py`, étape AM, les 11 unités ; une version abîmée dans `epreuve.py`.
+- Suite, trouvée le même jour en relisant tous les textes que l'appli crée elle-même et garde dans le carnet, présente en 9.2.1 : en anglais, une nouvelle séance de programme s'appelait « Séance A », le défi proposé « 100 tractions en une séance », le réglage EMOM « 10 rép. », le rappel à l'écran disait « 2 gélules », et le menu d'un exercice et « Remplacer » gardaient son nom français. Ces noms passent maintenant par `trS` au moment où ils sont créés (`plTs` dans `67_plan.js`, `81_defi.js`, `app.js`, `63_suppn.js`, `79_lib.js`). Vu en même temps : retirer la première séance puis en ajouter une donnait deux « Séance B » ; `plTs` prend la première lettre libre. Un nom déjà enregistré en français par une version précédente reste tel quel : il fait partie des textes de la personne. Cause du retard : le robot ne lisait pas les textes marqués « écrits par la personne » (classe `notr`) ni les champs déjà remplis ; il les lit maintenant et ne tolère que ce que le carnet de départ contenait. `t16.py`, étape AM ; une version abîmée dans `epreuve.py`.
+- Suite, trouvée par le robot le même jour, présente en 9.2.1 : la liste de Nutrition disait « 1 plate », mais la fiche de l'aliment ouvrait avec « 1 assiette » et le nom français. Les cases montrent maintenant la même chose que la liste ; pas touchées, elles restent enregistrées telles quelles (`eqLu`, `62_nutri.js`). « Spaghetti bolognese », « lasagna » et « cereal » sont reconnus, et « the » n'est plus pris pour du thé (`62_nutri9.js`). `t16.py`, étape AK ; une version abîmée dans `epreuve.py`.
 
 ### B-093 « Défi de octobre », « Test max de avril », « La séance de Émilie » [corrigé v9.3.0] [test]
 - Où : `40_home6.js`, `50_rewards6.js` (accueil, trois mois par an : avril, août, octobre), `85_share6.js` (images à partager : séance, semaine, mois, record), `app.js` (titre du PDF), `61_seance9.js`, en 9.2.1 et avant.
@@ -416,6 +419,22 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction : le « i » va sur le titre juste au-dessus de son texte ; la consigne des Skills est passée au-dessus des étapes et celle des repos de la Pyramide au-dessus des tranches (`rangesHtml`) ; un texte dans un volet déjà ouvert et le nombre de semaines sans allègement restent visibles. Le « i » est aligné sur le titre (il était 6 px trop haut et décalait le titre), et son rond, ouvert, ne mord plus sur les textes voisins (`90_v93.css`).
 - Vu en même temps : « Ouvrir les programmes » et « Ouvrir le carnet » étaient des boutons tout plats, 22 px de haut et soulignés (`a.btn`).
 - Test : `t16.py`, étape AP (25 « i » sur 13 pages, distance mesurée ; aucun lien en forme de bouton sous 40 px) ; deux versions abîmées dans `epreuve.py`.
+
+### B-103 Texte tapé perdu si l'appli était quittée avant de sortir de la case ; « Mon carnet » gardait l'ancienne note [corrigé v9.3.0] [test]
+- Où, en 9.2.1 et avant : la note d'un exercice (sa fiche, ouverte depuis « Mon carnet » ou Exercices), la charge de travail de Préparation, les répétitions et l'exercice de l'EMOM, l'exercice de la Pyramide (`app.js`).
+- Preuve : sur la version publiée 9.2.1, taper puis quitter l'appli sans toucher ailleurs : les quatre textes essayés étaient perdus. Une note corrigée depuis « Mon carnet » était bien écrite avec « OK », mais la liste derrière la fiche montrait l'ancien texte jusqu'au passage suivant sur la page.
+- Cause : l'écriture attendait que la case soit quittée ; fermer une feuille ne redessine pas la page derrière.
+- Correction : `tard` (`59_mobile9.js`) écrit une demi-seconde après la dernière lettre, et tout de suite si l'appli passe en arrière-plan ; `noteFiche` (`64_notes.js`) écrit la note et redessine la liste.
+- Le robot ne voyait ni l'un ni l'autre : il tape maintenant sans quitter la case, vérifie que c'est écrit, puis la quitte ; et après chaque changement il compare la page affichée à ce qu'elle montre quand on y revient (`perime`, `robot.py`).
+- Suite (2026-12-26), trouvée par ce même contrôle : « Dupliquer » un exercice (Exercices, fiche, « Autres actions »), puis fermer la fiche sans rien changer : la copie était bien enregistrée, mais absente de la liste jusqu'au passage suivant. La liste est redessinée tout de suite (`79_lib.js`). Prouvé avant et après sur la même suite de touchers.
+- Test : `t16.py`, étape AQ ; trois versions abîmées dans `epreuve.py`.
+
+### B-104 Fiche fermée en touchant à côté : ce qui était tapé disparaissait sans un mot [corrigé v9.3.0] [test]
+- Où, en 9.2.1 et avant : les fiches qui ont un bouton « Enregistrer » (complément, exercice, poids, mesure, défi, objectifs de nutrition, aliment, récupération). Un doigt à côté, la feuille tirée vers le bas ou le bouton retour d'Android : tout était à refaire. L'éditeur de programme, lui, gardait son brouillon, mais la page ne proposait « Reprendre » qu'au passage suivant : la modification semblait perdue.
+- Trouvé par le robot (`perime`), sur l'éditeur de programme ; les autres fiches ont été essayées ensuite une par une sur la 9.2.1 publiée : tout était perdu, sans message.
+- Correction : `gFerme` (`app.js`) : si quelque chose a été changé, « Pas encore enregistré · Reprendre » rouvre la fiche telle quelle ; rien n'a changé, ou « Annuler » touché exprès : aucun message. Programme : la page derrière montre tout de suite « Reprendre » (`67_plan.js`), et « Annuler » efface aussi ce bandeau.
+- Vu en même temps, par le nouveau contrôle `muet` : six champs sans nom pour un lecteur d'écran (cycle ON / OFF d'un complément, dates de « Comparer deux périodes »).
+- Test : `t16.py`, étape AR ; deux versions abîmées dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

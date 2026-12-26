@@ -87,8 +87,10 @@ function nutRefresh(){if(curV==='nut')renderNut();if(curV==='home')renderHome()}
 /* ---- objectifs : deux chiffres, choisis par l'utilisateur ---- */
 function nutGoalSheet(){const n=S.nut;openSheet('<div class="nsh"><h2 class="t">Mes objectifs</h2><p class="nfs">Tes repères par jour. Laisse vide pour suivre seulement ce que tu manges.</p><div class="nrow2"><label class="nfl">Kcal par jour<input id="ngK" type="text" inputmode="numeric" autocomplete="off" min="0" max="9999" step="10" value="'+(n.kG||'')+'" placeholder="2800"></label><label class="nfl">Protéines par jour (g)<input id="ngP" type="text" inputmode="numeric" autocomplete="off" min="0" max="999" value="'+(n.pG||'')+'" placeholder="150"></label></div><button type="button" class="btn nbig" data-nu="gsave">Enregistrer</button></div>');setTimeout(()=>{const i=$('ngK');if(i)i.focus()},250)}
 /* ---- modifier une entrée ---- */
+/* v9.3 : en anglais, les cases montrent le nom et la quantité comme la liste (« 1 plate », pas « 1 assiette ») ; pas touchés, ils restent enregistrés tels quels */
+const eqLu=(id,v)=>{const s=String($(id).value||'').trim();return s===trS(v)?v:s};
 function nutEdit(m,i){const it=arr(nDay(nutD)[m])[i];if(!it)return;const v=itv(it),pin=S.nut.pins.some(x=>nrm(x.n)===nrm(itName(it))&&Math.round(+x.k)===Math.round(v.k));
-  openSheet('<div class="nsh"><h2 class="t">Modifier</h2><div class="nfg"><label class="nfl">Aliment<input id="eqN" maxlength="60" value="'+esc(itName(it))+'"></label><label class="nfl">Quantité<input id="eqQ" maxlength="30" value="'+esc(itQty(it))+'"></label><label class="nfl">Kcal<input id="eqK" type="text" inputmode="decimal" autocomplete="off" min="0" value="'+esc(String(Math.round(v.k)))+'"></label><label class="nfl">Prot (g)<input id="eqP" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.1" value="'+esc(String(r1(v.p)))+'"></label></div>'
+  openSheet('<div class="nsh"><h2 class="t">Modifier</h2><div class="nfg"><label class="nfl">Aliment<input id="eqN" maxlength="60" value="'+esc(trS(itName(it)))+'"></label><label class="nfl">Quantité<input id="eqQ" maxlength="30" value="'+esc(trS(itQty(it)))+'"></label><label class="nfl">Kcal<input id="eqK" type="text" inputmode="decimal" autocomplete="off" min="0" value="'+esc(String(Math.round(v.k)))+'"></label><label class="nfl">Prot (g)<input id="eqP" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.1" value="'+esc(String(r1(v.p)))+'"></label></div>'
    +'<button type="button" class="tglrow" data-eq="pin" aria-pressed="'+pin+'"><span><b>Favori</b>Toujours proposé en raccourci sous l\'ajout</span><i></i></button>'
    +'<div class="nqa"><button type="button" class="btn nbig" data-eq="save">Enregistrer</button><button type="button" class="btn ghost nbig ndel" data-eq="del">'+ico('trash')+'Retirer du journal</button></div></div>');$('gbox').dataset.ed=m+':'+i}
 /* ---- événements ---- */
@@ -117,7 +119,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nu],[data-
     if(d.eq==='pin'){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));return}
     if(d.eq==='save'){const n2=id=>parseFloat(String($(id).value||'').replace(',','.')),k=n2('eqK'),p=String($('eqP').value).trim()===''?0:n2('eqP');
       if(!(k>=0&&k<=5000)){toast('Entre les calories (kcal)');return}if(!(p>=0&&p<=500)){toast('Entre des protéines entre 0 et 500 g');return}
-      const nn=String($('eqN').value||'').trim()||'Aliment',qq=String($('eqQ').value||'').trim(),pin=$('gbox').querySelector('[data-eq="pin"]').getAttribute('aria-pressed')==='true';
+      const nn=eqLu('eqN',itName(it))||'Aliment',qq=eqLu('eqQ',itQty(it)),pin=$('gbox').querySelector('[data-eq="pin"]').getAttribute('aria-pressed')==='true';
       const old=itv(it),oldN=itName(it);L[+i]={f:'q',n:nn,q:qq,g:100,v:[r1(k),r1(p),0,0,0],t:it.t||0};if(!L[+i].t)delete L[+i].t;
       S.nut.pins=S.nut.pins.filter(x=>!(nrm(x.n)===nrm(oldN)&&Math.round(+x.k)===Math.round(old.k))&&!(nrm(x.n)===nrm(nn)&&Math.round(+x.k)===Math.round(k)));if(pin)S.nut.pins.unshift({n:nn,q:qq,k:r1(k),p:r1(p)});
       nSave();closeSheet();nutRefresh();return}

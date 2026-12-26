@@ -87,7 +87,7 @@ r-c{display:inline-block;line-height:1.05em;white-space:pre}
 .recin{width:min(420px,100%);text-align:center;display:grid;gap:8px;justify-items:center;transform:scale(.85) translateY(20px);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
 .rec6.on .recin{transform:none}
 .rec6 .kick{color:var(--hi);font-size:calc(15px*var(--fs,1))}
-.rec6 h2{margin:0;color:#fff;font:900 min(calc(34px*var(--fs,1)),10vw)/1.05 var(--fd)}
+.rec6 h2{margin:0;color:#fff;font:900 min(calc(34px*var(--fs,1)),9vw)/1.05 var(--fd)}
 .rba{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 12px;color:#fff;margin:6px 0 0}
 .rba .rb{font:800 min(calc(40px*var(--fs,1)),11vw)/1 var(--fd);opacity:.45;text-decoration:line-through;text-decoration-thickness:3px}
 .rba .rarr .ico{width:28px;height:28px;color:var(--hi)}

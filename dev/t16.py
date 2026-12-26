@@ -2015,6 +2015,10 @@ with sync_playwright() as p:
         ok([v,w]==['Pull-ups','Pompes'] and z==['Pull-ups','Pull-ups'] and [q['name'] for q in st(pg)['presets'] if q['k']=='pyr']==n0==['Tractions'],'AK EMOM et pyramide : exercice affiché en anglais, gardé sous son nom ; une pyramide mise à jour garde le sien '+str((v,w,z,n0)))
         r=pg.evaluate("""()=>{const S=__t9.S,c=S.carnet;S.carnet=[{id:'q1',c:'ex',t:'',b:'My pull-ups felt good',pin:false,d:1,u:1}];showGuide('Tractions');const o=[...document.querySelectorAll('.lb8nbi')].map(e=>e.textContent);S.carnet=c;return o}""");pg.evaluate(CLEAN)
         ok(r==['UntitledMy pull-ups felt good'],'AK la fiche de Tractions montre une note qui parle de « pull-ups » '+str(r))
+        # fiche d'un aliment : les cases parlent la même langue que la liste, et rien ne change si on n'y touche pas
+        pg.evaluate("t=>{const S=__t9.S;S.nut.days[t]={b:[{f:'q',n:'Œuf entier',q:'1 assiette',g:100,v:[300,20,0,0,0],t:1}],l:[],d:[],s:[],w:0};__t9.save();location.hash='#nutrition'}",TK0);pg.wait_for_timeout(600);pg.click('[data-ne]');pg.wait_for_timeout(350);v=[pg.input_value('#eqN'),pg.input_value('#eqQ')];pg.fill('#eqK','310');pg.click('[data-eq=save]');pg.wait_for_timeout(350)
+        w=[[x['n'],x['q'],x['v'][0]] for x in st(pg)['nut']['days'][TK0]['b']];z=pg.evaluate("()=>['a plate of spaghetti bolognese','lasagna','a slice of the cake'].map(t=>n9Parse(t).map(i=>i.f?i.f.id:'?').join())")
+        ok(v==['Whole egg','1 plate'] and w==[['Œuf entier','1 assiette',310]] and z==['x_bolo','x_lasagne','?'],'AK aliment : cases en anglais, enregistrées sans changer ce qui n\'a pas été touché ; plats reconnus en anglais '+str([v,w,z]))
     step('AK',AK)
     ctx.close()
     # ===== AL : v9.3 : un exercice ajouté à la main est reconnu d'après son nom : type (charge, poids du corps, tenue, cardio), muscle principal, matériel =====
@@ -2188,6 +2192,31 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
         ok([x[0] for x in k]==['Coudes serrés','Coudes serrés !','Coudes serrés !'],'AQ note d\'un exercice : gardée à la fin de la frappe, et tout de suite si l\'appli est quittée '+str([x[0] for x in k]))
         ok(k[0][1]=='Coudes serrés' and k[2][1]=='Coudes serrés !','AQ note d\'un exercice : la liste de « Mon carnet » montre le nouveau texte '+str([x[1] for x in k]))
     step('AQ',AQ)
+    ctx.close()
+    # ===== AR : v9.3 : une fiche fermée par erreur (toucher à côté, Échap, bouton retour) ne perd rien sans le dire (B-104) =====
+    d=dict(SEED);d['plan']={'progs':[{'id':'arP','n':'Force','ds':'','d0':DD(-14),'wk':0,'act':False,'u':1,'ts':TS('arT')}],'it':[]}
+    ctx,pg=mk(b,d);pg.goto(U);pg.wait_for_timeout(2300);pg.mouse.click(5,5);pg.evaluate(CLEAN)
+    def AR():
+        def va(h):pg.evaluate("h=>{location.hash=h}",h);pg.wait_for_timeout(600)
+        E="()=>{const s=document.getElementById('snack');return [document.getElementById('gsheet').classList.contains('open'),s.hidden||s.classList.contains('off')?'':document.getElementById('snackT').textContent+' · '+document.getElementById('undo').textContent]}"
+        def cote():pg.mouse.click(195,8);pg.wait_for_timeout(320);return pg.evaluate(E)
+        va('#complements');P='Pas encore enregistré · Reprendre'
+        # complément : fermé à côté, repris tel quel, puis enregistré ; fermé sans rien taper : aucun message
+        pg.evaluate("()=>spEdit(null)");pg.wait_for_timeout(320);c=pg.locator('#gbox input').locator('visible=true').first;c.fill('Zinc repris');a=cote();pg.evaluate("()=>document.getElementById('undo').click()");pg.wait_for_timeout(300);b=[pg.evaluate(E)[0]];b.append(c.input_value() if b[0] else '')
+        pg.evaluate("()=>document.querySelector('#gbox [data-spf=save]').click()");pg.wait_for_timeout(400);d=[pg.evaluate("()=>JSON.stringify(SP()).split('Zinc repris').length-1"),pg.evaluate(E)[1]!=P]
+        pg.evaluate("()=>{snackHide();spEdit(null)}");pg.wait_for_timeout(320);e=cote()
+        ok(a==[False,P] and b==[True,'Zinc repris'] and d[0]>0 and d[1] and e==[False,''],'AR complément fermé en touchant à côté : « Reprendre » le rouvre tel quel, rien tapé : aucun message '+str([a,b,d,e]))
+        # le message s'en va dès qu'une autre fiche s'ouvre ; Échap et le bouton retour préviennent aussi
+        pg.evaluate("()=>lbEdit('')");pg.wait_for_timeout(320);pg.fill('#lbN','Exo gardé');pg.keyboard.press('Escape');pg.wait_for_timeout(300);a=pg.evaluate(E);pg.evaluate("()=>bwSheet()");pg.wait_for_timeout(300);b=pg.evaluate(E)
+        pg.locator('#gbox input').locator('visible=true').first.fill('71,3');pg.go_back();pg.wait_for_timeout(450);d=pg.evaluate(E)
+        ok(a==[False,P] and b==[True,''] and d==[False,P],'AR fiche fermée avec Échap ou le bouton retour : prévenu ; le message disparaît quand une autre fiche s\'ouvre '+str([a,b,d]))
+        # programme : la page derrière propose tout de suite de reprendre ; ailleurs, c'est le message ; « Annuler » efface le brouillon et le bandeau
+        va('#programmes');Q="()=>[(document.querySelector('main .s9dr')||{}).textContent||'',!!localStorage.getItem('carnet-pldraft9')]"
+        pg.evaluate("()=>{snackHide();plEdit(PLN().progs[0].id)}");pg.wait_for_timeout(350);n=pg.input_value('#plN');pg.fill('#plN',n+' bis');a=[cote(),pg.evaluate(Q)];pg.evaluate("()=>{const r=document.querySelector('main .s9dr button');if(r)r.click()}");pg.wait_for_timeout(350);b=pg.input_value('#plN') if pg.evaluate(E)[0] else ''
+        pg.evaluate("()=>document.querySelector('#gbox [data-pla=cancel]').click()");pg.wait_for_timeout(350);d=pg.evaluate(Q);pg.evaluate("()=>snackHide()");va('#accueil')
+        pg.evaluate("()=>plEdit(PLN().progs[0].id)");pg.wait_for_timeout(350);pg.fill('#plN',n+' ter');e=cote();pg.evaluate("()=>document.getElementById('undo').click()");pg.wait_for_timeout(350);f=[pg.evaluate(E)[0],pg.input_value('#plN')==n+' ter'];pg.evaluate("()=>document.querySelector('#gbox [data-pla=cancel]').click()");pg.wait_for_timeout(300)
+        ok(a[0]==[False,''] and n+' bis' in a[1][0] and a[1][1] and b==n+' bis' and d==['',False] and e==[False,P] and f==[True,True],'AR programme fermé en touchant à côté : la page propose « Reprendre » tout de suite, « Annuler » efface tout '+str([a,b,d,e,f]))
+    step('AR',AR)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

@@ -28,12 +28,32 @@ def fin(o,n=6):return ' | '.join([l.strip()[:220] for l in o.strip().split('\n')
 def fautes(o,n=8):
     L=[l.strip()[:220] for l in o.split('\n') if re.match(r'\s*(✗|FAIL|ÉCHEC|PROBLÈME|ERREUR|PARTIE \d+ arrêtée|[\w.]*(Error|Exception)\b)',l)];return ' | '.join(L[:n])+(' … (+%d)'%(len(L)-n) if len(L)>n else '') if L else fin(o)
 # ---- chaque contrôle renvoie (True = passé, False = échec, None = impossible ici), détail
+def installation():
+    """images montrées ou posées à l'installation (manifestes d'Android, icônes et images de lancement d'iOS) : elles existent, à la taille annoncée. Sinon le téléphone les ignore sans rien dire"""
+    from PIL import Image
+    P=[];vues=set()
+    def image(ou,f,taille,genre=None):
+        p=os.path.join(RAC,f)
+        if not os.path.isfile(p):P.append('%s : image %s absente'%(ou,f));return
+        with Image.open(p) as i:t='%dx%d'%i.size;g='image/'+i.format.lower()
+        vues.add(f)
+        if taille!=t or genre and genre!=g:P.append('%s : %s annoncée %s, en réalité %s'%(ou,f,' '.join(filter(None,(taille,genre))),t+' '+g))
+    for f in sorted(x for x in copie.fichiers() if x.endswith('.webmanifest') and '/' not in x):
+        m=json.loads(lis(f))
+        for x in [*m['icons'],*m['screenshots'],*(i for r in m['shortcuts'] for i in r['icons'])]:image(f,x['src'],x['sizes'],x['type'])
+    h=lis('index.html')
+    for t in re.findall(r'<link\b[^>]*rel="apple-touch-startup-image"[^>]*>',h):
+        l,q,r=(int(re.search(r'\(%s: ?(\d+)'%k,t)[1]) for k in('device-width','device-height','-webkit-device-pixel-ratio'));image('index.html',re.search(r'href="([^"]+)"',t)[1],'%dx%d'%(l*r,q*r))
+    for f in re.findall(r'<link\b[^>]*rel="(?:apple-touch-)?icon"[^>]*href="([^"]+)"',h):
+        if not os.path.isfile(os.path.join(RAC,f)):P.append('index.html : image %s absente'%f)
+    return P,len(vues)
 def construit(u):
-    """Le code se construit et index.html correspond aux sources"""
+    """Le code se construit, index.html correspond aux sources, les images d'installation sont là"""
     d=tempfile.mkdtemp();f=os.path.join(d,'index.html');c,o=py('dev/build.py',f)
     try:
         if c:return False,fin(o)
-        return (True,re.sub(r'^built (\d+)',lambda m:'%.2f Mo'%(int(m[1])/1e6),o.strip())) if open(f,encoding='utf-8').read()==lis('index.html') else (False,'index.html ne correspond pas aux sources : python3 dev/build.py')
+        if open(f,encoding='utf-8').read()!=lis('index.html'):return False,'index.html ne correspond pas aux sources : python3 dev/build.py'
+        P,n=installation();return not P,' | '.join(P[:6]) if P else re.sub(r'^built (\d+)',lambda m:'%.2f Mo'%(int(m[1])/1e6),o.strip())+' · %d images d\'installation'%n
     finally:shutil.rmtree(d)
 def code(u):
     """Aucun nom inconnu, aucun code mort, aucun bouton sans effet, aucune erreur d'écriture"""
@@ -133,9 +153,9 @@ def robot(u,court=False):
     """Un robot touche chaque sorte de bouton de l'appli : aucune erreur, rien qui dépasse, rien d'illisible, rien d'extérieur, pas de français en anglais"""
     g=str(dt.date.today().toordinal());S=[]
     # les deux premiers sont complets (--partage : chaque sorte de bouton de l'appli, une fois) et mesurent chaque affichage en 6 tailles d'écran et de
-    # texte (--tailles), le premier avec les noms les plus longs (--noms) ; les deux derniers sont des échantillons, différents chaque jour, en grand texte et avec un carnet vide
+    # texte (--tailles), le premier avec les noms les plus longs, le deuxième avec un mot très long (--noms) ; les deux derniers sont des échantillons, différents chaque jour, en grand texte et avec un carnet vide
     P=[['--jeu','moyen','--max','14','--tel','iphone','accueil','stats','records','nouvelle','programmes','nutrition']] if court else [
-        ['--jeu','moyen','--partage','1','--tel','iphone','--contraste','2','--tailles','1','--noms','1','--graine',g],['--jeu','moyen','--partage','1','--tel','android','--lang','en','--contraste','1','--tailles','1','--graine',g],
+        ['--jeu','moyen','--partage','1','--tel','iphone','--contraste','2','--tailles','1','--noms','1','--graine',g],['--jeu','moyen','--partage','1','--tel','android','--lang','en','--contraste','1','--tailles','1','--noms','2','--graine',g],
         ['--jeu','moyen','--max','14','--w','375','--h','667','--fsz','1.5','--graine',g],['--jeu','vide','--max','18','--w','320','--h','568','--fsz','1.25','--graine',g]]
     for a in P:
         c,o=py('dev/tools/robot.py','--n','4',*a,CARNET=u);m=re.search(BILAN_ROBOT,o,re.M)

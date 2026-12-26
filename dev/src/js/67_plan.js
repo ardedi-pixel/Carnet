@@ -157,6 +157,9 @@ function plDrNow(){if(!plEd||!$('plN'))return;try{plRead();if(!plChanged(plEd)){
   const c=JSON.parse(JSON.stringify(plEd));delete c._dr;delete c._ok;localStorage.setItem(PLDK,JSON.stringify({at:Date.now(),id:c.id,nw:!!plEd._new,p:c}))}catch(e){}}
 document.addEventListener('input',e=>{if(plEd&&e.target.closest&&e.target.closest('#gbox'))plDrSave()});
 document.addEventListener('click',e=>{if(plEd&&e.target.closest&&e.target.closest('#gbox'))setTimeout(()=>{if(plEd)plDrSave()},0)});
+/* v9.3 : éditeur fermé sans « Enregistrer » ni « Annuler » (toucher à côté, bouton retour) : le brouillon est écrit et la page derrière propose tout de suite « Reprendre ». Avant, rien ne le disait jusqu'au passage suivant : la modification semblait perdue */
+(()=>{const g=$('gsheet');let o=false;new MutationObserver(()=>{const n=g.classList.contains('open');if(o&&!n&&plEd&&$('plN')){tard(plDrNow,0);plDrNow();const ch=plChanged(plEd);plRefresh();
+  const r=[...document.querySelectorAll('.s9dr')].find(x=>!x.closest('#gsheet,#sheet')),q=r&&r.getBoundingClientRect();if(ch&&!(q&&q.height&&q.top>=0&&q.bottom<=innerHeight))gReprend(plEdDraw)}o=n}).observe(g,{attributes:true,attributeFilter:['class']})})();
 /* changements importants (jours, séances, exercices ajoutés ou retirés, début, durée) : montrés avant d'enregistrer */
 function plDiff(o,n){const L=[];let big=0;if(!o)return {L,big};const sv=v=>v===undefined||v===null?'':String(v),dn=dw=>plDaysTxt(dw)||'aucun jour',wk=w=>+w?w+' semaines':'sans fin';
   if(sv(o.d0)!==sv(n.d0)){L.push('Début : '+dLong(o.d0)+' → '+dLong(n.d0));big=1}
@@ -225,7 +228,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pla],[data
   const [a,id]=String(b.dataset.pla).split(':'),P=PLN();
   if(a==='page'){location.hash='#programmes';return}if(a==='back'){location.hash='#calendrier';return}
   if(a==='new'){plEdit();return}if(a==='edit'){plEdit(id);return}
-  if(a==='cancel'){plRead();const k=plEd,ch=k&&plChanged(k);plDrDel();plEd=null;plOp=new Set();closeSheet();if(ch)snack('Modifications abandonnées','Annuler',()=>{plEd=k;plOp=new Set();plEdDraw();plDrSave()});return}
+  if(a==='cancel'){plRead();const k=plEd,ch=k&&plChanged(k);plDrDel();plEd=null;plOp=new Set();closeSheet();plRefresh();if(ch)snack('Modifications abandonnées','Annuler',()=>{plEd=k;plOp=new Set();plEdDraw();plDrSave()});return}
   if(a==='fresh'){plDrDel();plEdit(id||undefined);return}
   if(a==='save'){if(!plEd)return;plRead();if(!plEd._new){const d=plDiff(plProg(plEd.id),plEd);if(d.big){plPrevShow(d.L);return}}plSave();return}
   if(a==='save2'){if(plEd){plEd._ok=1;plSave()}return}if(a==='prevx'){const pv=$('plPrev');if(pv)pv.innerHTML='';return}

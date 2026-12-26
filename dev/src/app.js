@@ -438,8 +438,16 @@ const picto=(x,c)=>'<svg class="px'+(c?' '+c:'')+'" viewBox="0 0 100 80" aria-hi
 let guideFor='';
 function showGuide(x){guideFor=x; /* v8.2 : fiche complète de la bibliothèque (79_lib.js) */
   $('gbox').innerHTML=lbCard(x);$('gbox').classList.add('rdx');$('gsheet').classList.add('open')}
-function openSheet(html,rd){guideFor='';const g=$('gbox');g.innerHTML=html;g.classList.toggle('rdx',!!rd);$('gsheet').classList.add('open')} /* v8.5 : rd = texte à lire (sélection possible) */
-const closeSheet=()=>$('gsheet').classList.remove('open');
+function openSheet(html,rd){guideFor='';const g=$('gbox');if(!$('gsheet').classList.contains('open')||!gForm())gSaisie=false;if(gRep){if(snackFn===gRep)snackHide();gRep=null}g.innerHTML=html;g.classList.toggle('rdx',!!rd);$('gsheet').classList.add('open')} /* v8.5 : rd = texte à lire (sélection possible) */
+const closeSheet=()=>{gSaisie=false;$('gsheet').classList.remove('open')};
+/* v9.3 : une fiche à remplir (elle a « Enregistrer ») fermée en touchant à côté, tirée vers le bas ou avec le bouton retour : ce qui était tapé était perdu sans rien dire. « Reprendre » la rouvre telle quelle.
+   L'éditeur de programme garde son brouillon lui-même (67_plan.js) */
+let gSaisie=false,gRep=null; /* gRep : le « Reprendre » affiché ; il s'en va dès qu'une autre fiche s'ouvre */
+const gReprend=f=>{snack('Pas encore enregistré','Reprendre',f,6000);if(snackFn===f)gRep=f};
+const gForm=()=>[...$('gbox').querySelectorAll('.btn')].some(b=>b.textContent.trim()===trS('Enregistrer'));
+['input','change','click'].forEach(v=>document.addEventListener(v,e=>{const t=e.target;if(t.closest&&t.closest('#gbox')&&(v!=='click'||t.closest('[aria-pressed]')))gSaisie=true},true));
+function gFerme(){const g=$('gsheet'),b=$('gbox'),k=b.firstElementChild,t=gSaisie&&gForm()&&!$('plN');closeSheet();
+  if(t)gReprend(()=>{if(k&&k.parentNode===b&&!g.classList.contains('open')){g.classList.add('open');gSaisie=true}})}
 /* ---------- formulaire : date, moment, durée, ressenti, note ---------- */
 function drawMeta5(){if(!form)return;const d=form.date||sel,yest=key(add(T,-1)),other=d!==TK&&d!==yest;
   $('shT').textContent=(form.editId?'Modifier · ':'')+fmtDay(parse(d));
@@ -846,9 +854,9 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='gEx'&&t.value){$('gUnit').value=isTimed(t.value)?'sec':isLoad(t.value)?'kg':'reps';return}
   if(t.id==='lkC'){lkKeys();return}
   if(t.id==='gNote'){tard(noteFiche,0);noteFiche();return}if(t.id==='wuW'||t.id==='emT'||t.id==='emEx'||t.id==='pyEx'){tard(save,0);save();return}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('bil')?.remove();$('hey')?.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){gFerme();$('bil')?.remove();$('hey')?.remove()}
   if(e.key==='Enter'){const id=e.target.id;if(id==='fxQ'){e.preventDefault();const b=document.querySelector('[data-addq]');if(b)b.click()}else if(id==='gxQ'){e.preventDefault();const b=document.querySelector('[data-gadd]');if(b)b.click()}else if(id==='lkU'||id==='lkT'){e.preventDefault();$('lkAdd').click()}}});
-$('gsheet').addEventListener('click',e=>{if(e.target.id==='gsheet')closeSheet()});
+$('gsheet').addEventListener('click',e=>{if(e.target.id==='gsheet')gFerme()});
 
 const clearDemo=()=>{if(S.demo){S.sessions=[];S.rest=[];S.demo=false}};
 

@@ -15,8 +15,8 @@ serveur local sur le port 8768.
   robot.py --noms 1            carnet aux noms les plus longs (exercices, compléments, programme, prénom) ; 2 : noms courts avec un mot long
   robot.py --photos dossier    une photo de chaque affichage différent, pour les regarder soi-même
   robot.py --partage 1         un même bouton est touché une fois pour toute l'appli, pas une fois par écran : le passage complet
-Vérifié à chaque étape : deux pièges de Safari sur iPhone (champ de moins de 16 px, élément qui ne reçoit pas le toucher), aucune erreur de code (même rattrapée par l'appli : journal CARNET_ERR), rien qui dépasse en largeur ni ne sort de sa carte ou de son bouton, aucun « undefined » ou « NaN » affiché, aucun
-identifiant en double, aucune requête vers l'extérieur, un texte piégé n'est jamais exécuté, aucune explication dépliée toute seule ni message caché, les séances sont toujours là, tout changement est écrit sur le téléphone tout de suite (un texte tapé : dès la fin de la frappe, sans attendre que la case soit quittée), « Annuler » remet le carnet et la saisie en cours exactement comme avant.
+Vérifié à chaque étape : deux pièges de Safari sur iPhone (champ de moins de 16 px, élément qui ne reçoit pas le toucher), chaque bouton et chaque champ a un nom pour un lecteur d'écran, aucune erreur de code (même rattrapée par l'appli : journal CARNET_ERR), rien qui dépasse en largeur ni ne sort de sa carte ou de son bouton, aucun « undefined » ou « NaN » affiché, aucun
+identifiant en double, aucune requête vers l'extérieur, un texte piégé n'est jamais exécuté, aucune explication dépliée toute seule ni message caché, les séances sont toujours là, tout changement est écrit sur le téléphone tout de suite (un texte tapé : dès la fin de la frappe, sans attendre que la case soit quittée), la page affichée est à jour (la même que si on y revenait), « Annuler » remet le carnet et la saisie en cours exactement comme avant.
 Chaque formulaire est aussi rempli en entier (« (tout remplir) » dans le chemin ; une date devient celle d'un jour déjà noté) puis chacun de ses boutons touché, et sa date seule changée puis enregistrée : rien de ce que la personne a noté ne doit disparaître
 sans « Annuler » ni deuxième toucher de confirmation, et aucun brouillon ne doit rester quand rien n'a changé.
 Chromium simulé (390 × 844) : ni Safari ni un vrai iPhone."""
@@ -57,6 +57,10 @@ let SEL=null;const sels=()=>{if(SEL)return SEL;const L=new Set(),o=Element.proto
 const nom=e=>'« '+(e.getAttribute('aria-label')||e.placeholder||e.textContent||e.id||'').trim().replace(/\s+/g,' ').slice(0,40)+' » .'+(e.className.baseVal??e.className);
 const iph=()=>{const b=box(),o=[];b.querySelectorAll('input,select,textarea').forEach(e=>{if(!vis(e)||/^(checkbox|radio|range|file|color|button|submit)$/.test(e.type))return;const f=parseFloat(getComputedStyle(e).fontSize);if(f<15.95)o.push('iPhone : champ de '+f.toFixed(1)+' px (moins de 16 : la page zoome) '+nom(e))});
   sels().forEach(s=>b.querySelectorAll(s).forEach(e=>{if(vis(e)&&!e.closest('a[href],button,input,select,textarea,label,summary')&&getComputedStyle(e).cursor!=='pointer')o.push('iPhone : toucher ignoré par Safari (ni bouton ni cursor:pointer) '+nom(e))}));return [...new Set(o)]};
+/* lecteur d'écran (VoiceOver, TalkBack) : un bouton fait d'un seul dessin, sans aria-label, s'annonce « bouton » ; une case sans étiquette ni exemple s'annonce « champ de texte » */
+const muet=()=>{const o=new Set();box().querySelectorAll('button,a[href],[role=button],summary,input:not([type=hidden]),select,textarea').forEach(e=>{if(!vis(e)||e.closest('[aria-hidden=true]'))return;const ch=/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName),
+  t=[e.getAttribute('aria-label'),...(e.getAttribute('aria-labelledby')||'').split(' ').map(i=>i&&(document.getElementById(i)||{}).textContent),...(ch?[...(e.labels||[])].map(l=>l.textContent):[e.innerText,...[...e.querySelectorAll('[aria-label],svg title')].map(x=>x.getAttribute('aria-label')||x.textContent)]),e.placeholder,e.title,/^(button|submit)$/.test(e.type)&&ch?e.value:''].join(' ');
+  if(!/[\p{L}\p{N}]/u.test(t))o.add('sans nom pour un lecteur d\'écran : '+e.tagName.toLowerCase()+(e.id?'#'+e.id.replace(/\d+/g,''):'')+'.'+(e.className.baseVal??e.className)+' '+[...e.attributes].filter(x=>x.name.startsWith('data-')).map(x=>x.name).join())});return [...o]};
 /* déplacements voulus : un jour de nutrition s'ouvre en haut de la page ; l'exercice déplacé dans un programme reste sous le doigt ; une fiche à laquelle il manque le nom montre ce champ ; « Voir l'analyse » ouvre une autre feuille au même titre ; un autre onglet de Compléments s'ouvre en haut */
 const VOULU=[/data-ple=(up|dn)|data-pfmv/,/data-(spf|lba|pla)=save/,/data-lbstats/,/=day(,|\])/,/data-spt=/];
 const fixe=e=>{for(let p=e;p&&p!==document.body;p=p.parentElement)if(/fixed|sticky/.test(getComputedStyle(p).position)&&!p.matches('.box,.sheet,#sheet,#gsheet'))return true;return false};
@@ -108,13 +112,13 @@ return {
    if(window.__xss)p.push('TEXTE PIÉGÉ EXÉCUTÉ');else if(document.querySelector('img[src="x"]'))p.push('TEXTE PIÉGÉ INSÉRÉ DANS LA PAGE');
    for(const m of (window.CARNET_ERR||[]).splice(0))p.push('erreur rattrapée : '+m.slice(0,200));
    try{const d=JSON.parse(localStorage.getItem('carnet-seances')||'{}');if(!Array.isArray(d.sessions))p.push('données illisibles')}catch(e){p.push('données illisibles')}
-   return p.concat(iph())},
+   return p.concat(iph(),muet())},
  /* appli en anglais : textes affichés qui contiennent encore des mots français (sauf ce que la personne a écrit) */
  fr(){const R=/(^|[^\p{L}])(le|la|les|des|du|de|une|un|et|ou|où|avec|sans|dans|ton|ta|tes|mes|cette|ces|cet|ce|mois|semaines?|séances?|depuis|avant|après|jours?|séries?|aucune?|est|sont|au|aux|tout|toutes|tous|noter|ajouter|voir|répétitions?|hier|aujourd|rien|pas|pour|sur|une)(?![\p{L}])|[a-z][éèêàçùœ]|[éèêàçùœ][a-z]/iu,V=new Set(),lire=(x,V)=>{if(typeof x==='string'){if(x.length>3&&!__dico.has(x))V.add(x)}else if(x&&typeof x==='object')for(const k in x){if(k.length>3&&!__dico.has(k)&&/[^a-z0-9]/i.test(k))V.add(k);lire(x[k],V)}};lire(__t9.S,V);((__t9.S.plan||{}).it||[]).forEach(i=>i.sn&&i.sn.n&&V.add(i.sn.n)); /* nom de séance écrit par la personne : lu tel quel dans le calendrier */const mots=V=>[...V].sort((a,b)=>b.length-a.length).map(v=>new RegExp('(?<![\\p{L}\\d])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','gu')),L=mots(V),o=[],ok=(t,L)=>{t=t.trim();if(/^Français(, English)?$/.test(t))return;let k=t;for(const v of L)k=k.replace(v,' ');if(k.trim().length<3||!R.test(k)&&!(k.toLowerCase().match(/\p{L}{2,}/gu)||[]).some(w=>__frv.has(w)))return;o.push(t.slice(0,160))};
    /* texte marqué « écrit par la personne » (.notr) ou déjà rempli dans une case : pareil, sauf ce qu'elle a vraiment écrit (noms et notes des données de départ). L'appli y laissait « Séance A », « 100 tractions en une séance » */
    if(!this.P){const P=new Set(),D=JSON.parse(this.s0),noms=x=>{if(x&&typeof x==='object')for(const k in x)if(typeof x[k]==='string'){if(/^(n|ds|no|d|b|t|rn|un|pr|name|note)$/.test(k)&&x[k].length>3)P.add(x[k])}else noms(x[k])};lire(D,P);noms(D);this.P=mots(P)}
    const w=document.createTreeWalker(box(),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(e&&!e.closest('script,style,textarea,.snote')&&vis(e))ok(n.data,e.closest('.notr')?this.P:L)}
-   box().querySelectorAll('input:not([type]),input[type=text],input[type=search],textarea').forEach(e=>{if(vis(e)&&e.value.length>3&&!e.value.includes('<img'))ok(e.value,this.P)});
+   box().querySelectorAll('input:not([type]),input[type=text],input[type=search],textarea').forEach(e=>{if(vis(e)&&e.value.length>3&&!e.value.includes('<img')&&!/^(\{"|CARNET6)/.test(e.value))ok(e.value,this.P)}); /* code de transfert : les données telles quelles */
    box().querySelectorAll('[aria-label],[placeholder],[title]').forEach(e=>{if(!e.closest('.notr')&&vis(e))['aria-label','placeholder','title'].forEach(a=>{if(e.hasAttribute(a))ok(e.getAttribute(a),L)})});return [...new Set(o)]},
  /* retour à l'écran de départ sans recharger : seulement si l'affichage ET les données sont exactement comme au départ */
  /* différences entre deux états du carnet, champ par champ. Écartés, rien n'est perdu : dernier onglet ouvert et jour affiché (écrits au prochain changement),
@@ -129,19 +133,24 @@ return {
    if(f&&!s9DraftNow._t&&(f.ex.length||String(f.note||'').trim()))o.push(...this.ecart(n(lis('carnet-draft9').f),n(f),'brouillon de séance pas à jour : '));
    if(p&&!plDrNow._t&&document.getElementById('plN')&&document.getElementById('gsheet').classList.contains('open')){if(plChanged(p))o.push(...this.ecart(n(lis('carnet-pldraft9').p),n(p),'brouillon de programme pas à jour : '));else if(localStorage.getItem('carnet-pldraft9'))o.push('brouillon de programme pas à jour : gardé alors que rien n\'a changé')}
    if(f&&!s9DraftNow._t&&!f.ex.length&&!String(f.note||'').trim()&&localStorage.getItem('carnet-draft9'))o.push('brouillon de séance pas à jour : gardé alors que la saisie est vide');return o},
- avant(){const s=document.getElementById('snack');if(s){s.hidden=true;this.garde(s)}this.un=0;this.a0=JSON.stringify(packData());this.f0=this.saisie()},   /* le bandeau d'un geste précédent est retiré : le suivant est bien né du dernier geste */
+ avant(){const s=document.getElementById('snack');if(s){s.hidden=true;this.garde(s)}this.un=0;this.a0=JSON.stringify(packData());this.r1=this.don();this.f0=this.saisie()},   /* le bandeau d'un geste précédent est retiré : le suivant est bien né du dernier geste */
  bouton(){return [...document.querySelectorAll('.snack button')].filter(vis).find(e=>/^(Annuler|Undo)$/.test(e.textContent.trim()))},
  /* un « Annuler » affiché reste à l'écran : mesurer l'affichage prend plus de temps que les 4 s du bandeau, et la vérification était sautée sans le dire */
  garde(s){if(s._ob)return;s._ob=new MutationObserver(()=>{if(!s.hidden&&!s.classList.contains('off')&&this.bouton()){this.un=1;clearTimeout(s._t)}});s._ob.observe(s,{attributes:true,childList:true,subtree:true})},
  annule(){const e=this.bouton(),t=e&&document.getElementById('snackT').textContent;if(e)e.click();return e?t.replace(/\d+/g,'9')||'?':this.un?-1:0},   /* le message annulé ; -1 : affiché après le geste, puis disparu */
  /* saisies en cours (séance, programme) : tout, sauf ce qui ne décrit que l'affichage (carte ouverte, menu, panneau) */
  saisie(){return JSON.stringify([__t9.form,__t9.plEd],(k,v)=>/^(s9|_)|^(pick|drafted)$/.test(k)?undefined:v)},
- remis(){return this.ecart(JSON.parse(this.a0),this.lu(),'« Annuler » ne remet pas tout : ').concat(this.ecart(JSON.parse(this.f0),JSON.parse(this.saisie()),'« Annuler » ne remet pas la saisie : ')).concat(this.brouillon())},   /* « Annuler » remet le carnet exactement comme avant le geste */
- base(){SP();PLN();__t9.save();this.h0=this.hash();this.s0=JSON.stringify(__t9.S);this.p0=JSON.stringify(packData())},
- /* la feuille fermée, la page derrière montre-t-elle déjà ce qu'elle montrerait en y revenant ? (une note corrigée dans une feuille restait l'ancienne dans la liste, B-103) */
- textes(){const o=[];document.querySelectorAll('main>*').forEach(s=>{if(s.hidden||!s.offsetWidth)return;const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.data.trim().replace(/\s+/g,' ');if(t&&!plie(n.parentElement)&&!n.parentElement.closest('script,style'))o.push(t)}});return o},
- async perime(){const g=document.getElementById('gsheet'),D=()=>JSON.stringify(packData()),P=t=>new Promise(r=>setTimeout(r,t));if(D()===this.p0)return [];if(g&&g.classList.contains('open')){g.click();await P(40)}if(box()!==document.body)return [];this.p0=D();
-   const A=this.textes();route();await P(160);const B=this.textes(),m=(x,y)=>{const c={};y.forEach(t=>c[t]=(c[t]||0)+1);return x.filter(t=>!(c[t]>0&&c[t]--))},a=m(A,B),b=m(B,A),k=L=>'« '+L.slice(0,4).map(t=>t.slice(0,60)).join(' | ')+' »';return a.length||b.length?['page pas à jour : affiche '+k(a)+' au lieu de '+k(b)]:[]},
+ remis(){const a=JSON.parse(this.a0),b=this.lu();[a,b].forEach(x=>{if(x.supp)delete x.supp.nt});   /* sans « nt » : à l'heure d'un rappel (19:30 dans le carnet d'essai), l'appli note qu'elle l'a montré ; ce n'est pas le geste */
+  return this.ecart(a,b,'« Annuler » ne remet pas tout : ').concat(this.ecart(JSON.parse(this.f0),JSON.parse(this.saisie()),'« Annuler » ne remet pas la saisie : ')).concat(this.brouillon())},   /* « Annuler » remet le carnet exactement comme avant le geste */
+ base(){SP();PLN();__t9.save();this.h0=this.hash();this.s0=JSON.stringify(__t9.S)},
+ /* la page montre-t-elle déjà ce qu'elle montrerait en y revenant ? Regardé tout de suite si aucune feuille n'est ouverte, puis (fin) la feuille fermée, « Annuler » touché : une note corrigée dans une feuille restait
+   l'ancienne dans la liste (B-103). La phrase d'accueil est tirée au sort : laissée de côté ; un chiffre qui défile compte pour sa valeur finale */
+ don(){return JSON.stringify(packData(),(k,v)=>k==='nt'?undefined:v)},   /* sans « nt » : les rappels déjà montrés aujourd'hui, notés par l'appli une seconde après l'ouverture */
+ textes(){const o=[],V=new Set();document.querySelectorAll('main>*').forEach(s=>{if(s.hidden||!s.offsetWidth)return;const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement,c=e.closest('[data-n]'),t=c?V.has(c)?'':c.dataset.n:n.data.trim().replace(/\s+/g,' ');if(c)V.add(c);if(t&&!plie(e)&&!e.closest('script,style,.hmsg'))o.push(t)}});return o},
+ /* un volet ouvert à la main se referme quand la page est redessinée de zéro : ce n'est pas un retard, il est remis comme il était avant de comparer */
+ volets(O){const n={},L=[...document.querySelectorAll('main details')].map(d=>{const k=[(d.closest('section')||{}).id,d.id,(d.querySelector('summary')||d).textContent.trim()].join('|');n[k]=(n[k]||0)+1;return [k+'#'+n[k],d]});if(!O)return Object.fromEntries(L.map(([k,d])=>[k,d.open]));const c=L.filter(([k,d])=>k in O&&d.open!==O[k]);c.forEach(([k,d])=>{d.open=O[k]});return c.length},
+ async perime(fin,un){const g=document.getElementById('gsheet'),D=this.don(),P=t=>new Promise(r=>setTimeout(r,t));if(D===this.r1&&!un||__t9.S.lang!==document.documentElement.lang)return []; /* langue choisie à l'instant : l'appli se recharge toute seule 0,7 s après */if(fin&&g&&g.classList.contains('open')){g.click();await P(40)}if(box()!==document.body)return [];this.r1=D;
+   const A=this.textes(),O=this.volets();route();await P(160);if(this.volets(O))await P(80);const B=this.textes(),m=(x,y)=>{const c={};y.forEach(t=>c[t]=(c[t]||0)+1);return x.filter(t=>!(c[t]>0&&c[t]--))},a=m(A,B),b=m(B,A),k=L=>'« '+L.slice(0,4).map(t=>t.slice(0,60)).join(' | ')+' »';return a.length||b.length?['page pas à jour : affiche '+k(a)+' au lieu de '+k(b)]:[]},
  async retour(){plein=null;const g=document.getElementById('gsheet');if(g&&g.classList.contains('open')){g.click();await new Promise(r=>setTimeout(r,40))}window.__xss=0;scrollTo(0,0);return this.hash()===this.h0&&JSON.stringify(__t9.S)===this.s0&&!document.querySelector('.snack:not([hidden]),#toast.on')},
  hash(){const b=box();return (b.id||'page')+(plein===b?'§':'')+'|'+location.hash+'|'+list().map(x=>x.s).join()},
  css(old){const P=['display','position','width','height','top','left','right','bottom','margin','padding','color','backgroundColor','backgroundImage','border','borderRadius','boxShadow','font','letterSpacing','textAlign','textTransform','textDecorationLine','textOverflow','whiteSpace','overflow','flex','flexDirection','flexWrap','alignItems','alignSelf','justifyContent','justifySelf','gridTemplateColumns','gridTemplateRows','gridColumn','gridAutoFlow','gap','zIndex','fill','stroke','strokeWidth','strokeDasharray','listStyle','cursor','pointerEvents','visibility','touchAction','verticalAlign','content','filter','clipPath','aspectRatio','minHeight','maxHeight','minWidth','maxWidth','order','outline','textShadow','wordBreak','overflowWrap','transform','opacity'];
@@ -288,6 +297,8 @@ def parcours(arg):
                             prises.add(s);lim=2 if not ch else 1
                             for x in (M if len(M)<2 else [M[0],M[-1]]):
                                 if vus.get(s,0)<lim:vus[s]=vus.get(s,0)+1;file.append(ch+[x]);av[cle(ch+[x])]=hist[:-1]
+                if ch and not er:
+                    for m in g.evaluate('__rb.perime()'):pb.append((nom,m))
                 un=g.evaluate('__rb.annule()') if ch else 0
                 if un==-1:pb.append((nom,'« Annuler » affiché puis disparu : pas vérifié'))
                 elif un:
@@ -296,7 +307,7 @@ def parcours(arg):
                         g.wait_for_timeout(1300)
                         for m in g.evaluate('__rb.remis()'):pb.append((nom,m))
                 if ch and not er:
-                    for m in g.evaluate('__rb.perime()'):pb.append((nom,m))
+                    for m in g.evaluate('u=>__rb.perime(1,u)',bool(un)):pb.append((nom,m))
                 propre=g.evaluate('__rb.retour()') if not er else False
             except Exception as e:
                 propre=False

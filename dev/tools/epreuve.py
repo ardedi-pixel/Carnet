@@ -10,6 +10,7 @@ J='dev/src/js/'
 # contrôle, ce qui est abîmé, fichier, texte d'origine, texte abîmé, ce que le refus doit dire (précis : ce défaut-là et pas un autre)
 CAS=[
  ('construit','index.html retouché à la main','index.html','</body>','<!-- à la main --></body>','ne correspond pas'),
+ ('construit','une capture d\'installation annoncée à une mauvaise taille (Android ne la montre plus, sans rien dire)','manifest.webmanifest','"screen-2.jpg","sizes":"1080x2340"','"screen-2.jpg","sizes":"1080x1920"','annoncée 1080x1920'),
  ('code','un nom qui n\'existe pas','dev/src/app.js',"const APP_V='","function epreuveX(){return nomInconnu(1)}\nconst APP_V='",'nomInconnu'),
  ('code','une fonction qui ne sert plus','dev/src/app.js',"const APP_V='","function epreuveX(){return 1}\nconst APP_V='",'epreuveX'),
  ('code','un bouton que rien n\'écoute',J+'70_prog.mjs','data-stf="open"','data-epreuve="1" data-stf="open"','data-epreuve'),
@@ -128,6 +129,8 @@ CAS=[
  ('robot','une ligne à toucher que Safari ignore',J+'70_prog.mjs',"'<div class=\"rw9\">'+shown.map(","'<div class=\"rw9\"><p data-fx=\"Dips\">Dips</p>'+shown.map(",'toucher ignoré par Safari'),
  ('robot','un changement affiché mais jamais écrit sur le téléphone',J+'70_prog.mjs','S.db9p=d.st9;save();','S.db9p=d.st9;','pas enregistré : db9p'),
  ('robot','un chiffre tapé perdu si l\'appli est quittée avant la case','dev/src/app.js',"  if(['wuW','emT','emEx','pyEx'].includes(t.id))tard(save,500);",'','pendant la frappe, pas enregistré : wuW'),
+ ('robot','un objectif ajouté que la page ne montre qu\'en y revenant','dev/src/app.js',"$('gMsg').textContent='';save();renderGoals();return}","$('gMsg').textContent='';save();return}",'page pas à jour'),
+ ('robot','un bouton fait d\'un seul dessin, muet pour un lecteur d\'écran',J+'70_prog.mjs',' data-stf="open" aria-label="Filtrer par lieu ou par type">',' data-stf="open">','sans nom pour un lecteur d'),
  ('robot','un « Annuler » qui ne remet pas tout',J+'67_plan.js','return()=>{S.plan=bk;save();plRefresh()}','return()=>{save();plRefresh()}','« Annuler » ne remet pas tout'),
  ('robot','un « Annuler » qui ne remet pas toute la saisie',J+'79_lib.js','bk.forEach(([o,k,v])=>{if(v===undefined)delete o[k];else o[k]=v});','','« Annuler » ne remet pas la saisie'),
  ('robot','un « Annuler » oublié dans le brouillon du programme',J+'67_plan.js','t.ex.splice(Math.min(j,t.ex.length),0,e);plEdDraw();plDrSave()','t.ex.splice(Math.min(j,t.ex.length),0,e);plEdDraw()','brouillon de programme pas à jour'),
@@ -195,6 +198,9 @@ CAS=[
  ('regressions','une mesure déplacée qui efface celles du jour d\'arrivée',J+'66_mesures.js','(x.d!==nd||vide&&nd!==od)','x.d!==nd','le reste de ce jour ne disparaît pas'),
  ('regressions','un partage annulé compté comme une sauvegarde','dev/src/app.js',"if(e&&e.name==='AbortError')return false}","if(e&&e.name==='AbortError')return true}",'partage annulé : rien n\'est noté'),
  ('regressions','« Code copié » alors que rien n\'est copié',J+'90_settings6.js',"catch(e){}a.remove();return ok}","catch(e){}a.remove();return true}",'copié pour de vrai'),
+ ('regressions','une fiche fermée en touchant à côté qui perd la saisie sans rien dire','dev/src/app.js',"  if(t)gReprend(()=>","  if(0)gReprend(()=>",'AR complément fermé en touchant à côté'),
+ ('regressions','en anglais, la fiche d\'un aliment restée en français',J+'62_nutri.js',"esc(trS(itQty(it)))","esc(itQty(it))",'AK aliment : cases en anglais'),
+ ('regressions','un programme laissé en route dont la page ne dit rien',J+'67_plan.js',"const ch=plChanged(plEd);plRefresh();","const ch=plChanged(plEd);",'AR programme fermé en touchant à côté'),
  ('regressions','« J\'ai un code » qui remplace tout sans demander',J+'90_settings6.js',"if(showOnb.re||Object.values(bkCount(packData())).some(v=>v>0)){","if(0){",'rien n\'est remplacé sans demander'),
  ('webkit','un nombre affiché autrement que dans Chromium',J+'62_nutri.js','gfmt=v=>fmtN(r1(v))','gfmt=v=>fmtN(r1(v)+(window.webkitRequestFileSystem?0:1))','affiché autrement'),
  ('webkit','un coin de page effacé par l\'ombre d\'un dessin','dev/src/css/71_v73.css','','\n.jkt>svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}','effacé dans WebKit'),

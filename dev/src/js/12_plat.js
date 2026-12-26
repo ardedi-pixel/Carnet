@@ -13,7 +13,7 @@ document.addEventListener('contextmenu',e=>{const t=e.target;if(t.closest('input
 /* bouton Retour d'Android (et glisser depuis le bord sur iPhone, dans le navigateur) : ferme d'abord ce qui est ouvert, comme une appli.
    Ordre : écran du minuteur (réduit en mini-lecteur, jamais arrêté), puis feuilles. Une entrée d'historique par couche ouverte ;
    fermée par l'appli → on retire l'entrée (skip évite de refermer la suivante). */
-(()=>{let depth=0,skip=0,noPop=false;const L7=[['tmo',e=>!e.hidden,()=>tmShow(false)],['gsheet',e=>e.classList.contains('open'),()=>closeSheet()],['sheet',e=>e.classList.contains('open'),()=>close()]];
+(()=>{let depth=0,skip=0,noPop=false;const L7=[['tmo',e=>!e.hidden,()=>tmShow(false)],['gsheet',e=>e.classList.contains('open'),()=>gFerme()],['sheet',e=>e.classList.contains('open'),()=>close()]];
   const openN=()=>L7.filter(([id,f])=>{const e=$(id);return e&&f(e)}).length;
   const sync=()=>{const n=openN();while(depth<n){history.pushState({sh7:1},'');depth++}if(n<depth&&!noPop&&history.state&&history.state.sh7){const k=depth-n;depth=n;skip++;history.go(-k)}else if(n<depth)depth=n};
   /* un lien (onglet…) qui ferme une couche en changeant de page : ne pas revenir en arrière, sinon on annulerait la navigation */

@@ -206,7 +206,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   if(n===0)o.innerHTML='<div class="in">'+dots+'<p class="kick">Bienvenue</p><h2>Ton carnet d\'entraînement</h2><p>Note tes séances en quelques secondes, suis tes stats et bats tes records. Comment tu t\'appelles ?</p><input id="onbName" placeholder="Ton prénom" maxlength="24" autocomplete="given-name" value="'+esc(S.name||'')+'"><button type="button" class="btn" data-onb="1">Suivant</button><button type="button" class="btn ghost sm onbc" data-onbcode="1">'+ico('copy')+' J\'ai un code de transfert</button><div class="lgs">'+LANGS.map(l=>'<button type="button" class="chip" data-c6="lang:'+l[0]+'" aria-pressed="'+(S.lang===l[0])+'">'+l[1]+'</button>').join('')+'</div><p class="onbpv"><span>Tes données restent sur ce téléphone.</span> <button type="button" class="lnk" data-pvopen="1">Confidentialité</button></p></div>';
   else if(n===1)o.innerHTML='<div class="in">'+dots+'<h2>Choisis ton personnage</h2><p>Il devient ton icône et ta mascotte. Tu pourras le personnaliser dans les réglages.</p><div class="icg">'+iconTiles()+'</div><button type="button" class="btn" data-onb="2">Suivant</button></div>';
   else o.innerHTML='<div class="in">'+dots+'<h2>C\'est parti !</h2><p>'+(PLAT.ios&&!inst?'Touche « Noter une séance » sur l\'accueil après chaque entraînement. Installe l\'appli pour garder tes séances : dans le navigateur, l\'iPhone peut les effacer après 7 jours sans ouvrir Carnet.':'Touche « Noter une séance » sur l\'accueil après chaque entraînement. Tes séances restent sur ce téléphone.')+'</p><button type="button" class="btn" data-onb="done">Commencer</button>'+(inst?'':'<button type="button" class="btn ghost sm onbc" data-inst="open">'+ico('phone')+' Installer l\'appli sur l\'écran d\'accueil</button>')+'</div>';
-  o.querySelector('input')?.focus()}
+  o.scrollTop=0;o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
 const APP_V='9.3.0';
@@ -436,13 +436,13 @@ function tipsFor(x){if(GUIDE[x])return {t:GUIDE[x],gen:false};const d=dbOf(x);if
 const pxFor=x=>PX[x]||(()=>{const d=dbOf(x);return d&&PX[d[3]]?PX[d[3]]:PX._})();
 const picto=(x,c)=>'<svg class="px'+(c?' '+c:'')+'" viewBox="0 0 100 80" aria-hidden="true">'+pxFor(x)+'</svg>';
 let guideFor='';
-function showGuide(x){guideFor=x; /* v8.2 : fiche complète de la bibliothèque (79_lib.js) */
-  $('gbox').innerHTML=lbCard(x);$('gbox').classList.add('rdx');$('gsheet').classList.add('open')}
-function openSheet(html,rd){guideFor='';const g=$('gbox');if(!$('gsheet').classList.contains('open')||!gForm())gSaisie=false;if(gRep){if(snackFn===gRep)snackHide();gRep=null}g.innerHTML=html;g.classList.toggle('rdx',!!rd);$('gsheet').classList.add('open')} /* v8.5 : rd = texte à lire (sélection possible) */
+function showGuide(x){openSheet(lbCard(x),1);guideFor=x} /* v8.2 : fiche complète de la bibliothèque (79_lib.js) */
+function openSheet(html,rd){guideFor='';const g=$('gbox'),o=$('gsheet').classList.contains('open');if(!o||!gForm())gSaisie=false;if(gRep){if(snackFn===gRep)snackHide();gRep=null}g.innerHTML=html;g.classList.toggle('rdx',!!rd);$('gsheet').classList.add('open'); /* v8.5 : rd = texte à lire (sélection possible) */
+  const t=(g.querySelector('h2,h3')||{}).textContent;if(!o||!t||t!==gTit)g.scrollTop=0;gTit=t} /* v9.3 : une autre feuille s'ouvre en haut (elle gardait la position de la précédente, même fermée) ; la même, redessinée, ne bouge pas */
 const closeSheet=()=>{gSaisie=false;$('gsheet').classList.remove('open')};
 /* v9.3 : une fiche à remplir (elle a « Enregistrer ») fermée en touchant à côté, tirée vers le bas ou avec le bouton retour : ce qui était tapé était perdu sans rien dire. « Reprendre » la rouvre telle quelle.
    L'éditeur de programme garde son brouillon lui-même (67_plan.js) */
-let gSaisie=false,gRep=null; /* gRep : le « Reprendre » affiché ; il s'en va dès qu'une autre fiche s'ouvre */
+let gSaisie=false,gRep=null,gTit=''; /* gRep : le « Reprendre » affiché ; il s'en va dès qu'une autre fiche s'ouvre ; gTit : titre de la dernière feuille */
 const gReprend=f=>{snack('Pas encore enregistré','Reprendre',f,6000);if(snackFn===f)gRep=f};
 const gForm=()=>[...$('gbox').querySelectorAll('.btn')].some(b=>b.textContent.trim()===trS('Enregistrer'));
 ['input','change','click'].forEach(v=>document.addEventListener(v,e=>{const t=e.target;if(t.closest&&t.closest('#gbox')&&(v!=='click'||t.closest('[aria-pressed]')))gSaisie=true},true));

@@ -11,7 +11,7 @@ export const fxDate=(d,y)=>parse(d).toLocaleDateString(LOC(),Object.assign({day:
 /* records notés à la main, sans séance chiffrée : leur historique sert de courbe */
 function rows(){const A=F.flt?prRows(F.x):pfRows(F.x);if(A.length)return A;const r=S.recs.find(q=>q.name===F.x),k=r&&UK[r.unit];
   return k?arr(r.hist).filter(h=>+h.v>0).slice().sort((a,b)=>a.d<b.d?-1:1).map(h=>Object.assign({d:h.d,kg:0,r:0,sec:0,vol:0,rm:0,as:0,eff:0,n:0,man:1,sets:[{[k]:+h.v}]},{[k]:+h.v})):[]}
-export function exSheet(x,o){o=o||{};F={x,k:o.k||prPer().k,m:'',flt:!!o.flt};const R=rows(),P=prPer(F.k);if(P.n&&R.filter(r=>r.d>=P.from).length<2)F.k='0';openSheet('<div class="fx9" id="fx9"></div>');fxDraw();const g=$('gbox');if(g)g.scrollTop=0}
+export function exSheet(x,o){o=o||{};F={x,k:o.k||prPer().k,m:'',flt:!!o.flt};const R=rows(),P=prPer(F.k);if(P.n&&R.filter(r=>r.d>=P.from).length<2)F.k='0';openSheet('<div class="fx9" id="fx9"></div>');fxDraw()}
 /* redessine la fiche si elle est ouverte (après un record ajusté, une proposition validée, une annulation) */
 export function fxDraw(){const box=$('fx9');if(!box||!F||!$('gsheet').classList.contains('open'))return;const x=F.x,R=rows(),rc=S.recs.find(q=>q.name===x),op=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.k),ses=R.filter(r=>!r.man).length;
   let h='<div class="fx9h"><div><h3>'+esc(x)+'</h3><p class="st9n">'+esc(ses?ses+' séance'+(ses>1?'s':'')+' notée'+(ses>1?'s':'')+' depuis le '+fxDate(R[0].d,1):R.length?'Record noté à la main':'')+'</p></div><button type="button" class="ib" data-guide="'+esc(x)+'" aria-label="Fiche technique de l\'exercice">'+ico('info')+'</button></div>'

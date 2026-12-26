@@ -122,17 +122,20 @@ UA_SAF='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1
 UA_AND='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'
 def navigateur(b):
     # iPhone, appli ouverte dans Safari sans être installée : Safari efface tout après 7 jours sans l'ouvrir, et l'appli installée commence vide. Chemin réel, du premier jour à l'appli installée
-    def tel(ua,data=None,inst=False):
-        c=b.new_context(viewport={'width':390,'height':664},service_workers='block',locale='fr-FR',user_agent=ua,has_touch=True,is_mobile=True,permissions=['clipboard-read','clipboard-write'])
+    def tel(ua,data=None,inst=False,vp=(390,664)):
+        c=b.new_context(viewport={'width':vp[0],'height':vp[1]},service_workers='block',locale='fr-FR',user_agent=ua,has_touch=True,is_mobile=True,permissions=['clipboard-read','clipboard-write'])
         if inst:c.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
         if data:c.add_init_script("if(!localStorage.getItem('carnet-seances'))localStorage.setItem('carnet-seances',%s)"%json.dumps(json.dumps(data)))
         c.add_init_script("localStorage.setItem('carnet-info','1');window.__noSum9=1");return c,page(c,'',1900)
     def va(A,s,ms=460):A.click(s,timeout=4000);A.wait_for_timeout(ms)   # 460 ms : un deuxième toucher au même endroit avant 350 ms ne compte pas (B-067)
-    c,A=tel(UA_SAF);va(A,'#inst .i8l');A.fill('#onbName','Alex');va(A,'[data-onb="1"]');va(A,'[data-onb="2"]');t=A.locator('#onb').inner_text();avant=A.evaluate('instWarn()');va(A,'[data-onb="done"]')
+    c,A=tel(UA_SAF,vp=(320,568));A.evaluate("()=>{__t9.S.fsz=1.5;__t9.save();applyAcc()}");haut=[]   # le plus petit iPhone, le plus grand texte
+    def pas(s,o):va(A,s);haut.append(A.evaluate("i=>{const o=document.getElementById(i);return [o.scrollTop,o.scrollHeight>o.clientHeight]}",o))
+    va(A,'#inst .i8l');A.fill('#onbName','Alex');pas('[data-onb="1"]','onb');pas('[data-onb="2"]','onb');t=A.locator('#onb').inner_text();avant=A.evaluate('instWarn()');va(A,'[data-onb="done"]')
     A.evaluate(NEW%'safari');A.evaluate("()=>{window.__noSum9=0;s9Sum(__t9.S.sessions[0],[])}");A.wait_for_timeout(460);r=A.locator('#gbox').inner_text()
     ok('7 jours' in t and not avant and '7 jours' in r,'iPhone, pas installée : le risque d\'effacement est dit avant de commencer, puis dès la première séance notée',[t[-160:],avant,r[-160:]])
-    va(A,'#gbox [data-inst="open"]');ok(A.evaluate("()=>{const e=document.elementFromPoint(195,300);return !!(e&&e.closest('#inst'))&&!document.querySelector('#gsheet.open')}"),'… « Installer l\'appli » ouvre les étapes, devant tout le reste')
-    for k in('next','next','fin'):va(A,'#inst [data-inst="%s"]'%k)
+    va(A,'#gbox [data-inst="open"]');ok(A.evaluate("()=>{const e=document.elementFromPoint(160,300);return !!(e&&e.closest('#inst'))&&!document.querySelector('#gsheet.open')}"),'… « Installer l\'appli » ouvre les étapes, devant tout le reste')
+    for k in('next','next','fin'):pas('#inst [data-inst="%s"]'%k,'inst')
+    ok(all(x[0]==0 for x in haut) and sum(x[1] for x in haut)>2,'… chaque étape s\'ouvre en haut, titre visible, même en grand texte sur un petit écran',haut)
     va(A,'#i8code');code=A.evaluate('navigator.clipboard.readText()');v=A.evaluate("()=>[__t9.S.name,__t9.S.sessions]");e=A.er;c.close()
     c,B=tel(UA_SAF,inst=True);vide=ids(B);va(B,'[data-onbcode]');B.evaluate('t=>navigator.clipboard.writeText(t)',code);va(B,'#onbP');va(B,'#onbI');bientot(B,"()=>__t9.S.sessions.length>0")
     ok(code.startswith('CARNET6') and not vide and B.evaluate("()=>[__t9.S.name,__t9.S.sessions]")==v and B.locator('#onb,#inst').count()==0 and not e+B.er,'… et ce qui est noté suit dans l\'appli installée, avec le code proposé à la fin de l\'installation',[code[:12],vide,B.er]);c.close()

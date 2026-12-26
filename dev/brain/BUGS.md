@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-112)._
+_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-113)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-112 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-113 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -479,6 +479,11 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Où : `showOnb` (`app.js`), `instFin` (`74_install.js`), en 9.2.1 et avant. Safari efface ce qu'un site garde sur l'iPhone après 7 jours d'utilisation de Safari sans toucher ce site, sauvegardes automatiques comprises ; un site mis sur l'écran d'accueil n'est pas concerné (https://webkit.org/tracking-prevention/). C'est le cas d'un ami qui essaie avec le lien. L'appli ne le disait que dans la page Confidentialité ; l'introduction disait même « Tes séances restent sur ce téléphone ». Et ce qui est noté dans Safari ne suit pas dans l'appli installée : rien ne prévenait.
 - Correction, iPhone pas installée seulement (`instRisk`, `instWarn`) : dit dans l'introduction, dans le résumé de séance et dans « Mes données », avec « Installer l'appli » ; rappel à l'ouverture, une fois par semaine au plus (`bkNudge`) ; à la fin de l'installation, « Emporte ce que tu as noté » copie le code de transfert (`codeBtn`, commun avec la nouvelle icône) à coller dans l'appli installée. Rien de noté : rien n'est affiché.
 - Test : `surete.py`, cas `navigateur` (le chemin réel, de Safari à l'appli installée ; jamais sur Android ni dans l'appli installée) ; écran `r-emporter` dans `lisible.py` ; six versions abîmées dans `epreuve.py`. Simulé dans Chromium : l'effacement par Safari lui-même n'est pas rejoué.
+
+### B-113 Une feuille ouverte depuis une autre s'affichait au milieu ou tout en bas, titre caché [corrigé v9.3.0] [test]
+- Où : `openSheet` (`app.js`), en 9.2.1 et avant : la boîte des feuilles gardait la position de la précédente, même fermée. Mesuré en 390 × 844, bilan du mois lu jusqu'en bas : « Comparer deux périodes » s'ouvre 1 113 px sous son titre, « Modifier la fiche » 878 px. Pareil pour la fiche d'un exercice ouverte depuis une autre (`showGuide` remplissait la feuille à la main), pour le choix d'exercices rouvert (`s9Pick`, champ de recherche caché), pour l'introduction et les étapes d'installation en grand texte sur un petit écran.
+- Correction : une autre feuille s'ouvre en haut ; la même, redessinée (même titre), ne bouge pas. `showGuide` passe par `openSheet` ; un « Reprendre » affiché s'en va donc aussi quand elle s'ouvre (il restait à l'écran et ne faisait plus rien). `showOnb`, `instRender` et `instFin` : chaque étape s'ouvre en haut.
+- Test : `robot.py` lit chaque feuille jusqu'en bas avant de la fermer et refuse une feuille ouverte au milieu ; `surete.py`, cas `navigateur`, pour l'introduction et les étapes ; deux versions abîmées dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

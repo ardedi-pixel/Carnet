@@ -12,27 +12,27 @@
   "ok": true
  },
  "code": {
-  "date": "2026-12-27T00:15",
+  "date": "2026-12-27T00:30",
   "detail": "5408 lignes vérifiées",
-  "empreinte": "b2e571a3945dfa5f",
+  "empreinte": "b4d92984ae2f6ef6",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-27T00:15",
+  "date": "2026-12-27T00:30",
   "detail": "1.41 Mo · 16 modules isolés · version 9.3.0 · 45 images d'installation",
-  "empreinte": "b2e571a3945dfa5f",
+  "empreinte": "b4d92984ae2f6ef6",
   "ok": true
  },
  "images": {
-  "date": "2026-12-27T00:00",
-  "detail": "IMAGES : 169 images, 0 problème(s), 20 s",
-  "empreinte": "b6d8ed24eec00f56",
+  "date": "2026-12-27T00:31",
+  "detail": "IMAGES : 169 images, 0 problème(s), 22 s",
+  "empreinte": "b4d92984ae2f6ef6",
   "ok": true
  },
  "iphone": {
-  "date": "2026-12-27T00:15",
+  "date": "2026-12-27T00:30",
   "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
-  "empreinte": "b2e571a3945dfa5f",
+  "empreinte": "b4d92984ae2f6ef6",
   "ok": true
  },
  "lisible": {
@@ -78,15 +78,15 @@
   "ok": false
  },
  "securite": {
-  "date": "2026-12-27T00:15",
+  "date": "2026-12-27T00:30",
   "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site, aucun fichier inattendu",
-  "empreinte": "b2e571a3945dfa5f",
+  "empreinte": "b4d92984ae2f6ef6",
   "ok": true
  },
  "style": {
-  "date": "2026-12-27T00:15",
+  "date": "2026-12-27T00:30",
   "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 266822",
-  "empreinte": "b2e571a3945dfa5f",
+  "empreinte": "b4d92984ae2f6ef6",
   "ok": true
  },
  "surete": {
@@ -96,9 +96,9 @@
   "ok": true
  },
  "textes": {
-  "date": "2026-12-27T00:15",
+  "date": "2026-12-27T00:30",
   "detail": "2446 textes et 1366 phrases composées demandés à l'appli | total 0",
-  "empreinte": "b2e571a3945dfa5f",
+  "empreinte": "b4d92984ae2f6ef6",
   "ok": true
  },
  "version": {

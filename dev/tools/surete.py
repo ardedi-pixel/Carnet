@@ -19,7 +19,7 @@ def ctx(b,d,**kw):
     return c
 def page(c,h='',w=700):
     p=c.new_page();p.er=[];p.on('pageerror',lambda e:p.er.append(str(e)));p.goto(U+h);p.wait_for_timeout(w);return p
-NEW="__t9.S.sessions.push({id:'%s',date:new Date().toISOString().slice(0,10),place:'street',types:[],ex:['Dips'],perf:{Dips:{s:3,r:10}}});__t9.save()"
+NEW="__t9.S.sessions.push({id:'%s',date:new Date().toLocaleDateString('sv-SE'),place:'street',types:[],ex:['Dips'],perf:{Dips:{s:3,r:10}}});__t9.save()"
 ids=lambda p:p.evaluate("(JSON.parse(localStorage.getItem('carnet-seances')||'{}').sessions||[]).map(s=>s.id)")
 def fenetres(b):
     c=ctx(b,jeux.donnees('peu'));A=page(c);B=page(c);n=len(ids(A));A.evaluate(NEW%'dansA');B.wait_for_timeout(250)
@@ -123,7 +123,7 @@ def secours(b):
         n=A.evaluate(LG);v=passe(A,8);V.append(v or not A.evaluate("()=>{const e=document.getElementById('splash');e.getAnimations().forEach(a=>a.finish());const s=getComputedStyle(e);return !window.CARNET_FIN&&s.opacity==='1'&&s.visibility==='visible'&&e.checkVisibility()}"))
     z=bientot(A,"()=>window.CARNET_OK===1");ok(not any(V) and z and not A.er,'réseau très lent mais la page avance : l\'écran d\'ouverture reste, sans message ni écran vide, puis l\'appli s\'ouvre',[V,z,A.er]);c.close();W.shutdown();W.server_close()
 def reouvre(b):
-    c=ctx(b,jeux.donnees('moyen'));A=page(c);A.evaluate("(()=>{const S=__t9.S;S.notes={Dips:'essai'};S.meas.taille.push({d:new Date().toISOString().slice(0,10),v:81});__t9.save()})()");v=A.evaluate("localStorage.getItem('carnet-seances')");A.close();B=page(c);w=B.evaluate("(()=>{__t9.save();return localStorage.getItem('carnet-seances')})()")
+    c=ctx(b,jeux.donnees('moyen'));A=page(c);A.evaluate("(()=>{const S=__t9.S;S.notes={Dips:'essai'};S.meas.taille.push({d:new Date().toLocaleDateString('sv-SE'),v:81});__t9.save()})()");v=A.evaluate("localStorage.getItem('carnet-seances')");A.close();B=page(c);w=B.evaluate("(()=>{__t9.save();return localStorage.getItem('carnet-seances')})()")
     x,y=json.loads(v),json.loads(w);D=[k for k in x if k not in('upd','lastSeen','bilanSeen') and x[k]!=y.get(k)];ok(not D,'fermée puis rouverte : tout est identique',D)
     # sauvegarde complète puis restauration sur un téléphone vide
     with B.expect_download() as d:B.evaluate("location.hash='#reglages-data'");B.evaluate("document.body.insertAdjacentHTML('beforeend','<button id=\"zx\" data-bk=\"exp\"></button>');document.getElementById('zx').click()")

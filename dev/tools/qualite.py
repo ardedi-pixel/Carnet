@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Contrôle qualité unique (v9.3) : une fonctionnalité n'est TERMINÉE que si tout passe, sur cette version exacte de l'appli.
-  python3 dev/tools/qualite.py                 tout (environ 15 min)
+  python3 dev/tools/qualite.py                 tout (environ 45 min)
   python3 dev/tools/qualite.py rapide          l'essentiel pendant le travail (environ 1 min) : ne suffit pas pour dire « terminé »
   python3 dev/tools/qualite.py robot lisible   seulement ces contrôles
   python3 dev/tools/qualite.py bilan           ce qui est passé, ce qui reste
@@ -59,11 +59,12 @@ def version(u):
     return v==j==c and p,v if v==j==c and p else 'appli %s, version.json %s, cache %s%s'%(v,j,c,'' if p else ', absente de dev/PLAN.md')
 def textes(u):
     """Chaque texte existe en français et en anglais"""
-    c,o=py('dev/tools/i18n_static.py');n=re.search(r'^total (\d+)',o,re.M);return bool(n) and n[1]=='0',fin(o)
+    c,o=py('dev/tools/i18n_static.py',CARNET=u);n=re.search(r'^total (\d+)',o,re.M);return bool(n) and n[1]=='0',fin(o)
 def style(u):
     """Aucune règle de style qui ne sert plus"""
     c,o=py('dev/tools/css_mort.py');css=re.search(r'<style[^>]*>(.*?)</style>',lis('index.html'),re.S)[1];n=re.sub(r'/\*.*?\*/|"[^"]*"|\'[^\']*\'','',css,flags=re.S);eq=n.count('{')==n.count('}')
     return c==0 and eq,fin(o,3) if eq else 'accolades du style mal fermées'
+PUBLIE=r'(?:essai/)?(?:index\.html|sw\.js|version\.json|LISEZMOI\.txt|manifest(?:-[a-z]+)?\.webmanifest)|fonts/[\w-]+\.(?:woff2|txt)|(?:icon-[\w-]+|sc-[a-z]+|splash-\d+x\d+|apple-touch-icon|og-image)\.png|screen-\d\.jpg|preview\.webp'
 def securite(u):
     """Rien d'extérieur, protections en place, rien de personnel publié"""
     h=lis('index.html');P=[]
@@ -89,7 +90,9 @@ def securite(u):
             if re.search(x,t):P.append(n+' dans '+f)
     c=re.findall(r'^\s*-\s*(\S+)\s*$',lis('_config.yml'),re.M) if os.path.exists(os.path.join(RAC,'_config.yml')) else []
     P+=['notes de projet servies comme pages web : '+x for x in('CLAUDE.md','dev/','graphify-out/') if x not in c]
-    return not P,'aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site' if not P else ' | '.join(P[:8])
+    # tout fichier posé à côté de l'appli part sur le site avec elle : une sauvegarde personnelle, un essai, une copie oubliée. Un nouveau genre de fichier s'ajoute exprès à PUBLIE
+    P+=['fichier inattendu, il serait publié : '+f for f in copie.fichiers() if not re.fullmatch(PUBLIE,f)]
+    return not P,'aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site, aucun fichier inattendu' if not P else ' | '.join(P[:8])
 def regressions(u):
     """Les anciennes fonctions marchent toujours (t16)"""
     c,o=py('t16_par.py','6',cwd=DEV,CARNET=u);m=re.search(r'^TOTAL (\d+) / (\d+)',o,re.M);ok=bool(m) and m[1]==m[2] and re.search(r'^ERRORS \[\]$',o,re.M) and 'arrêtée' not in o
@@ -148,7 +151,7 @@ def vitesse(u):
 ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,ouverture,chiffres,abime,pieges,vitesse,lisible,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
 # un contrôle qui réussit doit aussi avoir fait tout son travail : nombre de vérifications lu dans son compte rendu, minimum attendu
 # (un test sauté sans erreur passerait sinon inaperçu). À relever quand des tests sont ajoutés, à baisser seulement si un test est retiré exprès.
-MINI={'code':[(r'(\d+) lignes',4000)],'surete':[(r'(\d+) / ',66)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',10000),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',350),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',52)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',1250),(r'(\d+) « Annuler »',100)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',805)]}
+MINI={'code':[(r'(\d+) lignes',4000)],'textes':[(r'(\d+) textes et',2000),(r'(\d+) phrases composées',1200)],'surete':[(r'(\d+) / ',66)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',20000),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',355),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',61)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',1600),(r'(\d+) « Annuler »',110)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',850)]}
 def assez(k,det):
     for motif,mini in MINI.get(k,()):
         n=sum(map(int,re.findall(motif,det)))

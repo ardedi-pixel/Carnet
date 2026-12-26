@@ -64,13 +64,17 @@ def reseau(b):
             except Exception:pass
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=RAC));s.daemon_threads=True;threading.Thread(target=s.serve_forever,daemon=True).start();V='http://127.0.0.1:%d/'%s.server_port
     def t(c):
-        q=c.new_page();t0=time.time();q.goto(V,wait_until='domcontentloaded',timeout=11000);z=time.time()-t0;v=q.evaluate("typeof openForm==='function'?document.title:''");q.close();return z,v
+        q=c.new_page();t0=time.time();q.goto(V,wait_until='domcontentloaded',timeout=11000);q.wait_for_function('()=>window.CARNET_OK',timeout=9000);z=time.time()-t0   # prête à servir, pas seulement affichée (le code vient après la première image)
+        v=q.evaluate("typeof openForm==='function'?document.title:''");q.close();return z,v
     for nom,k in (('réseau normal',None),('réseau muet','on'),('serveur en panne (503)','err')):
         c=b.new_context(locale='fr-BE');pg=c.new_page();pg.goto(V);pg.evaluate("navigator.serviceWorker.ready");pg.wait_for_timeout(1500);pg.close()
         if k:MUET[k]=True
         try:
             z,v=t(c);ok(z<3.2 and 'Carnet' in v,'%s : appli ouverte'%nom,'%.1f s'%z)
-            if k=='on':ok(any(m for m,_ in VU),'réseau muet : la demande est bien partie vers le serveur')
+            if k=='on':
+                t1=time.time()
+                while not any(m for m,_ in VU) and time.time()-t1<9:time.sleep(.2)   # la copie s'ouvre d'abord ; la page n'est redemandée au site que 4 s plus tard (sw.js)
+                ok(any(m for m,_ in VU),'réseau muet : la demande est bien partie vers le serveur')
         except Exception as e:ok(False,nom+' : reste blanche',str(e)[:60])
         if k:MUET[k]=False
         c.close()

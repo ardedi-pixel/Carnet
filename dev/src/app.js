@@ -40,6 +40,8 @@ const jEntre=(a,b)=>Math.round((parse(b)-parse(a))/864e5); /* jours entre deux d
 const wkOf=k=>key(monday(parse(k)));
 const fmtDay=d=>d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
 const mName=(y,m,f)=>new Date(y,m,1).toLocaleDateString(LOC(),{month:f||'short'}).replace('.','');
+/* v9.3 (B-093) : « d'avril », « d'Émilie », « d'Yves », mais « de mai », « de Yann », « de Hip thrust » */
+function deMot(x){return (/^(?:[aeiouœæàâäéèêëîïôöùûü]|y[^aeiouyéèê])/i.test(x)?'d\'':'de ')+x}
 const rot=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return (Math.abs(h)%17)-8};
 const T=new Date(),TK=key(T);
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -60,8 +62,9 @@ function setHead(){const v=curV,hc=v==='home',T2={cal:['Calendrier','Tes séance
 function fitHead(){requestAnimationFrame(()=>{const h=$('hello'),g=document.createRange();h.style.removeProperty('font-size');g.selectNodeContents(h);const w=g.getBoundingClientRect().width,l=h.getBoundingClientRect().width;/* largeurs exactes : scrollWidth est arrondi, un demi-pixel de trop suffisait pour afficher « Complémen… » */if(w>l+.05)h.style.setProperty('font-size',Math.max(13,Math.floor(parseFloat(getComputedStyle(h).fontSize)*(l-1)/w*10)/10)+'px','important')})}
 addEventListener('resize',fitHead);document.fonts.ready.then(fitHead);
 /* v9.3 : rangée de puces qui défile en largeur : après un nouvel affichage, le choix actif reste visible en entier. Seule la rangée bouge : scrollIntoView faisait aussi remonter toute la page
-   (valider une étape de skill en bas de liste renvoyait 350 px plus haut) */
-function rowSel(r){const a=r&&r.querySelector('[aria-pressed="true"],.on');if(!a)return;const x=a.getBoundingClientRect(),y=r.getBoundingClientRect();if(x.left<y.left+6||x.right>y.right-6)r.scrollLeft+=x.left+x.width/2-y.left-y.width/2}
+   (valider une étape de skill en bas de liste renvoyait 350 px plus haut). Mesuré juste avant l'affichage, traduction faite et explications repliées : mesurée avant, la page était plus longue
+   que la vraie, et sur Android elle remontait ensuite de la différence (Réglages, Apparence) */
+function rowSel(r){requestAnimationFrame(()=>{const a=r&&r.querySelector('[aria-pressed="true"],.on');if(!a)return;const x=a.getBoundingClientRect(),y=r.getBoundingClientRect();if(x.left<y.left+6||x.right>y.right-6)r.scrollLeft+=x.left+x.width/2-y.left-y.width/2})}
 /* v9.3 : une page qui n'arrive pas à s'afficher n'arrête plus le reste de l'appli : message clair, export possible */
 function pageErr(e,id){try{console.error(e)}catch(_){}errLog(e);const el=$(id);if(!el)return;const b=document.createElement('section');b.id='pageErr';b.className='panel wide';
   b.innerHTML='<h2 class="t">Cette page n\'a pas pu s\'afficher</h2><p class="st9n">Tes données sont toujours là. Les autres pages fonctionnent.</p><div class="acts"><button type="button" class="btn ghost" data-bk="exp">Exporter une sauvegarde</button><button type="button" class="btn" id="updGo">Réessayer</button></div>';[...el.children].forEach(c=>c.toggleAttribute('data-vide',!c.textContent.trim()));el.prepend(b)}
@@ -521,7 +524,7 @@ function exportCSV(){const H=['Date','Jour','Moment','Lieu','Types','Exercices',
   shareFile(new Blob(['﻿'+[H].concat(rows).map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'carnet-seances-'+TK+'.csv')}
 function seancesPdf(){const P=pdfDoc(),ss=S.sessions.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0),td=ss.reduce((a,s)=>a+sDur(s),0),
   L=(t,s,o)=>{o=o||{};const lh=s*1.4;if(!P.need((o.gap||0)+lh+(o.k||0)))P.y-=o.gap||0;P.wrap(t,s,P.W-2*P.M,o.b,o.n).forEach(r=>{P.need(lh);P.y-=lh;P.t(P.M,P.y,r,s,{b:o.b,c:o.c,n:1})})}; /* k : place gardée dessous, un titre n'est jamais seul en bas de page ; n : texte de la personne, gardé mot pour mot */
-  L('Carnet de séances'+(S.name?' de '+S.name:''),20,{b:1});L('Export du '+parse(TK).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})+' · '+ss.length+' séance'+(ss.length>1?'s':'')+(td?' · '+fmtDur(td)+' au total':''),10,{c:'0.4 0.4 0.4',gap:4});
+  L('Carnet de séances'+(S.name?' '+deMot(S.name):''),20,{b:1});L('Export du '+parse(TK).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})+' · '+ss.length+' séance'+(ss.length>1?'s':'')+(td?' · '+fmtDur(td)+' au total':''),10,{c:'0.4 0.4 0.4',gap:4});
   let cm='';ss.forEach(s=>{const mk=s.date.slice(0,7);if(mk!==cm){cm=mk;const d=parse(s.date);L((mName(d.getFullYear(),d.getMonth(),'long')+' '+d.getFullYear()).replace(/^./,c=>c.toUpperCase()),13,{b:1,gap:14,k:40})}
     L([parse(s.date).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),trS(plN[s.place]||s.place),s.tod?trS(todN[s.tod]):'',s.dur?fmtDur(s.dur):'',feelOf(s)?trS('Ressenti :')+' '+trS(feelOf(s)):''].filter(Boolean).join(' · '),10.5,{b:1,gap:7,k:14,n:1});
     const ty=s.types.filter(okT).map(t=>trS(tyN[t])).join(', ');if(ty)L(trS('Type :')+' '+ty,9.5,{n:1});if(s.ex.length)L(trS('Exercices :')+' '+s.ex.map(x=>trS(x)+perfPlain(s,x)).join(', '),9.5,{n:1});if(sVol(s))L(trS('Volume :')+' '+fmtKg(sVol(s)),9.5,{n:1});if(s.note)L(trS('Note :')+' '+s.note,9.5,{n:1,c:'0.35 0.35 0.35'})});

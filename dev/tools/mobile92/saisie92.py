@@ -27,7 +27,7 @@ with sync_playwright() as p:
         tap(pg,cdp,'#rec6 [data-s9rf]',wait=700);pg.screenshot(path='out/ask.png');tap(pg,cdp,'[data-s9ra="emom"]',wait=500)
     pg.wait_for_timeout(4500)
     R['rec_corrige']=ev("Math.max(...__t9.S.recs.find(r=>r.name==='Dips').hist.map(h=>h.v))")
-    R['fm_seance']=ev("(__t9.S.sessions.find(s=>s.date===new Date().toISOString().slice(0,10)&&s.ex.includes('Dips'))||{perf:{Dips:{}}}).perf.Dips.fm")
+    R['fm_seance']=ev("(__t9.S.sessions.find(s=>s.date===new Date().toLocaleDateString('sv-SE')&&s.ex.includes('Dips'))||{perf:{Dips:{}}}).perf.Dips.fm")
     pg.keyboard.press('Escape');pg.wait_for_timeout(300)
     # 3. nouvelle séance EMOM directement : 10 min, 8/min, total 81
     ev("window.__noSum9=1;__t9.openForm()");pg.wait_for_timeout(400);tap(pg,cdp,'#s9add')

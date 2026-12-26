@@ -4,7 +4,7 @@
    - « Noter décembre » (ou « Modifier décembre ») transforme la même rangée en champs ; « Annuler » revient en arrière.
    - v9.2.1 : une seule rangée de noms ; ce qui est tapé reste tapé (brouillon de la session), oublié une fois enregistré.
    Données : S.tests = {'2026-12':{Tractions:13,Pompes:38,Dips:22}}. */
-import { S, $, esc, obj, allEx, TK, T, mName, parse, LOC, fmtN, save, toast, arr, autoRecs, checkGoals, goalKeep, celebrate, boomMsg, goalTxt, grLine, s9RecFix, snack, renderRecs, renderGoals } from './app'
+import { S, $, esc, obj, allEx, TK, T, mName, parse, LOC, fmtN, save, toast, arr, autoRecs, checkGoals, goalKeep, celebrate, boomMsg, goalTxt, grLine, s9RecFix, snack, trS, renderRecs, renderGoals } from './app'
 const TESTS=['Tractions','Pompes','Dips'],DK='carnet-tst';
 let sel=TESTS[0],ed=false;
 /* v9.3 : un de ces trois exercices renommé dans la bibliothèque (lbRename) garde sa case et ses résultats, sous son nouveau nom */
@@ -36,7 +36,7 @@ function saveTests(){const m=mk(),was=obj(S.tests[m]),recs=JSON.stringify(S.recs
   Object.keys(was).forEach(x=>{const a=+was[x]||0,r=a>(o[x]||0)&&S.recs.find(q=>q.name===x),h=r&&arr(r.hist).find(z=>z.d.startsWith(m)&&+z.v===a);if(h)s9RecFix({date:h.d,perf:{[x]:{s:1,r:a}}},null)});
   if(none){show();snack('Test du mois supprimé','Annuler',()=>{S.tests[m]=was;S.recs=JSON.parse(recs);gk();show()});return}
   const beat=autoRecs(perf,TK),gh=checkGoals();show();
-  if(beat)celebrate(beat.name,beat.v,beat.unit);else if(gh.length)boomMsg('Objectif atteint !',goalTxt(gh[0]));else boomMsg('Test max enregistré !',Object.entries(o).map(e=>e[0]+' '+e[1]).join(' · '))}
+  if(beat)celebrate(beat.name,beat.v,beat.unit);else if(gh.length)boomMsg('Objectif atteint !',goalTxt(gh[0]));else boomMsg('Test max enregistré !',Object.entries(o).map(e=>trS(e[0])+' '+e[1]).join(' · '))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tstv],[data-tsta],#tstSave');if(!b)return;
   if(b.id==='tstSave'){saveTests();return}
   if(b.dataset.tstv){sel=b.dataset.tstv;document.querySelectorAll('[data-tstv]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));graph();return}

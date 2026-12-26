@@ -33,7 +33,7 @@ function shPerf(p,x){if(!p)return '';if(noMax(p))return trS(s9FmTxt(p,x));const 
 async function sessCard(id,fmt){const s=S.sessions.find(x=>x.id===id);if(!s)return;try{await document.fonts.ready}catch(e){}const F=FMT6[fmt],W=F[2],H=F[3],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),t=shTheme();shBase(g,W,H,t);
   const f=feelOf(s),meta=[plN[s.place],s.tod?todN[s.tod]:'',s.dur?fmtDur(s.dur):''].filter(Boolean).join(' · ')+(f?' · '+f:''),sets=Object.values(s.perf||{}).reduce((a,p)=>a+(p.s||0),0),vol=sVol(s),stats=[[sets?String(sets):'–','séries'],[s.dur?fmtDur(s.dur):'–','durée'],[vol?fmtKg(vol):'–','soulevés']];
   const exl=(s.ex.length?s.ex:['Séance notée']).map(n=>[n,shPerf(s.perf&&s.perf[n],n)]);
-  const dateL=parse(s.date).toLocaleDateString(LOC(),{weekday:'long'}).toUpperCase(),who=shownName()?'La séance de '+shownName():'Ma séance';
+  const dateL=parse(s.date).toLocaleDateString(LOC(),{weekday:'long'}).toUpperCase(),who=shownName()?'La séance '+deMot(shownName()):'Ma séance';
   if(fmt==='postale'){await drawScene(g,s.place,s.date,48,48,W*.46,H-96,34);g.save();g.translate(W*.46-120,96);g.rotate(.08);rrect(g,0,0,130,150,8);g.fillStyle='#fff';g.fill();g.fillStyle=t.a;g.fillRect(12,12,106,96);g.fillStyle='#16171b';g.font='900 26px '+t.F;g.fillText(fitTxt(g,trS(plN[s.place]||'').toUpperCase(),106),14,138);g.restore();
     const x0=W*.46+90;g.fillStyle=t.at;g.font='800 34px '+t.F;g.fillText(dateL,x0,150);g.fillStyle=t.ink;g.font='900 84px '+t.F;g.fillText(dLong(s.date),x0,240);g.fillStyle=t.mute;g.font='600 30px '+t.FT;g.fillText(fitTxt(g,meta,W-x0-60),x0,292);
     let y=350;shLig(exl,6).forEach(e=>{g.font='800 32px '+t.F;const p=e[1]?g.measureText(e[1]).width+24:0;g.font='800 36px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,e[0],W-x0-60-p),x0,y);if(e[1]){g.font='800 32px '+t.F;g.fillStyle=t.at;g.textAlign='right';g.fillText(e[1],W-60,y);g.textAlign='left'}y+=60});
@@ -49,7 +49,7 @@ async function sessCard(id,fmt){const s=S.sessions.find(x=>x.id===id);if(!s)retu
 async function recCard(r,fmt){try{await document.fonts.ready}catch(e){}const F=FMT6[fmt],W=F[2],H=F[3],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),t=shTheme();shBase(g,W,H,t);const u=unitL(r.unit),ci=await charImg('flex');
   if(fmt==='postale'){if(ci)g.drawImage(ci,40,(H-620)/2,620,620);const x0=700;g.fillStyle=t.at;g.font='900 44px '+t.F;g.fillText('NOUVEAU RECORD',x0,230);g.fillStyle=t.ink;g.font='900 70px '+t.F;g.fillText(fitTxt(g,r.name,W-x0-60),x0,320);
     g.fillStyle=t.ag;g.font='900 220px '+t.F;g.fillText(fmtN(r.v),x0,560);const w=g.measureText(fmtN(r.v)).width;g.fillStyle=t.ink;g.font='800 56px '+t.F;g.fillText(u,x0+w+20,560);if(r.prev>0){g.fillStyle=t.mute;g.font='700 38px '+t.FT;g.fillText('Ancien record : '+fmtN(r.prev)+' '+u,x0,640)}shFoot(g,W,H,t);return shOut(c,'record.png')}
-  await shHead(g,72,72,t,shownName()?'Le record de '+shownName():'Mon record');const big=fmt==='story',cy=big?300:280;
+  await shHead(g,72,72,t,shownName()?'Le record '+deMot(shownName()):'Mon record');const big=fmt==='story',cy=big?300:280;
   g.fillStyle=t.ag;g.font='900 '+(big?64:52)+'px '+t.F;g.fillText('NOUVEAU RECORD',72,cy);g.fillStyle=t.ink;g.font='900 '+(big?92:72)+'px '+t.F;g.fillText(fitTxt(g,r.name,W-144),72,cy+(big?110:88));
   g.fillStyle=t.ag;g.font='900 '+(big?300:220)+'px '+t.F;const ny=cy+(big?420:320);g.fillText(fmtN(r.v),72,ny);const w=g.measureText(fmtN(r.v)).width;g.fillStyle=t.ink;g.font='800 64px '+t.F;g.fillText(u,92+w,ny);
   if(r.prev>0){g.fillStyle=t.mute;g.font='700 40px '+t.FT;g.fillText('Avant : '+fmtN(r.prev)+' '+u+'   ·   +'+fmtN(Math.round((r.v-r.prev)*10)/10),72,ny+80)}
@@ -57,12 +57,12 @@ async function recCard(r,fmt){try{await document.fonts.ready}catch(e){}const F=F
 /* ---- semaine et mois (X3) ---- */
 async function wkCard(wk,fmt){try{await document.fonts.ready}catch(e){}const F=FMT6[fmt],W=F[2],H=F[3],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),t=shTheme();shBase(g,W,H,t);const D=weekData(wk),e=add(parse(wk),6),ci=await charImg('cheer');
   const tl='Ma semaine',st=parse(wk).getDate()+' – '+dLong(key(e)),big=fmt==='story',x0=fmt==='postale'?640:72;
-  if(fmt==='postale'){if(ci)g.drawImage(ci,30,(H-580)/2,580,580)}else await shHead(g,72,72,t,shownName()?'La semaine de '+shownName():'Ma semaine');
+  if(fmt==='postale'){if(ci)g.drawImage(ci,30,(H-580)/2,580,580)}else await shHead(g,72,72,t,shownName()?'La semaine '+deMot(shownName()):'Ma semaine');
   let y=fmt==='postale'?190:(big?330:270);g.fillStyle=t.at;g.font='800 34px '+t.F;g.fillText(st.toUpperCase(),x0,y);g.fillStyle=t.ink;g.font='900 '+(big?110:88)+'px '+t.F;g.fillText(tl,x0,y+(big?110:90));y+=big?190:150;
   const cw=(W-x0-72-6*14)/7;D.days.forEach((k,i)=>{const ss=sOf(k),x=x0+i*(cw+14);rrect(g,x,y,cw,cw*1.25,22);g.fillStyle=ss.length?t.a:t.card;g.fill();g.fillStyle=ss.length?t.onA:t.mute;g.font='900 '+Math.round(cw*.34)+'px '+t.F;g.textAlign='center';g.fillText(DOWI()[i],x+cw/2,y+cw*.5);g.font='800 '+Math.round(cw*.26)+'px '+t.FT;g.fillText(ss.length?'✓':String(parse(k).getDate()),x+cw/2,y+cw*1.0);g.textAlign='left'});
   y+=cw*1.25+40;statTiles(g,x0,y,W-x0-72,big?170:150,[[String(D.n),'séance'+(D.n>1?'s':'')],[fmtDur(D.dur),'au total'],[String(D.recs),'record'+(D.recs>1?'s':'')]],t);
   if(ci&&fmt!=='postale'){const sz=big?700:Math.min(330,H-82-y-150);g.drawImage(ci,big?(W-sz)/2:W-sz-40,H-sz-(big?90:70),sz,sz)}shFoot(g,W,H,t);shOut(c,'semaine-'+wk+'.png')}
-async function moCard(mk,fmt){if(fmt==='album')return albumCard(mk);try{await document.fonts.ready}catch(e){}const F=FMT6[fmt],W=F[2],H=F[3],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),t=shTheme();shBase(g,W,H,t);const [y0,m0]=mk.split('-').map(Number),D=bilanData(mk),mn=mName(y0,m0-1,'long'),big=fmt==='story',pos=fmt==='postale',x0=pos?W*.5:72,who=shownName()?'Le mois de '+shownName():'Mon mois';
+async function moCard(mk,fmt){if(fmt==='album')return albumCard(mk);try{await document.fonts.ready}catch(e){}const F=FMT6[fmt],W=F[2],H=F[3],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),t=shTheme();shBase(g,W,H,t);const [y0,m0]=mk.split('-').map(Number),D=bilanData(mk),mn=mName(y0,m0-1,'long'),big=fmt==='story',pos=fmt==='postale',x0=pos?W*.5:72,who=shownName()?'Le mois '+deMot(shownName()):'Mon mois';
   if(pos)await drawScene(g,D.pl||'street',mk+'-15',48,48,W*.5-96,H-96,34);else await shHead(g,72,72,t,who);
   let y=pos?170:(big?330:260);g.fillStyle=t.at;g.font='800 34px '+t.F;g.fillText(String(y0),x0,y);g.fillStyle=t.ink;g.font='900 '+(big?120:90)+'px '+t.F;g.fillText(mn.charAt(0).toUpperCase()+mn.slice(1),x0,y+(big?120:92));y+=big?170:130;
   /* v9.3 : les semaines tiennent toujours au-dessus des chiffres (avant : les dernières passaient dessous), et le personnage prend la place qui reste */
@@ -104,7 +104,7 @@ function sessArt(s){const f=exFam(mainEx(s)),v=EXVB[f];return '<span class="bxch
 async function sessAnim(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;
   if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)){toast('Vidéo impossible sur cet appareil : voici l\'image.');return sessCard(id,'story')}
   toast('Création de la vidéo…');try{await document.fonts.ready}catch(e){}
-  const W=1080,H=1920,bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext('2d'),t=shTheme();shBase(g,W,H,t);await shHead(g,72,72,t,shownName()?'La séance de '+shownName():'Ma séance');
+  const W=1080,H=1920,bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext('2d'),t=shTheme();shBase(g,W,H,t);await shHead(g,72,72,t,shownName()?'La séance '+deMot(shownName()):'Ma séance');
   const ex=mainEx(s),fam=exFam(ex),A=CH_ANIM[fam],pr=shPerf(s.perf&&s.perf[ex],ex)
   g.fillStyle=t.at;g.font='800 34px '+t.F;g.fillText(parse(s.date).toLocaleDateString(LOC(),{weekday:'long'}).toUpperCase(),72,330);g.fillStyle=t.ink;g.font='900 110px '+t.F;g.fillText(dLong(s.date),72,440);
   g.font='900 56px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,ex||'Séance notée',W-144),72,540);if(pr){g.font='800 44px '+t.F;g.fillStyle=t.at;g.fillText(pr,72,600)}

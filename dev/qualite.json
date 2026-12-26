@@ -1,26 +1,26 @@
 {
  "abime": {
-  "date": "2026-12-25T13:03",
-  "detail": "graine 739975 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 16 s",
-  "empreinte": "2d9a1ae47cb65936",
+  "date": "2026-12-26T01:03",
+  "detail": "graine 739976 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 21 s",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-25T13:03",
-  "detail": "✗ carnet 7399750, bilan du 2026-12-01 au 2026-12-31, muscles : affiché ['39,5', '33', '25,7', '12', '9,6', '9', '6', '4', '2', '1,2'], attendu ['39,5', '33', '25,7', '12', '9,6', '9', '6', '4'] (et 29 de la même sorte) | ✗ carnet 7399822, bilan du 2026-12-28 au 2027-01-03, muscles : affiché ['8', '6,4', '4', '2', '2', '1', '1', '0,8', '0,6'], attendu ['8', '6,4', '4', '2', '2', '1', '1', '0,8'] (et 11 de la même sorte) | ✗ carnet 7400730, bilan du 2026-07-01 au 2026-07-31, muscles : affiché ['41', '31', '21,9', '20,5', '18,5', '16', '12,3', '9', '4,5', '4,5'], attendu ['41', '31', '21,9', '20,5', '18,5', '16', '12,3', '9'] (et 16 de la m | ✗ carnet 7404061, bilan du 2028-02-01 au 2028-02-29, muscles : affiché ['15', '12', '11', '11', '10', '6', '6', '4', '3', '1,8'], attendu ['15', '12', '11', '11', '10', '6', '6', '4'] (et 17 de la même sorte)",
-  "empreinte": "2d9a1ae47cb65936",
-  "ok": false
+  "date": "2026-12-26T01:03",
+  "detail": "23559 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
+  "empreinte": "273d80e8ff08bb22",
+  "ok": true
  },
  "code": {
-  "date": "2026-12-25T22:46",
-  "detail": "5368 lignes vérifiées",
-  "empreinte": "679a29211b27d534",
+  "date": "2026-12-26T00:57",
+  "detail": "5373 lignes vérifiées",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-25T22:41",
+  "date": "2026-12-26T00:57",
   "detail": "1.40 Mo · 16 modules isolés · version 9.3.0",
-  "empreinte": "09b7f1257de7231d",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "images": {
@@ -30,9 +30,9 @@
   "ok": true
  },
  "iphone": {
-  "date": "2026-12-25T22:46",
+  "date": "2026-12-26T00:57",
   "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
-  "empreinte": "679a29211b27d534",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "lisible": {
@@ -42,33 +42,33 @@
   "ok": true
  },
  "majour": {
-  "date": "2026-12-25T13:01",
+  "date": "2026-12-26T01:01",
   "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 22 / 22",
-  "empreinte": "2d9a1ae47cb65936",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "mobile": {
-  "date": "2026-12-24T23:00",
+  "date": "2026-12-26T01:06",
   "detail": "voix921_an 77/77 · voix921 51/51 · emom92 8/8 · pyr92 fr 6/6 · pyr92 en 6/6 · tour921 40/40 · saisie92 14/14",
-  "empreinte": "a6fdb167cef268b5",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "ouverture": {
-  "date": "2026-12-25T13:02",
-  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 420 ms (processeur ralenti 6 fois) · aucun problème",
-  "empreinte": "2d9a1ae47cb65936",
+  "date": "2026-12-26T01:02",
+  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 496 ms (processeur ralenti 6 fois) · aucun problème",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "pieges": {
-  "date": "2026-12-25T13:04",
-  "detail": "PIÈGES : 359 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739975, 45 s",
-  "empreinte": "2d9a1ae47cb65936",
+  "date": "2026-12-26T01:04",
+  "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739976, 53 s",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "regressions": {
-  "date": "2026-12-24T23:03",
-  "detail": "798 / 798",
-  "empreinte": "a6fdb167cef268b5",
+  "date": "2026-12-26T01:09",
+  "detail": "860 / 860",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "robot": {
@@ -78,27 +78,27 @@
   "ok": false
  },
  "securite": {
-  "date": "2026-12-25T22:42",
-  "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site",
-  "empreinte": "09b7f1257de7231d",
+  "date": "2026-12-26T00:57",
+  "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site, aucun fichier inattendu",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "style": {
-  "date": "2026-12-25T22:42",
-  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 259592",
-  "empreinte": "09b7f1257de7231d",
+  "date": "2026-12-26T00:57",
+  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 259736",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "surete": {
-  "date": "2026-12-25T13:00",
+  "date": "2026-12-26T01:00",
   "detail": "66 / 66",
-  "empreinte": "2d9a1ae47cb65936",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "textes": {
-  "date": "2026-12-25T22:42",
-  "detail": "total 0",
-  "empreinte": "09b7f1257de7231d",
+  "date": "2026-12-26T00:57",
+  "detail": "2506 textes et 1353 phrases composées demandés à l'appli | total 0",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  },
  "version": {
@@ -108,9 +108,9 @@
   "ok": false
  },
  "vitesse": {
-  "date": "2026-12-25T22:43",
-  "detail": "VITESSE : démarrage 0.8 s · écran le plus lent stats 124 ms · enregistrement 53 ms · 437 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
-  "empreinte": "09b7f1257de7231d",
+  "date": "2026-12-26T00:58",
+  "detail": "VITESSE : démarrage 0.9 s · écran le plus lent stats 154 ms · enregistrement 52 ms · 439 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
+  "empreinte": "273d80e8ff08bb22",
   "ok": true
  }
 }

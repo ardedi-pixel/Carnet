@@ -7,7 +7,8 @@
      mode, d0 (début), d1 (fin, facultative), cy:[{f,a,on,off}] (cycle : à partir du jour f, phases comptées depuis a, en jours),
      pw:[1-7] (ponctuel : jours de la semaine, 1 = lundi), pd:[dates], sus:[{a,b}] (suspensions, b vide = en cours),
      dz:[{d,q}] (changements de dose programmés), no (notes), pr (précautions), c (couleur), far:[ids] + farH (à espacer de),
-     stock:{on,q,su,pi,at,low,add:[{d,q}]}, hist:[{to,mode,cy,pw,pd}] (programmes précédents, valables jusqu'au jour to inclus)}
+     stock:{on,q,su,pi,at,low,add:[{d,q}]}, hist:[{to,mode,cy,pw,pd}] (programmes précédents, valables jusqu'au jour to inclus),
+     tkh:[{to,tk}] (moments de prise d'avant, même principe ; absent tant qu'on n'a rien changé, v9.3)}
    - mode : 'cont' prise continue ; 'cyc' alternance ON/OFF ; 'ponc' ponctuelle (jours choisis, dates, ou à la demande) ; 'def' à définir.
      Une suspension interrompt sans modifier le cycle. Une fiche sans cycle n'est JAMAIS mise en OFF.
    - Modifier un cycle en cours ajoute un segment à partir d'aujourd'hui ; changer de mode (continu, cycle, ponctuel) range l'ancien
@@ -45,7 +46,8 @@ function SP(){let s=S.supp;if(!s||typeof s!=='object'||Array.isArray(s))s=S.supp
   if(typeof s.tab!=='string')s.tab='today';if(typeof s.cv!=='string')s.cv='m';s.list.forEach(spFix);SP_OK.add(s);return s}
 function spFix(x){const td=spToday();x.id=typeof x.id==='string'&&x.id?x.id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   x.n=String(x.n||'').slice(0,60)||'Complément';x.b=String(x.b||'').slice(0,80);x.q=x.q===null||x.q===''||x.q===undefined||isNaN(+x.q)?null:+x.q;x.u=typeof x.u==='string'&&x.u?x.u:'mg';
-  x.tk=arr(x.tk).filter(t=>t&&SPM[t.m]).map(t=>({m:t.m,t:spIsT(t.t)?t.t:''}));if(!x.tk.length)x.tk=[{m:'m',t:''}];x.tk.forEach(t=>{if(t.m==='a'&&!t.t)t.t='10:00'});
+  const tk=v=>arr(v).filter(t=>t&&SPM[t.m]).map(t=>({m:t.m,t:spIsT(t.t)?t.t:t.m==='a'?'10:00':''}));x.tk=tk(x.tk);if(!x.tk.length)x.tk=[{m:'m',t:''}];
+  if(x.tkh)x.tkh=arr(x.tkh).filter(h=>h&&spIsD(h.to)).map(h=>({to:h.to,tk:tk(h.tk)})).filter(h=>h.tk.length).sort((a,b)=>a.to<b.to?-1:1);
   x.r=SPR[x.r]?x.r:'indif';x.rn=String(x.rn||'').slice(0,80);x.mode=SPMODE[x.mode]?x.mode:'def';x.d0=spIsD(x.d0)?x.d0:td;x.d1=spIsD(x.d1)?x.d1:'';
   x.cy=arr(x.cy).filter(g=>g&&spIsD(g.f)&&spIsD(g.a)&&+g.on>=1).map(g=>({f:g.f,a:g.a,on:Math.round(+g.on),off:Math.max(0,Math.round(+g.off||0))})).sort((a,b)=>a.f<b.f?-1:1);
   x.hist=arr(x.hist).filter(h=>h&&spIsD(h.to)&&SPMODE[h.mode]).map(h=>({to:h.to,mode:h.mode,cy:arr(h.cy).filter(g=>g&&spIsD(g.f)&&spIsD(g.a)&&+g.on>=1).map(g=>({f:g.f,a:g.a,on:+g.on,off:+g.off||0})),pw:arr(h.pw).map(Number),pd:arr(h.pd).filter(spIsD)})).filter(h=>h.mode!=='cyc'||h.cy.length).sort((a,b)=>a.to<b.to?-1:1);
@@ -73,10 +75,14 @@ function spPh(x,k){if(k<x.d0)return {k:'pre'};if(x.d1&&k>x.d1)return {k:'end'};c
   const s=spSusOn(x,k);return s?{k:'sus',s,b}:b}
 const spDue=(x,k)=>spPh(x,k).k==='on';
 function spDose(x,k){let q=x.q;x.dz.forEach(z=>{if(z.d<=k)q=z.q});return q}
-function spTime(x,i){const t=x.tk[i];return t&&t.t?t.t:SP().mt[t?t.m:'m']||'08:00'}
+/* v9.3 (B-094) : les moments de prise valables un jour donné. En ajouter ou en retirer un ne change plus les jours passés (tkh : les moments d'avant, jusqu'au jour « to ») ; les prises déjà cochées aujourd'hui suivent leur moment, pas leur place */
+const spTk=(x,k)=>((x.tkh&&x.tkh.find(h=>k<=h.to))||x).tk;
+function spTkChg(x,av){const td=spToday(),y=spAdd(td,-1),L=SP().log[td],M=v=>v.map(t=>t.m).join();if(M(av)===M(x.tk))return;
+  if(x.d0<=y&&!(x.tkh&&x.tkh.some(h=>h.to===y)))x.tkh=arr(x.tkh).concat({to:y,tk:av});
+  if(L)Object.keys(L).filter(k=>k.startsWith(x.id+'|')&&!k.includes('|x')).map(k=>{const e=L[k];delete L[k];return e}).forEach(e=>{const i=x.tk.findIndex(t=>t.m===e.m);if(i>=0||e.s!=='snz')L[x.id+'|'+(i<0?'h'+e.m:i)]=e})}
 const spSortT=t=>(spMinT(t)-300+1440)%1440; /* journée de 5 h à 5 h pour l'ordre (une prise à 0 h 30 reste en fin de liste) */
 /* prises prévues un jour donné, dans l'ordre de la journée */
-function spDay(k){const R=[];SP().list.forEach(x=>{if(!spDue(x,k))return;x.tk.forEach((t,i)=>R.push({x,i,m:t.m,t:spTime(x,i),q:spDose(x,k),key:x.id+'|'+i}))});
+function spDay(k){const R=[];SP().list.forEach(x=>{if(!spDue(x,k))return;spTk(x,k).forEach((t,i)=>R.push({x,i,m:t.m,t:t.t||SP().mt[t.m]||'08:00',own:!!t.t,q:spDose(x,k),key:x.id+'|'+i}))});
   return R.sort((a,b)=>spSortT(a.t)-spSortT(b.t)||SPM_O.indexOf(a.m)-SPM_O.indexOf(b.m)||a.x.n.localeCompare(b.x.n))}
 /* regroupe les prises par moment (heure du moment) ; une heure propre au complément garde son moment */
 function spGroups(R){const G=[];R.forEach(it=>{const gk=it.m==='a'?'a'+it.t:it.m;let g=G.find(z=>z.k===gk);if(!g){g={k:gk,m:it.m,t:it.m==='a'?it.t:SP().mt[it.m],L:[]};G.push(g)}g.L.push(it)});

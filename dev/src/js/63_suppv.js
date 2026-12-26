@@ -135,7 +135,7 @@ function spSave(){spFormRead();const f=spF,s=SP(),td=spToday();if(!f.n){toast('D
   if(f._new){const x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),cr:Date.now()};keep.forEach(k=>x[k]=JSON.parse(JSON.stringify(f[k])));x.d0=f.d0;x.mode=f.mode;x.pw=f.pw;x.pd=f.pd;x.sus=[];x.hist=[];
     if(f.mode==='cyc'){const a=spIsD(f._a)?f._a:f.d0;if(a<x.d0)x.d0=a;x.cy=[{f:x.d0,a,on:f._on,off:f._off}]}else x.cy=[];
     x.stock=Object.assign({},f.stock,{at:td,add:[]});spFix(x);s.list.push(x);spEv(x,'add|'+SPMODE[x.mode]);save();closeSheet();toast('Complément ajouté');s.tab=s.tab==='hist'?'today':s.tab;spRefresh();spTickStart();return}
-  const x=spById(f.id);if(!x){closeSheet();return}const o=spF0b,ch=[];keep.forEach(k=>{if(JSON.stringify(x[k])!==JSON.stringify(f[k]))ch.push(k);x[k]=JSON.parse(JSON.stringify(f[k]))});
+  const x=spById(f.id);if(!x){closeSheet();return}const o=spF0b,ch=[];keep.forEach(k=>{if(JSON.stringify(x[k])!==JSON.stringify(f[k]))ch.push(k);x[k]=JSON.parse(JSON.stringify(f[k]))});if(ch.includes('tk'))spTkChg(x,o.tk);
   if(f.d0!==x.d0){x.d0=f.d0;ch.push('d0');if(x.mode==='cyc'&&x.cy.length&&!x.hist.length&&x.cy[0].f!==x.d0)x.cy[0].f=x.d0}
   const pchg=f.mode!==x.mode||(f.mode==='ponc'&&(JSON.stringify(f.pw)!==JSON.stringify(x.pw)||JSON.stringify(f.pd)!==JSON.stringify(x.pd)));
   if(pchg){const old=SPMODE[x.mode];spProgSet(x,{mode:f.mode,pw:f.pw,pd:f.pd,on:f._on,off:f._off,a:spIsD(f._a)?f._a:td});spEv(x,'mode|'+old+' → '+SPMODE[f.mode])}

@@ -25,7 +25,7 @@ def complet():
     s=d['sessions'][-2];s.update(note='autre',plan='i1',rp={s['ex'][0]:'Pompes'},wod={'k':'amrap','n':'Cindy','min':12,'rd':5,'xr':3,'tot':60,'rl':[8,8,7]});s['perf'][s['ex'][0]]={'fm':'emom','em':{'tot':20,'n':10,'rpm':2,'t':10,'kg':5}}
     if len(s['ex'])>1:s['perf'][s['ex'][1]]={'fm':'pyr','py':{'st':1,'top':5,'sh':'ud','L':'1 2 3','kg':5}}
     d['lib']={'Tractions':{'mp':['Dos'],'ms':['Biceps'],'eq':['Barre fixe'],'ty':'pdc','dif':'Débutant','d':'description','tk':['consigne'],'er':['erreur'],'par':'Pompes','u':1},'Dips':{'mp':['Pectoraux'],'par':'Tractions','u':1}};d['eqOk']=['Barre fixe']
-    m=d['supp'];x=m['list'][0];x.update(b='Marque',rn='règle',no='note',pr='prescrit',far=['s2'],farH=2,d0=k0,dz=[{'d':k,'q':2}],hist=[{'to':k0,'mode':'cont','cy':[],'pw':[],'pd':[]}],sus=[{'a':k,'b':k}],stock={'on':True,'q':40,'su':'gélules','pi':1,'at':k0,'low':7,'add':[{'d':k,'q':30}]})
+    m=d['supp'];x=m['list'][0];x.update(b='Marque',rn='règle',no='note',pr='prescrit',far=['s2'],farH=2,d0=k0,dz=[{'d':k,'q':2}],hist=[{'to':k0,'mode':'cont','cy':[],'pw':[],'pd':[]}],tkh=[{'to':k0,'tk':[{'m':'m','t':'07:30'}]}],sus=[{'a':k,'b':k}],stock={'on':True,'q':40,'su':'gélules','pi':1,'at':k0,'low':7,'add':[{'d':k,'q':30}]})
     m['list']+=[dict(x,id='s2',n='Zinc',mode='cyc',cy=[{'f':k0,'a':k0,'on':28,'off':7}],far=['s1'],sus=[],hist=[]),dict(x,id='s3',n='Vitamine D',mode='def',sus=[],hist=[]),dict(x,id='s4',n='Oméga 3',mode='ponc',pw=[1,3,5],pd=[k],sus=[],hist=[],tk=[{'m':'a','t':'10:00'}])]
     m['log'][k]={'s1|s':{'s':'ok','t':t,'n':'Magnésium','q':1,'un':'gélule','m':'s','h':'19:30'},'s9|m':{'s':'late','t':t,'n':'Ancien','q':2,'un':'mg','m':'m','h':'08:00'},'s1|x1':{'s':'ok','t':t,'n':'Magnésium','q':1,'un':'gélule','m':'a','h':'12:00'}}
     m['ev']=[{'t':t,'id':'s1','n':'Magnésium','x':'dose'},{'t':t,'id':'s1','n':'Magnésium','x':'end','k':'off','len':7}];m['nt']={k:['s1|s']};m['ics']={'at':k,'sig':'abc','to':k};m['cf']='s1'
@@ -67,7 +67,10 @@ DEPLIE="()=>{const L=[...document.querySelectorAll('#gsheet.open [aria-expanded=
 def page(b,d,**kw):
     c=b.new_context(viewport={'width':390,'height':844},service_workers='block',locale='fr-BE',reduced_motion='reduce',**kw)
     c.add_init_script("localStorage.setItem('carnet-inst','1');localStorage.setItem('carnet-info','x');localStorage.setItem('carnet-bkn',String(Date.now()));if(!localStorage.getItem('carnet-seances'))localStorage.setItem('carnet-seances',%s)"%json.dumps(json.dumps(d)))
-    g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:160]));g.goto(U,wait_until='load');g.wait_for_timeout(300);return c,g
+    g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:160]));g.goto(U,wait_until='load')
+    try:g.wait_for_function('()=>window.CARNET_OK',timeout=9000)
+    except Exception:g.er.append("l'appli n'a pas démarré")
+    g.wait_for_timeout(300);return c,g
 def ouvre(g,note):
     note('démarrage')
     for h in PAGES:g.evaluate("h=>{location.hash='#'+h}",h);g.wait_for_timeout(50);note(h)

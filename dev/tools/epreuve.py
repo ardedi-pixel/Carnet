@@ -23,6 +23,9 @@ CAS=[
  ('iphone','un texte de 9 px','dev/src/css/90_v93.css','','\n.gr9r{font-size:9px}','texte sous 11 px'),
  ('iphone','une fenêtre plus haute que la partie visible de Safari','dev/src/style.css','max-height:92vh;max-height:92dvh;','max-height:92vh;','hauteur en vh'),
  ('textes','une clé de traduction qui ne peut jamais servir',J+'94_dict.js','{*} {0} jours par semaine ou plus','{*} 3 jours par semaine ou plus','total'),
+ ('textes','une phrase composée qui reste en français (« 3 restants · fin 10:45 »)',J+'94_dict.js','"{0} restants":"{0} left",','','restants'),
+ ('textes','une phrase oubliée dont les mots existent aussi en anglais (« Format : Dips »)',J+'94_dict.js','"Format : {*}":"Format: {*}",','','Format :'),
+ ('textes','une traduction rangée sous un texte que l\'appli n\'affiche pas tel quel (émoji)',J+'94_dict.js','"Test max enregistré !": ','"Test max enregistré ! 📈": ','Test max enregistré'),
  ('style','une règle de style morte','dev/src/style.css','','\n.jamaisvu{color:red}','jamaisvu'),
  ('securite','un script extérieur','dev/src/head.html','</title>','</title><script src="https://exemple.org/x.js"></script>','exemple.org'),
  ('securite','une image extérieure','dev/src/body.html','<main','<img src="//exemple.org/x.png" alt=""><main','exemple.org'),
@@ -31,6 +34,7 @@ CAS=[
  ('securite','une adresse e-mail publiée','dev/PLAN.md','# ','# quelquun'+'@'+'gmail.com ','adresse e-mail'),
  ('securite','une clé publiée','dev/PLAN.md','# ','# ghp'+'_'+'A1b2C3d4E5f6G7h8 ','clé secrète'),
  ('securite','les notes de projet servies comme pages web','_config.yml','  - dev/\n','','pages web : dev/'),
+ ('securite','une sauvegarde personnelle oubliée à côté de l\'appli','carnet-sauvegarde.json','','{"app":"carnet-de-seances"}','serait publié : carnet-sauvegarde.json'),
  ('surete','une connexion coupée à la première ouverture, sans rien dire','dev/src/head.html','setTimeout(vu,7000);','','connexion coupée dans le code'),
  ('surete','un message « connexion coupée » pendant que la page arrive','dev/src/head.html','if(l===n)secours(1)','secours(1)','réseau très lent mais la page avance'),
  ('surete','deux fenêtres qui s\'écrasent',J+'14_sur.mjs','export function revJoin(){','export function revJoin(){if(1)return false;','deux fenêtres'),
@@ -107,7 +111,7 @@ CAS=[
  ('lisible','le titre de la page sur les collines du décor (iPhone à encoche)','dev/src/css/66_v7.css','calc(22% + .78*env(safe-area-inset-top,0px))','22%','(il faut 3) « Tes séances »'),
  ('lisible','l\'heure du téléphone, blanche sur un ciel clair (iPhone à encoche)','dev/src/css/90_v93.css','body::after{content:"";','body::after{content:none;','(heure du téléphone)'),
  ('lisible','le flocon d\'un titre à moitié sous le bouton voisin','dev/src/css/90_v93.css','html[data-season] h2.t:is(.notr,:has(button),:has(+button),:has(+#iconNote))::after{display:none}','','emblème'),
- ('lisible','le flocon d\'un titre posé sur l\'icône du calendrier (360 px)','dev/src/css/90_v93.css','html[data-season] .sp7lh h2.t::after,html[data-season] .st9h h2.t::after{margin-right:0}','','emblème sur le voisin « Historique'),
+ ('lisible','le flocon d\'un titre posé sur l\'icône du calendrier (360 px)','dev/src/css/90_v93.css','html[data-season] .sp7lh h2.t::after{display:none}','','emblème sur le voisin « Historique'),
  ('lisible','un nom d\'exercice très long qui sort de sa puce','dev/src/css/90_v93.css','.chips .chip,.lb8kids .chip{overflow-wrap:anywhere}','','sort de .chip « W'),
  ('lisible','la quantité d\'un aliment coupée dans son raccourci','dev/src/css/70_v72.css','.nq8k>span small{flex:none;','.nq8k>span small{','1 plate'),
  ('lisible','le choix actif d\'une rangée à moitié hors de l\'écran','dev/src/app.js','function rowSel(r){','function rowSel(r){return;','choix actif coupé'),
@@ -123,7 +127,8 @@ CAS=[
  ('robot','un « Annuler » qui ne remet pas tout',J+'67_plan.js','return()=>{S.plan=bk;save();plRefresh()}','return()=>{save();plRefresh()}','« Annuler » ne remet pas tout'),
  ('robot','un « Annuler » qui ne remet pas toute la saisie',J+'79_lib.js','bk.forEach(([o,k,v])=>{if(v===undefined)delete o[k];else o[k]=v});','','« Annuler » ne remet pas la saisie'),
  ('robot','un « Annuler » oublié dans le brouillon du programme',J+'67_plan.js','t.ex.splice(Math.min(j,t.ex.length),0,e);plEdDraw();plDrSave()','t.ex.splice(Math.min(j,t.ex.length),0,e);plEdDraw()','brouillon de programme pas à jour'),
- ('robot','la page qui remonte toute seule quand on valide une étape',J+'72_skills.js',"rowSel(document.querySelector('.sk8pick'))","{const a=document.querySelector('.sk8pick [aria-pressed=true]');if(a)a.scrollIntoView({block:'nearest',inline:'center'})}",'l\'écran saute'),
+ ('robot','la page qui remonte toute seule quand on valide une étape',J+'72_skills.js',"rowSel(document.querySelector('.sk8pick'))","{const a=document.querySelector('.sk8pick .on');if(a)a.scrollIntoView({block:'nearest',inline:'center'})}",'[data-sk='),
+ ('robot','la page des réglages qui remonte quand on touche un choix','dev/src/app.js','function rowSel(r){requestAnimationFrame(()=>{','function rowSel(r){(f=>f())(()=>{','[data-c6='),
  ('robot','« 1 min 30 » coupé dans la liste du repos prévu',J+'67_plan.js',"v?v<60?v+' s':mmss(v):'–'","v?mmssL(v):'–'",'valeur de liste coupée'),
  ('robot','le titre d\'une feuille collé contre son premier choix','dev/src/css/90_v93.css','#gbox h3+:is(.pl7opts,.seg),','','texte collé ('),
  ('mobile','le test max rouvre le clavier',J+'72_tests.mjs',"if(b.dataset.tstv){sel=b.dataset.tstv;","if(b.dataset.tstv){sel=b.dataset.tstv;ed=true;renderTests();document.querySelector('[data-tst]').focus();return;",'clavier'),
@@ -158,10 +163,13 @@ CAS=[
  ('regressions','une fiche enregistrée avant, fausse pour toujours',J+'99_boot6.js','lbFix,rmSync,','rmSync,','AL fiches enregistrées avant'),
  ('regressions','un « poids du corps » choisi exprès, effacé à la mise à jour',J+'79_lib.js','&&!/squat|fente|lunge|mollet|calf|thrust|step|duct|kick/.test(t)','','AL mise à jour : un choix possible'),
  ('regressions','une dictée qui perd le lest',J+'61_voix.mjs','if(LEST.test(w)){lest();continue}','','AL dictée'),
+ ('regressions','« Défi de octobre », « La séance de Émilie »','dev/src/app.js','function deMot(x){return (/^','function deMot(x){return (0&&/^','AM fr'),
+ ('regressions','les jours passés d\'un complément qui changent quand on ajoute une prise',J+'63_supp.js','const spTk=(x,k)=>((x.tkh&&x.tkh.find(h=>k<=h.to))||x).tk;','const spTk=(x,k)=>x.tk;','AO ajouter « Midi »'),
+ ('regressions','des séries perdues en renommant un exercice',J+'79_lib.js','if(i<0||p[a]&&p[b])return;','if(i<0)return;','AO renommer vers'),
  ('regressions','des tractions en L-sit créées en secondes','dev/src/app.js',"if(isTimed(n)&&REPS_RE.test(norm(n)))S.tset[n]=0;",'','AL « Tractions L-sit »'),
 ]
 # contrôles longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
-GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills'.split()}
+GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages'.split()}
 OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture
 RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
 def copie(d,k):
@@ -180,7 +188,7 @@ def essai(L):
         apres=L[0][2] in('index.html','sw.js')   # fichiers écrits par build.py : abîmés après la construction
         if apres:construire()
         for _,quoi,f,a,b,_ in L:
-            p=os.path.join(d,f);s=open(p,encoding='utf-8').read()
+            p=os.path.join(d,f);s=open(p,encoding='utf-8').read() if os.path.exists(p) else ''
             if a and a not in s:return R(None,'texte à abîmer introuvable dans '+f+' : '+quoi)
             open(p,'w',encoding='utf-8').write(s.replace(a,b,1) if a else s+b)
         if not apres:construire()

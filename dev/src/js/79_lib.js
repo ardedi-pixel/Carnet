@@ -115,7 +115,8 @@ function lbRename(a,b,hist){if(!a||!b||a===b)return;fmRen(a,b);S.exg.forEach(g=>
   if(S.exid&&S.exid[a]){if(!S.exid[b])S.exid[b]=S.exid[a];delete S.exid[a]} /* v8.7 : l'identifiant permanent suit le nouveau nom */
   if(S.notes&&S.notes[a]!==undefined&&S.notes[b]===undefined){S.notes[b]=S.notes[a];delete S.notes[a]}S.links.forEach(l=>{if(l.c==='ex'&&l.k===a)l.k=b});if(S.tset&&a in S.tset&&!(b in S.tset)){S.tset[b]=S.tset[a];delete S.tset[a]}
   if(!hist)return;
-  S.sessions.forEach(s=>{const i=s.ex.indexOf(a);if(i<0)return;if(s.ex.includes(b))s.ex.splice(i,1);else s.ex[i]=b;if(s.perf&&s.perf[a]){if(!s.perf[b])s.perf[b]=s.perf[a];delete s.perf[a]}if(s.rp){if(s.rp[a]){s.rp[b]=s.rp[a];delete s.rp[a]}Object.keys(s.rp).forEach(k=>{if(s.rp[k]===a)s.rp[k]=b})}s.u=Date.now()});
+  /* v9.3 (B-095) : une séance qui contient les deux, avec leurs séries, garde l'ancien nom : avant, les séries de l'un disparaissaient */
+  S.sessions.forEach(s=>{const i=s.ex.indexOf(a),p=obj(s.perf);if(i<0||p[a]&&p[b])return; if(s.ex.includes(b))s.ex.splice(i,1);else s.ex[i]=b;if(s.perf&&s.perf[a]){if(!s.perf[b])s.perf[b]=s.perf[a];delete s.perf[a]}if(s.rp){if(s.rp[a]){s.rp[b]=s.rp[a];delete s.rp[a]}Object.keys(s.rp).forEach(k=>{if(s.rp[k]===a)s.rp[k]=b})}s.u=Date.now()});
   S.recs.forEach(r=>{if(r.name===a&&!S.recs.some(q=>q.name===b))r.name=b});S.goals.forEach(g=>{if(g.ex===a)g.ex=b});
   const P=typeof PLN==='function'?PLN():null;if(P){P.progs.forEach(p=>(p.ts||[]).forEach(t=>(t.ex||[]).forEach(e=>{if(e.x===a)e.x=b})));P.it.forEach(i=>{if(i.sn&&i.sn.ex)i.sn.ex.forEach(e=>{if(e.x===a)e.x=b})})}
   if(S.run&&S.run.ex)S.run.ex.forEach(e=>{if(e.x===a)e.x=b}); /* v9.3 : ce point-virgule manquait : les défis ne suivaient jamais, et renommer pendant une séance en cours s'arrêtait en route */

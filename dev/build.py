@@ -113,6 +113,7 @@ if not V or len(SWC)!=1:
     print('ERREUR de construction : version introuvable (APP_V dans src/app.js) ou cache introuvable (const C dans sw.js)');sys.exit(1)
 def ecr(p,t):
     if not os.path.exists(p) or open(p,encoding='utf-8').read()!=t:open(p,'w',encoding='utf-8').write(t)
+if len(sys.argv)>1 and sys.argv[1].startswith('-'):sys.exit('ERREUR : option inconnue '+sys.argv[1])   # sinon la page serait écrite dans un fichier de ce nom, publié avec le site
 if len(sys.argv)>1:ecr(sys.argv[1],out)
 else:
     ecr(os.path.join(RAC,'index.html'),out);ecr(os.path.join(RAC,'version.json'),'{"v":"%s"}'%V.group(1))

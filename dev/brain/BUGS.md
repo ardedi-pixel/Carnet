@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-091)._
+_Aucun bug de l'appli ouvert connu au 2026-12-25 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-095)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-091 : trouvés par l'audit des 2026-12-23 au 25 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-095 : trouvés par l'audit des 2026-12-23 au 25 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -219,6 +219,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Suite, trouvée par le robot avec des noms longs : en-têtes et noms de la frise des Cycles (deux mois écrits l'un sur l'autre, `spCycV`), barre de régularité de l'Historique des compléments (`.sp7reg`), exercices de la semaine du calendrier (`.wex`, « +1 » caché même en texte normal), noms de l'accueil (`.w72v`), numéro du jour (`.day .n`) et étiquette du lieu (`.tagp`) en grand texte, titre du premier écran, minuteur réduit (`.tpt`), muscles de la comparaison de périodes ; sous 375 px, nom d'un complément dans la journée du calendrier (`.sp7rs`) et noms des onglets du bas quand Carnet est affiché en plus (`renderTabs`). Le message « Nouvelle version disponible » couvrait Rechercher et Réglages sans fin : il part seul après 15 secondes et revient au retour suivant dans l'appli (`checkUpd`).
 - Suite, trouvée à l'œil sur 285 captures du robot : « 1 min 30 » coupé en « 1 mi » dans la liste du repos prévu (`67_plan.js`, « 1:30 » maintenant), « Repos 1 / min 30 » coupé en deux lignes, quantité d'un aliment coupée dans son raccourci (`.nq8k`), nom d'un complément sur trois lignes à cause de son état (`.sp7rb`), emblème de saison d'un titre à moitié sous le bouton voisin ou hors de la feuille, note de la dictée sous les boutons, « Modifier / Partager / Fermer » sur deux lignes, « surélevées » coupé en très grand texte, explication collée au champ dans « Remplacer », « (copie) » pas traduit en anglais. `lisible` vérifie depuis : valeur choisie d'une liste lisible en entier, choix actif d'une rangée visible en entier, emblème dans sa carte, texte coupé net dans un bloc flex.
 - Suite, trouvée par le robot dans 5 tailles d'écran (2026-12-25), dans les formulaires : date et durée d'un programme (`.pl7f2`, 320 px en 125 %), repos d'un exercice prévu (`.pl7er2`, 375 px en 150 %), catégorie d'une nouvelle variante (« Poids du corps » coupé à 320 px en texte normal), « Ce qui compte » d'un défi (libellé raccourci : « Total de rép. par séance »), total des kcal (`.nl7s`, 150 %). Deux champs ne restent côte à côte que s'ils y tiennent en entier.
+- Suite, trouvée par le robot le 2026-12-26 : à partir de 1 000 kcal par jour, le total du journal et du mois débordait de sa colonne en 150 %, et le grand chiffre du jour sortait de sa carte à 320 px (`.nl7s`, `.nc7v`) ; le carnet d'essai n'avait que des journées de 776 kcal, il a maintenant un vrai dîner (1 666 kcal, `jeux.py`).
 - Même passage, à l'œil : « Nouvel exercice » et « Ajouter une séance » montraient une grille au lieu d'un « + » ; « Aucun exercice avec ces filtres » écrit dans un tiers de la largeur ; nom d'un programme dupliqué coupé au milieu d'un mot ; copie d'un exercice nommée « (copie) » en anglais.
 - Éléments collés, sans aucun espace : « + Ajouter une tranche » et « + Nouvelle » contre la carte d'une pyramide, « + Note dans le carnet » contre le trait suivant, titre du jour contre la séance prévue, titre d'une feuille contre son premier choix. `lisible.serre()` les cherche (0 à 2 px), appelé par le robot sur chaque affichage.
 - Pastilles de couleur du personnage : « Noir » invisible sur les thèmes sombres, et l'anneau autour de la couleur choisie prenait cette même couleur, donc invisible aussi. Bord fin et anneau dans la couleur du texte (`.acsw`).
@@ -250,6 +251,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Cause : `scrollIntoView`, appelé pour montrer la puce choisie d'une rangée, fait aussi défiler la page.
 - Correction : `rowSel` (`app.js`) déplace seulement la rangée ; utilisé partout où une puce choisie doit rester visible (skills, compléments, mesures, notes, fiche d'exercice, apparence).
 - Suite (2026-12-25) : « Ajouter un complément » remontait en haut de la feuille si un choix était touché dans le quart de seconde après l'ouverture : le champ Nom prenait la main en retard. Il la prend maintenant sans faire défiler (`spEdit`, `focus({preventScroll:true})`).
+- Suite (2026-12-25, trouvé par le robot en anglais) : dans Réglages > Apparence, toucher un choix faisait remonter la page de 66 à 81 px sur Android. Défaut de la 9.3 seulement, jamais en ligne : `rowSel` mesurait la rangée avant que les longues explications soient repliées (`helpify`) et avant la traduction ; Chrome garde sa place par rapport à cette page plus longue, et la page remonte quand elle raccourcit. `rowSel` mesure maintenant juste avant l'affichage (`requestAnimationFrame`).
 - Tests : le robot compare la position de la page avant et après chaque toucher (`saut()`), et `lisible` vérifie que la puce choisie est visible en entier ; versions abîmées dans `epreuve.py`. Déplacements voulus, listés dans `robot.py` (`VOULU`) : jour de nutrition et onglet de Compléments ouverts en haut, exercice déplacé qui reste sous le doigt, champ Nom manquant montré.
 
 ### B-073 Écrans vides, blancs ou noirs, avant l'animation d'ouverture [corrigé v9.3.0] [test]
@@ -330,7 +332,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ### B-089 Le flocon d'un titre sur l'icône voisine, un nom très long hors de sa puce [corrigé v9.3.0] [test]
 - Constat (robot, dernier passage) : à 360 px, largeur la plus courante sur Android, l'emblème de saison du titre « Historique » (Compléments) se posait sur l'icône du calendrier. Un nom de plus de 25 lettres sans espace sortait de sa puce dans la liste des exercices, et la feuille devenait plus large que l'écran.
-- Correction : l'emblème d'un titre qui partage sa ligne garde sa place dans la rangée (`.sp7lh`, `.st9h`) ; un nom trop long passe à la ligne dans toutes les puces (`90_v93.css`).
+- Correction : plus d'emblème sur un titre qui partage sa ligne avec un bouton ou une date (`.sp7lh`) ; à côté d'un nombre, il garde sa place dans la rangée (`.st9h`) ; un nom trop long passe à la ligne dans toutes les puces (`90_v93.css`).
 - Angle mort du contrôle, corrigé aussi : `lisible` ne vérifiait l'emblème que pour les titres déjà à l'écran, et seulement en son milieu ; il va maintenant à chaque titre. Deux passages à 360 px ajoutés, et le nom de 60 lettres est aussi dans la liste des exercices. Deux versions abîmées dans `epreuve.py`.
 
 ### B-090 Exercices de salle ajoutés à la main, mal devinés d'après leur nom [corrigé v9.3.0] [test]
@@ -343,6 +345,28 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-091 Dictée : la charge perdue quand « lesté » est dit sans « kilos » [corrigé v9.3.0] [test]
 - Où : `61_voix.mjs`, en 9.2.1. « Dips lestés 3 fois 6 à 20 » donnait 3 × 6 sans les 20 kg, sans le dire (« 6 à 20 » compris comme une fourchette) ; pareil pour « machine … à 50 » (B-090).
 - Correction : « lesté », avant ou après le nom, ou dans le nom de l'exercice, dit que « à 20 » est une charge ; « tractions 8 à 10 » reste une fourchette. Test : `t16.py`, étape AL.
+
+### B-092 Version anglaise : des petits textes restaient en français [corrigé v9.3.0] [test]
+- Où, en 9.2.1 et avant : « hier » et « aujourd'hui » seuls (carte des records), « Test max enregistré ! » et les noms d'exercices de ce message, « Objectif atteint ✓ », « J-5 » (objectif avec une date), « +2 séances » (bilan du mois), « +5 kg de lest par rapport à la dernière fois » (résumé de séance), « 3 restants · fin 10:45 » (petit minuteur), les marches de la pyramide, « Ma note », « Ma pyramide », « Ex. Dips », « Automatique (…) » (voix), « Fin de l'échauffement à 10:45:30 », « Supprimer … » lu par VoiceOver, « Erreur : … », « Format : … » lu par VoiceOver, « Défi lancé : 40 secondes de l-sit ».
+- Cause : la clé du dictionnaire gardait un émoji que l'appli n'affiche plus ; ou un mot seul, ou une phrase composée avec une valeur, n'avait pas de clé. Le contrôle comparait les textes complets du code à une copie des règles de traduction, plus tolérante que l'appli.
+- Correction : 26 clés ajoutées (`94_dict.js`), `trS` autour des noms du message (`72_tests.mjs`).
+- Contrôle `textes` refait : `i18n_static.py` demande maintenant à l'appli elle-même de traduire les 2 506 textes complets, puis les 1 353 phrases composées du code (`dev/tools/phrases.js` les reconstruit, branche par branche, et met des valeurs réelles dans les trous) ; refusé si un mot seulement français reste, ou la ponctuation française quand tous les mots existent aussi en anglais (« Format : Dips »). Le robot reçoit la même liste de mots. Il passe de 45 s à 13 s (les clés sans émoji étaient recalculées à chaque texte). Trois versions abîmées de plus dans `epreuve.py` ; `t16.py`, étape AG.
+
+### B-093 « Défi de octobre », « Test max de avril », « La séance de Émilie » [corrigé v9.3.0] [test]
+- Où : `40_home6.js`, `50_rewards6.js` (accueil, trois mois par an : avril, août, octobre), `85_share6.js` (images à partager : séance, semaine, mois, record), `app.js` (titre du PDF), `61_seance9.js`, en 9.2.1 et avant.
+- Cause : « de » collé au mot suivant sans regarder sa première lettre ; seul le bilan du mois le faisait.
+- Correction : `deMot` (`app.js`), une seule fonction pour tous : « d'octobre », « d'Émilie », « d'Yves », mais « de Yann », « de Hip thrust ». Test : `t16.py`, étape AM (accueil un 5 octobre et textes dessinés sur les images, en français et en anglais) ; une version abîmée dans `epreuve.py`.
+
+### B-094 Ajouter ou retirer une prise d'un complément changeait tous les jours passés [corrigé v9.3.0] [test]
+- Où : `spDay` (`63_supp.js`), `spSave` (`63_suppv.js`), depuis la v7.5. La règle du module (« Le passé ne bouge jamais ») n'était pas tenue pour les moments de prise.
+- Constat : prise matin et soir, tout coché depuis dix jours ; on ajoute « Midi » : chaque jour passé montre « midi pris, soir oublié » et la régularité tombe de 100 à 67 %. Les prises déjà cochées aujourd'hui changeaient aussi de moment.
+- Cause : une prise notée est rangée par numéro (1re, 2e…) et les jours passés étaient relus avec la liste de moments du jour.
+- Correction : les moments d'avant sont gardés avec leur dernier jour (`tkh`, `spTk`) ; les prises cochées aujourd'hui suivent leur moment (`spTkChg`) ; une prise notée dont le moment est retiré reste dans l'historique et reprend sa place si on le remet.
+- Limite : un changement fait avant la 9.3 ne peut pas être réparé (l'ancienne liste n'était pas gardée). Test : `t16.py`, étape AO, avec la vraie fiche et une réouverture ; une version abîmée dans `epreuve.py`.
+
+### B-095 Renommer un exercice pouvait effacer des séries [corrigé v9.3.0] [test]
+- Où : `lbRename` (`79_lib.js`), en 9.2.1 et avant. Cas rare : le nouveau nom est celui d'un exercice retiré de la liste, et une même séance contient les deux ; les séries de l'exercice renommé disparaissaient de cette séance.
+- Correction : cette séance garde l'ancien nom et toutes ses séries ; les autres suivent. Test : `t16.py`, étape AO ; une version abîmée dans `epreuve.py`.
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

@@ -35,7 +35,7 @@ function spStLab(k,it,e,now){const s=e&&e.s;if(s==='ok')return spJ([spS('Prise')
 const spHM=ms=>{const d=new Date(+ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
 function spRow(k,it,o){o=o||{};const e=spLog(k,it.key),now=Date.now(),s=e?e.s:(k<spToday()||(k===spToday()&&spAt(k,it.t)<=now)?'due':'todo'),tk=spTaken(e),x=it.x;
   const meta=[it.q!==null&&it.q!==undefined?spS(spU(it.q,x.u)):spS('Dose à préciser','sp7miss'),x.r==='jeun'||x.r==='repas'?spS(SPR[x.r].toLowerCase()):x.r==='autre'&&x.rn?'<span class="notr">'+esc(x.rn)+'</span>':'',
-    o.time||(x.tk[it.i]&&x.tk[it.i].t&&it.m!=='a')?spS(it.t):'',spIsRes(x,k)?spS('reprise','sp7res'):''];
+    o.time||it.own&&it.m!=='a'?spS(it.t):'',spIsRes(x,k)?spS('reprise','sp7res'):''];
   const ck=o.ro?'':'<button type="button" class="sp7ck" data-spk="'+k+'~'+esc(it.key)+'" aria-pressed="'+tk+'" aria-label="'+esc(trS((tk?'Annuler':'Marquer comme pris')+' : '+x.n))+'">'+ico('check')+'</button>';
   return '<div class="sp7r s-'+s+(o.ro?' ro':'')+'">'+ck+'<button type="button" class="sp7rb" data-spm="'+k+'~'+esc(it.key)+'"><i class="sp7dot" style="--c:'+spCol(x)+'"></i><span class="sp7rn">'+spNm(x)+'<small>'+spJ(meta)+'</small></span><span class="sp7rs">'+spStLab(k,it,e,now)+'</span></button></div>'}
 /* groupe d'un moment (Matin · 08:00), avec « Tout pris » */

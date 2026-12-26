@@ -21,10 +21,10 @@ import json,sys,os,re,time,random,threading,signal
 from concurrent.futures import ProcessPoolExecutor,as_completed
 from multiprocessing import Manager
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import jeux,lisible,iphone
+import jeux,lisible,iphone,i18n_static
 from playwright.sync_api import sync_playwright
 U=os.environ.get('CARNET','http://127.0.0.1:8768/');CH='/opt/pw-browsers/chromium'
-ECRANS=['accueil','calendrier','programmes','nutrition','complements','carnet','mesures','stats','records','skills','minuteurs','exercices','preparation','ressources','reglages','nouvelle']
+ECRANS=['accueil','calendrier','reglages','complements','skills','stats','records','carnet','programmes','minuteurs','nutrition','mesures','nouvelle','exercices','preparation','ressources']   # les plus longs d'abord : le passage dure moins longtemps
 AILLEURS=ECRANS+['progres','outils','plus','repas','graphiques','seance']   # les mêmes écrans, sous un autre nom
 TEL={'iphone':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1','android':'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36'}
 PIEGE='\'"><img src=x onerror="window.__xss=1">'
@@ -32,10 +32,11 @@ AIDE=r"""
 window.__rb=(()=>{
 const vis=e=>{if(e.closest('[hidden]'))return false;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.pointerEvents!=='none'&&s.display!=='none'};
 const box=()=>{const q=s=>[...document.querySelectorAll(s)].filter(vis).pop();return q('#boom.on')||q('#gsheet.open .box')||q('#s9pick')||q('#sheet.open .box')||q('#tmo')||document.body};
-/* ce que dit la valeur d'un bouton, sans les numéros : « arch:p123 » et « del:p123 » sont deux sortes, « del:p123 » et « del:p456 » une seule ; « -1 » et « 1 » sont deux sortes */
+/* sorte d'un bouton (sig) : deux boutons de la même sorte font la même chose, le robot n'en touche que deux. Un lien se distingue par son adresse (9 pages de Réglages), un volet par son titre, un champ par son nom.
+   ce que dit la valeur d'un bouton, sans les numéros : « arch:p123 » et « del:p123 » sont deux sortes, « del:p123 » et « del:p456 » une seule ; « -1 » et « 1 » sont deux sortes */
 const sens=v=>{if(/^([a-z]|[a-z]{2,7}\d?)$/.test(v))return '='+v;const k=v.split(/[:|~]/).map(t=>/^[a-z]{1,12}$/.test(t)?t:/^-\d/.test(t)?'-':'').filter(Boolean).join(':');return k&&'='+k};
 const sig=e=>{const at=[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+sens(a.value)).sort().join(',');
-  return e.tagName.toLowerCase()+(e.type&&e.tagName==='INPUT'?':'+e.type:'')+'.'+[...e.classList].filter(c=>c!=='on').slice(0,2).join('.')+(e.id&&!/\d{2,}|_/.test(e.id)?'#'+e.id:'')+'['+at+']'};
+  return e.tagName.toLowerCase()+(e.type&&e.tagName==='INPUT'?':'+e.type:'')+'.'+[...e.classList].filter(c=>c!=='on').slice(0,2).join('.')+(e.id&&!/\d{2,}/.test(e.id)?'#'+e.id:'')+(e.tagName==='A'?e.getAttribute('href'):e.tagName==='SUMMARY'?'='+e.firstChild.textContent.replace(/\d.*/s,'').trim().slice(0,24):'')+'['+at+']'};
 const list=()=>{const n={},b=box();return [...b.querySelectorAll('button,summary,select,input,textarea,a[href^="#"],[role=button],[data-x]:not(button *)')].filter(vis).filter(e=>b!==document.body||window.__tout||e.closest('main')&&!e.closest('#progSeg,#plusSeg,#nutSeg,#calSeg')).filter(e=>!e.disabled&&e.type!=='file'&&!(e.tagName==='INPUT'&&e.type==='date'&&!e.value)).map(e=>{const s=sig(e);n[s]=(n[s]||0)+1;return {s,i:n[s]-1,t:(e.getAttribute('aria-label')||e.textContent||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,40),e}})};
 /* deux différences de Safari sur iPhone que Chromium ne montre pas : la page zoome quand on touche un champ de moins de 16 px ; un élément qui n'est
    ni un bouton, ni un lien, ni un champ ne reçoit pas le toucher écouté sur document, sauf s'il a cursor:pointer */
@@ -69,7 +70,7 @@ return {
    try{const d=JSON.parse(localStorage.getItem('carnet-seances')||'{}');if(!Array.isArray(d.sessions))p.push('données illisibles')}catch(e){p.push('données illisibles')}
    return p.concat(iph())},
  /* appli en anglais : textes affichés qui contiennent encore des mots français (sauf ce que la personne a écrit) */
- fr(){const R=/(^|[^\p{L}])(le|la|les|des|du|de|une|un|et|ou|où|avec|sans|dans|ton|ta|tes|mes|cette|ces|cet|ce|mois|semaines?|séances?|depuis|avant|après|jours?|séries?|aucune?|est|sont|au|aux|tout|toutes|tous|noter|ajouter|voir|répétitions?|hier|aujourd|rien|pas|pour|sur|une)(?![\p{L}])|[a-z][éèêàçùœ]|[éèêàçùœ][a-z]/iu,V=new Set(),lire=x=>{if(typeof x==='string'){if(x.length>3&&!__dico.has(x))V.add(x)}else if(x&&typeof x==='object')for(const k in x){if(k.length>3&&!__dico.has(k)&&/[^a-z0-9]/i.test(k))V.add(k);lire(x[k])}};lire(__t9.S);const L=[...V].sort((a,b)=>b.length-a.length).map(v=>new RegExp('(?<![\\p{L}\\d])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','gu')),o=[],ok=t=>{t=t.trim();if(/^Français(, English)?$/.test(t))return;let k=t;for(const v of L)k=k.replace(v,' ');if(k.trim().length<3||!R.test(k))return;o.push(t.slice(0,160))};
+ fr(){const R=/(^|[^\p{L}])(le|la|les|des|du|de|une|un|et|ou|où|avec|sans|dans|ton|ta|tes|mes|cette|ces|cet|ce|mois|semaines?|séances?|depuis|avant|après|jours?|séries?|aucune?|est|sont|au|aux|tout|toutes|tous|noter|ajouter|voir|répétitions?|hier|aujourd|rien|pas|pour|sur|une)(?![\p{L}])|[a-z][éèêàçùœ]|[éèêàçùœ][a-z]/iu,V=new Set(),lire=x=>{if(typeof x==='string'){if(x.length>3&&!__dico.has(x))V.add(x)}else if(x&&typeof x==='object')for(const k in x){if(k.length>3&&!__dico.has(k)&&/[^a-z0-9]/i.test(k))V.add(k);lire(x[k])}};lire(__t9.S);((__t9.S.plan||{}).it||[]).forEach(i=>i.sn&&i.sn.n&&V.add(i.sn.n)); /* nom de séance écrit par la personne : lu tel quel dans le calendrier */const L=[...V].sort((a,b)=>b.length-a.length).map(v=>new RegExp('(?<![\\p{L}\\d])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','gu')),o=[],ok=t=>{t=t.trim();if(/^Français(, English)?$/.test(t))return;let k=t;for(const v of L)k=k.replace(v,' ');if(k.trim().length<3||!R.test(k)&&!(k.toLowerCase().match(/\p{L}{2,}/gu)||[]).some(w=>__frv.has(w)))return;o.push(t.slice(0,160))};
    const w=document.createTreeWalker(box(),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(e&&!e.closest('script,style,textarea,.notr,.snote')&&vis(e))ok(n.data)}
    box().querySelectorAll('[aria-label],[placeholder],[title]').forEach(e=>{if(!e.closest('.notr')&&vis(e))['aria-label','placeholder','title'].forEach(a=>{if(e.hasAttribute(a))ok(e.getAttribute(a))})});return [...new Set(o)]},
  /* retour à l'écran de départ sans recharger : seulement si l'affichage ET les données sont exactement comme au départ */
@@ -104,8 +105,6 @@ return {
    return out}
 }})();
 """
-def dico():
-    s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','js','94_dict.js'),encoding='utf-8').read();m='const DICT_EN=';return list(json.JSONDecoder().raw_decode(s,s.index(m)+len(m))[0])
 def graine(jeu,**k):
     d=jeux.donnees(jeu);d=lisible.longs(d) if k.pop('noms',0) else d;d.update(k)
     return "try{localStorage.clear();sessionStorage.clear();localStorage.setItem('carnet-seances',%s);localStorage.setItem('carnet-info','x');localStorage.setItem('carnet-inst','1');localStorage.setItem('carnet-bkn',String(Date.now()))}catch(e){}window.__noSum9=1;window.print=()=>{};window.open=()=>null;navigator.share=async()=>{};window.confirm=()=>true;"%json.dumps(json.dumps(d))
@@ -154,7 +153,7 @@ def parcours(arg):
         b=p.chromium.launch(executable_path=CH)
         c=b.new_context(viewport={'width':opt.get('w',390),'height':opt.get('h',844)},is_mobile=True,has_touch=True,locale='en-GB' if opt.get('lang')=='en' else 'fr-BE',reduced_motion='reduce',service_workers='block',timezone_id='Europe/Brussels',**({'user_agent':TEL[opt['tel']]} if opt.get('tel') else {}))
         if opt.get('tel')=='iphone':c.add_init_script(iphone.SANS)   # sans ce que Safari n'a pas
-        if opt.get('lang')=='en':c.add_init_script('window.__dico=new Set(%s);'%json.dumps(dico()))
+        if opt.get('lang')=='en':D=i18n_static.load_dict();c.add_init_script('window.__dico=new Set(%s);window.__frv=new Set(%s);'%(json.dumps(list(D)),json.dumps(sorted(i18n_static.seuls_fr(D)))))
         c.add_init_script(graine(jeu,**{k:v for k,v in opt.items() if k in('th','lang','fsz','dens','noms')},**({'splash':'off'} if opt.get('photos') else {}))+('window.__tout=1;' if ecran=='accueil' else ''));c.add_init_script(AIDE.replace('window.__rb=','addEventListener("DOMContentLoaded",()=>{window.__rb=',1).rstrip().rstrip(';')+'});'+'addEventListener("DOMContentLoaded",()=>{'+lisible.JS+'});')
         def reseau(r):
             u=r.request.url
@@ -170,7 +169,7 @@ def parcours(arg):
         def charge():
             g.goto('about:blank');g.goto(U+'#'+dep,wait_until='domcontentloaded')
             g.wait_for_function('()=>!!(window.__rb&&window.__t9)',timeout=6000)
-            if ecran=='nouvelle':g.evaluate('__t9.openForm(new Date().toISOString().slice(0,10))')
+            if ecran=='nouvelle':g.evaluate('__t9.openForm(new Date().toLocaleDateString(\'sv-SE\'))')
             g.wait_for_timeout(60);g.evaluate('__rb.base()');hist.clear()
         def joue(ch):
             for x in ch:

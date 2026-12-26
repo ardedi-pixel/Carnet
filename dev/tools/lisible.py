@@ -14,7 +14,7 @@ import jeux
 from playwright.sync_api import sync_playwright
 U=os.environ.get('CARNET','http://127.0.0.1:8768/');CH='/opt/pw-browsers/chromium'
 THEMES='hiver printemps ete automne nuit minimal neon beton craie sunset or aurore'.split()
-ECRANS='accueil calendrier programmes nutrition complements carnet mesures stats records skills minuteurs exercices preparation ressources reglages nouvelle fiche testmax'.split()
+ECRANS='accueil calendrier programmes nutrition complements carnet mesures stats records skills minuteurs exercices preparation ressources reglages nouvelle fiche testmax'.split()+['reglages-'+p for p in 'profil perso apparence accueil seance messages sons langue donnees'.split()]   # et les 9 pages des Réglages
 JS=r"""window.__li=(()=>{
 const voir=window.__voir||Element.prototype.checkVisibility; /* robot.py --tel iphone la retire à l'appli, l'outil en garde une copie */
 const vis=e=>{const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&voir.call(e)}; /* checkVisibility : écarte aussi ce qui est replié (<details> fermé) */
@@ -199,7 +199,7 @@ PLEIN=('r-prenom','r-perso','r-bilan','r-installer','r-bonjour','r-plein','r-maj
 def va(g,e):
     if e in RARES:return rare(g,e)
     g.evaluate("()=>{if(window.__dn)Date.now=__dn;const o=document.getElementById('tmo');if(o)o.style.animation='';['onb','bil','rec6','inst','hey','bkWarn','upd'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});const tm=[...document.querySelectorAll('[data-tm=stop]')].find(e=>e.checkVisibility());if(tm)tm.click();const a=document.getElementById('gsheet');if(a&&a.classList.contains('open'))a.click();const s=document.querySelector('#sheet.open');if(s){__t9.form=null;s.classList.remove('open');document.body.classList.remove('lock')}scrollTo(0,0)}")
-    if e=='nouvelle':g.evaluate("()=>{location.hash='#accueil'}");g.wait_for_timeout(120);g.evaluate("()=>__t9.openForm(new Date().toISOString().slice(0,10))")
+    if e=='nouvelle':g.evaluate("()=>{location.hash='#accueil'}");g.wait_for_timeout(120);g.evaluate("()=>__t9.openForm(new Date().toLocaleDateString('sv-SE'))")
     elif e=='fiche':g.evaluate("()=>{location.hash='#stats'}");g.wait_for_timeout(200);g.evaluate("()=>exSheet('Tractions')")
     elif e=='testmax':
         g.evaluate("()=>{location.hash='#records'}");g.wait_for_timeout(150);g.evaluate("()=>{const b=document.querySelector('[data-tsta=ed]');if(b)b.click()}")

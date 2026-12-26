@@ -1878,6 +1878,10 @@ with sync_playwright() as p:
         F=[(k,x,y) for k,(x,y) in zip(K,R) if x!=D[k] or y!=D[k]];ok(len(K)>3000 and not F,'AG anglais : %d textes affichés, chacun traduit une seule fois %s'%(len(K),F[:3]))
         pg.click('#rList .rw9b');pg.wait_for_timeout(500);pg.click('#fx9 details[data-k="rec"] summary');pg.wait_for_timeout(200);pg.click('#fx9 [data-rcx="-1"]');pg.wait_for_timeout(400)
         ok(T(pg,'#snackT')=='Record updated' and T(pg,'#undo')=='Undo','AG anglais : « Record updated · Undo » après avoir ajusté un record ('+T(pg,'#snackT')+')')
+        # test max sans nouveau record, objectif déjà atteint : en anglais aussi, noms d'exercices compris (B-092)
+        pg.evaluate(CLEAN);pg.evaluate("()=>{const S=__t9.S;S.tests={};S.recs=['Tractions','Pompes','Dips'].map((n,i)=>({id:'h'+i,name:n,unit:'reps',hist:[{d:'2025-03-02',v:300}]}));S.goals=[{id:'g1',ex:'Tractions',unit:'reps',target:10,done:'2025-03-02'}];__t9.save();location.hash='#stats';location.hash='#records'}");pg.wait_for_timeout(700)
+        pg.click('#tstBox [data-tsta="ed"]');pg.wait_for_timeout(450);pg.fill('[data-tst="Tractions"]','12');pg.fill('[data-tst="Pompes"]','30');pg.click('#tstSave');pg.wait_for_timeout(300);m=[T(pg,'#boom .bt'),T(pg,'#boom .bs'),T(pg,'#goalList .goal .note')]
+        ok(m==['Max test saved!','Pull-ups 12 · Push-ups 30','Goal reached ✓'],'AG anglais : message après un test max sans record, objectif déjà atteint '+str(m))
     step('AG',AG)
     ctx.close()
     # ===== AH : v9.3 : « Annuler » rend le carnet exactement comme avant (avant : programme archivé puis « Annuler » = programme arrêté, séances prévues effacées) =====
@@ -2057,6 +2061,39 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
         v=pg.evaluate("L=>L.map(t=>{const i=__t9.voxParse(t)[0]||{sets:[{}]};return [i.x,i.sets.length,i.sets[0].r||0,i.sets[0].kg||0]})",list(P));k={t:a for t,a in zip(P,v) if a!=P[t]}
         ok(not k,'AL dictée : « lestées … à 20 » et un tirage « à 50 » sont des charges (avant : perdues sans le dire) ; « 8 à 10 » tractions reste une fourchette '+str(k))
     step('AL',AL)
+    ctx.close()
+    # ===== AM : v9.3 : « d'octobre », « d'Émilie » et non « de octobre » (B-093) : l'accueil un 5 octobre, et les textes au moment où ils sont dessinés sur les images à partager =====
+    AN=time.localtime().tm_year+1;d=json.loads(json.dumps(SEED));d.update({'name':'Émilie','bilanSeen':'%d-09'%AN})
+    OCT="(()=>{const D=Date,k=new D(%d,9,5,10).getTime()-D.now();function F(...a){return new.target?(a.length?new D(...a):new D(D.now()+k)):new D(D.now()+k).toString()}F.prototype=D.prototype;F.now=()=>D.now()+k;F.parse=D.parse;F.UTC=D.UTC;window.Date=F;const P=CanvasRenderingContext2D.prototype,f=P.fillText;window.__tx=[];P.fillText=function(t,...a){__tx.push(String(t));return f.call(this,t,...a)}})()"%AN
+    ctx,pg=mk(b,d);ctx.add_init_script(OCT)
+    def AM():
+        for lg,A in(('fr',["Défi d'octobre","Test max d'octobre","La séance d'Émilie","Le mois d'Émilie","Ton mois d'octobre"]),('en',['October challenge','October max test',"Émilie's session","Émilie's month",'Your October'])):
+            pg.goto(U);pg.wait_for_timeout(2300);pg.evaluate("l=>{const S=__t9.S;S.lang=l;S.cards.forEach(c=>c.on=['defi','test'].includes(c.k));__t9.save()}",lg);pg.reload();pg.wait_for_timeout(2300);pg.mouse.click(5,5);v=T(pg,'#hStart')+T(pg,'#hCards')
+            sid=st(pg)['sessions'][-1]['id']
+            for q in("shareCard('%s')"%sid,"monthCard('%d-10')"%AN):
+                pg.evaluate(q);pg.wait_for_timeout(500)
+                with pg.expect_download(timeout=12000):pg.click('#gsheet [data-shf="carre"]')
+            v+=' '.join(pg.evaluate('__tx'));pg.evaluate("showBilan('%d-10')"%AN);pg.wait_for_timeout(200);v+=T(pg,'#bil h2');k=[x for x in A if x not in v];ok(not k,'AM %s, un 5 octobre, prénom Émilie : %s'%(lg,'manque '+str(k)+' dans '+v[:400] if k else ' · '.join(A)))
+        r=pg.evaluate("['avril','août','octobre','mai','Émilie','Alex','Yves','Yann','Diego','Hip thrust','Abdos','L-sit'].map(deMot)");ok(r==["d'avril","d'août","d'octobre",'de mai',"d'Émilie","d'Alex","d'Yves",'de Yann','de Diego','de Hip thrust',"d'Abdos",'de L-sit'],'AM élisions : '+' · '.join(r))
+    step('AM',AM)
+    # moments de prise changés : les jours passés ne bougent pas (B-094) ; renommer quand une séance contient les deux noms (B-095)
+    def AO():
+        pg.goto(U);pg.wait_for_timeout(2300);pg.mouse.click(5,5)
+        pg.evaluate("""()=>{window.__j=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')};__t9.S.lang='fr';const s=SP(),j=__j;
+          s.list=[spFix({id:'an1',n:'Magnésium',q:300,u:'mg',tk:[{m:'m'},{m:'s'}],mode:'cont',d0:j(-20)})];s.log={};for(let i=-10;i<=0;i++)spDay(j(i)).forEach(it=>spSet(j(i),it,'ok'));__t9.save()}""")
+        VU="()=>{const v=n=>spDayAll(__j(n)).map(it=>it.m+(it.extra?'(hors)':'')+':'+(((SP().log[__j(n)]||{})[it.key]||{}).s||'-')).join(' ');return [v(-3),v(0),spStats(__j(-10),__j(-1),'an1').pct,spCount('an1')]}"
+        def chg(*m):   # la vraie fiche : on touche les moments, puis « Enregistrer » ; relu après une réouverture
+            pg.evaluate("spEdit('an1')");pg.wait_for_timeout(350)
+            for x in m:pg.evaluate("m=>document.querySelector('#gsheet [data-spfm=\"'+m+'\"]').click()",x)
+            pg.evaluate("document.querySelector('#gsheet [data-spf=save]').click()");pg.wait_for_timeout(400);J="window.__j=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')}"
+            pg.reload();pg.wait_for_timeout(2300);pg.evaluate("()=>{"+J+"}");return pg.evaluate(VU)
+        a0=pg.evaluate(VU);a1=chg('d');a2=chg('m');a3=chg('m','d')
+        ok(a0==['m:ok s:ok','m:ok s:ok',100,22] and a1==['m:ok s:ok','m:ok d:- s:ok',100,22],'AO ajouter « Midi » à un complément : les jours passés gardent leurs prises, celles d\'aujourd\'hui restent cochées '+str([a0,a1]))
+        ok(a2[0]=='m:ok s:ok' and sorted(a2[1].split())==['d:-','m(hors):ok','s:ok'] and a2[2:]==[100,22] and a3==a0,'AO retirer « Matin » déjà pris, puis le remettre : la prise notée est gardée '+str([a2,a3]))
+        r=pg.evaluate("""()=>{const S=__t9.S,bk=JSON.stringify(packData()),d=S.sessions[0],n=(id,ex)=>({...JSON.parse(JSON.stringify(d)),id,ex,perf:Object.fromEntries(ex.map((x,i)=>[x,{s:3,r:10+i}]))});
+          S.sessions.push(n('an2',['Tractions','Tractions AO']),n('an3',['Tractions']));lbRename('Tractions','Tractions AO',1);const o=['an2','an3'].map(i=>{const s=S.sessions.find(s=>s.id===i);return JSON.stringify([s.ex,Object.entries(s.perf).map(([x,p])=>x+' '+p.r)])});load(JSON.parse(bk));__t9.save();return o}""")
+        ok(r==['[["Tractions","Tractions AO"],["Tractions 10","Tractions AO 11"]]','[["Tractions AO"],["Tractions AO 10"]]'],'AO renommer vers un nom déjà présent dans la même séance : aucune série perdue '+str(r))
+    step('AO',AO)
     ctx.close()
     b.close()
 print('\n'.join(log));print('TOTAL',sum(1 for l in log if l.startswith('OK')),'/',len(log));print('ERRORS',errs[:12])

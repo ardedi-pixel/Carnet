@@ -1,6 +1,6 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-25 (v9.3.0 prête, pas publiée ; en ligne : 9.2.1). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-26 (v9.3.0 prête, pas publiée ; en ligne : 9.2.1). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
@@ -29,11 +29,11 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
-1. **2026-12-25 : v9.3.0, Progrès refait, ouverture sans écran blanc, audit complet, contrôle qualité** (demandes de Diego : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », « Sois autonome, critique et exigeant », puis « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash ») [test] [fait, non publié]
+1. **2026-12-26 : v9.3.0, Progrès refait, ouverture sans écran blanc, audit complet, contrôle qualité** (demandes de Diego : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », « Sois autonome, critique et exigeant », puis « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash ») [test] [fait, non publié]
    - Test max du mois au toucher, sans clavier (F-testmax93) ; Progrès : Stats, Records, fiche d'exercice, un seul moteur de graphiques (F-progres93) [code]
    - Ouverture : écran noir complet dès la première image, copie du téléphone d'abord (`sw.js`), code après la première image (F-ouverture93, B-073) [code]
-   - Bugs corrigés : B-024 à B-091 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés ; page à télécharger 9 % plus légère (`dev/build.py` : commentaires gardés dans les sources seulement) [code]
-   - Contrôle qualité : `dev/tools/qualite.py`, 19 contrôles ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) [code]
+   - Bugs corrigés : B-024 à B-095 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés ; page à télécharger 8 % plus légère (`dev/build.py` : commentaires gardés dans les sources seulement) [code]
+   - Contrôle qualité : `dev/tools/qualite.py`, 19 contrôles ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) ; trois tests fragiles réparés le 2026-12-26 (date de Londres entre minuit et 1 h, appli regardée avant d'être prête), et un fichier inattendu à la racine est maintenant refusé [code]
    - Tests, mesures et limites : `dev/PLAN.md` v9.3.0 [test]. Chromium simulé, ni Safari ni vrai téléphone
 1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande de Diego : « oui publie la 9.2.1 ») [fait v9.2.1]
    - « Dicter » dans le formulaire (F-voix921, D-2026-12-23-voix-921), test max (B-022), bandeau (B-023) [code]

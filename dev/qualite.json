@@ -12,15 +12,15 @@
   "ok": true
  },
  "code": {
-  "date": "2026-12-27T00:40",
-  "detail": "5408 lignes vérifiées",
-  "empreinte": "5c719c506161ed1b",
+  "date": "2026-12-27T03:58",
+  "detail": "5409 lignes vérifiées",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-27T00:40",
+  "date": "2026-12-27T03:58",
   "detail": "1.41 Mo · 16 modules isolés · version 9.3.0 · 45 images d'installation",
-  "empreinte": "5c719c506161ed1b",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "images": {
@@ -30,9 +30,9 @@
   "ok": true
  },
  "iphone": {
-  "date": "2026-12-27T00:40",
+  "date": "2026-12-27T03:58",
   "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
-  "empreinte": "5c719c506161ed1b",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "lisible": {
@@ -87,15 +87,15 @@
   "ok": true
  },
  "securite": {
-  "date": "2026-12-27T00:40",
+  "date": "2026-12-27T03:58",
   "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site, aucun fichier inattendu",
-  "empreinte": "5c719c506161ed1b",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "style": {
-  "date": "2026-12-27T00:40",
-  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 266822",
-  "empreinte": "5c719c506161ed1b",
+  "date": "2026-12-27T03:58",
+  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 266833",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "surete": {
@@ -105,9 +105,9 @@
   "ok": true
  },
  "textes": {
-  "date": "2026-12-27T00:40",
+  "date": "2026-12-27T03:58",
   "detail": "2446 textes et 1366 phrases composées demandés à l'appli | total 0",
-  "empreinte": "5c719c506161ed1b",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "version": {
@@ -117,9 +117,9 @@
   "ok": false
  },
  "vitesse": {
-  "date": "2026-12-26T00:58",
-  "detail": "VITESSE : démarrage 0.9 s · écran le plus lent stats 154 ms · enregistrement 52 ms · 439 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
-  "empreinte": "273d80e8ff08bb22",
+  "date": "2026-12-27T03:59",
+  "detail": "VITESSE : démarrage 0.7 s · écran le plus lent stats 72 ms · enregistrement 40 ms · 442 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "webkit": {

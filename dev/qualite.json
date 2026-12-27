@@ -42,9 +42,9 @@
   "ok": true
  },
  "majour": {
-  "date": "2026-12-27T03:27",
+  "date": "2026-12-27T04:56",
   "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 22 / 22",
-  "empreinte": "5c719c506161ed1b",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "mobile": {
@@ -54,9 +54,9 @@
   "ok": true
  },
  "ouverture": {
-  "date": "2026-12-27T03:27",
-  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 316 ms (processeur ralenti 6 fois) · aucun problème",
-  "empreinte": "5c719c506161ed1b",
+  "date": "2026-12-27T04:56",
+  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 340 ms (processeur ralenti 6 fois) · aucun problème",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "passages": {

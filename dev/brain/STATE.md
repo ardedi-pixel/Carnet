@@ -110,7 +110,7 @@
 
 ## En attente du propriétaire
 
-- **Badges** (2026-12-27, « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement ») : choix à faire sur la maquette animée (artefact privé « Badges Carnet : trois animations ») : A épinglé sur la veste (recommandée), B frappé à chaud, C carte à ouvrir ; 32 badges dessinés au lieu de 12, progrès réel seulement, donc pas de retour des badges de fréquence retirés en 8.6 [demande], détail dans D-2026-12-27-badges. Rien n'est codé dans l'appli
+- **Badges** (2026-12-27, « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement ») : choix à faire sur la maquette animée (artefact privé « Badges Carnet : trois animations ») : A épinglé sur la veste (recommandée), B frappé à chaud, C carte à ouvrir ; 32 badges dessinés au lieu de 12, progrès réel seulement, donc pas de retour des badges de fréquence retirés en 8.6 [demande], détail dans REQUIREMENTS.md, R-badges. Rien n'est codé dans l'appli
 - ~~Accord pour publier la 9.3.0 sur `main`~~ : donné et fait le 2026-12-27 [obsolète depuis v9.3.0]
 - Retours sur la 9.3 au téléphone : ouverture sans flash blanc, Progrès sur Stats, test max au toucher ; et la page de fin de l'essai si des séances y avaient été notées [demande en cours]
 - Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) et sur celle de l'ouverture (envoyée le 2026-12-25) ; planche finale envoyée le 2026-12-27 [demande en cours]

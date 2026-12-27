@@ -22,6 +22,13 @@
 
 ## Préférences validées depuis la v8.8.0
 
+### R-badges Badges : en créer plus, et une animation quand on en gagne un [demande]
+- Demande du propriétaire (2026-12-27) : « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement pour l'utilisateur ». Maquette animée faite hors de l'appli, son choix est attendu ; rien n'est codé.
+- Constat [test] (9.3.0, trois cas joués) : un badge gagné n'est jamais dessiné, seulement nommé dans la bulle jaune ; « Premier record battu » est gagné sans être annoncé (l'écran « Nouveau record » passe avant). Lu dans le code [code] : même chose pour les badges du minuteur (`S.cnt`) et des skills (`skTap`). À corriger avec la nouvelle animation.
+- Animations proposées [envisagé] : A « Épinglé sur la veste » (recommandée), B « Frappé à chaud », C « Carte à ouvrir » ; plusieurs badges d'un coup groupés sur un seul écran, surtout à la première ouverture après la mise à jour.
+- 32 badges au lieu de 12 [envisagé] : records 4, force 6, skills 8, minuteurs 6, défis et objectifs 4, découverte 4, avec de vrais dessins à la place des codes ; la veste a 34 places. Les badges de fréquence et de volume retirés en 8.5 et 8.6 ne reviennent pas.
+- Technique : choisir la face visible d'une carte ou d'un pin's par l'angle (`Math.cos`), pas par `backface-visibility` : WebKit montrait la mauvaise face [test].
+
 ### R-qualite Contrôle qualité avant de dire « terminé » (2026-12-23) [demande] [fait v9.3.0]
 - Demande du propriétaire : « avant de considérer une fonctionnalité comme terminée, il doit vérifier qu'elle fonctionne réellement. Par exemple : Le code compile-t-il ? La fonctionnalité fonctionne-t-elle sur iPhone ? Les données sont-elles conservées après fermeture ? Les anciennes fonctionnalités fonctionnent-elles toujours ? Les erreurs sont-elles correctement gérées ? Le déploiement fonctionne-t-il ? Si un contrôle échoue, la fonctionnalité ne doit pas être déclarée terminée. »
 - Application : `python3 dev/tools/qualite.py` doit afficher TERMINÉ pour la version exacte annoncée. Correspondance : compile = `construit`, `code` ; iPhone = `iphone`, `mobile`, `robot`, `lisible`, `ouverture`, `webkit` (simulés, jamais Safari ni un vrai iPhone : le dire) ; données gardées = `surete`, `majour` ; anciennes fonctions = `regressions`, `chiffres`, `images` (images à partager) ; erreurs = `surete`, `abime` ; sauvegarde reçue de quelqu'un = `pieges` ; déploiement = `version`, `majour`, puis `en-ligne` après publication.

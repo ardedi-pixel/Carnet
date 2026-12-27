@@ -4,13 +4,6 @@
 
 ## Décisions depuis la v8.8.0
 
-### D-2026-12-27-badges Badges : en créer plus, et une animation quand on en gagne un [envisagé]
-- Demande du propriétaire (2026-12-27) : « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement pour l'utilisateur ». Maquette animée faite hors de l'appli, son choix est attendu ; rien n'est codé.
-- Constat [test] (9.3.0, trois cas joués) : un badge gagné n'est jamais dessiné, seulement nommé dans la bulle jaune ; « Premier record battu » est gagné sans être annoncé (l'écran « Nouveau record » passe avant). Lu dans le code [code] : même chose pour les badges du minuteur (`S.cnt`) et des skills (`skTap`). À corriger avec la nouvelle animation.
-- Animations proposées [envisagé] : A « Épinglé sur la veste » (recommandée), B « Frappé à chaud », C « Carte à ouvrir » ; plusieurs badges d'un coup groupés sur un seul écran, surtout à la première ouverture après la mise à jour.
-- 32 badges au lieu de 12 [envisagé] : records 4, force 6, skills 8, minuteurs 6, défis et objectifs 4, découverte 4, avec de vrais dessins à la place des codes ; la veste a 34 places. Les badges de fréquence et de volume retirés en 8.5 et 8.6 ne reviennent pas.
-- Technique : choisir la face visible d'une carte ou d'un pin's par l'angle (`Math.cos`), pas par `backface-visibility` : WebKit montrait la mauvaise face [test].
-
 ### D-2026-12-27-publie-93 Version 9.3 : publication, après quatre derniers points [décision] [fait v9.3.0]
 - Demande du propriétaire (2026-12-27), en réponse à la liste « Encore conseillé » : « effectue tout ce que tu as dit dans Encore conseiller et ensuite publie. » Accord de commit et de publication sur `main` pour la 9.3.0 seulement.
 - Progrès s'ouvre sur Stats, plus sur Mesures, à chaque ouverture de l'appli ; tant qu'elle reste ouverte, il garde le dernier sous-onglet touché. Ordre inchangé : Mesures, Stats, Records, Skills (`v6Init`).

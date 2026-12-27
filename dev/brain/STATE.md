@@ -34,6 +34,7 @@
    - Ouverture : écran noir complet dès la première image, copie du téléphone d'abord (`sw.js`), code après la première image (F-ouverture93, B-073) [code]
    - Bugs corrigés : B-024 à B-115 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés ; page à télécharger 7 % plus légère (`dev/build.py` : commentaires gardés dans les sources seulement) [code]
    - Contrôle qualité : `dev/tools/qualite.py`, 20 contrôles, dont `webkit` depuis le 2026-12-26 (la famille de moteur de Safari, sous Linux : écrans, textes, gestes essentiels et chaque bouton) ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) ; trois tests fragiles réparés le 2026-12-26 (date de Londres entre minuit et 1 h, appli regardée avant d'être prête), et un fichier inattendu à la racine est maintenant refusé [code]
+   - Contrôle complet du 2026-12-27 sur la version exacte : 20 contrôles sur 20, TERMINÉ (1 h 05) [test]
    - Tests, mesures et limites : `dev/PLAN.md` v9.3.0 [test]. Simulé dans Chromium et WebKit, ni Safari ni vrai téléphone
 1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande de Diego : « oui publie la 9.2.1 ») [fait v9.2.1]
    - « Dicter » dans le formulaire (F-voix921, D-2026-12-23-voix-921), test max (B-022), bandeau (B-023) [code]
@@ -107,7 +108,7 @@
 ## En attente de Diego
 
 - Accord pour publier la 9.3.0 sur `main` ; conseillé avant le 1er janvier 2027 : le bilan du mois s'ouvre seul ce jour-là et, en 9.2.1, ne peut pas être fermé sur un petit écran ou en grand texte (B-069) [demande en cours]
-- Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) et sur celle de l'ouverture (envoyée le 2026-12-25) [demande en cours]
+- Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) et sur celle de l'ouverture (envoyée le 2026-12-25) ; planche finale envoyée le 2026-12-27 [demande en cours]
 - ~~Accord pour publier la 9.2.1 sur `main`~~ : donné le 2026-12-23 [obsolète depuis v9.2.1]
 - Essayer « Dicter » sur son iPhone (appli installée) : est-ce que le bouton « Parler » écoute, ou faut-il le micro du clavier ? [demande en cours]
 - Choix : regrouper EMOM et pyramide à un seul endroit du formulaire [envisagé] ; ~~saisie d'une séance en une phrase~~ : fait [obsolète depuis v9.2.1]
@@ -124,12 +125,18 @@
 - Retours de Diego sur vrais téléphones (iPhone et Android) après la 9.1.0 : glisser au doigt, clavier à virgule, éditeur [demande en cours]
 - ~~Confirmer : néerlandais → anglais~~ : Diego veut seulement français et anglais, « rien de compliqué » ; anglais gardé pour un téléphone en néerlandais (D-2026-12-13-refonte-9) [obsolète depuis le 2026-12-13]
 - Confirmer : dans le formulaire, tableau des séries juste après le jour et la séance du programme ; lieu, type, moment et durée ensuite (remplace en partie D-2026-11-30-jours-reperes) [demande en cours]
-- Copies d'écran du manifeste (`screen-*.jpg`, aperçu d'installation Android) : montrent encore l'ancienne interface ; à refaire si Diego le souhaite [envisagé]
+- Copies d'écran du manifeste (`screen-*.jpg`, aperçu d'installation Android) : montrent encore l'ancienne interface ; à refaire si Diego le souhaite [envisagé] [obsolète depuis v9.3.0 : refaites]
 
 ## Prochaines étapes proposées
 
 - Après publication de la 9.3.0 : `python3 dev/tools/qualite.py en-ligne`, puis vérifier que `CLAUDE.md` et `dev/` ne s'ouvrent plus sur le site (B-036) [demande]
 - Recommandé, pas fait (audit du 2026-12-23) : ouvrir Progrès directement sur Stats (aujourd'hui Mesures, décision D-v7.2) ; isoler peu à peu les anciens modules `.js` en `.mjs` ; trier environ 800 traductions anglaises qui ne servent peut-être plus ; retirer la version d'essai 9.1 du site (plus ancienne que la version publiée) ; dépôt public : `CLAUDE.md` et `dev/brain/` restent lisibles sur github.com [envisagé]
+- Limites connues de la 9.3.0, sans gravité, pas corrigées (audit du 2026-12-27) [envisagé] :
+  - deux fenêtres ouvertes : une séance supprimée dans l'une peut revenir si l'autre enregistre ensuite, un exercice renommé peut reprendre son ancien nom de la même façon, et deux enregistrements dans la même milliseconde peuvent encore en perdre un ;
+  - fusionner une sauvegarde plus ancienne ramène ce qui a été supprimé depuis ; les sauvegardes d'avant la 8.7 n'ont pas d'identifiants d'exercices, reconnus alors par leur nom ;
+  - un record baissé à la main dans une version d'avant est à corriger une fois de plus ; des moments de prise changés avant la 9.3 gardent un historique faux ; un nom déjà enregistré en français par une version d'avant reste en français pour quelqu'un qui utilise l'appli en anglais ;
+  - code de transfert compressé illisible sur iOS 16.2 et 16.3 ; sur iPhone, un autocollant est sans doute partagé au lieu d'être copié [hypothèse] ;
+  - détails : textes des épingles de badges entre 8 et 10 px, croix du bandeau de rappel à 36 px, tous les boutons « i » s'appellent « Aide » pour un lecteur d'écran, « -2 séances » avec un tiret court sur la carte du mois, échauffements pas signalés dans le texte d'une séance de l'historique.
 0. Après les retours sur la version d'essai : corriger, régénérer l'essai (`python3 dev/tools/essai.py 2 9.1.0`), puis, au feu vert, publier la 9.1.0 pour tous (4 endroits de version ; `sw.js` de production : n'effacer que les caches `carnet-v…` pour garder ceux de l'essai) [demande]
 1. ~~8.8.1 sur `main`~~ (fait) ; 8.8.2 publiée le 2026-11-30 [obsolète depuis 8.8.2]
 4. Cerveau central : accès GitHub limité aux dépôts choisis, push des commits locaux, reprise du développement [demande]

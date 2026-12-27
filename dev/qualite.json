@@ -18,7 +18,7 @@
   "ok": true
  },
  "construit": {
-  "date": "2026-12-27T03:58",
+  "date": "2026-12-27T05:12",
   "detail": "1.41 Mo · 16 modules isolés · version 9.3.0 · 45 images d'installation",
   "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
@@ -85,7 +85,7 @@
   "ok": true
  },
  "securite": {
-  "date": "2026-12-27T03:58",
+  "date": "2026-12-27T05:12",
   "detail": "aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site, aucun fichier inattendu",
   "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
@@ -109,10 +109,10 @@
   "ok": true
  },
  "version": {
-  "date": "2026-12-26T19:18",
-  "detail": "appli 9.3.0, version.json 9.3.0, cache 9.3.0, absente de dev/PLAN.md",
-  "empreinte": "0da53a7ccff87189",
-  "ok": false
+  "date": "2026-12-27T05:12",
+  "detail": "9.3.0",
+  "empreinte": "8a7bb7b4a4fe4274",
+  "ok": true
  },
  "vitesse": {
   "date": "2026-12-27T03:59",

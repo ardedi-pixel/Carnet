@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Contrôle qualité unique (v9.3) : une fonctionnalité n'est TERMINÉE que si tout passe, sur cette version exacte de l'appli.
-  python3 dev/tools/qualite.py                 tout (environ 50 min)
+  python3 dev/tools/qualite.py                 tout (environ 1 h 15)
   python3 dev/tools/qualite.py rapide          l'essentiel pendant le travail (environ 1 min) : ne suffit pas pour dire « terminé »
   python3 dev/tools/qualite.py robot lisible   seulement ces contrôles
   python3 dev/tools/qualite.py bilan           ce qui est passé, ce qui reste
@@ -189,7 +189,7 @@ def vitesse(u):
 ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,ouverture,chiffres,abime,pieges,vitesse,lisible,webkit,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
 # un contrôle qui réussit doit aussi avoir fait tout son travail : nombre de vérifications lu dans son compte rendu, minimum attendu
 # (un test sauté sans erreur passerait sinon inaperçu). À relever quand des tests sont ajoutés, à baisser seulement si un test est retiré exprès.
-MINI={'code':[(r'(\d+) lignes',4000)],'textes':[(r'(\d+) textes et',2000),(r'(\d+) phrases composées',1200)],'surete':[(r'(\d+) / ',66)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',20000),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',355),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',62)],'webkit':[(r'(\d+) écrans',62),(r'(\d+) textes comparés',15000),(r'(\d+) parcours',6),(r'(\d+) sortes de boutons',800)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',1600),(r'(\d+) « Annuler »',110)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',860)]}
+MINI={'code':[(r'(\d+) lignes',4800)],'textes':[(r'(\d+) textes et',2300),(r'(\d+) phrases composées',1200)],'surete':[(r'(\d+) / ',83)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',22600),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',368),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',64)],'webkit':[(r'(\d+) écrans',62),(r'(\d+) textes comparés',19300),(r'(\d+) parcours',6),(r'(\d+) sortes de boutons',1100)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',2400),(r'(\d+) « Annuler »',200)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',892)]}
 def assez(k,det):
     for motif,mini in MINI.get(k,()):
         n=sum(map(int,re.findall(motif,det)))

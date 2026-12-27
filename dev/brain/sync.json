@@ -1,13 +1,13 @@
 {
- "date": "2026-12-27 00:32",
- "commit": "4d069f7",
- "code": "1777228bd3fa",
+ "date": "2026-12-27 05:12",
+ "commit": "120b254",
+ "code": "99364415331a",
  "files": {
   "dev/src/app.js": "db962f1c6778",
   "dev/src/body.html": "369d078dd416",
   "dev/src/css/60_theme.css": "9782b8e0ac41",
   "dev/src/css/61_ui.css": "e8947871ecb0",
-  "dev/src/css/62_feat.css": "fe27dc4926e8",
+  "dev/src/css/62_feat.css": "f4a0c01399eb",
   "dev/src/css/63_v61.css": "f89ead9000de",
   "dev/src/css/64_v62.css": "23e420e04fcc",
   "dev/src/css/65_v63.css": "b0a3229fad80",
@@ -83,12 +83,12 @@
   "dev/src/js/79_lib.js": "f22bb3f4254e",
   "dev/src/js/79_wod.js": "b748c0d0abd3",
   "dev/src/js/80_timers6.js": "208952390fc3",
-  "dev/src/js/81_bilan.js": "45d4a2d68ad2",
+  "dev/src/js/81_bilan.js": "3c882017ec20",
   "dev/src/js/81_defi.js": "eb0f73ded846",
   "dev/src/js/82_find.js": "e2a92238a367",
   "dev/src/js/82_obs.js": "e61873254006",
   "dev/src/js/84_gloss.mjs": "db6afdc13419",
-  "dev/src/js/85_share6.js": "13540f41aabe",
+  "dev/src/js/85_share6.js": "b04430af3084",
   "dev/src/js/86_saisie.mjs": "77f7c2319d9e",
   "dev/src/js/87_effort.mjs": "07aa2ba3406f",
   "dev/src/js/88_coach.mjs": "96dd6f256013",
@@ -103,7 +103,7 @@
   "sw.js": "6b29d6f0ec9b",
   "version.json": "c435d111b029"
  },
- "memory": "0d1ba2f13d8c",
+ "memory": "46b1577e726d",
  "functions": {
   "dev/src/app.js": {
    "deMot": "71513d43bc",
@@ -953,7 +953,7 @@
    "bilPdf": "bd6fad156e",
    "cmpPreset": "d7289fa5c6",
    "cmpSheet": "ae3c7b0592",
-   "cmpDraw": "58af859df5"
+   "cmpDraw": "04d95ebaf4"
   },
   "dev/src/js/81_defi.js": {
    "CH": "34068f54f3",
@@ -1013,7 +1013,7 @@
    "mainEx": "bf84fa5e63",
    "sessAnimSvg": "ca622d7eb6",
    "sessArt": "7312f1b5c1",
-   "sessAnim": "a132dc97d5",
+   "sessAnim": "d31b4fdee7",
    "stickSheet": "4b81a7d5c6",
    "stickMake": "7d7816beab",
    "LOC": "56481d2783",

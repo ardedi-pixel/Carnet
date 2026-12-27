@@ -488,7 +488,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-114 Vidéo d'une séance : « Création de la vidéo… », puis plus rien sur un téléphone qui la refuse [corrigé v9.3.0] [test]
 - Où : `sessAnim` (`85_share6.js`), en 9.2.1 et avant. Quand l'enregistreur vidéo existe mais refuse de démarrer (`rec.start` lève `NotSupportedError`), l'erreur arrivait dans une attente que rien ne surveillait : la feuille se fermait, le message restait, rien ne suivait. Les autres refus donnaient déjà l'image à la place.
 - Correction : tous les refus passent par le même endroit, « Vidéo impossible sur cet appareil : voici l'image. »
-- Test : `t16.py`, étape B12b (« vidéo refusée par le téléphone ») ; vu par le robot dans WebKit, qui n'a pas d'encodeur vidéo ici. Pas su si un vrai iPhone est concerné.
+- Test : `t16.py`, étape B12b (« vidéo refusée par le téléphone »), refusé sur la version d'avant la correction, bon après ; vu par le robot dans WebKit, qui n'a pas d'encodeur vidéo ici. Pas su si un vrai iPhone est concerné.
 
 ### B-115 Réglages : un long prénom coupé en deux en très grand texte [corrigé v9.3.0] [test]
 - Où : `.prof6` (`62_feat.css`), écran de 320 px, texte à 150 % : « Maximilien » passait à la ligne avant sa dernière lettre, vu dans WebKit.

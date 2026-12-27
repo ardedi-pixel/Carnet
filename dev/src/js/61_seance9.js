@@ -1,5 +1,5 @@
 /* ===================== v9.0 : carnet après séance (saisie groupée, mémoire des exercices, brouillon) =====================
-   Décision de Diego (2026-12-13) : la séance se note après l'entraînement, dans un seul écran, sans valider série par série.
+   Décision du propriétaire (2026-12-13) : la séance se note après l'entraînement, dans un seul écran, sans valider série par série.
    - Par exercice, un tableau de séries toujours visible : Série · Kg (lest si poids du corps) · Rép. (ou secondes) · RIR ou RPE.
      Tout se modifie sur place ; « + Série » recopie la dernière ; toucher le numéro d'une série : type (échauffement,
      dégressive, échec), dupliquer, supprimer (avec annulation).
@@ -10,7 +10,7 @@
    - Brouillon enregistré à chaque modification : une fermeture accidentelle ne perd rien.
    Format des séances inchangé (perf[x].sets) ; champs ajoutés, facultatifs : sets[i].t ('w' échauffement, 'd' dégressive,
    'f' échec), perf[x].sup (1 = superset avec l'exercice suivant), perf[x].n (note de l'exercice).
-   v9.2 (demande de Diego, 2026-12-19) :
+   v9.2 (demande du propriétaire, 2026-12-19) :
    - Les colonnes Kg / Rép. démarrent vides : plus rien n'est repris de la dernière fois (une ligne vide, « + Série » recopie
      la ligne qu'on vient de remplir). La dernière fois reste écrite en petit au-dessus du tableau, pour mémoire.
    - Format de l'exercice : Séries (par défaut), EMOM, Pyramide ou Test de max. perf[x].fm = 'emom' | 'pyr' | 'max' ;
@@ -31,7 +31,7 @@ function s9SetsOf(p,x){p=p||{};if(Array.isArray(p.sets)&&p.sets.some(s9Has))retu
 function s9Touched(x){const p=form&&form.perf[x];if(!p||p.pre)return false;if(p.fm==='emom'&&p.em&&(+p.em.tot||+p.em.n||+p.em.rpm))return true;if(p.fm==='pyr'&&s9PyL(p.py).length)return true;return (Array.isArray(p.sets)&&p.sets.some(s9Has))||+p.s>0||+p.r>0||+p.kg>0||+p.sec>0||!!String(p.n||'').trim()}
 /* dernière fois (hors séance modifiée) : {d, sets} */
 function s9Last(x,f){const ed=form&&form.editId,sm=q=>f===undefined||(f==='emom'||f==='pyr'?q.fm===f:!noMax(q)),L=S.sessions.filter(s=>s.id!==ed&&s.perf&&s.perf[x]&&sm(s.perf[x])).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);if(!L.length)return null;const sets=s9SetsOf(L[0].perf[x],x);return sets.length?{d:L[0].date,sets,p:L[0].perf[x]}:null}
-/* v9.2 : un exercice ajouté démarre avec une ligne vide (décision de Diego : rien de la dernière fois dans les colonnes) */
+/* v9.2 : un exercice ajouté démarre avec une ligne vide (décision du propriétaire : rien de la dernière fois dans les colonnes) */
 function s9Fill(x){if(!form)return;const p=form.perf[x]=form.perf[x]||{};if(Array.isArray(p.sets)&&p.sets.length)return;p.sets=[{}];
   if(typeof plSum==='function')plSum(x)}
 /* colonne d'effort : RIR par défaut, RPE au choix, masquable dans Réglages */

@@ -92,7 +92,7 @@ def is_ui(t):
 # passait pour traduit (la clé avait encore son émoji) et restait en français
 EMO=re.compile('[\U0001F300-\U0001FAFF\u2600-\u27BF\U0001F1E6-\U0001F1FF\u2B50\u2B06\u2194-\u21AA\u231A-\u23FF]|\uFE0F|\u200D')
 def no_emo(t):return re.sub(r'\s{2,}',' ',re.sub(r'\s+([!?.,”])',r'\1',EMO.sub('',t))).strip()
-def shaped(t,name='Diego'):
+def shaped(t,name='Sacha'):
     ks=[]
     for nm in (False,True):
         k=t
@@ -126,7 +126,7 @@ def found(t,D,W):
 def variants(v):
     if not re.search(r'\{[nkgdts]\}',v):return v.split('|') if '|' in v and '<' not in v else [v]
     out=[]
-    for n in ('',' Diego'):
+    for n in ('',' Sacha'):
         for k in (1,3):
             x=v.replace('{n}',n)
             for c in 'kgd':x=x.replace('{'+c+'}',str(k))
@@ -196,7 +196,7 @@ EXEMPLES={'# / # # · encore # #':['12 / 20 rép. · encore 8 rép.','60 / 80 kg
  'Séance #':['Séance A'],'Pyramide ·':['Pyramide · Marche 3/9'],'pareil':['pareil que la dernière fois'],
  '# (meilleurs de la période).':['Curl (G) : 4 rép. ; Curl (D) : 8 rép. (meilleurs de la période).']}
 PONCT=re.compile(r'\s[:;!?](?=\s|$)|[«»]')   # ponctuation à la française : rien de tel ne doit rester en anglais
-VALEURS=['7','7','7','1','+2','Dips','Dips','3 March 2026','December','Diego','10:45','10:45:30','12 rép.','60 kg','850 kg','45 min','14 j','Hiver','4.5']
+VALEURS=['7','7','7','1','+2','Dips','Dips','3 March 2026','December','Sacha','10:45','10:45:30','12 rép.','60 kg','850 kg','45 min','14 j','Hiver','4.5']
 def phrases(tr):
     """Les phrases composées (phrases.js) : celles qui gardent un mot seulement français quoi qu'on mette dans leurs trous. {phrase : (fichier, ligne)}"""
     import subprocess,random
@@ -217,7 +217,7 @@ def phrases(tr):
     a=[('7','7'),('Dips','Dips'),('Dips','7'),('7','Dips'),('12 March','12 March'),('7','12 March'),('45 min','45 min')]
     B=reste({t:[remplir(t,lambda k:x if k==0 else y) for x,y in a] if '\1' in t else [remplir(t,str)] for t in Q});h=random.Random(1)
     B=reste({t:[remplir(t,lambda k:h.choice(VALEURS)) for _ in range(1000)] for t in B if '\1' in t})+[t for t in B if '\1' not in t];n=lambda t:t.replace('\1','#').replace('\2','§')
-    E=[(t,x) for t in Z for x in EXEMPLES.get(n(t)) or [remplir(t,lambda k:v) for v in ('Développé militaire','7','Diego','12 March')]];C={t for (t,_),r in zip(E,tr([x for _,x in E])) if PONCT.search(r[0])};Q.update(Z)
+    E=[(t,x) for t in Z for x in EXEMPLES.get(n(t)) or [remplir(t,lambda k:v) for v in ('Développé militaire','7','Sacha','12 March')]];C={t for (t,_),r in zip(E,tr([x for _,x in E])) if PONCT.search(r[0])};Q.update(Z)
     return len(Q),{n(t):Q[t] for t in [t for t in B if n(t) not in EXEMPLES or reste({x:[x] for x in EXEMPLES[n(t)]})]+sorted(C)}
 MOIS='janvier février mars avril mai juin juillet août septembre octobre novembre décembre janv févr avr juil sept oct nov déc lundi mardi mercredi jeudi vendredi samedi dimanche lun mar mer jeu ven sam dim'.split()
 def impossibles(D):

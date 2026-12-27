@@ -36,7 +36,7 @@
  },
  "app.js::snack": {
   "what": "Bandeau du bas avec un bouton (« Annuler » par défaut) qui exécute la fonction donnée ; disparaît après 4 s (3 s sans action).",
-  "why": "Décision de Diego : confirmations courtes et annulables au lieu de questions « Êtes-vous sûr ? ».",
+  "why": "Décision du propriétaire : confirmations courtes et annulables au lieu de questions « Êtes-vous sûr ? ».",
   "gotcha": "Une seule fonction d'annulation à la fois : un nouvel « Annuler » remplace le précédent ; tout autre message (« Partager », « Ouvrir ») est ignoré tant qu'« Annuler » est à l'écran (undoOn, v9.3.0).",
   "commit": "relu le 2026-12-25 (v9.3.0)",
   "sha": "db962f1c6778"
@@ -183,7 +183,7 @@
  },
  "js/87_effort.mjs": {
   "what": "Module isolé v8.8 : effort RPE / RIR facultatif, proposition de séries expliquée (lvSugg), tableau « Ce qui a changé » de la fiche d'un exercice.",
-  "why": "Décision de Diego : propositions toujours expliquées, jamais appliquées seules ; analyse = faits observés.",
+  "why": "Décision du propriétaire : propositions toujours expliquées, jamais appliquées seules ; analyse = faits observés.",
   "gotcha": "Ajoute eff et sugg à EXTRA. Gestionnaire : choix du mode d'effort (data-effm).",
   "commit": "relu le 2026-12-26 (v9.3.0)",
   "sha": "07aa2ba3406f"
@@ -743,7 +743,7 @@
  },
  "js/67_plan.js::plPickDraw": {
   "what": "Dessine en haut du formulaire « Séance du programme » : une puce par séance type avec son jour habituel (repère) et « Séance libre ».",
-  "why": "Demande de Diego (v8.8.2) : les jours du programme sont des repères ; faire A un jeudi ou B un samedi doit être possible depuis l'ajout de séance.",
+  "why": "Demande du propriétaire (v8.8.2) : les jours du programme sont des repères ; faire A un jeudi ou B un samedi doit être possible depuis l'ajout de séance.",
   "gotcha": "Conteneur #cPlanPick. Un identifiant déjà pris par un autre panneau (celui de Progrès, en 8.8.2) rendait les puces invisibles : vérifier qu'un id est unique avant de le donner.",
   "commit": "relu le 2026-12-25 (v9.3.0)",
   "sha": "8276ff351a8c"
@@ -757,7 +757,7 @@
  },
  "js/67_plan.js::plFresh": {
   "what": "Remet chaque séance prévue pas encore faite sur la version actuelle de sa séance type (exercices, lieu, nom) ; renvoie le nombre de séances changées.",
-  "why": "Signalé par Diego (B-007, v8.8.3) : après une modification du programme, une séance appliquée un autre jour reprenait l'ancienne version.",
+  "why": "Signalé par le propriétaire (B-007, v8.8.3) : après une modification du programme, une séance appliquée un autre jour reprenait l'ancienne version.",
   "gotcha": "Ne touche jamais une séance faite (sid) : sa copie est l'historique du prévu. Séance type supprimée : la séance prévue garde sa copie.",
   "sha": "8276ff351a8c",
   "commit": "v8.8.3 (2026-11-30)"

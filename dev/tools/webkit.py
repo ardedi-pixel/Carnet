@@ -151,7 +151,7 @@ def memes(a):
     finally:g.close()
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        b=p.chromium.launch(executable_path=L.CH);c=b.new_context(viewport={'width':390,'height':844},locale='fr-FR',user_agent=UA,service_workers='block',timezone_id='Europe/Brussels')
+        b=p.chromium.launch(executable_path=L.CH);c=b.new_context(viewport={'width':390,'height':844},locale='fr-FR',user_agent=UA,service_workers='block',timezone_id='Europe/Paris')
         c.add_init_script(graines(d)+"addEventListener('DOMContentLoaded',()=>{"+L.JS+"})");q=c.new_page();q.goto(L.U,wait_until='domcontentloaded');q.wait_for_function('()=>!!(window.CARNET_OK&&window.__li&&window.__t9)');q.evaluate(L.RAPPEL);q.wait_for_timeout(1200);tour(q)
         for e,J in I.items():
             if len(J)==2:
@@ -179,7 +179,7 @@ def parcours():
         touche('[data-bk="imp"]');tape('#bk7c',t);touche('[data-bk="code"]');tape('#ckP','pas le bon');touche('[data-ckopen]',1500);faux=g.evaluate("document.getElementById('ckE').textContent");tape('#ckP','motdepasse');touche('[data-ckopen]',1800)
         touche('[data-bkm="replace"]');touche('#bkGo',700);g.evaluate("()=>{const e=document.getElementById('bkGo');if(e)e.click()}");g.wait_for_timeout(900)
         ok('Dips' not in t and v==0 and faux=='Mot de passe incorrect.' and g.evaluate(D+'.length')==n+1 and notee(g.evaluate(D+'.at(-1)')),'sauvegarde avec mot de passe : illisible sans lui, et tout revient avec lui',[v,faux,g.evaluate(D+'.length')])
-        # demande de Diego : dans « Test max du mois », toucher un exercice montre sa courbe sans ouvrir le clavier (aucun champ ne prend la main)
+        # demande du propriétaire : dans « Test max du mois », toucher un exercice montre sa courbe sans ouvrir le clavier (aucun champ ne prend la main)
         g.evaluate("()=>{location.hash='#records'}");g.wait_for_timeout(600);V=[]
         for x in g.evaluate("[...document.querySelectorAll('[data-tstv]')].map(e=>e.dataset.tstv)"):touche('[data-tstv="%s"]'%x);V.append([x]+g.evaluate("()=>[(document.activeElement||{}).tagName,document.querySelectorAll('[data-tstv][aria-pressed=\"true\"],[data-tstv][aria-expanded=\"true\"],[data-tstv].on').length]"))
         ok(len(V)>2 and all(t!='INPUT' and n==1 for _,t,n in V),'test max du mois : toucher un exercice montre sa courbe, sans clavier',V)

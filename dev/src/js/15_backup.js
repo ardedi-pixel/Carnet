@@ -1,5 +1,5 @@
 /* ===================== v7.6 : sauvegarde fiable (automatique, historique, fichier, aperçu, fusion) =====================
-   Trois couches, sans serveur (choix de Diego : pas de cloud pour l'instant) :
+   Trois couches, sans serveur (choix du propriétaire : pas de cloud pour l'instant) :
    1. localStorage 'carnet-seances' à chaque modification (comme avant) ; un échec d'écriture (espace plein…) est signalé.
    2. Sauvegardes automatiques dans IndexedDB 'carnet-bk' (magasin 'snap') : au plus une toutes les 3 h après une
       modification, et toujours avant une opération risquée (import, remplacement, restauration, noms d'exercices réunis au démarrage). On garde tout sur 2 jours,

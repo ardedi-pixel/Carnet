@@ -35,7 +35,7 @@ def donnees(jeu='moyen',today=None,**kw):
             p=s['perf'].get(x);v=0 if not p else p.get('kg') if u=='kg' else p.get('sec') if u=='sec' else p.get('r')
             if v and v>best:best=v;h.append({'d':s['date'],'v':v})
         if h:recs.append({'name':x,'unit':{'r':'reps','kg':'kg','sec':'sec'}[u],'hist':h})
-    d=dict(v=5,sessions=S,rest=[],comps=[],decoys=[],recs=recs,demo=False,upd=1,name='Diego',onb=True,goal=3,skills={},fav=['Tractions','Bench press'],th='hiver',musSeen=2,
+    d=dict(v=5,sessions=S,rest=[],comps=[],decoys=[],recs=recs,demo=False,upd=1,name='Sacha',onb=True,goal=3,skills={},fav=['Tractions','Bench press'],th='hiver',musSeen=2,
       bilanSeen=k(T.replace(day=1)-dt.timedelta(days=1))[:7],lastSeen=ms,bw=[],tests={},goals=[])
     if weeks:
         d['bw']=[{'d':J(-7*j),'v':round(74+R.gauss(0,.4)+j*.06,1)} for j in range(min(weeks,60),-1,-1)]

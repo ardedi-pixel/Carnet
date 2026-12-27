@@ -1,23 +1,23 @@
 # Refonte 9.0 : carnet après séance, mémoire, nutrition minimale, progression
 
-Demande de Diego reçue le 2026-12-13 [demande]. Rien n'est encore codé [obsolète depuis v9.0.0 : tout est codé, voir « Suivi de la refonte » et `dev/PLAN.md`]. Ce fichier est le cahier de la refonte : le lire en entier avant de commencer.
+Demande du propriétaire reçue le 2026-12-13 [demande]. Rien n'est encore codé [obsolète depuis v9.0.0 : tout est codé, voir « Suivi de la refonte » et `dev/PLAN.md`]. Ce fichier est le cahier de la refonte : le lire en entier avant de commencer.
 
-## Décisions de Diego (2026-12-13) [décision]
+## Décisions du propriétaire (2026-12-13) [décision]
 - **Principe général** : une fonction « intelligente » n'existe que si elle simplifie l'usage. Le préremplissage doit réduire la saisie. La nutrition se limite aux calories et aux protéines. Le tableau de bord Progression montre 3 indicateurs essentiels, pas une accumulation de statistiques.
-- **Langues** : garder le français et l'anglais, **retirer le néerlandais** partout (interface, PDF, partage, notifications, réglages, dictionnaire `94_dict.js`, `95_i18n.js`, `10_core6.js`, `90_settings6.js`). Un utilisateur réglé en néerlandais passe en français à l'ouverture (migration) [obsolète depuis v9.0.0 : il passe en **anglais**, choix de Claude à confirmer par Diego, voir DECISIONS D-2026-12-13-refonte-9].
+- **Langues** : garder le français et l'anglais, **retirer le néerlandais** partout (interface, PDF, partage, notifications, réglages, dictionnaire `94_dict.js`, `95_i18n.js`, `10_core6.js`, `90_settings6.js`). Un utilisateur réglé en néerlandais passe en français à l'ouverture (migration) [obsolète depuis v9.0.0 : il passe en **anglais**, choix de Claude à confirmer par le propriétaire, voir DECISIONS D-2026-12-13-refonte-9].
 - **Mode séance en direct** (`68_live.js`) : **retiré** du parcours. Le minuteur indépendant (`80_timers6.js`) reste dans Outils. Une séance en direct en cours au moment de la mise à jour doit être récupérée dans le formulaire, sans perte.
 - **Publication** : **tout en une fois**, version 9.0.0 sur `main`, après tous les tests. Accord de publier donné par la demande elle-même (« que tu publies la mise à jour de production »).
 - **Où** : refonte faite dans une nouvelle conversation (celle-ci était trop longue).
 
 ## Faits utiles [code]
-- PWA statique sur GitHub Pages (`main`). **Pas de serveur ni de compte** : chaque téléphone garde ses données en local (`localStorage`). « Le compte de ma copine » = son propre téléphone. Ses données restent privées par construction ; elle reçoit la mise à jour quand le service worker voit la nouvelle version (`version.json`, cache de `sw.js`). Ne jamais dire « disponible » avant d'avoir vérifié en ligne `version.json` et le cache.
+- PWA statique sur GitHub Pages (`main`). **Pas de serveur ni de compte** : chaque téléphone garde ses données en local (`localStorage`). « Le compte » d'un proche = son propre téléphone. Ses données restent privées par construction ; elle reçoit la mise à jour quand le service worker voit la nouvelle version (`version.json`, cache de `sw.js`). Ne jamais dire « disponible » avant d'avoir vérifié en ligne `version.json` et le cache.
 - Pas de magasin d'applications : aucune étape de store.
 - Données `S.v` = 11 ; nouvelle clé de `S` → `EXTRA` (`10_core6.js`). Toute migration : ajouter une étape, la tester sur une copie de vraies données (sauvegarde v8.8.3) avant publication.
 - Nutrition actuelle (`62_nutri.js`, `58_foods.js`) : déjà kcal + protéines, objectifs saisis, favoris `S.nut.pins`, base d'aliments locale pour préremplir. Anciennes clés (glucides, etc.) gardées dans les données. Manque : **saisie en texte naturel**.
 - Formulaire de séance : `openForm`, `drawForm`, `drawPerf`, `submitForm`, `showRecap6` (ordre v8.8.2 dans FEATURES.md F-formulaire), séries `plSetRows`, `perfSets`, reprise `pfReprise` (`86_saisie.mjs`), effort `87_effort.mjs` (`effMode`, `renderSeEd`), records `autoRecs`, analyse `69_perf.js` (`pfPanel`), `77_ana.js`, stats `70_stats6.js` (`renderStatsPage`, `chart6`, `cmpPanel`), bilans `81_bilan.js`, propositions `anOver` (jamais appliquées seules).
 - Trouver le reste : `python3 dev/brain/tools/brain.py find "<termes>"`, `graphify explain "fonction()"`, `graphify affected "fonction()"`.
 
-## Plan (ordre imposé par Diego)
+## Plan (ordre imposé par le propriétaire)
 1. **Audit** (avant de coder) : parcours actuels et nombre de touchers pour : ajouter un exercice, saisir une séance complète, saisir un aliment, modifier charge et répétitions, retrouver une ancienne séance, voir ses progrès. Noter les chiffres « avant » (ils servent au bilan final). Lister boutons et menus redondants onglet par onglet. Risques de perte de données.
 2. **Entraînement post-séance** :
    - une seule page de saisie : routine (programme) ou séance vierge, ou « dupliquer une séance passée » ;
@@ -40,7 +40,7 @@ Demande de Diego reçue le 2026-12-13 [demande]. Rien n'est encore codé [obsol�
 ## Tests obligatoires (Playwright `dev/t16.py` + nouveaux)
 Ajout/suppression d'exercices ; modification répétitions et charges ; ajout, suppression, duplication de séries ; tableau de séries ; pyramide, dégressive, superset, échauffement, échec conservés ; préremplissage ; duplication d'une séance ; enregistrement post-séance ; modification d'une ancienne séance ; brouillon récupéré ; séance en direct en cours récupérée ; nutrition (texte naturel, ambiguïté demandée, correction manuelle, favoris, totaux exacts) ; graphiques (valeurs exactes, changement de type) ; tableau de bord Progression ; historique cohérent ; **migration de vraies anciennes données sans perte** (séances, routines, records, nutrition, notes, mesures, réglages) ; utilisateur en néerlandais migré ; aucun texte néerlandais ; deux profils (deux contextes de navigateur) indépendants ; version en ligne après déploiement. Tailles 390 × 844 et 375 × 667, 4 saisons, Nuit et Minimal.
 
-## Bilan final attendu par Diego
+## Bilan final attendu par le propriétaire
 Espaces refondus ; simplifications ; nouveautés ; avancé conservé ; problèmes corrigés ; tests et résultats ; nombre de touchers avant/après ; risques et limites ; comment la mise à jour arrive aux autres téléphones ; ce qui reste. Ne jamais dire « fini » ou « publié » sans l'avoir vérifié.
 
 ## Audit (2026-12-13, version 8.8.3) [code]

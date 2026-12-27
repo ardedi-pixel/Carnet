@@ -215,7 +215,7 @@ def ouvre(b,th,w=390,h=844,**k):
     d=jeux.donnees('moyen');enc=k.pop('enc',0)
     n=k.pop('noms',0)
     if n:d=longs(d,MOTS if n==2 else NOMS)
-    d.update(th=th,splash='off',**k);c=b.new_context(viewport={'width':w,'height':h},locale='fr-FR',reduced_motion='reduce',service_workers='block',has_touch=True,timezone_id='Europe/Brussels')
+    d.update(th=th,splash='off',**k);c=b.new_context(viewport={'width':w,'height':h},locale='fr-FR',reduced_motion='reduce',service_workers='block',has_touch=True,timezone_id='Europe/Paris')
     c.add_init_script("localStorage.setItem('carnet-seances',%s);['carnet-info','carnet-inst'].forEach(k=>localStorage.setItem(k,'x'));localStorage.setItem('carnet-bkn',String(Date.now()));window.__noSum9=1;"%json.dumps(json.dumps(d))+("Object.defineProperty(navigator,'standalone',{value:true});" if enc else '')+"addEventListener('DOMContentLoaded',()=>{"+JS+"});")
     g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:160]))
     if enc:encoche(c,g)

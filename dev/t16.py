@@ -258,19 +258,19 @@ with sync_playwright() as p:
             pg.evaluate('location.hash="#%s"'%h);pg.wait_for_timeout(350)
         ok(True,'B toutes les vues parcourues')
         pg.evaluate('location.hash="#reglages-langue"');pg.wait_for_timeout(300);pg.click('[data-c6="lang:en"]');pg.wait_for_timeout(2500);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(600)
-        ok(T(pg,'#hello')=='Hi Diego!','B anglais : "Hi Diego!" ('+T(pg,'#hello')+')')
+        ok(T(pg,'#hello')=='Hi Sacha!','B anglais : "Hi Sacha!" ('+T(pg,'#hello')+')')
         ok(T(pg,'#tHome span')=='Home','B anglais : onglet Home')
         ok(T(pg,'.tbr .bi')=='Breathe in','B anglais : respiration « Breathe in »')
         pg.screenshot(path='./t16_en.png')
         pg.evaluate('location.hash="#reglages-langue"');pg.wait_for_timeout(300);ok(pg.locator('[data-c6="lang:nl"]').count()==0,'B v9.0 : plus de néerlandais dans les langues')
         pg.evaluate('location.hash="#reglages-langue"');pg.wait_for_timeout(300);pg.click('[data-c6="lang:fr"]');pg.wait_for_timeout(2500);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(600)
-        ok(T(pg,'#hello')=='Salut Diego !','B retour au français')
+        ok(T(pg,'#hello')=='Salut Sacha !','B retour au français')
     step('B13',B13);ctx.close()
     # ===== C : paysage, données v4 =====
     ctx,pg=mk(b,SEED,844,390);pg.goto(U);pg.wait_for_timeout(2500);ok(pg.evaluate("getComputedStyle(document.querySelector('.figs')).display")=='none','C paysage : en-tête compact');ctx.close()
     src=open('./t15.py').read();m=re.search(r"DATA=(\{.*?\n)",src,re.S)
     ctx,pg=mk(b);pg.goto(U);pg.wait_for_timeout(300)
-    D4={'v':4,'sessions':[{'id':'s1','date':'2026-11-02','place':'garage','types':['classique'],'ex':['Tractions'],'perf':{'Tractions':{'s':4,'r':12,'kg':0}},'feel':2}],'rest':[],'comps':[],'recs':[],'name':'Diego','onb':True,'theme':'light','acc':'rose','icon':'loup','live':{'start':1,'ex':[]}}
+    D4={'v':4,'sessions':[{'id':'s1','date':'2026-11-02','place':'garage','types':['classique'],'ex':['Tractions'],'perf':{'Tractions':{'s':4,'r':12,'kg':0}},'feel':2}],'rest':[],'comps':[],'recs':[],'name':'Sacha','onb':True,'theme':'light','acc':'rose','icon':'loup','live':{'start':1,'ex':[]}}
     pg.evaluate("localStorage.setItem('carnet-seances',%s)"%json.dumps(json.dumps(D4)));pg.reload();pg.wait_for_timeout(2500)
     s=st(pg);ok(s.get('v')==11 and s.get('th')=='minimal' and s.get('accX')=='#ff5fa8' and s.get('icon')=='loup','C migration v4 → v8.6 (thème clair → Minimal, rose, loup)')
     ctx.close()
@@ -402,7 +402,11 @@ with sync_playwright() as p:
     step('J1',J1)
     def J2():
         pg.evaluate('location.hash="#progres"');pg.wait_for_timeout(700)
-        ok(pg.evaluate("!document.getElementById('vMz').hidden") and pg.locator('#progSeg button').first.inner_text().strip()=='Mesures','J Progrès s\'ouvre sur « Mesures » (1er sous-onglet)')
+        ok(pg.evaluate("!document.getElementById('vGr').hidden") and [t.strip() for t in pg.locator('#progSeg button').all_inner_texts()]==['Mesures','Stats','Records','Skills'],'J v9.3 : Progrès s\'ouvre sur Stats, même ordre des sous-onglets')
+        pg.locator('#progSeg button').first.click();pg.wait_for_timeout(500);pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(300);pg.evaluate('location.hash="#progres"');pg.wait_for_timeout(500)
+        ok(pg.evaluate("!document.getElementById('vMz').hidden"),'J … puis il garde le dernier sous-onglet touché')
+        pg.evaluate("history.replaceState(null,'','#progres')");pg.reload();pg.wait_for_timeout(2200);ok(pg.evaluate("!document.getElementById('vGr').hidden"),'J … et l\'appli rouverte repart de Stats')
+        pg.locator('#progSeg button').first.click();pg.wait_for_timeout(600)
         ok('Pèse-toi le matin à jeun, après être allé aux toilettes et avant de manger ou de boire.' in T(pg,'#vMz .mz8tip'),'J consigne de pesée bien visible (texte exact)')
         ok('78,6' in T(pg,'#vMz .mz8g') and pg.locator('#mzC svg path').count()>=2,'J dernière mesure et courbe dans le temps')
         pg.click('[data-mzp="0"]');pg.wait_for_timeout(300);ok(pg.locator('#mzC svg circle').count()==3,'J période « Tout » : 3 pesées sur la courbe')
@@ -803,8 +807,8 @@ with sync_playwright() as p:
     d=dict(SEED);d['lang']='en';d['name']='Isabel';d['th']='nuit'
     ctx,pg=mk(b,d,locale='en-GB');pg.goto(U);pg.wait_for_timeout(2600);pg.mouse.click(5,5)
     def O1():
-        r=pg.evaluate("a=>a.map(trS)",["Noter les charges et les répétitions chaque semaine pour voir s'il faut modifier le programme, et demander conseil à Diego.","Ensuite : l'échauffement articulaire","Il est encore temps Isabel.","Pyramide « Mon EMOM » prête","Tractions · 1/3","120 secondes de gainage","Séance déplacée au Tuesday 3 December","Supprimer l'objectif"])
-        ok(r[0].startswith('Log weights') and 'Diego' in r[0],'O texte qui contient « Diego » traduit pour une autre personne (Isabel)')
+        r=pg.evaluate("a=>a.map(trS)",["Noter les charges et les répétitions chaque semaine pour voir s'il faut modifier le programme, et demander conseil à Isabel.","Ensuite : l'échauffement articulaire","Il est encore temps Isabel.","Pyramide « Mon EMOM » prête","Tractions · 1/3","120 secondes de gainage","Séance déplacée au Tuesday 3 December","Supprimer l'objectif"])
+        ok(r[0].startswith('Log weights') and 'Isabel' in r[0],'O texte qui contient le prénom : traduit quel que soit ce prénom (Isabel)')
         ok(r[1]=='Next: the joint warm-up','O échauffement : « Ensuite : l\'échauffement articulaire » traduit')
         ok(r[2]=="There's still time, Isabel.",'O prénom bien séparé (« There\'s still time, Isabel. »)')
         ok(r[3]=='Pyramid “Mon EMOM” ready' and r[6]=='Session moved to Tuesday 3 December','O phrase à trou : texte de l\'utilisateur et date gardés, phrase traduite')
@@ -984,7 +988,7 @@ with sync_playwright() as p:
         pg.click('#detail [data-pla^="log:"]');pg.wait_for_timeout(600)
         ok(pg.evaluate(EXN)==['Tractions','Bench press'],'Q « Noter » : exercices du programme dans l\'ordre')
         kg=pg.input_value('#cPerf [data-ps="Bench press"][data-pi="0"][data-pk="kg"]')
-        ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()>=1 and kg=='','Q v9.2 : colonnes vides même avec un programme (demande de Diego), prévu rappelé en texte')
+        ok(pg.locator('#cPerf [data-ps="Bench press"][data-pk="r"]').count()>=1 and kg=='','Q v9.2 : colonnes vides même avec un programme (demande du propriétaire), prévu rappelé en texte')
         rows(pg,'Tractions',[9,9]);rows(pg,'Bench press',[5]);pg.fill('#cPerf [data-ps="Bench press"][data-pi="0"][data-pk="kg"]','60')
         pg.click('#ok');pg.wait_for_timeout(1500);pg.evaluate(CLEAN)
         dd=st(pg);s0=[x for x in dd['sessions'] if x['date']==TK0][-1];it=[i for i in dd['plan']['it'] if i['d']==TK0][0]
@@ -1566,7 +1570,7 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
         pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(400);pg.click('#fab');pg.wait_for_timeout(500)
         pickEx(pg,['Tractions']);R0='#cPerf [data-ps="Tractions"][data-pi="0"][data-pk="r"]'
-        ok('Dernière fois' in T(pg,'#cPerf') and pg.input_value(R0)=='','Y v9.2 : colonnes vides, la dernière fois rappelée en petit (demande de Diego)')
+        ok('Dernière fois' in T(pg,'#cPerf') and pg.input_value(R0)=='','Y v9.2 : colonnes vides, la dernière fois rappelée en petit (demande du propriétaire)')
         ok(pg.locator('#cPerf .s9pre').count()==0 and pg.locator('#cPerf [data-ps="Tractions"][data-pk="r"]').count()==1,'Y v9.2 : une seule ligne vide, pas de bandeau « Repris de… »')
         pg.evaluate("window.__noSum9=0");rows(pg,'Tractions',[30,28]);pg.click('#ok');pg.wait_for_timeout(6000);t=T(pg,'#gbox')
         ok(pg.locator('#gsheet.open').count()==1 and 'Séance enregistrée' in t and 'par rapport à la dernière fois' in t,'Y résumé après l\'enregistrement : chiffres et comparaison factuelle ('+t[:90]+')')
@@ -1833,7 +1837,7 @@ with sync_playwright() as p:
         pg.evaluate("showGuide('Tractions')");pg.wait_for_timeout(400);pg.click('#gbox [data-lbstats]');pg.wait_for_timeout(500);ok(T(pg,'#fx9 h3')=='Tractions','AE bibliothèque : « Voir l\'analyse » ouvre la même fiche');pg.evaluate(CLEAN)
     step('AE2',AE2)
     ctx.close()
-    # ===== AF : v9.3 : test max du mois, toucher une case montre sa courbe sans ouvrir le clavier (demande de Diego, 2026-12-23) =====
+    # ===== AF : v9.3 : test max du mois, toucher une case montre sa courbe sans ouvrir le clavier (demande du propriétaire, 2026-12-23) =====
     d=dict(SEED);d['lang']='fr';d['th']='nuit';d['rw']=999
     MO=lambda n:'%04d-%02d'%((_m.tm_year*12+_m.tm_mon-1-n)//12,(_m.tm_year*12+_m.tm_mon-1-n)%12+1)
     d['tests']={MO(3):{'Tractions':10,'Pompes':30,'Dips':15},MO(2):{'Tractions':12,'Pompes':33,'Dips':15},MO(1):{'Tractions':13,'Pompes':36,'Dips':18}}
@@ -2126,7 +2130,7 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
           F();__t9.openForm(J);await W(300);lbReplSheet('Soulevé de terre');await W(120);R.push(Q('#gbox .findsub span').textContent);F();__t9.S.tmc.emT=10;location.hash='#outils-emom';await W(600);R.push($('preName').value);
           spBanner(J,[{x:{n:'Magnésium',u:'gélule'},key:'a',q:2,m:'m',t:'08:00'}]);await W(120);R.push(Q('#sp7rb small').textContent);spBannerHide();return R}""")
         ok(v==['Session B, Session C','100 pull-ups in one session','Deadlift','Deadlift','EMOM 10 × 1 min · 10 reps','Magnésium 2 capsules'],'AM en anglais, noms créés par l\'appli (séances d\'un programme, défi proposé, réglage EMOM) et noms d\'exercices traduits ; jamais deux séances du même nom %s'%v)
-        r=pg.evaluate("['avril','août','octobre','mai','Émilie','Alex','Yves','Yann','Diego','Hip thrust','Abdos','L-sit'].map(deMot)");ok(r==["d'avril","d'août","d'octobre",'de mai',"d'Émilie","d'Alex","d'Yves",'de Yann','de Diego','de Hip thrust',"d'Abdos",'de L-sit'],'AM élisions : '+' · '.join(r))
+        r=pg.evaluate("['avril','août','octobre','mai','Émilie','Alex','Yves','Yann','Marco','Hip thrust','Abdos','L-sit'].map(deMot)");ok(r==["d'avril","d'août","d'octobre",'de mai',"d'Émilie","d'Alex","d'Yves",'de Yann','de Marco','de Hip thrust',"d'Abdos",'de L-sit'],'AM élisions : '+' · '.join(r))
     step('AM',AM)
     # moments de prise changés : les jours passés ne bougent pas (B-094) ; renommer quand une séance contient les deux noms (B-095)
     def AO():

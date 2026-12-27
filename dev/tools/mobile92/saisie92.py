@@ -17,7 +17,7 @@ with sync_playwright() as p:
     R['vide']=ev("[...document.querySelectorAll('#cPerf .pf[data-pfx=\"0\"] .s9r:not(.s9hd) input')].map(i=>i.value)")
     R['lignes']=ev("document.querySelectorAll('#cPerf .pf[data-pfx=\"0\"] .s9r:not(.s9hd)').length")
     R['derniere']=ev("(document.querySelector('#cPerf .s9last')||{}).textContent||''")
-    # 2. erreur de Diego : 81 dans une série -> record 81, puis correction après coup
+    # 2. erreur signalée : 81 dans une série -> record 81, puis correction après coup
     pg.fill('#cPerf input[data-pk="r"]','81');pg.dispatch_event('#cPerf input[data-pk="r"]','input')
     ev("window.__noSum9=0");tap(pg,cdp,'#ok',wait=1200)
     R['celeb_lien']=pg.locator('#rec6 [data-s9rf]').count();pg.screenshot(path='out/rec6.png')

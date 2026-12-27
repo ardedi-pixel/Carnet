@@ -10,7 +10,7 @@ CHROME={'executable_path':'/usr/bin/google-chrome'} if os.path.exists('/usr/bin/
 U='http://127.0.0.1:8768/';LANG=sys.argv[1] if len(sys.argv)>1 else 'en';OUT=sys.argv[2] if len(sys.argv)>2 else str(DEV/'tools'/'out'/('manque_'+LANG+'.json'))
 TD=datetime.date.today().isoformat()
 SEED=json.load(open(DEV/'seed.json'));SEED.update({'musSeen':2,'th':'hiver','lang':LANG,'onb':True,'rest':[TD]})
-if os.environ.get('NAME'):SEED['name']=os.environ['NAME']  # v7.6 : un autre prénom que Diego (les phrases ne doivent pas dépendre du prénom)
+if os.environ.get('NAME'):SEED['name']=os.environ['NAME']  # v7.6 : un autre prénom que celui des données d'essai (les phrases ne doivent pas dépendre du prénom)
 SEED['carnet']=[{'id':'n1','c':'nut','t':'Repas','b':'Test','pin':True,'d':1764100000000,'u':1764150000000}]
 SEED['bw']=[{'d':'2026-11-05','v':77.6},{'d':'2026-11-19','v':78.1},{'d':TD,'v':78.4}];SEED['meas']={'taille':[{'d':TD,'v':82}],'brasG':[{'d':'2026-11-05','v':36},{'d':TD,'v':36.5}],'brasD':[{'d':'2026-11-05','v':36.5},{'d':TD,'v':37}],'clav':[{'d':TD,'v':41}],'haut':[{'d':TD,'v':1.78}]}
 def _dd(n):return (datetime.date.today()+datetime.timedelta(days=n)).isoformat()

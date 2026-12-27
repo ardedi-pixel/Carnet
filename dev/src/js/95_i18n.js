@@ -17,7 +17,7 @@ let DNE={};
 function dictNE(){const L=S.lang;if(DNE[L])return DNE[L];const D=DICT[L],o={};for(const k in D){const nk=noEmo(k);if(nk!==k&&!(nk in D))o[nk]=noEmo(D[k])}return DNE[L]=o}
 /* v7.6 : traduction plus sûre et centralisée
    1. texte exact ; 2. clé « mise en forme » (nombres {0}, prénom {N0}, mois {M0}, jours {D0}), avec puis sans le prénom
-      (un texte qui contient « Diego » ne dépend plus du prénom de la personne) ;
+      (un texte qui contient un prénom fixe ne dépend plus de celui de la personne) ;
    3. modèles à trou {*} : « Pyramide « {*} » prête » traduit la phrase et, à part, ce qui remplit le trou
       (nom d'exercice traduit s'il est connu, texte de l'utilisateur laissé tel quel). Fini les phrases à moitié traduites.
    Les résultats sont gardés en mémoire (même texte = même traduction, sans refaire le travail). */

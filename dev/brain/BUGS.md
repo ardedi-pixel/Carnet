@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-115 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-115 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par le propriétaire), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -119,7 +119,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Où : `wipeAll` dans `essai/index.html` (9.1.0-essai.1 et 2), en ligne depuis le 2026-12-13 et jusqu'à la publication de la 9.3.0.
 - Preuve : 8 séances dans la vraie appli, 0 après la suppression dans l'essai. Ses sauvegardes automatiques restaient (base séparée) [code].
 - Cause : les deux applis sont sur le même site, donc le même stockage. `dev/tools/essai.py` renommait les clés écrites entre guillemets, pas le filtre `/^carnet/i` de la suppression.
-- Correction : filtre `/^carnet-essai-/i` dans l'essai en ligne (devenu « 9.1.0-essai.3 ») et dans l'outil, qui s'arrête si une clé de la vraie appli est encore visée. Test : `dev/tools/surete.py`, cas `essai` (refuse l'ancien essai).
+- Correction : filtre `/^carnet-essai-/i` dans l'outil, qui s'arrête si une clé de la vraie appli est encore visée. L'essai corrigé (« 9.1.0-essai.3 ») n'a jamais été publié : le 2026-12-27, l'essai est retiré du site, remplacé par une page de fin qui rend les séances notées (D-2026-12-27-publie-93). Test : `dev/tools/surete.py`, cas `essai` (la vraie appli ne change pas, le fichier s'importe en entier).
 
 ### B-049 Sauvegardes automatiques arrêtées si le téléphone coupait la connexion à leur base [corrigé v9.3.0] [test]
 - Où : `bkDb`, `bkTx` (`15_backup.js`), depuis la 7.6 : une seule connexion, gardée ouverte. Une fois coupée (connu sur iPhone quand l'appli passe en arrière-plan), chaque sauvegarde échouait sans rien dire et l'historique paraissait vide, jusqu'au prochain démarrage.
@@ -262,7 +262,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Tests : le robot compare la position de la page avant et après chaque toucher (`saut()`), et `lisible` vérifie que la puce choisie est visible en entier ; versions abîmées dans `epreuve.py`. Déplacements voulus, listés dans `robot.py` (`VOULU`) : jour de nutrition et onglet de Compléments ouverts en haut, exercice déplacé qui reste sous le doigt, champ Nom manquant montré.
 
 ### B-073 Écrans vides, blancs ou noirs, avant l'animation d'ouverture [corrigé v9.3.0] [test]
-- Signalé par Diego (2026-12-25) : « quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash à l'écran genre des flash d'écrans blancs ».
+- Signalé par le propriétaire (2026-12-25) : « quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash à l'écran genre des flash d'écrans blancs ».
 - Où : à chaque ouverture, en 9.2.1 et avant. Filmé image par image dans Chromium et dans WebKit sous Linux (même famille de moteur que Safari, pas un iPhone) : après l'image de lancement noire du téléphone, un écran vide, puis un écran d'ouverture de la couleur du thème, presque blanc dans les thèmes clairs et sans personnage, puis d'un coup le personnage et un titre un peu différent.
 - Causes : `sw.js` demandait la page au site avant de montrer la copie du téléphone (jusqu'à 2 s) ; l'écran d'ouverture était vide dans la page et rempli par le code, donc après l'exécution de toute l'appli ; il prenait la couleur du thème alors que l'image de lancement d'iOS est toujours noire ; son titre attendait la police.
 - Correction : la page contient déjà l'écran d'ouverture complet (`body.html`) : fond noir et titre dessinés à la place exacte de l'image de lancement, personnage gardé du dernier usage (`splKeep`, `99_boot6.js`, clé `carnet-spl`) ; le code de l'appli attend que cette première image soit dessinée (`tail.html`, `va()`) ; `sw.js` ouvre la copie du téléphone tout de suite et cherche la nouvelle version derrière.
@@ -275,7 +275,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Où : le nombre de jours entre deux dates était recopié à chaque endroit, parfois arrondi vers le bas. Or le jour du passage à l'heure d'été ne dure que 23 h : il manquait une heure, donc un jour.
 - Effet en 9.2.1 : du passage à l'heure d'été jusqu'à celui d'hiver, le premier jour de chaque semaine d'un programme commencé avant affiche encore la semaine d'avant (`plWeekOf` : programme commencé le 1er mars 2027, le lundi 5 avril dit « semaine 5 » au lieu de 6). Dans la 9.3.0 en préparation, jamais publiée : volume, séries et durée « par semaine » de Progrès décalés (6 au lieu de 7).
 - Correction : un seul calcul dans toute l'appli, `jEntre(a,b)` (`app.js`), arrondi au jour ; plus aucune copie.
-- Pourquoi jamais vu : les tests tournaient à l'heure universelle, sans changement d'heure. `copie.py` met maintenant tous les tests à l'heure de Bruxelles, et `dev/tools/decale.py` rejoue un contrôle comme si on était un autre jour ; le contrôle `chiffres` le fait à chaque fois pour trois jours pièges (1er janvier à 0 h 10, 2 avril, prochain 29 février).
+- Pourquoi jamais vu : les tests tournaient à l'heure universelle, sans changement d'heure. `copie.py` met maintenant tous les tests à l'heure de Paris, et `dev/tools/decale.py` rejoue un contrôle comme si on était un autre jour ; le contrôle `chiffres` le fait à chaque fois pour trois jours pièges (1er janvier à 0 h 10, 2 avril, prochain 29 février).
 ### B-075 Défi du mois impossible le premier jour du mois [corrigé v9.3.0] [test]
 - Où : `chalSugg` (`50_rewards6.js`), carte facultative « Défi du mois » de l'accueil, présente en 9.2.1.
 - Effet : le rythme du mois était calculé dès le premier jour : une séance notée le 1er proposait « 33 séances » (plus que de jours dans le mois) et « 2 050 tractions ».
@@ -497,7 +497,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.
-- Preuve : signalé par Diego avec une capture (13 / 50 / 25 tapés, puis effacés).
+- Preuve : signalé par le propriétaire avec une capture (13 / 50 / 25 tapés, puis effacés).
 - Cause : les boutons Tractions / Pompes / Dips sous les champs (choix de la courbe) redessinaient toute la carte avec les valeurs enregistrées.
 - Correction : une seule rangée de noms (« n'en laisse que un ») : toucher une case montre sa courbe (`tstCurve`) sans redessiner les champs ; ce qui est tapé est gardé jusqu'à l'enregistrement, même si l'appli se recharge (`tstKeep`). Test : `voix921.py`. [obsolète depuis v9.3.0 : saisie et courbe séparées dans `72_tests.mjs`, `tstCurve` et `tstKeep` n'existent plus]
 
@@ -527,17 +527,17 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ### B-017 Répétitions d'un EMOM comptées comme record [corrigé v9.2.0] [test]
 - Où : `autoRecs`, `progData`, `pfRows0` (toute série comptait pour le record de répétitions), en 9.1.0. [obsolète depuis v9.3.0 : `progData` n'existe plus]
-- Preuve : signalé par Diego (EMOM de 10 min à 81 rép. noté en série : record de dips passé de 25 à 81) ; reproduit par `dev/tools/mobile92/saisie92.py`.
+- Preuve : signalé par le propriétaire (EMOM de 10 min à 81 rép. noté en série : record de dips passé de 25 à 81) ; reproduit par `dev/tools/mobile92/saisie92.py`.
 - Correction : formats d'exercice (`perf[x].fm`), `noMax` exclut EMOM et pyramide des records, de la progression et des propositions ; correction après coup « C'était un EMOM ou une pyramide ? » (`s9RecAsk`, `s9RecFix`). Après : record revenu à 25, EMOM noté à 81 sans toucher au record.
 
 ### B-016 Le bouton flottant du clavier couvrait « Enregistrer la séance » [corrigé v9.2.0] [test]
 - Où : `#kbNext` (« Suivant › / OK ✓ », `60_form6.js`), fixé en bas à droite au-dessus du clavier, en 9.1.0.
-- Effet : il fallait fermer le clavier, toucher le bouton de l'appli, puis « Enregistrer » (signalé par Diego).
+- Effet : il fallait fermer le clavier, toucher le bouton de l'appli, puis « Enregistrer » (signalé par le propriétaire).
 - Correction : bouton retiré ; la touche du clavier du dernier champ devient « OK » (`enterkeyhint`), RIR/RPE et assistance sautés par Suivant (`tabindex`). Test : `saisie92.py` (bouton absent), t16.
 
 ### B-015 Exercice ajouté par « Modifier la liste » impossible à cocher [corrigé v9.2.0] [test]
 - Où : sélecteur d'exercices du formulaire (`s9Pick`, `data-addx` dans `app.js`), en 9.1.0.
-- Preuve : signalé par Diego (« je suis obligé d'enregistrer la séance puis aller de remodifier la séance ») ; cause trouvée à la lecture : le mode « Modifier la liste » restait ouvert après « Terminé », la liste rouverte n'avait ni cases ni recherche.
+- Preuve : signalé par le propriétaire (« je suis obligé d'enregistrer la séance puis aller de remodifier la séance ») ; cause trouvée à la lecture : le mode « Modifier la liste » restait ouvert après « Terminé », la liste rouverte n'avait ni cases ni recherche.
 - Correction : le mode se ferme à la sortie du sélecteur, l'exercice créé est ajouté tout de suite à la séance, bouton « Valider la liste ». Test : `saisie92.py` (coché, puis cochable après réouverture).
 
 ### B-014 Saisie d'un nombre avec une virgule française [corrigé v9.1.0-essai.1] [test]
@@ -566,7 +566,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Correction : traductions ajoutées (`94_dict.js`) ; « Partir de » est maintenant un vrai texte (`.s9fl`). Contrôle : parcours complet en anglais (script temporaire de la session, non gardé).
 
 ### B-009 Langue néerlandaise retirée : utilisateurs basculés en anglais [corrigé v9.0.0] [test]
-- Décision de Diego (2026-12-13) : garder français et anglais seulement. À l'ouverture, `S.lang==='nl'` devient `'en'` (`10_core6.js`). Vérifié avec de vraies données de la 8.8.3 réglée en néerlandais (script temporaire de la session, non gardé).
+- Décision du propriétaire (2026-12-13) : garder français et anglais seulement. À l'ouverture, `S.lang==='nl'` devient `'en'` (`10_core6.js`). Vérifié avec de vraies données de la 8.8.3 réglée en néerlandais (script temporaire de la session, non gardé).
 
 ### B-008 Effort (RPE / RIR) des séries perdu à l'enregistrement [corrigé v9.0.0] [test]
 - Où (8.8.3) : `submitForm` (`app.js`) ne gardait que répétitions, charge, durée et assistance ; la fin du mode direct (`68_live.js`) aussi. Vérifié en rejouant la 8.8.3 : RPE 7 noté en direct, absent de la séance enregistrée. [obsolète depuis v9.0.0 pour `68_live.js` : fichier supprimé]
@@ -575,7 +575,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Tests : `dev/t16.py` (AA1, Q2) et migration réelle 8.8.3 → 9.0 (script temporaire de la session, non gardé : 23/23).
 
 ### B-007 Programme modifié : la séance appliquée un autre jour reprenait l'ancienne version [corrigé v8.8.3] [test]
-- Signalé par Diego le 2026-11-30.
+- Signalé par le propriétaire le 2026-11-30.
 - Où : copie `sn` de chaque séance prévue (`plGen`) ; `plDrop` / `plRegen` ne recréaient que les séances futures jamais touchées ; `plPick` reprenait la copie d'une séance prévue proche.
 - Effet : après modification du programme, les séances manquées, déplacées ou passées non faites gardaient les anciens exercices ; choisir « Séance A » dans le formulaire les reprenait.
 - Correction : `plFresh` remet à jour toutes les séances prévues non faites (appelée par `plSave` et `plBoot`) ; `plPick` part toujours du programme actuel. Séances faites : copie gardée.
@@ -630,7 +630,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ### B-v8.7-2 L'accueil affichait encore « N semaines d'affilée » (oubli de la phase 2) [corrigé v8.7.0]
 - Correction : remplacé par « séances ce mois ».
 
-### B-v8.5-1 Stats : deux cadres vides (capture de Diego) [corrigé v8.5.0] [test]
+### B-v8.5-1 Stats : deux cadres vides (capture du propriétaire) [corrigé v8.5.0] [test]
 - Cause : un exercice noté sans chiffres (ex. « Tractions » sans répétitions) arrêtait l'affichage avant la répartition musculaire et la récupération.
 - Correction : `progList` garde seulement les exercices avec au moins un chiffre ; `progData` lit aussi le détail par série (`perfHas`, `perfMax`) ; chaque panneau isolé (`statSafe`). Test : section X de `t16.py`. [obsolète depuis v9.3.0 : `progData` et `perfMax` n'existent plus]
 

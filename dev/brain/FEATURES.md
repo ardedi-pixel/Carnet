@@ -49,7 +49,7 @@ Ordre depuis v8.8.2 (celui d'avant la v8.1) [obsolète depuis v9.0.0, voir F-sea
 - Micro : service vocal du téléphone (`SpeechRecognition`). S'il manque, refuse ou se tait : message et micro du clavier, même résultat. Dans l'appli installée sur iPhone, l'écoute directe dépend de la version d'iOS (https://bugs.webkit.org/show_bug.cgi?id=225298) [hypothèse : pas essayé sur un vrai iPhone]. Le son passe par Apple ou Google, écrit dans l'écran et dans Confidentialité.
 
 ### F-seance9 Séance après coup, tableau de séries [fait v9.0.0]
-Pensé pour remplir la séance après l'entraînement (`61_seance9.js`). Ordre : jour, « Séance du programme », puis tout de suite le tableau Série · Charge · Répétitions · RIR ; lieu, type, moment et durée suivent, visibles (D-2026-12-13-refonte-9, à confirmer par Diego). Ajouter, supprimer, dupliquer une série ; ajouter (`#s9add`, sélecteur `s9Pick`), retirer, réordonner les exercices ; préremplissage depuis la dernière fois [obsolète depuis v9.2.0 : colonnes vides, voir F-formats92] ; « Partir de » une séance passée ; techniques avancées (lest, assistance, échauffement, dégressive, échec) repliées ; RPE / RIR facultatifs ; note par exercice ; brouillon automatique (`carnet-draft9`, « Reprendre ma saisie »). Les échauffements ne comptent pas dans le résumé (séries, répétitions, charge) ; RPE, RIR et type de série sont gardés à l'enregistrement (B-008). Résumé après enregistrement `s9Sum()` : faits seulement, jamais par-dessus un formulaire ouvert (B-011).
+Pensé pour remplir la séance après l'entraînement (`61_seance9.js`). Ordre : jour, « Séance du programme », puis tout de suite le tableau Série · Charge · Répétitions · RIR ; lieu, type, moment et durée suivent, visibles (D-2026-12-13-refonte-9, à confirmer par le propriétaire). Ajouter, supprimer, dupliquer une série ; ajouter (`#s9add`, sélecteur `s9Pick`), retirer, réordonner les exercices ; préremplissage depuis la dernière fois [obsolète depuis v9.2.0 : colonnes vides, voir F-formats92] ; « Partir de » une séance passée ; techniques avancées (lest, assistance, échauffement, dégressive, échec) repliées ; RPE / RIR facultatifs ; note par exercice ; brouillon automatique (`carnet-draft9`, « Reprendre ma saisie »). Les échauffements ne comptent pas dans le résumé (séries, répétitions, charge) ; RPE, RIR et type de série sont gardés à l'enregistrement (B-008). Résumé après enregistrement `s9Sum()` : faits seulement, jamais par-dessus un formulaire ouvert (B-011).
 
 ### F-detail-serie Détail par série, lest et assistance [fait v7.7.0, v8.2.0]
 Séries une par une ; poids du corps, lest et assistance distingués (`plSetRows`, `plSum`, `perfSets`). [obsolète depuis v9.0.0 pour `plSetRows` : remplacé par le tableau de séries, voir F-seance9]
@@ -57,7 +57,7 @@ Séries une par une ; poids du corps, lest et assistance distingués (`plSetRows
 ### F-reprise « Reprendre la dernière fois » [fait v8.6.0]
 Copie la dernière performance d'un exercice dans le formulaire en un geste (`pfReprise`). [obsolète depuis v9.3.0 : `pfReprise` retiré, plus appelé ; les séries reprises sont dans `61_seance9.js` (`s9Fill`, « Partir d'une séance passée »)]
 
-### F-live Mode séance [fait v7.8.0, repères v8.6.0, zone de commande v8.8.0] [obsolète depuis v9.0.0 : retiré, décision de Diego « Retirer, garder minuteur » ; une séance en cours devient un brouillon du formulaire]
+### F-live Mode séance [fait v7.8.0, repères v8.6.0, zone de commande v8.8.0] [obsolète depuis v9.0.0 : retiré, décision du propriétaire « Retirer, garder minuteur » ; une séance en cours devient un brouillon du formulaire]
 Série par série, repos automatique sur le minuteur indépendant, reprise après fermeture (`68_live.js`, `lvStart`, `lvDone`, `lvFinish`, `lvRef`). [obsolète depuis v9.0.0 : fichier supprimé]
 
 ### F-effort Effort RPE / RIR [fait v8.8.0]
@@ -105,11 +105,12 @@ Bloc-notes par catégories (`64_notes.js`, `noteOpen`) ; notes liées à un exer
 Poids, tour de taille, bras G/D, distance claviculaire, taille (`66_mesures.js`, `mzFields`, `bwSheet`).
 
 ### F-progres93 Progrès : une page courte, un seul moteur de graphiques [fait, non publié]
+S'ouvre sur Stats à chaque ouverture de l'appli (`v6Init`), puis garde le dernier sous-onglet touché ; ordre : Mesures, Stats, Records, Skills (D-2026-12-27-publie-93).
 Stats (`70_prog.mjs`, `renderStatsPage`) : une seule période pour toute la page (`S.db9p`), puis Évolution (une ligne par exercice, `prEvo`), Records battus, Régularité, Muscles ; le reste (lieux et types, récupération, EMOM / AMRAP / For Time, bilans, rapport) dans des lignes à ouvrir. Toucher un exercice ouvre sa fiche (`71_fiche.mjs`, `exSheet` : valeur, courbe, période, écart, plateau, records à ajuster, dernières séances). Records (`73_records.mjs`) : une ligne par record. Graphiques : `68_graph.mjs`, règles de lecture en tête du fichier. Règles de calcul : en tête de `dev/tools/chiffres.py`. Faits seulement, jamais de conseil ; 1RM toujours « ≈ ».
 Records : une seule lecture pour toutes les pages, dans l'ordre des dates (`recTop`, `recEv`, `app.js`, B-054). « Ajuster le record » : vers le haut = un record noté aujourd'hui ; vers le bas = une erreur corrigée, la bonne valeur garde sa date et le test max du même mois suit ; « Annuler » remet tout, objectifs compris (`setRec`, `goalKeep`, B-053).
 
 ### F-testmax93 Test max du mois : voir sans clavier [fait, non publié]
-`72_tests.mjs` (`renderTests`) : toucher Tractions, Pompes ou Dips montre la courbe ; « Noter décembre » ou « Modifier décembre » ouvre la saisie ; ce qui est tapé reste tapé jusqu'à l'enregistrement. Demande de Diego (2026-12-23), D-2026-12-23-progres-93.
+`72_tests.mjs` (`renderTests`) : toucher Tractions, Pompes ou Dips montre la courbe ; « Noter décembre » ou « Modifier décembre » ouvre la saisie ; ce qui est tapé reste tapé jusqu'à l'enregistrement. Demande du propriétaire (2026-12-23), D-2026-12-23-progres-93.
 Une valeur baissée ou retirée corrige aussi le record qu'elle avait donné ; tout vider retire le test du mois, avec « Annuler » (B-053). Un de ces trois exercices renommé dans la bibliothèque garde sa case et ses résultats (`names`, B-056).
 
 ### F-progres9 Progrès : 3 indicateurs [fait v9.0.0]
@@ -180,9 +181,9 @@ Depuis la 9.3 (non publiée) : texte agrandi jusqu'à 150 % sans mot coupé ni l
 
 ## Retirés (ne pas réintroduire sans demande)
 
-- Mode séance en direct (`68_live.js`) [retiré v9.0.0] (décision de Diego ; le minuteur reste)
-- Néerlandais [retiré v9.0.0] (demande de Diego ; appareils en néerlandais passés en anglais)
-- Assistant de séance [retiré v8.5.0] (demande de Diego)
+- Mode séance en direct (`68_live.js`) [retiré v9.0.0] (décision du propriétaire ; le minuteur reste)
+- Néerlandais [retiré v9.0.0] (demande du propriétaire ; appareils en néerlandais passés en anglais)
+- Assistant de séance [retiré v8.5.0] (demande du propriétaire)
 - Compétition (dépendait de claude.ai) et synchronisation « compte Claude » [retiré v8.5.0]
 - Badges de fréquence, de séries d'affilée, récompenses surprises, perso musclé [retiré v8.6.0]
 - XP, niveaux, médailles, carte de jeu des Skills [retiré v8.1.0]
@@ -192,21 +193,21 @@ Depuis la 9.3 (non publiée) : texte agrandi jusqu'à 150 % sans mot coupé ni l
 ## Règles par module (texte d'origine)
 
 ### Système d'illustrations de saison (v7.1, `src/js/56_ill7.js`)
-- `seaNow()` = saison active : celle du thème de saison (`printemps`, `ete`, `automne`, `hiver`, ou « Selon la saison ») ; avec un autre thème (Nuit, Minimal…), la **saison réelle** (déc.-fév. hiver, mars-mai printemps, juin-août été, sept.-nov. automne). Choix de Diego.
+- `seaNow()` = saison active : celle du thème de saison (`printemps`, `ete`, `automne`, `hiver`, ou « Selon la saison ») ; avec un autre thème (Nuit, Minimal…), la **saison réelle** (déc.-fév. hiver, mars-mai printemps, juin-août été, sept.-nov. automne). Choix du propriétaire.
 - `illScene(lieu,{who,fam})` : décor large 160 x 100 (cartes de séance, semaine, accueil, partages). Street propre à chaque saison ; garage et salle montrent la saison par la porte ou les fenêtres. `who:1` ajoute le perso.
 - `illTile('train'|'rest',{place,fam})` : scène portrait 48 x 88 des cases du calendrier, servie en `<img>` (data URL mise en cache par clé saison | type | lieu | exercice | perso).
 - `illDay(k)` : séance → entraînement (tractions, dips, squat ; **salle = développé couché**, pose `CH_POSE.bench`) ; repos → transat (été), **pique-nique** (printemps), couverture et feuilles (automne), sac de couchage près d'un bonhomme de neige (hiver), avec « Zzz » ; jour vide → rien.
 - Accueil (v7.3) : **toucher le perso = une répétition** de l'exercice montré (`illScene(…,{rep:1})`, `mascRep()` dans `40_home6.js`) : traction, dips, squat, développé couché (barre à la poitrine) ; perso « Femme » à la salle : **hip thrust** (`i7hip()`, aussi dans le calendrier). `.who7` porte `data-ex` et `data-rd`. Dans Chrome chaque `<svg>` imbriqué a sa propre horloge SMIL (pour figer une image : pause + heure sur chaque `<svg>`).
 - `illGround()` (sol du perso de l'accueil), `i7bandSvg()` (paysage coloré au-dessus de la barre d'onglets, variable CSS `--sband`). [obsolète depuis v9.3.0 : seulement pour `illGround`, retiré]
 - Règle : **aucun dessin ne dépend de la date de la séance** ; tout passe par `seaNow()`. Chaque élément porte `data-sea` (utilisé par les tests).
-- Printemps varié (demande de Diego) : pommiers en fleurs, arbres verts, tulipes, papillons, pas seulement des cerisiers.
+- Printemps varié (demande du propriétaire) : pommiers en fleurs, arbres verts, tulipes, papillons, pas seulement des cerisiers.
 - L'attribut `html[data-season]` n'existe qu'avec un thème de saison (jamais vide : les règles CSS testent sa présence).
 
 ### Nutrition « carnet » (v7.2, `src/js/62_nutri.js`)
-- Principe de Diego : **l'appli n'est pas un coach**. Elle enregistre et affiche ; elle ne calcule ni ne recommande d'objectif. Ne pas réintroduire de calcul de besoins, d'idées de repas, de conseils automatiques ni de phrases « dans ta cible ».
+- Principe du propriétaire : **l'appli n'est pas un coach**. Elle enregistre et affiche ; elle ne calcule ni ne recommande d'objectif. Ne pas réintroduire de calcul de besoins, d'idées de repas, de conseils automatiques ni de phrases « dans ta cible ».
 - Page : jour (flèches + sélecteur de date), compteurs Kcal et Prot (mangé / objectif / reste, deux barres), journal (toucher = modifier, retirer avec annulation), ajout rapide (nom, quantité, kcal, prot ; la base d'aliments ne sert qu'à préremplir selon les grammes), raccourcis en un geste (favoris, repas enregistrés v7.0, récents), jours précédents (7 ou 30 j + moyenne), boutons « Mes objectifs » et « Carnet nutrition ». v9.3 : la base (`58_foods.js`) ne garde que ce qui sert, kcal, protéines et portions ; glucides, lipides, fibres et micronutriments, plus affichés depuis la 9.0, sont dans le commit 3470f4d [code] [fait, non publié].
 - Données `S.nut` : `kG`, `pG` (objectifs saisis, 0 = aucun), `days[date] = {b,l,d,s,w}` (rangement par moment, non affiché), `pins` (favoris `{n,q,k,p}`). Entrée : `{f:'q', n, q, g:100, v:[kcal, prot, 0, 0, 0], t}`. Les anciennes clés (goal, sex, age, ht, act, tf, auto, tgt, fav, my, meals, rec) restent dans les données.
-- Pas d'API externe (choix de Diego : marche hors ligne).
+- Pas d'API externe (choix du propriétaire : marche hors ligne).
 
 ### Carnet de notes (v7.2, `src/js/64_notes.js`)
 - `S.carnet = [{id, c, t, b, pin, d, u}]`, catégories `nut`, `train`, `ex`, `prog`, `misc`. Aussi simple qu'un bloc-notes : créer, modifier, supprimer (annulation), épingler, filtrer, rechercher. Enregistrement pendant la frappe et à la fermeture de la feuille. Les notes du guide des exercices (`S.notes[exercice]`) s'affichent dans « Exercices » sans être copiées. Ne pas en faire un système complexe.

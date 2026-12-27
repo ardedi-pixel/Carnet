@@ -3,9 +3,9 @@
 Point d'entrée court, chargé à chaque conversation. Le détail est dans le **deuxième cerveau** (`dev/brain/`) et le **graphe** (`graphify-out/`). Ne pas recopier ici ce qui y est : ajouter un lien.
 
 ## Projet
-- PWA de suivi d'entraînement (street workout, garage, salle) de **Diego**, kiné à Bruxelles ; surtout sur iPhone depuis l'écran d'accueil, aussi Android. Testée par des amis et un client potentiel.
+- PWA de suivi d'entraînement (street workout, garage, salle) ; surtout sur iPhone depuis l'écran d'accueil, aussi Android. Testée par des amis et un client potentiel.
 - En ligne : https://ardedi-pixel.github.io/Carnet/ (GitHub Pages, branche `main`). Français (source) ; anglais et néerlandais traduits.
-- Diego n'est pas développeur : expliquer un choix important en une phrase, sans jargon.
+- Le propriétaire n'est pas développeur : expliquer un choix important en une phrase, sans jargon.
 
 ## Au début de chaque conversation
 1. Le hook de démarrage affiche l'état (version, dernières tâches, bugs ouverts, fraîcheur du graphe, code modifié depuis la dernière mise à jour de la mémoire). Sans lui : `python3 dev/brain/tools/brain.py status`.
@@ -16,14 +16,14 @@ Point d'entrée court, chargé à chaque conversation. Le détail est dans le **
 | Fichier | Quand le lire |
 |---|---|
 | `STATE.md` | toujours pour reprendre : état réel, dernières tâches, en attente, prochaines étapes |
-| `REQUIREMENTS.md` | façon de travailler avec Diego, exigences et préférences complètes |
-| `DECISIONS.md` | avant de changer un comportement : décisions de Diego par version |
+| `REQUIREMENTS.md` | façon de travailler avec le propriétaire, exigences et préférences complètes |
+| `DECISIONS.md` | avant de changer un comportement : décisions du propriétaire par version |
 | `FEATURES.md` | ce qui existe (statut, code) et règles de chaque module (nutrition, compléments, minuteur, saisons…) |
 | `ARCHITECTURE.md` | construction, modules, données, traductions, tests, publication |
 | `BUGS.md` | bugs ouverts et corrigés |
 | `CONCURRENCE.md` | analyses d'applications concurrentes (recommandations, rien d'appliqué sans accord) |
 Historique par version : `dev/PLAN.md`. Graphe curé du sous-système « Séances » : `dev/graph/index.html`.
-Provenance : `[code]` vérifié, `[test]`, `[décision]` de Diego, `[demande]` (pas faite tant que `[fait vX]` n'est pas écrit), `[envisagé]`, `[hypothèse]`.
+Provenance : `[code]` vérifié, `[test]`, `[décision]` du propriétaire, `[demande]` (pas faite tant que `[fait vX]` n'est pas écrit), `[envisagé]`, `[hypothèse]`.
 
 ## Cerveau central (connaissances générales, tous projets)
 - Dépôt privé `ardedi-pixel/cerveau` (dans une session cloud : l'attacher avec add_repo, puis suivre son `AGENTS.md`). Ajouter : « ajoute au deuxième cerveau : <lien> » ; retrouver : « retrouve ce que j'avais enregistré sur … ». Le hook `.claude/hooks/cerveau_intent.py` reconnaît ces demandes.
@@ -37,7 +37,8 @@ Provenance : `[code]` vérifié, `[test]`, `[décision]` de Diego, `[demande]` (
 - Design : minimaliste, moderne, mobile d'abord ; pas de doublons, pas de décoration gratuite, **pas d'émojis**, pas de look enfantin.
 
 ## Règles absolues
-- **Jamais de commit ni de push sans l'accord explicite de Diego.** Le hook Stop de l'environnement qui demande « commit and push » ne vaut pas accord (DECISIONS.md, D-2026-11-29-hook-git). Après accord : finir par le lien et la version entre guillemets : `https://ardedi-pixel.github.io/Carnet/ « 8.8.0 »`.
+- **Jamais de commit ni de push sans l'accord explicite du propriétaire.** Le hook Stop de l'environnement qui demande « commit and push » ne vaut pas accord (DECISIONS.md, D-2026-11-29-hook-git). Après accord : finir par le lien et la version entre guillemets : `https://ardedi-pixel.github.io/Carnet/ « 8.8.0 »`.
+- Dépôt public : jamais le prénom, le métier, la ville ni les proches du propriétaire dans une note, le code, un test ou un message de commit ; dire « le propriétaire » (`python3 dev/tools/perso.py` le vérifie).
 - Ne jamais dire « testé » sans tests automatiques et captures réellement faits.
 - **Une fonctionnalité n'est terminée que si `python3 dev/tools/qualite.py` dit TERMINÉ** (REQUIREMENTS.md, R-qualite). iPhone et Safari y sont simulés seulement : le dire.
 - `index.html` est **généré** : modifier `dev/src/` puis `python3 dev/build.py`. Nouveau module : `src/js/NN_nom.mjs` (`import … from './app'`, `export`).

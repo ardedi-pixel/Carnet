@@ -1,4 +1,4 @@
-/* ===================== v9.2.1 : dicter sa séance (demande de Diego, 2026-12-23) =====================
+/* ===================== v9.2.1 : dicter sa séance (demande du propriétaire, 2026-12-23) =====================
    « J'ai fait 4 séries de 12 dips à 10 kilos, ensuite tractions 8, 8 et 7 » : les exercices, dans l'ordre, avec leurs séries.
    - Écoute : service vocal du téléphone (SpeechRecognition). S'il manque ou refuse (certaines versions d'iPhone, appli
      installée), le même champ se remplit avec le micro du clavier ou au clavier. Carnet n'enregistre aucun son.

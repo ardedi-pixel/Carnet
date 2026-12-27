@@ -12,7 +12,7 @@ for i,d in enumerate(['2026-10-02','2026-10-06','2026-10-09','2026-10-13','2026-
     S.append(sess(d,'street' if i%2 else 'salle',['Tractions','Dips','Bench press'],{'Tractions':{'s':4,'r':10+i%4,'kg':0},'Bench press':{'s':4,'r':8,'kg':70+i}},feel=3))
 for d in ['2026-11-02','2026-11-05','2026-11-09','2026-11-12','2026-11-16','2026-11-19','2026-11-20','2026-11-21','2026-11-22','2026-11-23','2026-11-24','2026-11-25']:
     S.append(sess(d,'garage',['Tractions','Pompes','Rowing haltère'],{'Tractions':{'s':4,'r':12,'kg':0},'Rowing haltère':{'s':3,'r':10,'kg':24}},dur=45,feel=2))
-DATA={'v':4,'sessions':S,'rest':[],'comps':[],'decoys':[],'recs':[{'id':'r1','name':'Tractions','unit':'reps','hist':[{'d':'2026-10-01','v':12},{'d':'2026-11-10','v':14}]}],'demo':False,'upd':1,'name':'Diego','fav':['Tractions','Dips'],'onb':True,
+DATA={'v':4,'sessions':S,'rest':[],'comps':[],'decoys':[],'recs':[{'id':'r1','name':'Tractions','unit':'reps','hist':[{'d':'2026-10-01','v':12},{'d':'2026-11-10','v':14}]}],'demo':False,'upd':1,'name':'Sacha','fav':['Tractions','Dips'],'onb':True,
  'bw':[{'d':'2026-10-01','v':77},{'d':'2026-11-01','v':78.2}],'goal':4,
  'presets':[{'id':'pold','k':'pyr','name':'Ma vieille','c':{'pyStart':1,'pyTop':8,'pyStep':1,'pyShape':'ud','pyMode':'prog','pyFix':30,'pyAnch':[[1,15],[5,30],[8,60]]}}],
  'live':{'start':int(time.time()*1000)-600000,'place':'salle','types':[],'feel':0,'note':'','ex':[{'n':'Tractions','done':[True,False],'r':'','kg':''}]},
@@ -53,7 +53,7 @@ try:
     pg.goto(U);pg.wait_for_timeout(3600)
     if pg.locator('#bil').count():pg.click('#bilOk')
     pg.wait_for_timeout(300)
-    ok(txt(pg,'#hello')=='Salut Diego !' and pg.locator('#figs').is_visible(),'B home header + figs')
+    ok(txt(pg,'#hello')=='Salut Sacha !' and pg.locator('#figs').is_visible(),'B home header + figs')
     ok(pg.locator('.wdot').count()==7 and pg.locator('.wdot.on').count()>=2,'B week bubbles')
     hc=txt(pg,'#hCards');ok('Astuce du jour' in hc and 'Dernière séance' in hc,'B home cards (tip, last session)')
     pg.screenshot(path=SH+'v5_home.png',full_page=True)
@@ -104,14 +104,14 @@ try:
     pg.click('#tPlus');pg.wait_for_timeout(300)
     ok(pg.locator('#plusSeg button').count()==3 and txt(pg,'#hello')=='Échauffement','B Plus > Échauffement')
     pg.click('[data-wum="salle"]');pg.wait_for_timeout(100);w=txt(pg,'#wuBox')
-    ok(all(t in w for t in ['5 min de vélo','Chauffer la colonne avec des rotations de colonne','Rotations de cou pour les cervicales','Juste la coiffe des rotateurs','Rotations externes','Rotations internes','monter en charge','1 minute de repos','mobilité et de souplesse']) and 'Diego' not in w,'B salle warm-up texts')
+    ok(all(t in w for t in ['5 min de vélo','Chauffer la colonne avec des rotations de colonne','Rotations de cou pour les cervicales','Juste la coiffe des rotateurs','Rotations externes','Rotations internes','monter en charge','1 minute de repos','mobilité et de souplesse']) and 'Sacha' not in w,'B salle warm-up texts')
     pg.fill('#wuW','70');pg.wait_for_timeout(100);c=txt(pg,'#wuCalc');ok('35 kg' in c and '52,5 kg' in c and '62,5 kg' in c,'B 70 kg -> 5 x 35 kg: '+c)
     pg.screenshot(path=SH+'v5_wu.png',full_page=True)
     pg.click('[data-wum="street"]');pg.wait_for_timeout(100);w=txt(pg,'#wuBox')
     ok(all(t in w for t in ['corde à sauter','Coiffe des rotateurs','Omoplates','Pecs','Biceps','Triceps','Dislocations','Rotations d\'épaule avec les anneaux']) and 'articulaire' not in w,'B street warm-up texts')
     pg.screenshot(path=SH+'v5_wu_street.png',full_page=True)
     pg.click('[data-xt="adv"]');pg.wait_for_timeout(300);a=txt(pg,'#advBox')
-    ok(txt(pg,'#hello')=='Conseils' and '2 min 45' in a and 'demander conseil à Diego' in a,'B Conseils page')
+    ok(txt(pg,'#hello')=='Conseils' and '2 min 45' in a and 'demander conseil à Sacha' in a,'B Conseils page')
     pg.click('[data-adv="rest"]');pg.wait_for_timeout(300);ok(pg.locator('#tmo').is_visible() and '3:00' in txt(pg,'#tBig') or '2:59' in txt(pg,'#tBig'),'B advice starts a 3 min rest');pg.click('#tmo [data-tm="stop"]')
     pg.click('[data-xt="tuto"]');pg.wait_for_timeout(300)
     ok(txt(pg,'#hello')=='Tutos' and pg.locator('#guideList .gcard').count()>5,'B Tutos page with guide')
@@ -147,7 +147,7 @@ try:
     pg.goto(U+'#calendrier');pg.wait_for_timeout(300);pg.click('[data-k="2026-11-25"]');pg.click('#detail [data-more]');pg.wait_for_timeout(200)
     with pg.expect_download() as dl:pg.click('[data-sact^="share:"]')
     d=dl.value;d.save_as(SH+'v5_card.png');ok(d.suggested_filename.startswith('seance-'),'B share image')
-    ok(txt(pg,'#hello')=='Salut Diego !','B calendar header "Salut Diego !"')
+    ok(txt(pg,'#hello')=='Salut Sacha !','B calendar header "Salut Sacha !"')
     ctx.close()
     # ---------- C : pop-up « bon retour » ----------
     D2=dict(DATA);D2['v']=4;D2['bilanSeen']='2026-10';D2['lastSeen']=int(time.time()*1000)-8*3600*1000;D2.pop('live',None)

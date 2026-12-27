@@ -18,7 +18,7 @@ ETALON="""()=>{const f=()=>{const a=performance.now(),o=[];for(let i=0;i<4e4;i++
 # compte les images demandées par l'appli (requestAnimationFrame), note les tâches longues, et l'heure où l'appli est prête (son code part après la première image : ouverture.py)
 GUET="(()=>{let ok;Object.defineProperty(window,'CARNET_OK',{configurable:true,get:()=>ok,set:v=>{ok=v;window.__pret=performance.now()}});const r=requestAnimationFrame;window.__img=0;window.requestAnimationFrame=f=>r(t=>{window.__img++;f(t)});window.__long=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__long.push(Math.round(e.duration)))).observe({entryTypes:['longtask']})}catch(e){}})();"
 def ouvre(p,th,jeu='enorme',ral=RAL):
-    b=p.chromium.launch(executable_path=CH);c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,locale='fr-FR',timezone_id='Europe/Brussels',service_workers='block',has_touch=True)
+    b=p.chromium.launch(executable_path=CH);c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,locale='fr-FR',timezone_id='Europe/Paris',service_workers='block',has_touch=True)
     d=jeux.donnees(jeu);d.update(th=th,splash='off')
     c.add_init_script("if(location.protocol!=='about:'){localStorage.setItem('carnet-seances',%s);['carnet-info','carnet-inst'].forEach(k=>localStorage.setItem(k,'x'));localStorage.setItem('carnet-bkn',String(Date.now()));window.__noSum9=1}"%json.dumps(json.dumps(d))+GUET)
     g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:140]));s=c.new_cdp_session(g)

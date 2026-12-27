@@ -6,7 +6,7 @@ les tests tournent, et rien ne reste allumé après.
 Dans un programme : with copie.site() as url: …"""
 import os,sys,shutil,subprocess,tempfile,threading,contextlib,time
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
-os.environ.setdefault('TZ','Europe/Brussels');time.tzset()   # heure de Belgique pour tous les tests et leur navigateur : sans elle, le changement d'heure ne se voit pas (autre pays : TZ=America/New_York devant la commande)
+os.environ.setdefault('TZ','Europe/Paris');time.tzset()   # heure de Paris pour tous les tests et leur navigateur : sans elle, le changement d'heure ne se voit pas (autre pays : TZ=America/New_York devant la commande)
 RAC=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))
 VERSION="(document.documentElement.innerHTML.match(/const APP_V='([\\d.]+)'/)||[])[1]||'?'"   # à évaluer dans une page : la version qui s'est vraiment ouverte
 def fichiers():

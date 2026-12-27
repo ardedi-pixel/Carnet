@@ -12,7 +12,7 @@ de Safari) ; la dernière minute se fait sur le téléphone."""
 import sys,os,re,json,time,hashlib,subprocess,fcntl,shutil,tempfile,calendar,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 T=os.path.dirname(os.path.abspath(__file__));DEV=os.path.dirname(T);RAC=os.path.dirname(DEV);sys.path.insert(0,T)
-import copie
+import copie,perso
 NOTE=os.path.join(DEV,'qualite.json');SITE='https://ardedi-pixel.github.io/Carnet/'
 lis=lambda p:open(os.path.join(RAC,p),encoding='utf-8').read()
 def empreinte():
@@ -109,11 +109,12 @@ def securite(u):
         t=open(p,encoding='utf-8',errors='ignore').read()
         for n,x in(('adresse e-mail',r'[\w.+-]+@(?:gmail|hotmail|outlook|yahoo|icloud|skynet|proximus)\.\w+'),('clé secrète',r'\b(?:ghp_|github_pat_|sk-ant-|sk-proj-|AKIA)[A-Za-z0-9_-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY')):
             if re.search(x,t):P.append(n+' dans '+f)
+    P+=['détail personnel dans '+x for x in perso.cherche()[:6]]   # dépôt public : ni prénom, ni métier, ni ville du propriétaire (perso.py)
     c=re.findall(r'^\s*-\s*(\S+)\s*$',lis('_config.yml'),re.M) if os.path.exists(os.path.join(RAC,'_config.yml')) else []
     P+=['notes de projet servies comme pages web : '+x for x in('CLAUDE.md','dev/','graphify-out/') if x not in c]
     # tout fichier posé à côté de l'appli part sur le site avec elle : une sauvegarde personnelle, un essai, une copie oubliée. Un nouveau genre de fichier s'ajoute exprès à PUBLIE
     P+=['fichier inattendu, il serait publié : '+f for f in copie.fichiers() if not re.fullmatch(PUBLIE,f)]
-    return not P,'aucune requête extérieure, CSP stricte, ni adresse ni clé dans le dépôt public, notes de projet hors du site, aucun fichier inattendu' if not P else ' | '.join(P[:8])
+    return not P,'aucune requête extérieure, CSP stricte, ni adresse, ni clé, ni détail personnel dans le dépôt public, notes de projet hors du site, aucun fichier inattendu' if not P else ' | '.join(P[:8])
 def regressions(u):
     """Les anciennes fonctions marchent toujours (t16)"""
     c,o=py('t16_par.py','6',cwd=DEV,CARNET=u);m=re.search(r'^TOTAL (\d+) / (\d+)',o,re.M);ok=bool(m) and m[1]==m[2] and re.search(r'^ERRORS \[\]$',o,re.M) and 'arrêtée' not in o
@@ -230,6 +231,11 @@ def en_ligne():
             try:urllib.request.urlopen(SITE+f+'?t=%d'%time.time(),timeout=40).close();P.append(f+' : note de projet servie comme page web')
             except urllib.error.HTTPError as e:
                 if e.code!=404:P.append(f+' : réponse %d'%e.code)
+        for f in('essai/sw.js','essai/version.json','essai/manifest.webmanifest'):   # l'essai 9.1 est terminé : il ne reste que sa page de fin
+            if not os.path.exists(os.path.join(RAC,f)):
+                try:urllib.request.urlopen(SITE+f+'?t=%d'%time.time(),timeout=40).close();P.append(f+' : ancien essai encore en ligne')
+                except urllib.error.HTTPError as e:
+                    if e.code!=404:P.append(f+' : réponse %d'%e.code)
         if P:return False,'%d fichiers, %d problème(s) : '%(len(L),len(P))+' | '.join(P[:6])
         from playwright.sync_api import sync_playwright
         with copie.site(d) as u,sync_playwright() as p:

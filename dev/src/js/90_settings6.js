@@ -1,6 +1,6 @@
 /* ===================== v6 : réglages et personnalisation ===================== */
 const SETSUB={profil:['Profil','user','Prénom, surnom, objectifs'],perso:['Personnage et icône','camera','Ton perso, ta photo, l\'icône'],apparence:['Apparence','palette','Thème, couleurs, police, taille'],accueil:['Accueil et onglets','layout','Cartes et ordre des onglets'],seance:['Séance','weight','Effort (RPE, RIR), propositions'],messages:['Messages','chat','Ton, message à l\'ouverture, encouragements'],sons:['Sons','sound','Bips, volume, voix'],langue:['Langue','globe','Français, English'],donnees:['Mes données','data','Export, sauvegarde, confidentialité']};
-const LANGS=[['fr','Français'],['en','English']]; /* v9.0 : néerlandais retiré (décision de Diego) */
+const LANGS=[['fr','Français'],['en','English']]; /* v9.0 : néerlandais retiré (décision du propriétaire) */
 const sw=(on)=>'<i class="sw6'+(on?' on':'')+'"></i>';
 const tgl=(k,on,t,sub)=>'<button type="button" class="tglrow" data-t6="'+k+'" aria-pressed="'+!!on+'"><span><b>'+t+'</b>'+(sub||'')+'</span><i></i></button>';
 const chips6=(k,list,cur)=>'<div class="chips">'+list.map(x=>'<button type="button" class="chip" data-c6="'+k+':'+x[0]+'" aria-pressed="'+(String(cur)===String(x[0]))+'">'+x[1]+'</button>').join('')+'</div>';

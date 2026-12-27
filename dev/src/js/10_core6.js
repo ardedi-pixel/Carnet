@@ -82,7 +82,7 @@ Object.assign(THEMES,{
  hiver:{n:'Hiver',season:'winter',acc:'#7fd3ff',v:{bg:'#0a1220',card:'#121e33',card2:'#192841',ink:'#eef5ff',mute:'#93a8c6',line:'#22344f'},top:seaTop('winter','#0d1b36'),ti:'#ffffff',bgi:'radial-gradient(800px 500px at 100% 0%,rgba(127,211,255,.16),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(140,160,255,.1),transparent 60%)',f:'classique'}
 });
 const TH_SEAS=['saison','printemps','ete','automne','hiver'];
-/* saison du moment (Belgique) : printemps mars-mai, été juin-août, automne sept-nov, hiver déc-fév */
+/* saison du moment (hémisphère nord) : printemps mars-mai, été juin-août, automne sept-nov, hiver déc-fév */
 function seasonNow(){const m=new Date().getMonth()+1;return m>=3&&m<=5?'printemps':m>=6&&m<=8?'ete':m>=9&&m<=11?'automne':'hiver'}
 const thKey=()=>{const k=THEMES[S.th]?S.th:'nuit';return THEMES[k].auto?seasonNow():k};
 const FONTS={classique:['Classique','"Archivo","Arial Black",system-ui,sans-serif','"Inter",system-ui,sans-serif'],
@@ -105,7 +105,7 @@ function v6Load(){S.th=THEMES[S.th]?S.th:(S.theme==='light'?'minimal':'nuit');if
   if(typeof nutLoad==='function')nutLoad();if(typeof notesLoad==='function')notesLoad();
   if((+S.v||0)<8)S.v=8;
   if(S.v<9){ /* v7.2 : Carnet de notes (onglet masqué par défaut, carte sur l'accueil après Nutrition) */
-    if(!S.tabs.off.includes('notes'))S.tabs.off.push('notes');S.ptab='mz';const i=S.cards.findIndex(c=>c.k==='notes'),c=i>=0?S.cards.splice(i,1)[0]:{k:'notes',on:true};c.on=true;const j=S.cards.findIndex(x=>x.k==='nutri');S.cards.splice(j>=0?j+1:S.cards.length,0,c);S.v=9}
+    if(!S.tabs.off.includes('notes'))S.tabs.off.push('notes');const i=S.cards.findIndex(c=>c.k==='notes'),c=i>=0?S.cards.splice(i,1)[0]:{k:'notes',on:true};c.on=true;const j=S.cards.findIndex(x=>x.k==='nutri');S.cards.splice(j>=0?j+1:S.cards.length,0,c);S.v=9}
   if(S.v<10){ /* v7.2 : nouvel accueil (scène + widgets) : widget Progrès après le Carnet, « À la une » coupée (réactivable dans Réglages) */
     const i=S.cards.findIndex(c=>c.k==='prog'),c=i>=0?S.cards.splice(i,1)[0]:{k:'prog',on:true};c.on=true;const j=S.cards.findIndex(x=>x.k==='notes');S.cards.splice(j>=0?j+1:S.cards.length,0,c);const u=S.cards.find(x=>x.k==='une');if(u)u.on=false;S.v=10}
   if(S.v<11){ /* v8.6 (audit) : plus de message automatique à l'ouverture (réactivable dans Réglages > Messages) ; pour un nouvel utilisateur, Nutrition et Compléments masqués (activables) et pas de message d'encouragement après une séance */

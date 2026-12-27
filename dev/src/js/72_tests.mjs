@@ -1,5 +1,5 @@
 /* ===================== v9.3 : test max du mois (Progrès > Records) =====================
-   Demande de Diego (2026-12-23) : « pouvoir cliquer sans que ça ouvre mon clavier ».
+   Demande du propriétaire (2026-12-23) : « pouvoir cliquer sans que ça ouvre mon clavier ».
    - Toucher Tractions, Pompes ou Dips montre sa courbe, rien d'autre : ce sont des boutons, plus des champs.
    - « Noter décembre » (ou « Modifier décembre ») transforme la même rangée en champs ; « Annuler » revient en arrière.
    - v9.2.1 : une seule rangée de noms ; ce qui est tapé reste tapé (brouillon de la session), oublié une fois enregistré.

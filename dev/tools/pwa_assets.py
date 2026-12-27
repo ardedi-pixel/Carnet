@@ -25,7 +25,7 @@ with sync_playwright() as p:
         ctx=b.new_context(viewport={'width':1200,'height':630},device_scale_factor=1,service_workers='block');ctx.add_init_script(INIT)
         pg=ctx.new_page();pg.goto(U);pg.wait_for_timeout(2500);pg.evaluate(CARD);pg.wait_for_timeout(600)
         pg.screenshot(path=str(OUT/'og-image.png'));ctx.close();print('og-image.png')
-    ctx=b.new_context(viewport={'width':360,'height':780},device_scale_factor=3,is_mobile=True,has_touch=True,service_workers='block',locale='fr-BE',timezone_id='Europe/Brussels',user_agent='Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36')
+    ctx=b.new_context(viewport={'width':360,'height':780},device_scale_factor=3,is_mobile=True,has_touch=True,service_workers='block',locale='fr-BE',timezone_id='Europe/Paris',user_agent='Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36')
     ctx.add_init_script(INIT);pg=ctx.new_page()
     for i,(h,_) in enumerate(VUES,1):
         pg.goto('about:blank');pg.goto(U+'#'+h);pg.wait_for_function('()=>window.CARNET_OK');pg.wait_for_timeout(2600)

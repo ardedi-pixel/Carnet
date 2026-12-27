@@ -153,10 +153,13 @@ def sansbase(b):
     t=A.locator('#bkGo').inner_text();ok(t=='Remplacer sans sauvegarde' and len(ids(A))==n,'remplacer sans sauvegarde possible : c\'est dit avant, rien n\'est encore changé',[t,len(ids(A))])
     A.click('#bkGo');A.wait_for_timeout(500);v=len(ids(A));A.click('#snack button');A.wait_for_timeout(400);ok(v==0 and len(ids(A))==n,'… et « Annuler » remet les données d\'avant',[v,len(ids(A))]);c.close()
 def essai(b):
-    # la version d'essai (essai/) partage le stockage du site : « Supprimer toutes mes données » ne doit toucher que ses propres clés
-    c=ctx(b,jeux.donnees('peu'));A=page(c);n=len(ids(A));A.close();B=c.new_page();B.goto(U.replace('index.html','essai/'));B.wait_for_timeout(2500);B.evaluate("()=>{for(const s of ['#onb','#inst','#splash']){const e=document.querySelector(s);if(e)e.remove()}location.hash='#reglages-donnees'}");B.wait_for_timeout(500)
-    v=B.evaluate("Object.keys(localStorage).filter(k=>/^carnet-essai-/.test(k)).length");B.evaluate("document.querySelector('[data-wipeopen]').click()");B.fill('#wpQ','supprimer');B.evaluate("document.getElementById('wpGo').click()");B.wait_for_timeout(2600)
-    ok(v>0 and n>0 and len(ids(B))==n,'version d\'essai : supprimer ses données ne touche pas à celles de la vraie appli',[v,n,len(ids(B))]);c.close()
+    # la version d'essai 9.1 est terminée : à son adresse (essai/), une seule page. Ce qui y a été noté se récupère dans la vraie appli, que cette page ne touche pas
+    E=jeux.donnees('moyen');[x.update(id='e%d'%i) for i,x in enumerate(E['sessions'])];n=len(E['sessions']);X=U.replace('index.html','essai/')
+    c=ctx(b,jeux.donnees('peu'));A=page(c,'#reglages-donnees',900);v=ids(A);A.evaluate("t=>localStorage.setItem('carnet-essai-seances',t)",json.dumps(E));B=c.new_page();B.goto(X);t=B.inner_text('main');ok('%d séances'%n in t and B.is_visible('#s') and ids(A)==v,'fin de l\'essai : la page dit combien de séances y sont, la vraie appli ne change pas',[B.url,t,len(ids(A))])
+    if not B.is_visible('#s'):c.close();return
+    with B.expect_download() as d:B.click('#s')
+    f=open(d.value.path(),encoding='utf-8').read();B.close();A.click('[data-bk="imp"]');A.fill('#bk7c',f);A.click('[data-bk="code"]');A.wait_for_timeout(500);A.click('#bkGo');A.wait_for_timeout(900);w=ids(A);ok(set(w)==set(v)|{x['id'] for x in E['sessions']} and not A.er,'… son fichier s\'importe dans la vraie appli : toutes les séances, aucune perdue',[len(v),n,len(w),A.er]);c.close()
+    c=ctx(b,jeux.donnees('peu'));B=c.new_page();B.goto(X);bien=bientot(B,"()=>!location.pathname.includes('essai')&&window.CARNET_OK");ok(bien and len(ids(B))==len(v),'… rien n\'y a été noté : elle mène tout droit à la vraie appli',B.url);c.close()
 def bientot(p,js,arg=None,ms=9000):
     """attend un résultat au lieu d'une durée fixe : sur une machine chargée, une restauration prend plus d'une demi-seconde"""
     try:p.wait_for_function(js,arg=arg,timeout=ms);return True

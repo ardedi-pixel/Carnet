@@ -11,7 +11,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='fFeel'||!form)return;con
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('#fFeel');if(r&&form&&!form.feel){form.feel=+r.value;setTimeout(()=>r.dispatchEvent(new Event('input',{bubbles:true})),0)}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fclr]')&&form){form.feel=0;feel6r()}});
 function feel6r(){const w=document.querySelector('.feel6');if(!w)return;const p=document.createElement('div');p.className='chips feel';w.replaceWith(p);feel6()}
-/* ---- S7 : le clavier ne cache jamais le champ ; v9.2 : bouton flottant « Suivant / OK » retiré (demande de Diego : il cachait
+/* ---- S7 : le clavier ne cache jamais le champ ; v9.2 : bouton flottant « Suivant / OK » retiré (demande du propriétaire : il cachait
    « Enregistrer la séance » et doublait les touches du clavier) ---- */
 let kbEl=null;
 function kbFields(){const b=document.querySelector('#sheet.open .box');return b?[...b.querySelectorAll('input:not([type=range]):not([type=date]):not([type=search]):not([type=checkbox]),textarea')].filter(x=>x.offsetParent!==null):[]}

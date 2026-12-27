@@ -6,7 +6,7 @@ de mois, nouvel an, changement d'heure, 29 février. Les bugs de calendrier ne s
 import sys,os,time,datetime as dt,runpy,multiprocessing
 multiprocessing.set_start_method('fork')   # les processus lancés par l'outil gardent l'horloge décalée
 j,outil=sys.argv[1:3];_t,_l,_s=time.time,time.localtime,time.strftime
-os.environ.setdefault('TZ','Europe/Brussels');time.tzset()
+os.environ.setdefault('TZ','Europe/Paris');time.tzset()
 K=int(dt.datetime.fromisoformat(j if len(j)>10 else j+' 10:00').timestamp()-_t())
 time.time=lambda:_t()+K
 time.localtime=lambda s=None:_l(_t()+K if s is None else s)

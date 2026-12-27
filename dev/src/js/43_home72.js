@@ -1,4 +1,4 @@
-/* ===================== v7.2 : accueil « Immersif » (choix de Diego : piste C) avec les widgets de la piste B =====================
+/* ===================== v7.2 : accueil « Immersif » (choix du propriétaire : piste C) avec les widgets de la piste B =====================
    - la scène de saison en grand avec le perso (illScene, seaNow) ; toucher = petit saut + message (ton choisi dans Réglages) ;
      décor selon l'heure (D3) en voile léger sur le ciel ; « Mascotte » dans Réglages : Visible (grande scène), Discrète (scène basse), Masquée (sans perso) ;
    - les trois chiffres de la semaine posés sur la scène ;

@@ -1,5 +1,5 @@
 /* ===================== v9.3 : Progrès > Stats, une seule page courte =====================
-   Demande de Diego (2026-12-23) : « c'est l'onglet le plus long et le moins bien fait, celui que j'utilise le moins, alors que
+   Demande du propriétaire (2026-12-23) : « c'est l'onglet le plus long et le moins bien fait, celui que j'utilise le moins, alors que
    c'est censé être le plus important ». Remplace 70_stats9.js, les panneaux de 70_stats6.js et la page de app.js :
    8 panneaux, 6,6 écrans, trois choix de période, deux fois les mêmes barres, un exercice à la fois dans une liste.
    Une seule période pour toute la page, puis, dans l'ordre des questions qu'on se pose :

@@ -1,5 +1,5 @@
 /* ===================== v7.2 : Mesures ; v7.4 : tour de bras (gauche, droit), distance claviculaire, taille =====================
-   Premier sous-onglet de Progrès (#mesures). Un espace de suivi, sans conseil :
+   Progrès > Mesures (#mesures). Un espace de suivi, sans conseil :
    dernières mesures, ajout en un geste, consigne de pesée, courbe dans le temps, historique modifiable.
    Données : S.bw [{d,v}] (kg) ; S.meas.taille, brasG, brasD, clav [{d,v}] (cm) ; S.meas.haut [{d,v}] (m).
    S.meas.bras (ancien tour de bras sans côté, v6) reste lu et affiché (« sans côté »). */

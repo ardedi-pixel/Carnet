@@ -1,14 +1,14 @@
-# Exigences et préférences de Diego
+# Exigences et préférences du propriétaire
 
 > Texte d'origine du CLAUDE.md (v8.8.0) conservé mot pour mot, puis les exigences ajoutées depuis. Étiquettes : voir `dev/brain/README.md`.
 
 ## Le projet et la personne
-- PWA de suivi d'entraînement (street workout, garage, salle) de **Diego**, kiné à Bruxelles. Utilisée surtout sur iPhone, depuis l'écran d'accueil. Il la fait tester à des amis et à un client potentiel.
+- PWA de suivi d'entraînement (street workout, garage, salle). Utilisée surtout sur iPhone, depuis l'écran d'accueil. Son propriétaire la fait tester à des amis et à un client potentiel.
 - En ligne : https://ardedi-pixel.github.io/Carnet/ (GitHub Pages, branche `main`).
 - Langue : français (l'appli est aussi traduite en anglais et en néerlandais).
-- Diego n'est pas développeur professionnel : expliquer les choix importants en une phrase, sans jargon.
+- Le propriétaire n'est pas développeur professionnel : expliquer les choix importants en une phrase, sans jargon.
 
-## Comment travailler avec Diego
+## Comment travailler avec le propriétaire
 - **Réponses très courtes** (il a demandé le « mode caveman ») tant qu'il ne demande pas autre chose.
 - Rôle attendu : développeur web senior, designer UI/UX, product designer, architecte, QA. Être force de proposition ; si une meilleure approche existe, la recommander.
 - **Clarifier avant de coder** quand une demande est vague ou que plusieurs directions sont possibles : 2 à 4 questions avec des propositions concrètes et une option recommandée. Ne pas poser de question inutile quand c'est clair.
@@ -18,28 +18,29 @@
 - **Ne jamais commit ni push sans son accord explicite.** Quand il l'a donné, finir par le lien et la version entre guillemets : `https://ardedi-pixel.github.io/Carnet/ « 8.8.0 »`.
 - Ne jamais dire « testé » sans l'avoir réellement testé (tests automatiques + captures).
 - Tenir `dev/PLAN.md` à jour à chaque version (section « vX.Y.Z »).
+- Dépôt public : ne jamais y écrire le prénom, le métier, la ville ni les proches du propriétaire (notes, code, tests, données d'essai, messages de commit) ; dire « le propriétaire », prénom d'exemple « Sacha ». Vérifié par `dev/tools/perso.py` (D-2026-12-27-publie-93). [décision]
 
 ## Préférences validées depuis la v8.8.0
 
 ### R-qualite Contrôle qualité avant de dire « terminé » (2026-12-23) [demande] [fait, non publié]
-- Demande de Diego : « avant de considérer une fonctionnalité comme terminée, il doit vérifier qu'elle fonctionne réellement. Par exemple : Le code compile-t-il ? La fonctionnalité fonctionne-t-elle sur iPhone ? Les données sont-elles conservées après fermeture ? Les anciennes fonctionnalités fonctionnent-elles toujours ? Les erreurs sont-elles correctement gérées ? Le déploiement fonctionne-t-il ? Si un contrôle échoue, la fonctionnalité ne doit pas être déclarée terminée. »
+- Demande du propriétaire : « avant de considérer une fonctionnalité comme terminée, il doit vérifier qu'elle fonctionne réellement. Par exemple : Le code compile-t-il ? La fonctionnalité fonctionne-t-elle sur iPhone ? Les données sont-elles conservées après fermeture ? Les anciennes fonctionnalités fonctionnent-elles toujours ? Les erreurs sont-elles correctement gérées ? Le déploiement fonctionne-t-il ? Si un contrôle échoue, la fonctionnalité ne doit pas être déclarée terminée. »
 - Application : `python3 dev/tools/qualite.py` doit afficher TERMINÉ pour la version exacte annoncée. Correspondance : compile = `construit`, `code` ; iPhone = `iphone`, `mobile`, `robot`, `lisible`, `ouverture`, `webkit` (simulés, jamais Safari ni un vrai iPhone : le dire) ; données gardées = `surete`, `majour` ; anciennes fonctions = `regressions`, `chiffres`, `images` (images à partager) ; erreurs = `surete`, `abime` ; sauvegarde reçue de quelqu'un = `pieges` ; déploiement = `version`, `majour`, puis `en-ligne` après publication.
 - « Une application avec 15 fonctionnalités parfaitement exécutées vaut mieux qu'une application avec 50 fonctionnalités approximatives. » : ne rien ajouter seulement pour enrichir.
 - Compte rendu d'un audit : « présente-moi uniquement » les améliorations réellement effectuées, les problèmes importants corrigés, les optimisations encore recommandées, les éventuelles limitations restantes. Le 2026-12-27 : « fais-moi une liste concrète et complète de toutes les modifications, améliorations apportées à l'application […] sans me dire les bugs réglés » : les bugs restent dans `BUGS.md`, plus dans le message. [demande]
-- Travail long : Diego ne savait plus ce qui se faisait (« interminable », 2026-12-27) : dire souvent, en une phrase, ce qui est en cours et ce qu'il reste ; ne plus rien ajouter dès que ses demandes sont faites. [demande]
+- Travail long : le propriétaire ne savait plus ce qui se faisait (« interminable », 2026-12-27) : dire souvent, en une phrase, ce qui est en cours et ce qu'il reste ; ne plus rien ajouter dès que ses demandes sont faites. [demande]
 
 ### R-style Réponses en mode caveman [décision]
-- Diego a activé le mode caveman (`/caveman`, 2026-11-29) : réponses très courtes, en français, la réponse d'abord, sans formule ni récapitulatif inutile.
+- Le propriétaire a activé le mode caveman (`/caveman`, 2026-11-29) : réponses très courtes, en français, la réponse d'abord, sans formule ni récapitulatif inutile.
 - Jamais raccourcir : noms de fichiers, fonctions, variables, chemins, commandes, erreurs, versions.
 - Garder les avertissements avant une action destructive ou difficile à annuler.
 - Un sujet important (choix, risque, résultat de test) reste expliqué en une phrase sans jargon.
 
 ### R-plugins Outils demandés [demande]
 - 2026-11-29 : « installe le skill contexte mode, ponytail, caveman » puis « installe contexte keep et graphify pour te créer un second cerveau pour économiser des tokens, omniroute aussi ».
-- Installés par Diego depuis les cartes : Caveman (1.3.2), context-keep (0.7.0), code-graph [fait]. Absents du catalogue : ponytail, omniroute, plugin graphify (le paquet Python `graphifyy` est utilisé à la place) [fait].
+- Installés par le propriétaire depuis les cartes : Caveman (1.3.2), context-keep (0.7.0), code-graph [fait]. Absents du catalogue : ponytail, omniroute, plugin graphify (le paquet Python `graphifyy` est utilisé à la place) [fait].
 
 ### R-cerveau Deuxième cerveau permanent (2026-11-29) [demande] [fait, non publié]
-Demande complète de Diego (13 points), retenue ici dans l'ordre :
+Demande complète du propriétaire (13 points), retenue ici dans l'ordre :
 1. Caveman pour réduire les tokens entrants (historiques, fichiers, journaux, résultats d'outils) et sortants (réponses longues, répétitions), sans jamais détruire une information technique ; mesurer les économies quand c'est possible ; ne pas confondre réponses courtes et économie réelle.
 2. Graphify pour représenter le projet : architecture, fichiers, composants et relations, fonctionnalités, dépendances, données, services, interactions, décisions, problèmes connus, modifications ; interrogeable sans relire tout le code.
 3. Mémoire à niveaux : (1) point d'entrée court, (2) mémoire détaillée complète (spécifications, exigences, décisions et raisons, bugs et corrections, contraintes, fonctionnalités, modifications, demandes en attente, préférences, informations des conversations), (3) graphe reliant fonctionnalité ↔ code, décision ↔ raisons, bug ↔ correction, exigence ↔ composants, modification ↔ conséquences, (4) historique et sources. Les résumés sont des index, **jamais des remplacements destructifs**. Distinguer : vérifié dans le code, décision confirmée, demande, hypothèse, envisagé, terminé. **Ne jamais présenter une demande comme déjà développée.**
@@ -54,10 +55,10 @@ Demande complète de Diego (13 points), retenue ici dans l'ordre :
 12. Préparer et, si possible, réaliser un test dans une deuxième conversation indépendante ; ne jamais prétendre l'avoir fait sans l'avoir fait.
 13. Bilan final A à H (installation, architecture, visualisation, fiabilité, continuité, économie, utilisation, reprise).
 
-Message de reprise prévu par Diego pour une nouvelle conversation : « Nous continuons le développement de mon application. Consulte ton deuxième cerveau, retrouve l'état exact du projet, mes exigences, mes préférences, les décisions déjà prises, les bugs corrigés et les dernières tâches effectuées. Ne réanalyse que ce qui est nécessaire et continue à partir de là. »
+Message de reprise prévu par le propriétaire pour une nouvelle conversation : « Nous continuons le développement de mon application. Consulte ton deuxième cerveau, retrouve l'état exact du projet, mes exigences, mes préférences, les décisions déjà prises, les bugs corrigés et les dernières tâches effectuées. Ne réanalyse que ce qui est nécessaire et continue à partir de là. »
 
 ### R-cerveau-central Cerveau central personnel, multimodal et permanent (2026-11-30) [demande] [fait, non publié]
-Demande de Diego, retenue dans l'ordre :
+Demande du propriétaire, retenue dans l'ordre :
 1. Deux niveaux séparés : un **cerveau central personnel** (connaissances générales, ressources, sources originales, recherche transversale, indépendant des projets, de Claude Code, du modèle et de l'outil ; portable, sauvegardable, documenté, lisible par d'autres assistants) et des **mémoires de projet** indépendantes entre elles, qui peuvent consulter le cerveau central. Jamais de mélange automatique d'informations privées ou propres à un projet avec le cerveau central ; liens entre domaines seulement quand ils apportent de la valeur.
 2. Domaines : IA, programmation, entrepreneuriat, business, investissement, sport, productivité, études, recherche personnelle, apprentissage, création de projets ; mémoire globale, thématique, et par projet.
 3. Ajout simple par message (« Ajoute au deuxième cerveau : [lien] », « Mémorise cette ressource pour mes futurs projets », plusieurs liens à la fois) : récupérer, identifier le sujet, extraire, synthèse fidèle, concepts et méthodes, classer, enregistrer, indexer dans Graphify, confirmation finale (ressource, sujet, connaissances, catégorie, emplacement, indexation). Ressource inaccessible : dire pourquoi, jamais de fausse confirmation.

@@ -8,6 +8,6 @@
 | `audit.py [profil…]` | cibles sous 44 / 24 px par écran, déplacer un exercice, reporter une séance, bilan du mois ; écrit `audit.json` |
 | `en91.py` | textes 9.1 en anglais (aucun texte français), point décimal |
 | `caps91.py` | captures 390 × 844 et 375 × 667, 4 saisons + Nuit + Minimal, débordement, contraste AA, champs sous 16 px |
-| `essai_chk.py` | version d'essai (`essai/`) : bandeau, version, données séparées, service worker, polices, fichiers manquants |
+| `essai_chk.py` | version d'essai (`essai/`, retirée en 9.3.0 ; à relancer seulement pour un nouvel essai) : bandeau, version, données séparées, service worker, polices, fichiers manquants |
 
 Le toucher passe par CDP (`Input.dispatchTouchEvent`) dans Chromium : ce n'est ni Safari ni un vrai téléphone. Résultats de la 9.1 : `dev/PLAN.md`, v9.1.0.

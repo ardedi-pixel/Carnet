@@ -16,7 +16,7 @@ Mémoire détaillée et permanente du projet. Le point d'entrée court est `CLAU
 | Fichier | Contenu |
 |---|---|
 | `STATE.md` | état réel : version, dernières tâches, en attente, prochaines étapes, envisagé, historique des versions |
-| `REQUIREMENTS.md` | Diego, façon de travailler, exigences et préférences validées |
+| `REQUIREMENTS.md` | le propriétaire, façon de travailler, exigences et préférences validées |
 | `DECISIONS.md` | décisions confirmées, par version, avec le code concerné |
 | `FEATURES.md` | inventaire des fonctionnalités (statut, code) et règles de chaque module |
 | `ARCHITECTURE.md` | construction, modules, données, traductions, tests, publication, outils de mémoire |
@@ -32,10 +32,10 @@ Le CLAUDE.md complet d'avant le deuxième cerveau (39,7 Ko) : `git show 9080e96:
 
 - `[code]` vérifié dans le code (fichier, fonction ; commit indiqué en tête de fichier ou dans l'entrée)
 - `[test]` vérifié par un test automatique ou une reproduction
-- `[décision]` décision confirmée par Diego
-- `[demande]` demandé par Diego : **pas fait** tant que `[fait …]` n'est pas ajouté
+- `[décision]` décision confirmée par le propriétaire
+- `[demande]` demandé par le propriétaire : **pas fait** tant que `[fait …]` n'est pas ajouté
 - `[fait vX.Y.Z]` terminé et publié dans cette version ; `[fait, non publié]` terminé mais pas sur `main`
-- `[envisagé]` piste non décidée ; `[refusé]` écarté par Diego ; `[retiré vX]` supprimé de l'appli
+- `[envisagé]` piste non décidée ; `[refusé]` écarté par le propriétaire ; `[retiré vX]` supprimé de l'appli
 - `[hypothèse]` non vérifié
 - `[obsolète depuis vX]` remplacé : garder le texte, ajouter la nouvelle information à côté
 

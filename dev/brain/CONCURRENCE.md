@@ -1,9 +1,9 @@
 # Applications concurrentes : analyses et recommandations
 
-Recommandations seulement : rien n'est appliqué à Carnet sans l'accord explicite de Diego. Carnet garde son identité : il enregistre, affiche et propose avec la raison ; ce n'est pas un coach. Provenance : `[source]` lu sur la page, `[code]` vérifié dans Carnet, `[envisagé]` proposition.
+Recommandations seulement : rien n'est appliqué à Carnet sans l'accord explicite du propriétaire. Carnet garde son identité : il enregistre, affiche et propose avec la raison ; ce n'est pas un coach. Provenance : `[source]` lu sur la page, `[code]` vérifié dans Carnet, `[envisagé]` proposition.
 
 ## CoachOS, page « TNF Coaching App » (lue le 2026-12-05)
-Source : https://www.coachos-app.com/tnf (page marketing, environ 7 800 caractères, lue en entier ; rendu visuel non vu). Envoyée par Diego comme inspiration, pas comme modèle.
+Source : https://www.coachos-app.com/tnf (page marketing, environ 7 800 caractères, lue en entier ; rendu visuel non vu). Envoyée par le propriétaire comme inspiration, pas comme modèle.
 
 ### Ce que c'est `[source]`
 - Application de musculation personnalisée pour l'athlète (pas d'outil pour coach), vendue au nom d'un coach (« TNF »). « AI-powered personalized programming & nutrition ».
@@ -37,9 +37,9 @@ Source : https://www.coachos-app.com/tnf (page marketing, environ 7 800 caractè
 - Rien pour le street workout ni le garage ; aucune mention du hors-ligne ni de la propriété des données.
 
 ### Recommandations pour Carnet `[envisagé]` (par ordre de valeur pour l'effort)
-1. **Démarrage guidé, sans coach** : trois questions (lieu : street, garage, salle ; matériel ; jours habituels), puis **proposition** de modèles de programme existants avec la raison (« 3 jours, barre et anneaux : modèle A »). Diego ou l'utilisateur valide ; rien n'est créé sans accord.
+1. **Démarrage guidé, sans coach** : trois questions (lieu : street, garage, salle ; matériel ; jours habituels), puis **proposition** de modèles de programme existants avec la raison (« 3 jours, barre et anneaux : modèle A »). Le propriétaire ou l'utilisateur valide ; rien n'est créé sans accord.
 2. **Bilan de fin de séance** : à l'enregistrement, une carte courte avec les groupes musculaires travaillés (répartition déjà calculée), le volume et un record éventuel. Elle réutilise F-repartition, sans nouvelle donnée.
-3. **Consignes de kiné par exercice** (différence forte) : deux ou trois points techniques et une erreur fréquente, écrits par Diego, affichés en mode séance (texte et petit schéma local, pas de vidéo externe).
+3. **Consignes techniques par exercice** (différence forte) : deux ou trois points techniques et une erreur fréquente, écrits par le propriétaire, affichés en mode séance (texte et petit schéma local, pas de vidéo externe).
 4. **Feuille de route du planificateur** : vue des 4 à 8 semaines à venir du programme actif, avec les séances prévues et faites ; lecture seule.
 5. **Autorégulation proposée, jamais imposée** : quand le RPE / RIR montre une séance très facile ou très dure, proposer d'ajuster la prochaine charge avec la raison ; l'utilisateur accepte ou refuse.
 

@@ -12,8 +12,11 @@
 
 Aucune donnée n'est envoyée : tout est local (git, fichiers, graphify).
 """
-import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
+import difflib, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+import perso
 
 ROOT = Path(__file__).resolve().parents[3]
 BRAIN = ROOT / 'dev' / 'brain'
@@ -27,6 +30,12 @@ MEM_FILES = ['CLAUDE.md'] + ['dev/brain/' + f for f in ('README.md', 'STATE.md',
 SEARCH_FILES = MEM_FILES + ['dev/PLAN.md']
 CHARS_PER_TOKEN = 2.15             # mesuré : CLAUDE.md d'origine, 38 715 caractères = 18 026 tokens (Opus 5.5, 2026-11-30)
 CLAUDE_MD_BUDGET = 8000             # octets : au-delà, le point d'entrée devient trop lourd
+
+
+def reformulee(l, lignes):
+    """Ligne qui citait une personne (retiré en v9.3, dépôt public) : gardée si une ligne de la mémoire contient, dans l'ordre, tous ses autres mots."""
+    a, k = re.findall(r'\w+', l), 2 * len(perso.reperes(l))   # le mot lui-même et son mot de liaison (« de », « à »…)
+    return bool(k) and any(len(a) - k <= len(b) and len(set(a) - set(b)) <= k and sum(x.size for x in difflib.SequenceMatcher(None, a, b, False).get_matching_blocks()) >= len(a) - k for b in lignes)
 
 
 def rel(p):
@@ -146,7 +155,7 @@ def status(hook=False):
     branch = git('rev-parse', '--abbrev-ref', 'HEAD') or '?'
     head = git('log', '-1', '--format=%h %s')[:90]
     dirty = [l for l in git('status', '--porcelain').split('\n') if l.strip()]
-    out.append('# Deuxième cerveau : Carnet (PWA de Diego)')
+    out.append('# Deuxième cerveau : Carnet (PWA du propriétaire)')
     out.append('Version du code : %s · branche %s · dernier commit : %s' % (app_version(), branch, head or '?'))
     if dirty:
         out.append('Non commité : %d fichier(s) (%s)' % (len(dirty), ', '.join(l[3:] for l in dirty[:6]) + (' …' if len(dirty) > 6 else '')))
@@ -158,9 +167,9 @@ def status(hook=False):
     if last:
         out.append('## Dernières tâches')
         out += [re.sub(r'\*\*', '', l)[:170] for l in last[:3]]
-    wait = [l for l in section_text(st, 'En attente de Diego').split('\n') if l.startswith('- ')]
+    wait = [l for l in section_text(st, 'En attente du propriétaire').split('\n') if l.startswith('- ')]
     if wait:
-        out.append('## En attente de Diego')
+        out.append('## En attente du propriétaire')
         out += [l[:170] for l in wait[:3]]
     bugs = [t for t, _, _ in sections('dev/brain/BUGS.md') if t.startswith('B-') and '[ouvert]' in t]
     out.append('## Bugs ouverts (BUGS.md) : %d' % len(bugs))
@@ -483,7 +492,8 @@ def check():
     old = subprocess.run(['git', 'show', ORIGIN_COMMIT + ':CLAUDE.md'], cwd=ROOT, capture_output=True, text=True).stdout
     if old:
         mem = '\n'.join((ROOT / f).read_text(encoding='utf8') for f in MEM_FILES)
-        lost = [l for l in old.split('\n') if l.strip() and l.strip() not in mem]
+        lignes = [re.findall(r'\w+', x) for x in mem.split('\n')]
+        lost = [l for l in old.split('\n') if l.strip() and l.strip() not in mem and not reformulee(l, lignes)]
         (errs if lost else oks).append("CLAUDE.md d'origine (%s) : " % ORIGIN_COMMIT + ('%d lignes perdues, ex. %r' % (len(lost), lost[0][:90]) if lost else 'chaque ligne conservée dans la mémoire'))
     else:
         warns.append("CLAUDE.md d'origine introuvable dans git (clone partiel) : contrôle de conservation sauté")
@@ -496,6 +506,8 @@ def check():
             for m in pat.finditer(p.read_text(encoding='utf8', errors='ignore')):
                 leaks.append('%s : %s…' % (f, m.group(0)[:6]))
     (errs if leaks else oks).append('Secrets et adresses e-mail : ' + ('trouvés : %s' % leaks[:5] if leaks else 'aucun dans la mémoire ni le graphe'))
+    found = perso.cherche()
+    (errs if found else oks).append('Détails personnels (dépôt public) : ' + ('%d, ex. %s' % (len(found), ', '.join(found[:5])) if found else 'aucun'))
     # 5. fraîcheur du graphe et synchronisation
     meta = load(GMETA, {})
     if not meta:

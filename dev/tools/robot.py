@@ -214,7 +214,7 @@ def parcours(arg):
     def neuf(p):
         """un navigateur neuf : la page de l'appli, et une page à part pour mesurer les couleurs"""
         b=p.chromium.launch(executable_path=CH)
-        c=b.new_context(viewport={'width':opt.get('w',390),'height':opt.get('h',844)},is_mobile=True,has_touch=True,locale='en-GB' if opt.get('lang')=='en' else 'fr-BE',reduced_motion='reduce',service_workers='block',timezone_id='Europe/Brussels',**({'user_agent':TEL[opt['tel']]} if opt.get('tel') else {}))
+        c=b.new_context(viewport={'width':opt.get('w',390),'height':opt.get('h',844)},is_mobile=True,has_touch=True,locale='en-GB' if opt.get('lang')=='en' else 'fr-BE',reduced_motion='reduce',service_workers='block',timezone_id='Europe/Paris',**({'user_agent':TEL[opt['tel']]} if opt.get('tel') else {}))
         if opt.get('tel')=='iphone':c.add_init_script(iphone.SANS)   # sans ce que Safari n'a pas
         if opt.get('lang')=='en':D=i18n_static.load_dict();c.add_init_script('window.__dico=new Set(%s);window.__frv=new Set(%s);'%(json.dumps(list(D)),json.dumps(sorted(i18n_static.seuls_fr(D)))))
         c.add_init_script(graine(jeu,**{k:v for k,v in opt.items() if k in('th','lang','fsz','dens','noms')},**({'splash':'off'} if opt.get('photos') else {}))+('window.__tout=1;' if ecran=='accueil' else ''));c.add_init_script(AIDE.replace('window.__rb=','addEventListener("DOMContentLoaded",()=>{window.__rb=',1).rstrip().rstrip(';')+'});'+'addEventListener("DOMContentLoaded",()=>{'+lisible.JS+'});')

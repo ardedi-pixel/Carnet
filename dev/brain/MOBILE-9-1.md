@@ -1,9 +1,9 @@
 # Cahier 9.1 : application mobile, fiabilité, expérience au toucher
 
-> Demande de Diego du 2026-12-13, après la publication de la 9.0.0. Texte gardé mot pour mot ci-dessous [demande]. Étiquettes : voir `README.md`.
+> Demande du propriétaire du 2026-12-13, après la publication de la 9.0.0. Texte gardé mot pour mot ci-dessous [demande]. Étiquettes : voir `README.md`.
 
-## Décisions de Diego (2026-12-13) [décision]
-- Vrais téléphones : **version d'essai** à une adresse séparée (`…/Carnet/essai/`), données séparées des vraies données, bandeau « ESSAI » ; Diego et sa copine testent sur leurs téléphones ; publication pour tous seulement après son feu vert. L'adresse resservira pour les versions suivantes.
+## Décisions du propriétaire (2026-12-13) [décision]
+- Vrais téléphones : **version d'essai** à une adresse séparée (`…/Carnet/essai/`), données séparées des vraies données, bandeau « ESSAI » ; le propriétaire et un proche testent sur leurs téléphones ; publication pour tous seulement après son feu vert. L'adresse resservira pour les versions suivantes. (Essai terminé, retiré du site en v9.3.0 : D-2026-12-27-publie-93.)
 - Face ID / empreinte (7D) : **étude seulement**, pas de code.
 - Pas de nouvel onglet ; pas de nouvelle fonction parallèle ; l'architecture (PWA) est gardée.
 
@@ -423,7 +423,7 @@ Ma priorité n’est plus d’augmenter le nombre de fonctionnalités de l’app
 
 ---
 
-## Étude : déverrouillage par Face ID / empreinte (décision de Diego : « Étude seulement (Recommandé) », aucun code) [envisagé]
+## Étude : déverrouillage par Face ID / empreinte (décision du propriétaire : « Étude seulement (Recommandé) », aucun code) [envisagé]
 - Possible dans une appli web installée : WebAuthn (clé d'accès, « passkey ») demande Face ID, Touch ID ou l'empreinte Android. Safari le permet depuis iOS 16, Chrome Android aussi.
 - Limite principale : Carnet n'a ni compte ni serveur. Sans serveur, la vérification se fait seulement sur le téléphone : c'est un verrou de confort (comme un écran de code), pas une vraie protection. Les données restent lisibles par quelqu'un qui débloque le téléphone et ouvre les outils du navigateur.
 - Vraie protection = chiffrer les données avec une clé tirée de Face ID (extension PRF de WebAuthn, iOS 18 et Android récents). Risque : clé d'accès supprimée, nouveau téléphone ou bug du système = données illisibles pour toujours. Il faudrait une sauvegarde chiffrée de secours (le fichier « Exporter avec un mot de passe » existe déjà).

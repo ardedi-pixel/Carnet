@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ouverture de l'appli : ni écran blanc, ni saut, ni attente du réseau (v9.3, demande de Diego : « des flash d'écrans blancs » avant l'animation).
+"""Ouverture de l'appli : ni écran blanc, ni saut, ni attente du réseau (v9.3, demande du propriétaire : « des flash d'écrans blancs » avant l'animation).
   python3 dev/tools/copie.py python3 dev/tools/ouverture.py            environ 40 s
   python3 dev/tools/copie.py python3 dev/tools/ouverture.py photos dossier   garde aussi les images ; premiere, film, muet : une partie seulement
 Vérifié, dans 6 thèmes clairs et foncés, en français et en anglais :
@@ -105,7 +105,7 @@ def film(a):
         pts=[(a[80:290].max(axis=2)>60).sum() for a in F[:fin]];tit=[(a[236:250].max(axis=2)>150).sum() for a in F[:fin]]
         if min(pts)<.8*max(pts):out.append(n+' : le personnage manque ou change de place pendant l\'ouverture (%d à %d points)'%(min(pts),max(pts)))
         if max(tit)-min(tit)>12:out.append(n+' : le titre change pendant l\'ouverture (%d à %d points)'%(min(tit),max(tit)))
-    for i,a in enumerate(F):   # blanc, ou tout d'une couleur : c'est le « flash » que Diego voyait
+    for i,a in enumerate(F):   # blanc, ou tout d'une couleur : c'est le « flash » que le propriétaire voyait
         if a.mean()>248 or a.std()<2:out.append(n+' : écran vide (n° %d sur %d, couleur %s)'%(i+1,len(F),a.reshape(-1,3).mean(axis=0).round().astype(int).tolist()));break
     return out,t
 class Lent(copie.Muet):

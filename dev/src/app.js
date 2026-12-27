@@ -220,7 +220,7 @@ function loadExtra(v){EXTRA.filter(k=>k!=='name'&&k!=='fav'&&k!=='onb').forEach(
   dataFix(); /* v8.5 : données vérifiées et réparées avant les migrations (11_valid.mjs) */
   S.bw=arr(S.bw);S.goals=arr(S.goals);S.links=arr(S.links);S.icon=CH_SP[S.icon]?S.icon:'homme';S.xtab=['wu','adv','tuto'].includes(S.xtab)?S.xtab:'wu';S.lastSeen=+S.lastSeen||0;S.presets=arr(S.presets);S.tpls=arr(S.tpls);S.deloads=arr(S.deloads);S.tset=obj(S.tset);S.skills=obj(S.skills);S.tests=obj(S.tests);S.cnt=obj(S.cnt);S.notes=obj(S.notes);
   S.goal=Math.min(7,Math.max(1,Math.round(+S.goal||3)));S.acc=ACC[S.acc]?S.acc:'jaune';S.calMode=S.calMode==='w'?'w':'m';S.snd=SNDS[S.snd]?S.snd:'bip';S.voice=!!S.voice;S.theme=['dark','light','auto'].includes(S.theme)?S.theme:'dark';
-  S.wuMode=S.wuMode==='street'?'street':'salle';S.wuNote=typeof S.wuNote==='string'?S.wuNote:'';S.wuW=+S.wuW||0;S.fPl=S.fPl||'';S.fTy=S.fTy||'';S.evo=['n','st','dur','vol'].includes(S.evo)?S.evo:'n';S.ptab=['mz','stats','records','skills'].includes(S.ptab)?S.ptab:'mz';
+  S.wuMode=S.wuMode==='street'?'street':'salle';S.wuNote=typeof S.wuNote==='string'?S.wuNote:'';S.wuW=+S.wuW||0;S.fPl=S.fPl||'';S.fTy=S.fTy||'';S.evo=['n','st','dur','vol'].includes(S.evo)?S.evo:'n';S.ptab=['mz','stats','records','skills'].includes(S.ptab)?S.ptab:'stats';
   S.tmc=Object.assign({emN:10,emI:60,emT:'',pyEx:'Tractions',pyId:'',pyStart:1,pyTop:10,pyStep:1,pyShape:'ud',pyMode:'prog',pyFix:30,pyR:clone(PYR0)},obj(S.tmc));
   if(!Array.isArray(S.tmc.pyR)||!S.tmc.pyR.length)S.tmc.pyR=clone(PYR0);if(S.tmc.pyTop<2)S.tmc.pyTop=10;
   if(S.live&&!(Array.isArray(S.live.ex)&&S.live.start))S.live=undefined;S.bilanSeen=S.bilanSeen||'';S.restAck=S.restAck||'';

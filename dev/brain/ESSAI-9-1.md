@@ -1,6 +1,8 @@
 # Version d'essai 9.1 : fiche de test sur vrais téléphones
 
-Décision de Diego (2026-12-13) : « Version d'essai (Recommandé) ». La 9.1 se teste d'abord sur de vrais téléphones, puis elle est publiée pour tout le monde seulement après le feu vert de Diego. [décision]
+> **Essai terminé le 2026-12-27** (D-2026-12-27-publie-93) : retiré du site avec la 9.3.0. Son adresse montre une page de fin ; s'il y reste des séances, elle les donne en fichier : dans l'appli, Réglages, Mes données, Importer. La suite est gardée pour un prochain essai. [obsolète depuis v9.3.0]
+
+Décision du propriétaire (2026-12-13) : « Version d'essai (Recommandé) ». La 9.1 se teste d'abord sur de vrais téléphones, puis elle est publiée pour tout le monde seulement après le feu vert du propriétaire. [décision]
 
 ## Adresse et données
 - Version d'essai : https://ardedi-pixel.github.io/Carnet/essai/ (un bandeau orange « ESSAI · données séparées » reste en haut de l'écran).
@@ -29,4 +31,4 @@ Téléphone (modèle), écran concerné, ce que tu as fait, ce qui s'est passé,
 ## Testé par Claude avant l'essai (simulation, pas un vrai téléphone)
 Voir `dev/PLAN.md`, section v9.1.0 « Tests ». Safari (WebKit) ne peut pas être lancé dans l'environnement de Claude : seul un vrai iPhone vérifie le comportement exact de Safari. [code]
 
-> 2026-12-24 (v9.3.0) : essai corrigé, « 9.1.0-essai.3 » : « Supprimer toutes mes données » effaçait aussi les données de la vraie appli (B-048). En ligne seulement avec la publication de la 9.3.0. Essai plus ancien que la version publiée : retrait proposé à Diego. [fait, non publié]
+> 2026-12-24 (v9.3.0) : essai corrigé, « 9.1.0-essai.3 » : « Supprimer toutes mes données » effaçait aussi les données de la vraie appli (B-048). En ligne seulement avec la publication de la 9.3.0. Essai plus ancien que la version publiée : retrait proposé au propriétaire, accepté le 2026-12-27 ; « 9.1.0-essai.3 » n'a jamais été publié. [obsolète depuis v9.3.0]

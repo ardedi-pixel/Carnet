@@ -48,9 +48,9 @@
   "ok": true
  },
  "mobile": {
-  "date": "2026-12-27T05:00",
-  "detail": "voix921_an 77/77 · voix921 51/51 · emom92 8/8 · pyr92 en 6/6 · pyr92 fr 6/6 · tour921 40/40 · saisie92 14/14",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T13:20",
+  "detail": "voix921_an 77/77 · voix921 51/51 · emom92 8/8 · pyr92 fr 6/6 · pyr92 en 6/6 · tour921 40/40 · saisie92 14/14",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "ouverture": {
@@ -60,7 +60,11 @@
   "ok": true
  },
  "passages": {
-  "659a2920115c7304 1821d0c062c889c1": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
+  "659a2920115c7304 1821d0c062c889c1": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
+  "659a2920115c7304 8b94810639179a4f": "ROBOT : 288 touchers, 0 problème(s), 257 sortes de boutons touchées, 771 en attente, 4 « Annuler » vérifiés, 772 sortes vues mais jamais touchées",
+  "659a2920115c7304 a215b00a0081975a": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées",
+  "659a2920115c7304 ab5d78810a7c6ee9": "ROBOT : 1314 touchers, 0 problème(s), 1277 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
+  "659a2920115c7304 c420a912228114f5": "ROBOT : 1304 touchers, 0 problème(s), 1267 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
  },
  "pieges": {
   "date": "2026-12-27T12:17",
@@ -75,9 +79,9 @@
   "ok": true
  },
  "robot": {
-  "date": "2026-12-27T04:52",
-  "detail": "3132 touchers, 211 « Annuler » vérifiés, 1278 sortes de boutons en français, 1268 sortes de boutons en anglais, graine 739977",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T13:19",
+  "detail": "3130 touchers, 212 « Annuler » vérifiés, 1277 sortes de boutons en français, 1267 sortes de boutons en anglais, graine 739977",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "securite": {

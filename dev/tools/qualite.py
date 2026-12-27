@@ -149,6 +149,15 @@ def pieges(u):
     """Une sauvegarde piégée ne peut rien glisser dans la page, et les textes normaux ressortent identiques"""
     c,o=py('dev/tools/pieges.py',str(dt.date.today().toordinal()),CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
 BILAN_ROBOT=r'^ROBOT : (\d+) touchers, (\d+) problème\(s\), (\d+) sortes de boutons touchées, (\d+) en attente, (\d+) « Annuler » vérifiés, (\d+) sortes vues mais jamais touchées'
+def passage(u,a):
+    """un passage du robot (10 à 15 min). Réussi sur ces fichiers exacts, avec ce robot et ce tirage, il est noté tout de suite et n'est pas refait : un contrôle interrompu (session cloud redémarrée) reprend où il en était"""
+    h=hashlib.sha256(' '.join(a).encode())
+    for f in('robot','jeux','lisible','iphone','i18n_static','webkit'):h.update(open(os.path.join(T,f+'.py'),'rb').read())
+    e=empreinte();k=e+' '+h.hexdigest()[:16];vus=lambda:{x:y for x,y in (lit().get('passages') or {}).items() if x.startswith(e)}
+    if '--graine' in a and k in vus():return 0,vus()[k]
+    c,o=py('dev/tools/robot.py','--n','4',*a,CARNET=u);m=re.search(BILAN_ROBOT,o,re.M)
+    if '--graine' in a and c==0 and m and empreinte()==e:note('passages',{**vus(),k:m[0]})
+    return c,o
 def robot(u,court=False):
     """Un robot touche chaque sorte de bouton de l'appli : aucune erreur, rien qui dépasse, rien d'illisible, rien d'extérieur, pas de français en anglais"""
     g=str(dt.date.today().toordinal());S=[]
@@ -158,7 +167,7 @@ def robot(u,court=False):
         ['--jeu','moyen','--partage','1','--tel','iphone','--contraste','2','--tailles','1','--noms','1','--graine',g],['--jeu','moyen','--partage','1','--tel','android','--lang','en','--contraste','1','--tailles','1','--noms','2','--graine',g],
         ['--jeu','moyen','--max','14','--w','375','--h','667','--fsz','1.5','--graine',g],['--jeu','vide','--max','18','--w','320','--h','568','--fsz','1.25','--graine',g]]
     for a in P:
-        c,o=py('dev/tools/robot.py','--n','4',*a,CARNET=u);m=re.search(BILAN_ROBOT,o,re.M)
+        c,o=passage(u,a);m=re.search(BILAN_ROBOT,o,re.M)
         S.append((c==0 and bool(m) and not('--partage' in a and (int(m[4]) or int(m[6]))),m,o))   # passage complet : aucun bouton laissé de côté
         if not S[-1][0]:break   # déjà refusé : la réponse tout de suite, pas après les passages suivants
     return all(k for k,_,_ in S),'%d touchers, %d « Annuler » vérifiés'%tuple(sum(int(m[i]) for _,m,_ in S if m) for i in(1,5))+''.join(', %s sortes de boutons en %s'%(m[3],'anglais' if 'en' in a else 'français') for a,(_,m,_) in zip(P,S) if m and '--partage' in a)+', graine '+g+''.join(' | '+fautes(o) for k,_,o in S if not k)
@@ -169,7 +178,7 @@ def webkit(u):
     """Dans WebKit, la famille de moteur de Safari : rien de coupé, les mêmes textes et courbes que dans Chromium, une séance notée reste après fermeture, chaque bouton touché par le robot"""
     c,o=py('dev/tools/webkit.py',CARNET=u)
     if c==3:return None,fin(o,1)
-    k,t=py('dev/tools/robot.py','--n','4','--moteur','webkit','--tel','iphone','--jeu','moyen','--partage','1','--graine',str(dt.date.today().toordinal()),CARNET=u);m=re.search(BILAN_ROBOT,t,re.M)
+    k,t=passage(u,['--moteur','webkit','--tel','iphone','--jeu','moyen','--partage','1','--graine',str(dt.date.today().toordinal())]);m=re.search(BILAN_ROBOT,t,re.M)
     k=k==0 and bool(m) and not int(m[4]) and not int(m[6]);return c==0 and k,(fin(o,1) if c==0 else fautes(o))+(' · robot : %s touchers, %s sortes de boutons, %s « Annuler »'%m.group(1,3,5) if k else ' | robot : '+fautes(t))
 def images(u):
     """Images à partager : rien de caché, rien de coupé, texte lisible dans les 12 thèmes, en français et en anglais"""

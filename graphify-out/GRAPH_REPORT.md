@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d833a86d`
+- Built from commit: `ade376e2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -106,8 +106,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `Modules importants` - 196 edges
 2. `Corrigés` - 125 edges
-3. `ico()` - 84 edges
-4. `save()` - 84 edges
+3. `save()` - 84 edges
+4. `ico()` - 84 edges
 5. `trS()` - 73 edges
 6. `openSheet()` - 55 edges
 7. `Inventaire par onglet` - 50 edges
@@ -122,8 +122,8 @@
   dev/brain/FEATURES.md → dev/src/js/80_timers6.js
 - `Modules importants` --references--> `coachRange()`  [INFERRED]
   dev/brain/ARCHITECTURE.md → dev/src/js/88_coach.mjs
-- `B-060 Résumé de séance affiché par-dessus « Annuler » [corrigé v9.3.0] [test]` --references--> `snack()`  [INFERRED]
-  dev/brain/BUGS.md → dev/src/app.js
+- `v7.5.0 (28/11/2026) : PUBLIÉE (compléments alimentaires : cycles, routine, rappels, calendrier, historique)` --references--> `spIcsState()`  [INFERRED]
+  dev/PLAN.md → dev/src/js/63_suppn.js
 - `v7.7.0 (28/11/2026) : PUBLIÉE (planificateur : programmes, séances prévues, prévu / réalisé, détail par série)` --references--> `plBoot()`  [INFERRED]
   dev/PLAN.md → dev/src/js/67_plan.js
 
@@ -451,16 +451,16 @@ Nodes (5): Heure, Jour, casse(), chemins(), lot()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Modules importants` connect `Modules importants` to `79_lib.js`, `63_supp.js`, `illScene`, `15_backup.js`, `20_chars.js`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `59_mobile9.js`, `68_graph.mjs`, `Inventaire par onglet`, `61_voix.mjs`, `ico`, `14_sur.mjs`, `PLN`, `dataFix`, `save`, `P`, `64_notes.js`, `plMoveTo`, `home72`, `v9.2.0 (19/12/2026) : EMOM, pyramide, records séparés, saisie allégée ; publiée directement sur demande de Diego (« Modifie ça et poste le direct »)`, `66_mesures.js`, `70_prog.mjs`, `render`, `78_recov.js`, `bilData`, `F-formats92 Formats d'exercice : séries, EMOM, pyramide, test de max [fait v9.2.0]`, `71_jacket7.js`, `drawForm`, `79_wod.js`, `61_seance9.js`, `snack`, `72_tests.mjs`, `skTap`, `67_plan.js`, `v8.5.0 (29/11/2026) : audit correctif, phase 1 (corrections urgentes)`, `app.js`, `s9Card`, `afterAdd`?**
-  _High betweenness centrality (0.202) - this node is a cross-community bridge._
+  _High betweenness centrality (0.239) - this node is a cross-community bridge._
 - **Are the 195 inferred relationships involving `Modules importants` (e.g. with `badgeList()` and `exOf()`) actually correct?**
   _`Modules importants` has 195 INFERRED edges - model-reasoned connections that need verification._
 - **Should `brain.py` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Why does `Construire, tester, vérifier` connect `qualite.py` to `79_lib.js`, `61_seance9.js`, `ouverture.py`, `lisible.py`, `re`, `ico`, `dataFix`, `trS`?**
-  _High betweenness centrality (0.170) - this node is a cross-community bridge._
-- **Are the 83 inferred relationships involving `ico()` (e.g. with `boomMsg()` and `showOnb()`) actually correct?**
-  _`ico()` has 83 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.175) - this node is a cross-community bridge._
+- **Are the 72 inferred relationships involving `save()` (e.g. with `B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]` and `B-059 Deux changements écrits en retard sur le téléphone [corrigé v9.3.0] [test]`) actually correct?**
+  _`save()` has 72 INFERRED edges - model-reasoned connections that need verification._
 - **Should `79_lib.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06963470319634703 - nodes in this community are weakly interconnected._
 - **Why does `trS()` connect `trS` to `79_lib.js`, `63_supp.js`, `15_backup.js`, `qualite.py`, `85_share6.js`, `81_bilan.js`, `80_timers6.js`, `62_nutri.js`, `68_graph.mjs`, `61_voix.mjs`, `ico`, `PLN`, `dataFix`, `save`, `64_notes.js`, `home72`, `66_mesures.js`, `70_prog.mjs`, `render`, `bilData`, `Modules importants`, `Carnet de séances : instructions pour Claude Code`, `drawForm`, `79_wod.js`, `snack`, `67_plan.js`, `app.js`, `s9Card`?**
-  _High betweenness centrality (0.154) - this node is a cross-community bridge._
+  _High betweenness centrality (0.157) - this node is a cross-community bridge._

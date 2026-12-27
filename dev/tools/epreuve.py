@@ -280,10 +280,10 @@ def deja():
     try:return json.load(open(NOTE,encoding='utf-8'))
     except Exception:return {}
 def cle(L):
-    """l'appli, les outils et le défaut, à l'octet près (sans les notes de version, les résultats du contrôle ni les autres défauts de ce fichier)"""
+    """l'appli, les outils et le défaut, à l'octet près (sans les notes de version, les résultats du contrôle, les autres défauts de ce fichier, ni qualite.py quand l'outil est lancé sans lui)"""
     h=hashlib.sha256(repr(L).encode())
     for f in fichiers():
-        if f not in('CLAUDE.md','dev/PLAN.md','dev/qualite.json','dev/tools/epreuve.py'):h.update(f.encode()+b'\0'+hashlib.sha256(open(os.path.join(RAC,f),'rb').read()).digest())
+        if f not in('CLAUDE.md','dev/PLAN.md','dev/qualite.json','dev/tools/epreuve.py')+('dev/tools/qualite.py',)*(L[0][0] in GROUPE):h.update(f.encode()+b'\0'+hashlib.sha256(open(os.path.join(RAC,f),'rb').read()).digest())
     return h.hexdigest()[:24]
 def un(L):
     k=cle(L);Z=deja().get(k)

@@ -24,9 +24,9 @@
   "ok": true
  },
  "images": {
-  "date": "2026-12-27T00:40",
-  "detail": "IMAGES : 169 images, 0 problème(s), 22 s",
-  "empreinte": "5c719c506161ed1b",
+  "date": "2026-12-27T04:52",
+  "detail": "IMAGES : 169 images, 0 problème(s), 20 s",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "iphone": {
@@ -63,6 +63,7 @@
   "8a7bb7b4a4fe4274 1eb0e183fff8f131": "ROBOT : 1305 touchers, 0 problème(s), 1268 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
   "8a7bb7b4a4fe4274 6759529c8fe61909": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
   "8a7bb7b4a4fe4274 747bb0bf31192a4a": "ROBOT : 1315 touchers, 0 problème(s), 1278 sortes de boutons touchées, 0 en attente, 99 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
+  "8a7bb7b4a4fe4274 e46422231d3769c0": "ROBOT : 288 touchers, 0 problème(s), 257 sortes de boutons touchées, 770 en attente, 4 « Annuler » vérifiés, 771 sortes vues mais jamais touchées",
   "8a7bb7b4a4fe4274 f97e7cfc66d67a15": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées"
  },
  "pieges": {
@@ -78,9 +79,9 @@
   "ok": true
  },
  "robot": {
-  "date": "2026-12-27T03:19",
-  "detail": "3130 touchers, 211 « Annuler » vérifiés, 1276 sortes de boutons en français, 1268 sortes de boutons en anglais, graine 739977",
-  "empreinte": "5c719c506161ed1b",
+  "date": "2026-12-27T04:52",
+  "detail": "3132 touchers, 211 « Annuler » vérifiés, 1278 sortes de boutons en français, 1268 sortes de boutons en anglais, graine 739977",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "securite": {

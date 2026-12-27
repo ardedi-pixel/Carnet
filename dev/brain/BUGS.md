@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-115)._
+_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, en ligne)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-115 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par le propriétaire), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-115 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par le propriétaire), présents en 9.2.1, corrigés dans la 9.3.0.
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.

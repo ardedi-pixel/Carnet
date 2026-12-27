@@ -1,11 +1,12 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-27 (v9.3.0 prête, pas publiée ; en ligne : 9.2.1). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-27 (v9.3.0 publiée). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
-- **Version prête : 9.3.0** sur la branche `claude/determined-hawking-qaqngc` (Progrès refait, test max au toucher, ouverture sans écran blanc, audit complet, contrôle qualité), D-2026-12-23-progres-93, D-2026-12-25-ouverture-93 [fait, non publié]. `python3 dev/tools/qualite.py bilan` dit si elle est terminée. Publier : seulement après un « oui » du propriétaire, étapes dans ARCHITECTURE.md, « Publier », puis `python3 dev/tools/qualite.py en-ligne`
-- Version publiée : **9.2.1** sur `main` le 2026-12-23 (tour complet de l'appli, séance dictée, test max corrigé ; demande du propriétaire : « une fois tout ça de fait oui publie la 9.2.1 »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.1] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari
+- Version publiée : **9.3.0** sur `main` le 2026-12-27 (Progrès refait et ouvert sur Stats, test max au toucher, ouverture sans écran blanc, audit complet, contrôle qualité, essai 9.1 retiré ; demande du propriétaire : « effectue tout ce que tu as dit dans Encore conseiller et ensuite publie »), https://ardedi-pixel.github.io/Carnet/ [fait v9.3.0] ; D-2026-12-23-progres-93, D-2026-12-25-ouverture-93, D-2026-12-27-publie-93 ; vérification en ligne : voir « Dernières tâches ». Simulée dans Chromium et WebKit, jamais essayée sur un vrai téléphone ni dans Safari
+- Pour la prochaine version : `python3 dev/tools/qualite.py` doit dire TERMINÉ ; publier seulement après un « oui » du propriétaire, étapes dans ARCHITECTURE.md, « Publier », puis `python3 dev/tools/qualite.py en-ligne`
+- Version précédente : **9.2.1** sur `main` le 2026-12-23 (tour complet de l'appli, séance dictée, test max corrigé ; demande du propriétaire : « une fois tout ça de fait oui publie la 9.2.1 »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.1] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari [obsolète depuis 9.3.0]
 - Version précédente : **9.2.0** sur `main` le 2026-12-19 (EMOM qui s'arrête seul, formats Séries / EMOM / Pyramide / Test de max, records séparés, colonnes vides ; demande du propriétaire : « Modifie ça et poste le direct »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari [obsolète depuis 9.2.1]
 - Version précédente : **9.1.0** sur `main` le 2026-12-13 (mobile, éditeur fiable, français et anglais seulement ; demande du propriétaire : « publie tout »), https://ardedi-pixel.github.io/Carnet/ [fait v9.1.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari avant publication (choix du propriétaire) [obsolète depuis 9.2.0]
 - Version d'essai : https://ardedi-pixel.github.io/Carnet/essai/ « 9.1.0-essai.2 », gardée en ligne, données séparées [fait v9.1.0-essai.2] [obsolète depuis v9.3.0 : essai retiré, une page de fin rend les séances notées, D-2026-12-27-publie-93 ; sa suppression des données effaçait aussi la vraie appli, B-048]
@@ -29,7 +30,7 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
-1. **2026-12-27 : v9.3.0, Progrès refait, ouverture sans écran blanc, audit complet, contrôle qualité** (demandes du propriétaire : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », « Sois autonome, critique et exigeant », puis « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash ») [test] [fait, non publié]
+1. **2026-12-27 : v9.3.0, Progrès refait, ouverture sans écran blanc, audit complet, contrôle qualité** (demandes du propriétaire : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », « Sois autonome, critique et exigeant », puis « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash ») [test] [fait v9.3.0]
    - Test max du mois au toucher, sans clavier (F-testmax93) ; Progrès : Stats, Records, fiche d'exercice, un seul moteur de graphiques (F-progres93) [code]
    - Ouverture : écran noir complet dès la première image, copie du téléphone d'abord (`sw.js`), code après la première image (F-ouverture93, B-073) [code]
    - Bugs corrigés : B-024 à B-115 (`BUGS.md`) ; sûreté des données (F-surete93) ; code mort et styles inutiles retirés ; page à télécharger 7 % plus légère (`dev/build.py` : commentaires gardés dans les sources seulement) [code]
@@ -37,6 +38,7 @@
    - Contrôle qualité : `dev/tools/qualite.py`, 20 contrôles, dont `webkit` depuis le 2026-12-26 (la famille de moteur de Safari, sous Linux : écrans, textes, gestes essentiels et chaque bouton) ; `dev/tools/epreuve.py` prouve qu'il refuse des versions cassées exprès (R-qualite) ; trois tests fragiles réparés le 2026-12-26 (date de Londres entre minuit et 1 h, appli regardée avant d'être prête), et un fichier inattendu à la racine est maintenant refusé [code]
    - Contrôle complet du 2026-12-27 sur la version exacte (avec les quatre points « encore conseillé ») : 20 contrôles sur 20, TERMINÉ (1 h 30, dont WebKit refait après une fausse alerte : phrase d'accueil tirée au hasard, `webkit.py` compare maintenant toujours la même ; téléphone avec l'ancien essai installé : page de fin et séances gardées, 6 vérifications sur 6) [test]
    - Tests, mesures et limites : `dev/PLAN.md` v9.3.0 [test]. Simulé dans Chromium et WebKit, ni Safari ni vrai téléphone
+   - Publiée sur `main` (commit 42a7480) le 2026-12-27 ; `python3 dev/tools/qualite.py en-ligne` à 13 h 46, heure de Paris : 85 fichiers identiques à ceux du dépôt, la version 9.3.0 démarre, anciens fichiers de l'essai, `CLAUDE.md` et `dev/` plus servis (404) [test] ; site ouvert comme un visiteur : séances lues, Progrès sur Stats, aucune requête extérieure, ouverture sans réseau, ancienne adresse de l'essai qui mène à l'appli, 7 sur 7 [test]
 1. **2026-12-23 : v9.2.1 publiée, séance dictée et test max** (demande du propriétaire : « oui publie la 9.2.1 ») [fait v9.2.1]
    - « Dicter » dans le formulaire (F-voix921, D-2026-12-23-voix-921), test max (B-022), bandeau (B-023) [code]
    - Tests : `dev/PLAN.md` v9.2.1 ; poussé sur `main` (commit fd185d8). Vérification en ligne (2026-12-23) : `version.json` 9.2.1, `index.html` identique à celui du dépôt, `sw.js` cache `carnet-v9-2-1`, essai toujours `9.1.0-essai.2` [test]. Pas de test sur vrais téléphones ni Safari
@@ -108,7 +110,8 @@
 
 ## En attente du propriétaire
 
-- Accord pour publier la 9.3.0 sur `main` ; conseillé avant le 1er janvier 2027 : le bilan du mois s'ouvre seul ce jour-là et, en 9.2.1, ne peut pas être fermé sur un petit écran ou en grand texte (B-069) [demande en cours]
+- ~~Accord pour publier la 9.3.0 sur `main`~~ : donné et fait le 2026-12-27 [obsolète depuis v9.3.0]
+- Retours sur la 9.3 au téléphone : ouverture sans flash blanc, Progrès sur Stats, test max au toucher ; et la page de fin de l'essai si des séances y avaient été notées [demande en cours]
 - Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) et sur celle de l'ouverture (envoyée le 2026-12-25) ; planche finale envoyée le 2026-12-27 [demande en cours]
 - ~~Accord pour publier la 9.2.1 sur `main`~~ : donné le 2026-12-23 [obsolète depuis v9.2.1]
 - Essayer « Dicter » sur son iPhone (appli installée) : est-ce que le bouton « Parler » écoute, ou faut-il le micro du clavier ? [demande en cours]
@@ -130,9 +133,10 @@
 
 ## Prochaines étapes proposées
 
-- Après publication de la 9.3.0 : `python3 dev/tools/qualite.py en-ligne`, puis vérifier que `CLAUDE.md` et `dev/` ne s'ouvrent plus sur le site (B-036) [demande]
+- ~~Après publication de la 9.3.0 : vérifier le site et que `CLAUDE.md` et `dev/` ne s'y ouvrent plus (B-036)~~ : fait le 2026-12-27 [obsolète depuis v9.3.0]
 - Recommandé, pas fait (audit du 2026-12-23) : isoler peu à peu les anciens modules `.js` en `.mjs` ; trier environ 800 traductions anglaises qui ne servent peut-être plus ; dépôt public : `CLAUDE.md` et `dev/brain/` restent lisibles sur github.com, sans détail personnel, mais l'historique git d'avant la 9.3.0 en garde (dépôt privé : abonnement GitHub) [envisagé]
 - Limites connues de la 9.3.0, sans gravité, pas corrigées (audit du 2026-12-27) [envisagé] :
+  - carte du bilan du mois : « 0 min temps total » quand aucune durée n'est notée (`70_stats6.js`), alors que le bilan détaillé écrit « – » (vu sur le site le 2026-12-27) ;
   - deux fenêtres ouvertes : une séance supprimée dans l'une peut revenir si l'autre enregistre ensuite, un exercice renommé peut reprendre son ancien nom de la même façon, et deux enregistrements dans la même milliseconde peuvent encore en perdre un ;
   - fusionner une sauvegarde plus ancienne ramène ce qui a été supprimé depuis ; les sauvegardes d'avant la 8.7 n'ont pas d'identifiants d'exercices, reconnus alors par leur nom ;
   - un record baissé à la main dans une version d'avant est à corriger une fois de plus ; des moments de prise changés avant la 9.3 gardent un historique faux ; un nom déjà enregistré en français par une version d'avant reste en français pour quelqu'un qui utilise l'appli en anglais ;

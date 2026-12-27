@@ -472,7 +472,7 @@ Le propriétaire a envoyé un audit complet (architecture, ergonomie, mode séan
 - Test : section AD de `t16.py` (iPhone 390 × 844, Android 375 × 667) ; sur le code de la 8.8.2, 6 vérifications échouent.
 - Version 8.8.3 (APP_V, APP6, version.json, cache `carnet-v8-8-3`).
 
-## v9.3.0 (27/12/2026) : test max sans clavier, Progrès refait, ouverture sans écran blanc, audit et contrôle qualité ; **pas publiée** (branche de travail, attend l'accord du propriétaire)
+## v9.3.0 (27/12/2026) : test max sans clavier, Progrès refait, ouverture sans écran blanc, audit et contrôle qualité ; **publiée** le 27/12/2026 sur demande du propriétaire (« effectue tout ce que tu as dit dans Encore conseiller et ensuite publie »)
 
 - Demande du propriétaire (23/12) : test max « Faire en sorte que je puisse cliquer sans que ça ouvre pour mon clavier » ; Progrès « c'est l'onglet le plus long alors et le moins bien fait […] corrige la lisibilité, l'efficacité des graphiques et la pertinence » ; audit en 6 domaines avec liberté d'initiative ; contrôle qualité : « Si un contrôle échoue, la fonctionnalité ne doit pas être déclarée terminée. » Le 25/12 : « avant l'animation de traction ya une seconde où y'a des flash à l'écran genre des flash d'écrans blancs ». Choix faits et raisons : `dev/brain/DECISIONS.md`, D-2026-12-23-progres-93 et D-2026-12-25-ouverture-93.
 - **Test max du mois** (`72_tests.mjs`) : toucher Tractions, Pompes ou Dips montre la courbe, le clavier ne s'ouvre plus ; la saisie a son bouton (« Noter décembre » ou « Modifier décembre »).

@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `504af2b8`
+- Built from commit: `42a74801`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -63,7 +63,7 @@
 - Deuxième cerveau du projet Carnet
 - Inventaire par onglet
 - route
-- snack
+- fxDraw
 - checkGoals
 - Bugs
 - 77_ana.js
@@ -122,7 +122,7 @@
 7. `Inventaire par onglet` - 50 edges
 8. `toast()` - 49 edges
 9. `SP()` - 47 edges
-10. `v9.3.0 (27/12/2026) : test max sans clavier, Progrès refait, ouverture sans écran blanc, audit et contrôle qualité ; **pas publiée** (branche de travail, attend l'accord du propriétaire)` - 43 edges
+10. `v9.3.0 (27/12/2026) : test max sans clavier, Progrès refait, ouverture sans écran blanc, audit et contrôle qualité ; **publiée** le 27/12/2026 sur demande du propriétaire (« effectue tout ce que tu as dit dans Encore conseiller et ensuite publie »)` - 43 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Règles absolues` --references--> `trS()`  [INFERRED]
@@ -247,7 +247,7 @@ Nodes (12): applyIcon(), charOf(), iconDoc(), iconPng(), iconSvg(), iconTiles(),
 
 ### Community 26 - "72_tests.mjs"
 Cohesion: 0.24
-Nodes (16): B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test], B-056 Exercice de base renommé : ses tests max du mois n'étaient plus affichés [corrigé v9.3.0] [test], F-testmax93 Test max du mois : voir sans clavier [fait, non publié], draft(), drop(), field(), graph(), keep() (+8 more)
+Nodes (16): B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test], B-056 Exercice de base renommé : ses tests max du mois n'étaient plus affichés [corrigé v9.3.0] [test], F-testmax93 Test max du mois : voir sans clavier [fait v9.3.0], draft(), drop(), field(), graph(), keep() (+8 more)
 
 ### Community 27 - "Page"
 Cohesion: 0.09
@@ -311,7 +311,7 @@ Nodes (12): donnees(), ecrans(), jour(), ok(), opn(), reseau(), compte(), do_GET
 
 ### Community 43 - "Préférences validées depuis la v8.8.0"
 Cohesion: 0.20
-Nodes (9): Comment travailler avec le propriétaire, Exigences et préférences du propriétaire, Le projet et la personne, Préférences validées depuis la v8.8.0, R-cerveau-central Cerveau central personnel, multimodal et permanent (2026-11-30) [demande] [fait, non publié], R-cerveau Deuxième cerveau permanent (2026-11-29) [demande] [fait, non publié], R-plugins Outils demandés [demande], R-qualite Contrôle qualité avant de dire « terminé » (2026-12-23) [demande] [fait, non publié] (+1 more)
+Nodes (9): Comment travailler avec le propriétaire, Exigences et préférences du propriétaire, Le projet et la personne, Préférences validées depuis la v8.8.0, R-cerveau-central Cerveau central personnel, multimodal et permanent (2026-11-30) [demande] [fait, non publié], R-cerveau Deuxième cerveau permanent (2026-11-29) [demande] [fait, non publié], R-plugins Outils demandés [demande], R-qualite Contrôle qualité avant de dire « terminé » (2026-12-23) [demande] [fait v9.3.0] (+1 more)
 
 ### Community 44 - "Cahier 9.1 : application mobile, fiabilité, expérience au toucher"
 Cohesion: 0.33
@@ -333,9 +333,9 @@ Nodes (16): B-003 `effLab` signalée à tort comme code mort [corrigé : faux d�
 Cohesion: 0.13
 Nodes (20): B-097 Une explication se dépliait toute seule et poussait les boutons [corrigé v9.3.0] [test], v6.3.0 (26/11/2026) : persos « Athlète » et look moins enfantin, actSheet(), onbGo(), rmOn(), rmSync(), closeCtx(), countUp() (+12 more)
 
-### Community 49 - "snack"
+### Community 49 - "fxDraw"
 Cohesion: 0.20
-Nodes (17): B-054 « Records battus » : pas le même nombre d'une page à l'autre [corrigé v9.3.0] [test], F-progres93 Progrès : une page courte, un seul moteur de graphiques [fait, non publié], recEv(), recTop(), mascState(), prPer(), recs(), exSheet() (+9 more)
+Nodes (17): B-054 « Records battus » : pas le même nombre d'une page à l'autre [corrigé v9.3.0] [test], F-progres93 Progrès : une page courte, un seul moteur de graphiques [fait v9.3.0], recEv(), recTop(), mascState(), prPer(), recs(), exSheet() (+9 more)
 
 ### Community 50 - "checkGoals"
 Cohesion: 0.14
@@ -351,7 +351,7 @@ Nodes (12): B-048 Version d'essai : « Supprimer toutes mes données » effaçai
 
 ### Community 57 - "v6Init"
 Cohesion: 0.21
-Nodes (13): F-ouverture93 Ouverture de l'appli sans écran vide [fait, non publié], v7.6.0 (28/11/2026) : PUBLIÉE (fondations : traductions sûres, messages plus courts, animation d'entrée, sauvegarde fiable), showHello(), emo(), noEmo(), dictNE(), maybeHello(), splash6() (+5 more)
+Nodes (13): F-ouverture93 Ouverture de l'appli sans écran vide [fait v9.3.0], v7.6.0 (28/11/2026) : PUBLIÉE (fondations : traductions sûres, messages plus courts, animation d'entrée, sauvegarde fiable), showHello(), emo(), noEmo(), dictNE(), maybeHello(), splash6() (+5 more)
 
 ### Community 58 - "pickVoice"
 Cohesion: 0.33
@@ -383,7 +383,7 @@ Nodes (16): F-carnet Carnet de notes [fait v7.2.0, notes liées v8.6.0], exNotes
 
 ### Community 66 - "submitForm"
 Cohesion: 0.19
-Nodes (15): B-002 « needPlace » (retirée) n'est jamais appelée (code mort) [corrigé v8.8.1] [code], B-059 Deux changements écrits en retard sur le téléphone [corrigé v9.3.0] [test], B-064 Dernier mot tapé perdu si l'appli est quittée aussitôt [corrigé v9.3.0] [test], B-103 Texte tapé perdu si l'appli était quittée avant de sortir de la case ; « Mon carnet » gardait l'ancienne note [corrigé v9.3.0] [test], F-surete93 Ne rien perdre : deux fenêtres, données illisibles, erreurs [fait, non publié], close(), submitForm(), tard() (+7 more)
+Nodes (15): B-002 « needPlace » (retirée) n'est jamais appelée (code mort) [corrigé v8.8.1] [code], B-059 Deux changements écrits en retard sur le téléphone [corrigé v9.3.0] [test], B-064 Dernier mot tapé perdu si l'appli est quittée aussitôt [corrigé v9.3.0] [test], B-103 Texte tapé perdu si l'appli était quittée avant de sortir de la case ; « Mon carnet » gardait l'ancienne note [corrigé v9.3.0] [test], F-surete93 Ne rien perdre : deux fenêtres, données illisibles, erreurs [fait v9.3.0], close(), submitForm(), tard() (+7 more)
 
 ### Community 67 - "save"
 Cohesion: 0.11
@@ -439,7 +439,7 @@ Nodes (10): B-083 Programme : un exercice tapé à la main coupait son historiqu
 
 ### Community 84 - "lbRename"
 Cohesion: 0.36
-Nodes (11): B-081 Renommer un exercice dans « Modifier la liste » effaçait les séries tapées et coupait l'historique [corrigé v9.3.0] [test], B-082 Anglais : objectif, record, catégorie, défi du mois et unité de stock enregistrés sous le nom traduit [corrigé v9.3.0] [test], F-bibliotheque Bibliothèque d'exercices [fait v8.2.0], v9.3.0 (27/12/2026) : test max sans clavier, Progrès refait, ouverture sans écran blanc, audit et contrôle qualité ; **pas publiée** (branche de travail, attend l'accord du propriétaire), gFerme(), exFix(), fmRen(), lbBack() (+3 more)
+Nodes (11): B-081 Renommer un exercice dans « Modifier la liste » effaçait les séries tapées et coupait l'historique [corrigé v9.3.0] [test], B-082 Anglais : objectif, record, catégorie, défi du mois et unité de stock enregistrés sous le nom traduit [corrigé v9.3.0] [test], F-bibliotheque Bibliothèque d'exercices [fait v8.2.0], v9.3.0 (27/12/2026) : test max sans clavier, Progrès refait, ouverture sans écran blanc, audit et contrôle qualité ; **publiée** le 27/12/2026 sur demande du propriétaire (« effectue tout ce que tu as dit dans Encore conseiller et ensuite publie »), gFerme(), exFix(), fmRen(), lbBack() (+3 more)
 
 ### Community 86 - "loadExtra"
 Cohesion: 0.15
@@ -499,7 +499,7 @@ Nodes (3): cherche(), reperes(), sorte()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Modules importants` connect `77_ana.js` to `Modules importants`, `ico`, `56_ill7.js`, `15_backup.js`, `openSheet`, `20_chars.js`, `81_bilan.js`, `10_core6.js`, `59_mobile9.js`, `68_graph.mjs`, `P`, `61_voix.mjs`, `14_sur.mjs`, `dataFix`, `25_icon6.js`, `72_tests.mjs`, `88_coach.mjs`, `78_recov.js`, `74_install.js`, `66_mesures.js`, `70_prog.mjs`, `drawForm`, `trS`, `Inventaire par onglet`, `route`, `snack`, `v8.5.0 (29/11/2026) : audit correctif, phase 1 (corrections urgentes)`, `pfRows`, `79_wod.js`, `64_notes.js`, `save`, `61_seance9.js`, `Décisions du propriétaire (à respecter)`, `i7fam`, `bkMerge`, `skTap`, `67_plan.js`, `lbRename`, `loadExtra`, `82_find.js`, `app.js`, `PLN`, `renderHome`, `toast`, `afterAdd`, `57_season7.js`?**
+- **Why does `Modules importants` connect `77_ana.js` to `Modules importants`, `ico`, `56_ill7.js`, `15_backup.js`, `openSheet`, `20_chars.js`, `81_bilan.js`, `10_core6.js`, `59_mobile9.js`, `68_graph.mjs`, `P`, `61_voix.mjs`, `14_sur.mjs`, `dataFix`, `25_icon6.js`, `72_tests.mjs`, `88_coach.mjs`, `78_recov.js`, `74_install.js`, `66_mesures.js`, `70_prog.mjs`, `drawForm`, `trS`, `Inventaire par onglet`, `route`, `fxDraw`, `v8.5.0 (29/11/2026) : audit correctif, phase 1 (corrections urgentes)`, `pfRows`, `79_wod.js`, `64_notes.js`, `save`, `61_seance9.js`, `Décisions du propriétaire (à respecter)`, `i7fam`, `bkMerge`, `skTap`, `67_plan.js`, `lbRename`, `loadExtra`, `82_find.js`, `app.js`, `PLN`, `renderHome`, `toast`, `afterAdd`, `57_season7.js`?**
   _High betweenness centrality (0.240) - this node is a cross-community bridge._
 - **Are the 195 inferred relationships involving `Modules importants` (e.g. with `badgeList()` and `exOf()`) actually correct?**
   _`Modules importants` has 195 INFERRED edges - model-reasoned connections that need verification._

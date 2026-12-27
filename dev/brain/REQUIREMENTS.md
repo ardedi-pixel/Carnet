@@ -22,7 +22,7 @@
 
 ## Préférences validées depuis la v8.8.0
 
-### R-qualite Contrôle qualité avant de dire « terminé » (2026-12-23) [demande] [fait, non publié]
+### R-qualite Contrôle qualité avant de dire « terminé » (2026-12-23) [demande] [fait v9.3.0]
 - Demande du propriétaire : « avant de considérer une fonctionnalité comme terminée, il doit vérifier qu'elle fonctionne réellement. Par exemple : Le code compile-t-il ? La fonctionnalité fonctionne-t-elle sur iPhone ? Les données sont-elles conservées après fermeture ? Les anciennes fonctionnalités fonctionnent-elles toujours ? Les erreurs sont-elles correctement gérées ? Le déploiement fonctionne-t-il ? Si un contrôle échoue, la fonctionnalité ne doit pas être déclarée terminée. »
 - Application : `python3 dev/tools/qualite.py` doit afficher TERMINÉ pour la version exacte annoncée. Correspondance : compile = `construit`, `code` ; iPhone = `iphone`, `mobile`, `robot`, `lisible`, `ouverture`, `webkit` (simulés, jamais Safari ni un vrai iPhone : le dire) ; données gardées = `surete`, `majour` ; anciennes fonctions = `regressions`, `chiffres`, `images` (images à partager) ; erreurs = `surete`, `abime` ; sauvegarde reçue de quelqu'un = `pieges` ; déploiement = `version`, `majour`, puis `en-ligne` après publication.
 - « Une application avec 15 fonctionnalités parfaitement exécutées vaut mieux qu'une application avec 50 fonctionnalités approximatives. » : ne rien ajouter seulement pour enrichir.

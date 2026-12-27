@@ -4,7 +4,7 @@
 
 ## Décisions depuis la v8.8.0
 
-### D-2026-12-27-publie-93 Version 9.3 : publication, après quatre derniers points [décision] [fait, non publié]
+### D-2026-12-27-publie-93 Version 9.3 : publication, après quatre derniers points [décision] [fait v9.3.0]
 - Demande du propriétaire (2026-12-27), en réponse à la liste « Encore conseillé » : « effectue tout ce que tu as dit dans Encore conseiller et ensuite publie. » Accord de commit et de publication sur `main` pour la 9.3.0 seulement.
 - Progrès s'ouvre sur Stats, plus sur Mesures, à chaque ouverture de l'appli ; tant qu'elle reste ouverte, il garde le dernier sous-onglet touché. Ordre inchangé : Mesures, Stats, Records, Skills (`v6Init`).
 - Version d'essai 9.1 retirée du site. À son adresse, une seule page dit que l'essai est terminé et mène à l'appli ; s'il reste des séances notées dans l'essai, elle les donne en fichier à importer. Rien n'est effacé (`dev/tools/essai.py`, commande `fin`).
@@ -12,7 +12,7 @@
 - L'historique git d'avant garde ces détails : pas réécrit. Passer le dépôt en privé demanderait un abonnement GitHub pour garder le site [envisagé].
 - Publier avant le 1er janvier 2027 : ce jour-là le bilan du mois s'ouvre seul et, en 9.2.1, ne peut pas être fermé sur un petit écran (B-069).
 
-### D-2026-12-23-progres-93 Version 9.3 : Progrès refait, audit complet, contrôle qualité [décision] [fait, non publié]
+### D-2026-12-23-progres-93 Version 9.3 : Progrès refait, audit complet, contrôle qualité [décision] [fait v9.3.0]
 - Demande du propriétaire (2026-12-23) : test max du mois « Faire en sorte que je puisse cliquer sans que ça ouvre pour mon clavier » ; Progrès « c'est l'onglet le plus long alors et le moins bien fait, le plus que j'utilise le moins, alors que c'est censé être le plus important de cette application. Donc corrige la lisibilité, l'efficacité des graphiques et la pertinence. » ; puis un audit en 6 domaines (code, usage, performances, sécurité et fiabilité, tests, automatisation) avec « une liberté d'initiative ».
 - Règles posées par le propriétaire pour cet audit : « Implémente directement les optimisations pertinentes et suffisamment sûres. » ; « Pour les changements importants, risqués ou susceptibles de modifier profondément le fonctionnement, présente d'abord ta recommandation. » ; « Ne modifie pas inutilement les fonctionnalités déjà opérationnelles » ; « Ton objectif n'est pas de rendre le projet plus gros, mais de le rendre meilleur. » ; « Si un contrôle échoue, la fonctionnalité ne doit pas être déclarée terminée. » (règle durable : REQUIREMENTS.md, R-qualite).
 - Choix faits sans question, dans cette liberté :
@@ -25,7 +25,7 @@
 - Gardé tel quel, décisions plus anciennes : Mesures en premier sous-onglet de Progrès (D-v7.2 ; depuis le 2026-12-27 Progrès s'ouvre pourtant sur Stats, D-2026-12-27-publie-93), 1RM toujours présenté comme une estimation (D-v7.8), silhouette et plateaux seulement avec assez de données (D-v7.9), récupération facultative et descriptive (D-v8.0).
 - Pas d'accord de publication dans ce message : la 9.3.0 reste sur la branche de travail tant que le propriétaire n'a pas dit oui. Accord donné le 2026-12-27 (D-2026-12-27-publie-93).
 
-### D-2026-12-25-ouverture-93 Ouverture sans écran vide (9.3) [décision] [fait, non publié]
+### D-2026-12-25-ouverture-93 Ouverture sans écran vide (9.3) [décision] [fait v9.3.0]
 - Demande du propriétaire (2026-12-25) : « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash à l'écran genre des flash d'écrans blancs ». Cause et mesures : B-073.
 - Choix faits pour y répondre :
   - l'écran d'ouverture est noir dans tous les thèmes : c'est la couleur de l'image de lancement du téléphone, figée au moment de l'installation ; le thème arrive avec l'accueil ;

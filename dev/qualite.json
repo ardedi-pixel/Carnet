@@ -1,14 +1,14 @@
 {
  "abime": {
-  "date": "2026-12-27T03:53",
-  "detail": "graine 739977 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 13 s",
-  "empreinte": "5c719c506161ed1b",
+  "date": "2026-12-27T04:57",
+  "detail": "graine 739977 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 14 s",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-27T03:53",
+  "date": "2026-12-27T04:57",
   "detail": "23854 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
-  "empreinte": "5c719c506161ed1b",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "code": {

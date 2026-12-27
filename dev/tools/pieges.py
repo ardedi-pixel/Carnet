@@ -16,7 +16,9 @@ A='__t9.S.sessions[__t9.S.sessions.length-1]';X=A+'.ex[0]'
 FEUILLES=['__t9.openForm()','__t9.openForm(%s.id)'%A,'__t9.openForm(__t9.S.sessions[__t9.S.sessions.length-2].id)','actSheet(%s.id)'%A,'s9Sum(%s,[])'%A,'s9PastSheet()','exSheet(%s)'%X,'showGuide(%s)'%X,'lbEdit(%s)'%X,'lbMore(%s)'%X,
  "plEdit(__t9.S.plan.progs[0].id)",'plMore(__t9.S.plan.it[0].id)','plPMore(__t9.S.plan.progs[0].id)','plMoveSheet(__t9.S.plan.it[0].id)','spEdit(__t9.S.supp.list[0].id)','spEdit(__t9.S.supp.list[1].id)','spPauseSheet(__t9.S.supp.list[0].id)','spResumeSheet(__t9.S.supp.list[1].id)',
  'spRefill(__t9.S.supp.list[0].id)','spIntake(Object.keys(__t9.S.supp.log)[0],Object.keys(Object.values(__t9.S.supp.log)[0])[0])','spSettings()','spAgenda()','noteOpen(__t9.S.carnet[0].id)','nutGoalSheet()',"nutEdit('b',0)",'mzEdit(__t9.S.bw[__t9.S.bw.length-1].d)','rcSheet()',
- 'chEdit(__t9.S.chals[0].id)','chMore(__t9.S.chals[0].id)','chalPick()','bilDraw()','cmpDraw()','fdOpen()',"sharePick('sess',%s.id)"%A,'stickSheet()','(()=>{const b=document.createElement("button");b.dataset.coach=1;document.body.append(b);b.click();b.remove()})()','bwSheet()','bkImport()','bkPreview({data:JSON.parse(JSON.stringify(packData())),meta:{at:"2026-12-01T10:00:00Z",v:"<b>9</b>"}})']
+ 'chEdit(__t9.S.chals[0].id)','chMore(__t9.S.chals[0].id)','chalPick()','bilDraw()','cmpDraw()','fdOpen()',"sharePick('sess',%s.id)"%A,'stickSheet()','(()=>{const b=document.createElement("button");b.dataset.coach=1;document.body.append(b);b.click();b.remove()})()','bwSheet()','bkImport()','bkPreview({data:JSON.parse(JSON.stringify(packData())),meta:{at:"2026-12-01T10:00:00Z",v:"<b>9</b>"}})',
+ # v9.4 : badges, qui citent des noms d'exercices, d'objectifs et de skills : la liste ouverte, puis l'écran d'un badge et celui de plusieurs
+ "(()=>{bdgClose();location.hash='#records';renderBadges();const m=document.getElementById('bdMore');if(m.getAttribute('aria-expanded')!=='true')m.click()})()"]+["bdgShow(['%s'],null,1)"%k for k in ('R','LE','OB','100')]+["bdgShow(['R','LE','OB','100'],null,1)","bdgClose()"]
 def complet():
     """un carnet où chaque partie est remplie, dans les formes que l'appli écrit"""
     import jeux
@@ -35,6 +37,7 @@ def complet():
     v=[100,3,0,0,0];n=d['nut'];n.update(my=[{'id':'m1','n':'Mon plat','k':200,'p':20,'v':[200,20,0,0,0],'por':[['1 part',150]]}],fav=['m1'],rec=['m1'],meals=[{'id':'r1','n':'Repas','it':[{'f':'q','n':'Riz','q':'100 g','g':100,'v':v,'t':1}]}]);n['days'].setdefault(k,{})['b']=[{'f':'m1','g':150,'t':1,'n':'Tartine','q':'150 g','v':v}]
     p=d['plan']['progs'][0];d['plan']['it']=[{'id':'i%d'%i,'d':k,'pid':p['id'],'tid':'t1','sn':copy.deepcopy(dict(p['ts'][0],pl='salle')),'st':z,'d0':k0,'u':1} for i,z in enumerate(['skip','plan','done'],1)]
     d['tpls']=[{'id':'t1','n':'Modèle','ex':['Tractions'],'place':'street','types':['Tirage']}];d['presets']=[{'id':'p1','k':'emom','name':'Mon EMOM','c':{'emN':10,'emI':60,'emT':'','emEx':'Tractions'}},{'id':'p2','k':'pyr','name':'Ma pyramide','c':{'pyEx':'Dips','pyStart':1,'pyTop':5,'pyStep':1,'pyShape':'ud','pyMode':'prog','pyFix':30,'pyR':[{'b':5,'x':15,'y':30}]}}]
+    d['bdSeen']=['1','R'];d['cnt']={'emom':1,'pyr':1,'pyr10':1,'def':1,'obj':1,'bd':32};d['goals']=(d.get('goals') or [])+[{'id':'g9','ex':'Dips','unit':'reps','target':5,'done':k}]   # badges déjà vus et compteurs (v9.4)
     d['links']=[{'id':'l1','t':'Vidéo','u':'https://exemple.org/a','c':'note','k':'','d':k},{'id':'l2','t':'Autre','u':'https://exemple.org/b','c':'ex','k':'Tractions','d':k}];return d
 DATE=re.compile(r'^\d{4}-\d\d(-\d\d)?$')
 def nom(ch):return '.'.join('*' if isinstance(x,int) or DATE.match(str(x)) or str(x)[:1].isupper() or '|' in str(x) or i and re.match(r'^[a-z]+\d+$',str(x)) else str(x) for i,x in enumerate(ch))
@@ -62,7 +65,7 @@ FACONS={'image':'<img src=x onerror="window.X=1">','détails':'<details open ont
 TXT=' d\'été, l’« ami » "5 < 10" & <3 > 2'
 LIBRE='name nick goalT wuNote notes.* sessions.*.note sessions.*.perf.*.n sessions.*.ex.* sessions.*.wod.n recs.*.name goals.*.ex carnet.*.t carnet.*.b exg.*.* links.*.t tpls.*.n tpls.*.ex.* presets.*.name presets.*.c.emEx chals.*.n chals.*.d plan.progs.*.n plan.progs.*.ds plan.progs.*.ts.*.n plan.progs.*.ts.*.no plan.progs.*.ts.*.ex.*.x plan.progs.*.ts.*.ex.*.no plan.it.*.sn.n plan.it.*.sn.no supp.list.*.n supp.list.*.b supp.list.*.no supp.list.*.pr supp.list.*.rn supp.list.*.u nut.days.*.b.*.n nut.days.*.b.*.q nut.pins.*.n nut.my.*.n nut.meals.*.n lib.*.d lib.*.tk.* lib.*.er.* recov.*.no'.split()
 # le personnage gardé pour la première image de l'ouverture suivante : écrit dans la page avant que l'appli ne tourne, donc avant ses protections
-DESSIN="()=>{const r=[],m=__t9.S.splash;for(const k of ['anim','logo']){__t9.S.splash=k;splKeep();const t=document.createElement('template');t.innerHTML=localStorage.getItem('carnet-spl')||'';if(!t.content.querySelector('.lg svg,.lg img.phi'))throw new Error('dessin gardé absent : contrôle à revoir');r.push(...[...t.content.querySelectorAll('img.pie')].map(e=>+e.dataset.n))}__t9.S.splash=m;return r}"
+DESSIN="()=>{const r=[],m=__t9.S.splash;for(const k of ['anim','logo']){__t9.S.splash=k;splKeep();const t=document.createElement('template');t.innerHTML=localStorage.getItem('carnet-spl')||'';if(!t.content.querySelector('.lg svg,.lg img.phi,img.pie'))throw new Error('dessin gardé absent : contrôle à revoir');r.push(...[...t.content.querySelectorAll('img.pie')].map(e=>+e.dataset.n))}__t9.S.splash=m;return r}"
 DEPLIE="()=>{const L=[...document.querySelectorAll('#gsheet.open [aria-expanded=false],#sheet.open [aria-expanded=false]')].slice(0,8);L.forEach(e=>{if(e.isConnected)e.click()});return L.length}"   # ce qui est replié dans la feuille
 def page(b,d,**kw):
     c=b.new_context(viewport={'width':390,'height':844},service_workers='block',locale='fr-BE',reduced_motion='reduce',**kw)
@@ -135,7 +138,7 @@ def main(graine):
         for v,er in po.map(un,[(gr[i::4],d) for i in range(4)]):
             for k,x in v.items():vus.setdefault(k,[]).extend(x)
             for e,g_ in er:P.append('erreur '+e+' avec '+', '.join(g_))
-    P+=['%s : %s%s'%(noms.get(k,k),'CODE EXÉCUTÉ, ' if 'CODE EXÉCUTÉ' in v else 'inséré dans la page, ',next((x for x in v if '→' in x),'')) for k,v in sorted(vus.items())]
+    P+=['%s : %s%s'%(noms.get(k,k),'CODE EXÉCUTÉ, ' if 'CODE EXÉCUTÉ' in v else 'inséré dans la page, ',next((x for x in v if x.startswith('dessin gardé')),None) or next((x for x in v if '→' in x),'')) for k,v in sorted(vus.items())]
     for x in P:print(' ÉCHEC · '+x[:330])
     print('PIÈGES : %d champs piégés dans %d pages et feuilles, %d façons de glisser du code, %d textes libres gardés, %d problème(s), graine %d, %d s'%(len(L),len(PAGES)+len(FEUILLES)+1,len(FACONS),len(LIBRE)-len(abs_),len(P),graine,time.time()-t0));return 1 if P else 0
 if __name__=='__main__':sys.exit(main(int((sys.argv+['1'])[1])))

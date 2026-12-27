@@ -1,14 +1,20 @@
 {
  "abime": {
-  "date": "2026-12-27T12:16",
-  "detail": "graine 739977 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 16 s",
-  "empreinte": "659a2920115c7304",
+  "date": "2026-12-27T22:30",
+  "detail": "graine 739977 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 14 s",
+  "empreinte": "c9aa3a6232e3a6ca",
+  "ok": true
+ },
+ "badges": {
+  "date": "2026-12-27T22:30",
+  "detail": "BADGES : 197 / 197 contrôles, 0 échec(s)",
+  "empreinte": "c9aa3a6232e3a6ca",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-27T12:16",
+  "date": "2026-12-27T22:29",
   "detail": "23854 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
-  "empreinte": "659a2920115c7304",
+  "empreinte": "c9aa3a6232e3a6ca",
   "ok": true
  },
  "code": {
@@ -42,9 +48,9 @@
   "ok": true
  },
  "majour": {
-  "date": "2026-12-27T12:14",
-  "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 22 / 22",
-  "empreinte": "659a2920115c7304",
+  "date": "2026-12-27T22:28",
+  "detail": "MISE À JOUR : 9.3.0 vers 9.4.0, 22 / 22",
+  "empreinte": "c9aa3a6232e3a6ca",
   "ok": true
  },
  "mobile": {
@@ -54,9 +60,9 @@
   "ok": true
  },
  "ouverture": {
-  "date": "2026-12-27T12:15",
-  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 444 ms (processeur ralenti 6 fois) · aucun problème",
-  "empreinte": "659a2920115c7304",
+  "date": "2026-12-27T22:28",
+  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 424 ms (processeur ralenti 6 fois) · aucun problème",
+  "empreinte": "c9aa3a6232e3a6ca",
   "ok": true
  },
  "passages": {
@@ -68,10 +74,10 @@
   "659a2920115c7304 ce2359dc4108e4a5": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
  },
  "pieges": {
-  "date": "2026-12-27T12:17",
-  "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 52 s",
-  "empreinte": "659a2920115c7304",
-  "ok": true
+  "date": "2026-12-27T22:31",
+  "detail": "un test n'a pas tourné : 367 vérifications au lieu de 368 au moins · PIÈGES : 367 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 46 s",
+  "empreinte": "c9aa3a6232e3a6ca",
+  "ok": false
  },
  "regressions": {
   "date": "2026-12-27T13:24",
@@ -98,9 +104,9 @@
   "ok": true
  },
  "surete": {
-  "date": "2026-12-27T12:14",
+  "date": "2026-12-27T22:27",
   "detail": "85 / 85",
-  "empreinte": "659a2920115c7304",
+  "empreinte": "c9aa3a6232e3a6ca",
   "ok": true
  },
  "textes": {

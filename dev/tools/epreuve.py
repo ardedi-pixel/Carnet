@@ -108,6 +108,8 @@ CAS=[
  ('pieges','un nombre reçu en texte, écrit tel quel dans la page',J+'11_valid.mjs',"return vdNums(c,['tgt','cur'])",'return c','chals.*.tgt'),
  ('pieges','la page démarrée qui accepte encore du code',J+'99_boot6.js',"m.content=\"script-src 'self'\"","m.content=\"script-src 'self' 'unsafe-inline'\"",'du code glissé dedans : cadre'),
  ('pieges','un lien « javascript: » reçu et posé tel quel','dev/src/app.js','esc(urlOf(l.u))','esc(l.u)','est posé comme un vrai lien'),
+ ('pieges','un nom d\'objectif reçu, écrit tel quel dans la liste des badges',J+'72_badges.mjs',"+esc(x.on?x.w||'débloqué':x.h)+","+(x.k==='OB'?x.w:esc(x.on?x.w||'débloqué':x.h))+",'goals.*.ex : inséré dans la page'),
+ ('pieges','un nom d\'exercice reçu, écrit tel quel dans l\'écran d\'un badge',J+'72_badges.mjs',"'</h2><p class=\"bgw\">'+esc(w)+","'</h2><p class=\"bgw\">'+(seul&&x.k==='R'?w:esc(w))+",'bdgShow → bdgs : '),
  ('pieges','les apostrophes d\'une note effacées au chargement',J+'11_valid.mjs',"'dur','feel'];","'dur','feel','note'];",'texte modifié au chargement : sessions'),
  ('vitesse','une page trop lourde à télécharger','dev/build.py','out=re.sub(','_=re.sub(','fichier : 480 Ko'),
  ('vitesse','un décor qui ne s\'arrête jamais',J+'10_core6.js','&&Date.now()<AMB.fin','','repos'),

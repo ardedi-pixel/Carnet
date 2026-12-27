@@ -36,10 +36,10 @@
   "ok": true
  },
  "lisible": {
-  "date": "2026-12-27T03:52",
-  "detail": "✗ dépasse      reglages    mot coupé « Maximilien »   [320 px 1.5 mots longs]",
-  "empreinte": "5c719c506161ed1b",
-  "ok": false
+  "date": "2026-12-27T04:22",
+  "detail": "LISIBLE : 12 thèmes, 64 écrans, 0 problème(s), 602 s",
+  "empreinte": "8a7bb7b4a4fe4274",
+  "ok": true
  },
  "majour": {
   "date": "2026-12-27T03:27",

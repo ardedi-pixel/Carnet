@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le contrôle qualité est-il fiable ? Chaque contrôle reçoit une version de l'appli abîmée exprès et doit la refuser, pour la bonne raison.
   python3 dev/tools/epreuve.py                les contrôles rapides (environ 4 min)
-  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour ouverture film attente chiffres abime pieges vitesse lisible webkit robotwk images robot mobile regressions)
+  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : badges majour ouverture film attente chiffres abime pieges vitesse lisible webkit robotwk images robot mobile regressions)
 À refaire quand un outil de contrôle change. Tout se passe dans une copie temporaire : le projet n'est jamais touché.
 Une version refusée est notée (dev/.t16_epreuve.json, jamais publié) : relancée après une coupure, l'épreuve reprend où elle en était, tant que ni l'appli ni les outils n'ont changé."""
 import os,sys,re,json,shutil,hashlib,subprocess,tempfile,threading,time
@@ -242,9 +242,17 @@ CAS=[
  ('webkit','une séance notée qui n\'est pas enregistrée','dev/src/app.js','async function save(){if(window.CARNET_WIPED)return;','async function save(){if(window.CARNET_WIPED||!window.webkitRequestFileSystem&&S.sessions.length===9)return;','une séance notée est enregistrée'),
  ('webkit','une date coupée dans la famille de moteur de l\'iPhone','dev/src/css/90_v93.css','','\n.sp7go input{max-width:70px!important}','date coupée'),
  ('robotwk','un bouton qui ne plante que dans la famille de moteur de l\'iPhone',J+'66_mesures.js',"[data-mzx],[data-mza]');if(!b)return;const d=b.dataset;","[data-mzx],[data-mza]');if(!b)return;const d=b.dataset;if(d.mzp&&!window.webkitRequestFileSystem)throw new Error('panne dans WebKit');",'panne dans WebKit'),
+ ('badges','un badge donné une répétition trop tôt',J+'72_badges.mjs',"STAT,L.T,10,","STAT,L.T,9,",'badge « T10 » : pas gagné juste en dessous'),
+ ('badges','des tractions avec élastique comptées comme de vraies tractions',J+'72_badges.mjs',"|assist|elast|","|assist|",'Tractions élastique : ne compte pas'),
+ ('badges','un écran de badge par-dessus une saisie',J+'72_badges.mjs',"if(!libre()){bdgSoon(700);return}","",'jamais pendant une saisie'),
+ ('badges','le résumé ouvert sans attendre le badge',J+'72_badges.mjs',"if(!L.length)return f();S.cnt=obj(S.cnt);","return f();S.cnt=obj(S.cnt);",'fin de séance : le résumé attend'),
+ ('badges','« Annuler » perdu sous l\'écran du badge',J+'72_badges.mjs',"if(undoOn()){annul=1;clearTimeout($('snack')._t)}","",'étape touchée par erreur'),
+ ('badges','un thème sans sa propre matière',J+'71_pins.mjs'," hiver:{m:"," hivver:{m:",'une matière différente dans chacun'),
+ ('badges','un motif illisible sur l\'émail',J+'71_pins.mjs',"'#fff6e8');while(ctr(e,g)<4.6)","'#c07a6a');while(0)",'motif lisible sur chaque couleur'),
+ ('badges','des boutons trop petits pour un doigt','dev/src/css/91_v94.css',".bgin .acts .btn{flex:1;height:52px}",".bgin .acts .btn{flex:1;height:36px;min-height:0;padding:0}",'bouton Continuer'),
 ]
 # contrôles longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
-GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition','r-histo'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages preparation mesures'.split()}
+GROUPE={'badges':[],'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition','r-histo'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages preparation mesures'.split()}
 OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py','robotwk':'dev/tools/robot.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture ; « robotwk » : le robot dans WebKit, une partie du contrôle webkit
 RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
 def fichiers():

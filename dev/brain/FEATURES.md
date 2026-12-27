@@ -142,8 +142,13 @@ PDF créé sur le téléphone, période et contenu choisis (`88_coach.mjs`, `coa
 ### F-skills Skills sans jeu [fait v8.1.0]
 Étapes, prérequis, points techniques, exercices utiles ; plus d'XP ni de médailles (`72_skills.js`, `skDetail`, `skTap`).
 
-### F-badges Badges de progression et veste de saison [fait v7.3.0, 12 badges v8.6.0]
-`badgeList`, `jacketSvg`, `renderJacket`.
+### F-badges Badges de progression et veste de saison [fait v7.3.0, 12 badges v8.6.0] [32 badges et animation v9.4.0 : fait, non publié]
+`badgeList`, `jacketSvg`, `renderBadges` (`renderJacket` [obsolète depuis v9.4.0]).
+- **Liste** (`72_badges.mjs`, `badgeList`) : records 4, force 6, skills 8, minuteurs 6, défis et objectifs 4, découverte 4 ; calculée à chaque affichage sur les données déjà notées, avec la valeur atteinte et le seuil. Un badge peut donc se perdre si la séance qui l'a donné est corrigée ou supprimée ; exceptions : compteurs `S.cnt` (minuteurs, défis réussis, objectifs atteints).
+- **Pin's** (`71_pins.mjs`, `pinSvg`, `pinOff`, `pinDefs`) : une forme et une couleur par famille ; matière selon le thème (12), détail selon la saison de la veste (`seaNow`), rien en Minimal.
+- **Annonce** : `save()` appelle `bdgSync` (page des badges à jour) et `bdgSoon` ; `bdgAfter` enchaîne record, badge, résumé après une séance ; attend la fin d'une saisie ou d'un minuteur ; « Annuler » attend sous l'écran du badge puis reprend 4 s. Déjà vus : `S.bdSeen` et la première ouverture de la 9.4 montre d'un coup tout ce qui était déjà mérité.
+- **Réglage** : Réglages > Messages > « Animation des badges » (`S.bdAn`).
+- **Contrôle** : `dev/tools/badges.py`, dans `qualite.py`.
 
 ### F-themes Thèmes, saisons, contrastes [fait, contrastes AA v8.5.0]
 `THEMES`, `applyAcc`, `chFit`, `seaNow`, `sea7Sync`.

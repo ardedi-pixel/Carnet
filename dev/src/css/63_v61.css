@@ -1,18 +1,6 @@
 /* ===================== v6.1 ===================== */
-/* ---- badges repliés en médailles ---- */
-.badges.bd6{grid-template-columns:repeat(3,1fr);gap:12px}
-.bd6 .bd{position:relative;isolation:isolate;padding:16px 6px 12px;gap:10px;animation:bdIn .4s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*30ms)}
-.bd6 .bdm{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:3px dashed color-mix(in srgb,var(--mute) 50%,transparent)}
-.bd6 .bdm b{font:900 calc(16px*var(--fs,1))/1 var(--fd);color:var(--mute);letter-spacing:-.02em}
-.bd6 .bd.on .bdm{background:var(--lead);border:3px solid #1b1b1f;box-shadow:0 4px 0 #1b1b1f}
-.bd6 .bd.on .bdm b{color:var(--on-lead,#111)}
-.bd6 .bd.on .bdm::before,.bd6 .bd.on .bdm::after{content:"";position:absolute;bottom:-13px;width:14px;height:20px;background:color-mix(in srgb,var(--lead) 70%,#1b1b1f);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);z-index:-1}
-.bd6 .bd.on .bdm::before{left:9px;transform:rotate(16deg)}.bd6 .bd.on .bdm::after{right:9px;transform:rotate(-16deg)}
-.bd6 .bdt{line-height:1.25;font-size:min(calc(12px*var(--fs,1)),3.9vw)}
 .bdmore{margin:14px auto 0;display:flex;align-items:center;gap:6px}
 .bdmore .ico{width:16px;height:16px}
-@keyframes bdIn{from{opacity:0;transform:translateY(10px) scale(.92)}}
-html.rm .bd6 .bd{animation:none}
 /* ---- stats : mois en pastilles, types en anneau ---- */
 /* ---- accueil v6.1 : scène du perso, bulle, pastilles autocollant ---- */
 #hStart .masc{width:128px;height:136px;overflow:visible;border-radius:0;-webkit-mask-image:none;mask-image:none;isolation:isolate}

@@ -1,4 +1,4 @@
-const C='carnet-v9-3-0';
+const C='carnet-v9-4-0';
 /* v9.3 : la copie du téléphone d'abord, tout de suite, même avec du réseau : l'appli s'affiche sans l'attendre (avant : écran blanc jusqu'à 2 s à chaque ouverture).
    Une version = une copie complète, prise à l'installation de ce fichier (son nom change à chaque version). La page est en plus revérifiée derrière à chaque
    ouverture, pour la suivante. « Mettre à jour » et « Réessayer » (?maj=) passent par le site ; la page affichée reste à l'écran jusqu'à ce que la nouvelle soit là en entier. */

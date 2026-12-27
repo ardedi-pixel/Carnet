@@ -4,6 +4,12 @@
 
 ## Décisions depuis la v8.8.0
 
+### D-2026-12-27-badges-94 Version 9.4 : 32 badges, animation « Épinglé sur ta veste », look selon thème et saison [décision] [fait, non publié]
+- Demandes du propriétaire (2026-12-27) : « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement pour l'utilisateur » ; puis, après la maquette (trois animations, 32 badges) et la question « Je code l'animation A et les 32 badges dans l'appli (version 9.4, sans la publier) ? » : « Ok, vérifie que tout est bien, que tu as tout bien fait, et que du coup, par exemple, les badges changent un peu de gueule en fonction de la saison ou du thème de l'appli utilisé. Rappelle-toi que là, la veste dans les screens […] c'est la veste du thème hiver de l'appli ». Accord pour coder, pas pour publier.
+- La matière du pin's suit le thème, un petit détail suit la saison de la veste ; la forme, la couleur et le dessin de chaque badge ne changent jamais, pour qu'on le reconnaisse (`pinSvg`, `pinCol`).
+- Choix faits sans question : aucun badge de fréquence, de série d'affilée ni de volume cumulé (D-v8.6 respectée) ; aucun texte de félicitation enfantin, pas d'émoji ; plusieurs badges d'un coup = un seul écran ; jamais pendant une saisie ni un minuteur ; un réglage à part, « Animation des badges » (`S.bdAn`, allumé par défaut) ; un badge gagné par un défi ou un objectif reste si on supprime ce défi ou cet objectif ; variantes faciles et totaux d'EMOM exclus de « 10 tractions en une série ».
+- Code concerné : `71_pins.mjs`, `72_badges.mjs` (`badgeList`, `bdgShow`, `bdgAfter`, `bdgSync`), `91_v94.css`, `dev/tools/badges.py`
+
 ### D-2026-12-27-publie-93 Version 9.3 : publication, après quatre derniers points [décision] [fait v9.3.0]
 - Demande du propriétaire (2026-12-27), en réponse à la liste « Encore conseillé » : « effectue tout ce que tu as dit dans Encore conseiller et ensuite publie. » Accord de commit et de publication sur `main` pour la 9.3.0 seulement.
 - Progrès s'ouvre sur Stats, plus sur Mesures, à chaque ouverture de l'appli ; tant qu'elle reste ouverte, il garde le dernier sous-onglet touché. Ordre inchangé : Mesures, Stats, Records, Skills (`v6Init`).

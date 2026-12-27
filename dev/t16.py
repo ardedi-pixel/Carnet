@@ -133,11 +133,11 @@ with sync_playwright() as p:
     step('B5',B5)
     def B5b():
         pg.evaluate('location.hash="#records"');pg.wait_for_timeout(700)
-        ok(pg.locator('#bdJkt .pin').count()==12 and not pg.locator('#badges').is_visible(),'B veste à pin\'s (12 badges de progression, v8.6), liste repliée')
+        ok(pg.locator('#bdJkt .pin').count()==32 and not pg.locator('#badges').is_visible(),'B veste à pin\'s (32 badges de progression, v9.4), liste repliée')
         ok(pg.evaluate("document.querySelector('#bdJkt .jkt').dataset.jk===seaNow()&&document.querySelector('#bdJkt svg').dataset.jk===seaNow()"),'B v7.3 : la veste suit la saison active ('+pg.evaluate('seaNow()')+')')
         pg.locator('#bdJkt .pin.on').first.click(force=True);pg.wait_for_timeout(200);ok('débloqué' in T(pg,'#bdInfo'),'B v6.2 : toucher un pin\'s affiche le badge')
         pg.locator('#bdMore').scroll_into_view_if_needed();pg.click('#bdMore');pg.wait_for_timeout(300)
-        ok(pg.locator('#badges').is_visible() and pg.locator('#badges .bd').count()>6,'B v6.1 : tous les badges au toucher')
+        ok(pg.locator('#badges').is_visible() and pg.locator('#badges .bd').count()==32,'B v6.1 : tous les badges au toucher')
         ok(pg.locator('.hlpb').count()>=1,'B v6.1 : aides (i) à la place des longs textes')
         pg.evaluate('location.hash="#skills"');pg.wait_for_timeout(700)
         n=pg.locator('#skList .sk8s li').count();ok(n>=5,'B v8.1 : étapes du skill listées ('+str(n)+')')
@@ -520,10 +520,10 @@ with sync_playwright() as p:
     def K4():
         for th,sea in [('hiver','winter'),('printemps','spring'),('ete','summer'),('automne','autumn')]:
             pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(400);pg.click('[data-th6="'+th+'"]');pg.wait_for_timeout(300);pg.evaluate('location.hash="#records"');pg.wait_for_timeout(700)
-            ok(pg.locator('#bdJkt .jkt[data-jk="'+sea+'"] svg[data-jk="'+sea+'"]').count()==1 and pg.locator('#bdJkt .pin').count()==12,'K thème '+th+' : sa veste de badges ('+sea+')')
-        ok(pg.locator('#bdJkt .pin.sea4').count()==1 and pg.evaluate("badgeList().map(b=>b.k).filter(k=>['10R','4sa','DF','3L','★'].includes(k)).length")==5 and pg.evaluate("badgeList().map(b=>b.k).filter(k=>['200','26s','52s','24h','PM','WE','KG'].includes(k)).length")==0,'K badges de progression (dont « Une séance à chaque saison »), plus de badge de fréquence (v8.6)')
-        ok(not any(re.search(r'[\U0001F300-\U0001FAFF]',x) for x in pg.locator('#bdJkt .pin b').all_inner_texts()),'K pin\'s sans émoji')
-        pg.locator('#bdJkt .pin').nth(9).click(force=True);pg.wait_for_timeout(200);ok('à débloquer' in T(pg,'#bdInfo') or 'débloqué' in T(pg,'#bdInfo'),'K toucher un pin\'s : nom du badge')
+            ok(pg.locator('#bdJkt .jkt[data-jk="'+sea+'"] svg[data-jk="'+sea+'"]').count()==1 and pg.locator('#bdJkt .pin').count()==32,'K thème '+th+' : sa veste de badges ('+sea+')')
+        ok(pg.locator('#bdJkt .pin[aria-label="Une séance à chaque saison"]').count()==1 and pg.evaluate("badgeList().map(b=>b.k).filter(k=>['10R','4sa','DF','3L','★'].includes(k)).length")==5 and pg.evaluate("badgeList().map(b=>b.k).filter(k=>['200','26s','52s','24h','PM','WE','KG'].includes(k)).length")==0,'K badges de progression (dont « Une séance à chaque saison »), plus de badge de fréquence (v8.6)')
+        ok(not any(re.search(r'[\U0001F300-\U0001FAFF]',x) for x in pg.locator('#bdJkt .pin').all_text_contents()) and pg.locator('#bdJkt .pin svg').count()==32,'K pin\'s sans émoji')
+        pg.locator('#bdJkt .pin').nth(9).click(force=True);pg.wait_for_timeout(200);ok(pg.evaluate("badgeList()[9].t") in T(pg,'#bdInfo') and len(T(pg,'#bdInfo'))>12,'K toucher un pin\'s : nom du badge')
         ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'K pas de débordement horizontal')
     step('K4',K4)
     def K5():
@@ -1560,7 +1560,7 @@ with sync_playwright() as p:
         pg.evaluate("location.hash='#reglages-messages'");pg.wait_for_timeout(400)
         ok(pg.locator('#msEd [data-t6="cheer"]').count()==1 and 'Message à l\'ouverture' in T(pg,'#msEd'),'Y Messages : message à l\'ouverture et encouragements réglables')
         pg.evaluate("location.hash='#records'");pg.wait_for_timeout(500)
-        ok('affilée' not in T(pg,'#bdSub') and pg.evaluate("badgeList().length")==12 and not pg.evaluate("badgeList().some(b=>/séances|affilée|week-end|matin|soir|total|mesures/.test(b.t))"),'Y badges : seulement la progression (ni fréquence, ni série d\'affilée)')
+        ok('affilée' not in T(pg,'#bdSub') and pg.evaluate("badgeList().length")==32 and not pg.evaluate("badgeList().some(b=>/séances|affilée|week-end|matin|soir|total|mesures/.test(b.t))"),'Y badges : seulement la progression (ni fréquence, ni série d\'affilée)')
     step('Y2',Y2)
     def Y3():
         pg.evaluate("showGuide('Tractions')");pg.wait_for_timeout(400)
@@ -1572,7 +1572,8 @@ with sync_playwright() as p:
         pickEx(pg,['Tractions']);R0='#cPerf [data-ps="Tractions"][data-pi="0"][data-pk="r"]'
         ok('Dernière fois' in T(pg,'#cPerf') and pg.input_value(R0)=='','Y v9.2 : colonnes vides, la dernière fois rappelée en petit (demande du propriétaire)')
         ok(pg.locator('#cPerf .s9pre').count()==0 and pg.locator('#cPerf [data-ps="Tractions"][data-pk="r"]').count()==1,'Y v9.2 : une seule ligne vide, pas de bandeau « Repris de… »')
-        pg.evaluate("window.__noSum9=0");rows(pg,'Tractions',[30,28]);pg.click('#ok');pg.wait_for_timeout(6000);t=T(pg,'#gbox')
+        pg.evaluate("window.__noSum9=0");rows(pg,'Tractions',[30,28]);pg.click('#ok');pg.wait_for_timeout(5600);a=pg.evaluate("[!document.getElementById('bdgs').hidden,document.getElementById('gsheet').classList.contains('open')]")
+        ok(a==[True,False],'Y v9.4 : badge gagné dans la séance, annoncé après le record et avant le résumé '+str(a));pg.click('#bdgOk');pg.wait_for_timeout(900);t=T(pg,'#gbox')
         ok(pg.locator('#gsheet.open').count()==1 and 'Séance enregistrée' in t and 'par rapport à la dernière fois' in t,'Y résumé après l\'enregistrement : chiffres et comparaison factuelle ('+t[:90]+')')
         ok(not any(w in t for w in ['tu devrais','Tu devrais','Bravo','Objectif']),'Y résumé sans conseil ni jugement (pas un coach)')
         ok(pg.locator('#gbox [data-s9se]').count()==1 and pg.locator('#gbox [data-s9sh]').count()==1,'Y résumé : Modifier et Partager')

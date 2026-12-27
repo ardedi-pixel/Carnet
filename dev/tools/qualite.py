@@ -184,13 +184,16 @@ def webkit(u):
 def images(u):
     """Images à partager : rien de caché, rien de coupé, texte lisible dans les 12 thèmes, en français et en anglais"""
     c,o=py('dev/tools/images.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
+def badges(u):
+    """Les 32 badges : gagnés juste au seuil, annoncés au bon moment, lisibles et différents dans les 12 thèmes, écran entier sur 6 tailles de téléphone"""
+    c,o=py('dev/tools/badges.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
 def vitesse(u):
     """Rapide avec 10 ans de séances sur un téléphone 4 fois plus lent"""
     c,o=py('dev/tools/vitesse.py',CARNET=u);return c==0,fin(o,1) if c==0 else fautes(o)
-ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,ouverture,chiffres,abime,pieges,vitesse,lisible,webkit,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
+ORDRE=[construit,code,iphone,version,textes,style,securite,surete,majour,ouverture,chiffres,badges,abime,pieges,vitesse,lisible,webkit,images,robot,mobile,regressions];CLE={f.__name__:f for f in ORDRE};RAPIDE=['construit','code','iphone','version','textes','style','securite','surete']
 # un contrôle qui réussit doit aussi avoir fait tout son travail : nombre de vérifications lu dans son compte rendu, minimum attendu
 # (un test sauté sans erreur passerait sinon inaperçu). À relever quand des tests sont ajoutés, à baisser seulement si un test est retiré exprès.
-MINI={'code':[(r'(\d+) lignes',4800)],'textes':[(r'(\d+) textes et',2300),(r'(\d+) phrases composées',1200)],'surete':[(r'(\d+) / ',85)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',22600),(r'(\d+) jours pièges',3)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',368),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',64)],'webkit':[(r'(\d+) écrans',62),(r'(\d+) textes comparés',19300),(r'(\d+) parcours',6),(r'(\d+) sortes de boutons',1100)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',2400),(r'(\d+) « Annuler »',200)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',894)]}
+MINI={'code':[(r'(\d+) lignes',4800)],'textes':[(r'(\d+) textes et',2300),(r'(\d+) phrases composées',1200)],'surete':[(r'(\d+) / ',85)],'majour':[(r'(\d+) / ',22)],'ouverture':[(r'(\d+) premières images',20),(r'(\d+) films',6)],'chiffres':[(r'(\d+) comparaisons',22600),(r'(\d+) jours pièges',3)],'badges':[(r'(\d+) / ',197)],'abime':[(r'(\d+) jeux',160)],'pieges':[(r'(\d+) champs piégés',368),(r'(\d+) textes libres gardés',44)],'lisible':[(r'(\d+) écrans',66)],'webkit':[(r'(\d+) écrans',64),(r'(\d+) textes comparés',19300),(r'(\d+) parcours',6),(r'(\d+) sortes de boutons',1100)],'images':[(r'(\d+) images',169)],'robot':[(r'(\d+) sortes de boutons',2400),(r'(\d+) « Annuler »',200)],'mobile':[(r'(\d+)/\d+',202)],'regressions':[(r'(\d+) / ',896)]}
 def assez(k,det):
     for motif,mini in MINI.get(k,()):
         n=sum(map(int,re.findall(motif,det)))

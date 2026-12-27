@@ -1,10 +1,11 @@
 # État du projet
 
-> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-27 (v9.3.0 publiée). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
+> Source de vérité pour reprendre le travail. Mis à jour le 2026-12-27 (v9.3.0 publiée, v9.4.0 prête). Plus récent en haut. Étiquettes : voir `dev/brain/README.md`.
 
 ## Reprise rapide
 
 - Version publiée : **9.3.0** sur `main` le 2026-12-27 (Progrès refait et ouvert sur Stats, test max au toucher, ouverture sans écran blanc, audit complet, contrôle qualité, essai 9.1 retiré ; demande du propriétaire : « effectue tout ce que tu as dit dans Encore conseiller et ensuite publie »), https://ardedi-pixel.github.io/Carnet/ [fait v9.3.0] ; D-2026-12-23-progres-93, D-2026-12-25-ouverture-93, D-2026-12-27-publie-93 ; vérification en ligne : voir « Dernières tâches ». Simulée dans Chromium et WebKit, jamais essayée sur un vrai téléphone ni dans Safari
+- **Version 9.4.0 prête sur la branche de travail, pas publiée** : 32 badges en pin's, animation « Épinglé sur ta veste », look selon le thème et la saison (D-2026-12-27-badges-94, F-badges, `dev/PLAN.md` v9.4.0) [fait, non publié]
 - Pour la prochaine version : `python3 dev/tools/qualite.py` doit dire TERMINÉ ; publier seulement après un « oui » du propriétaire, étapes dans ARCHITECTURE.md, « Publier », puis `python3 dev/tools/qualite.py en-ligne`
 - Version précédente : **9.2.1** sur `main` le 2026-12-23 (tour complet de l'appli, séance dictée, test max corrigé ; demande du propriétaire : « une fois tout ça de fait oui publie la 9.2.1 »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.1] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari [obsolète depuis 9.3.0]
 - Version précédente : **9.2.0** sur `main` le 2026-12-19 (EMOM qui s'arrête seul, formats Séries / EMOM / Pyramide / Test de max, records séparés, colonnes vides ; demande du propriétaire : « Modifie ça et poste le direct »), https://ardedi-pixel.github.io/Carnet/ [fait v9.2.0] ; vérification en ligne : voir « Dernières tâches ». Pas testée sur vrais téléphones ni Safari [obsolète depuis 9.2.1]
@@ -30,6 +31,11 @@
 
 ## Dernières tâches (plus récentes d'abord)
 
+1. **2026-12-27 : v9.4.0, 32 badges et leur animation** (demandes du propriétaire : « créer plus de badges. Et quand on en débloque une animation plus cool visuellement », puis « les badges changent un peu de gueule en fonction de la saison ou du thème ») [test] [fait, non publié]
+   - Modules `71_pins.mjs` (dessins) et `72_badges.mjs` (liste, page, annonces), styles `91_v94.css`, réglage « Animation des badges » (`S.bdAn`) [code]
+   - Nouveau contrôle `dev/tools/badges.py`, 197 vérifications, branché dans `qualite.py` (21 contrôles) ; `epreuve.py badges` : 8 versions abîmées, toutes refusées [test]
+   - Trouvés et corrigés en vérifiant : « Annuler » caché par l'écran du badge, veste pas à jour après un test max, contraste en Aurore [test]
+   - Contrôle complet : en cours au moment de ce commit, résultat à noter ici ; ne pas publier avant TERMINÉ [hypothèse]
 1. **2026-12-27 : v9.3.0, Progrès refait, ouverture sans écran blanc, audit complet, contrôle qualité** (demandes du propriétaire : « corrige la lisibilité, l'efficacité des graphiques et la pertinence », « Sois autonome, critique et exigeant », puis « Régle aussi le problème que quand j'ouvre ou mes amis ouvrent l'appli, avant l'animation de traction ya une seconde où y'a des flash ») [test] [fait v9.3.0]
    - Test max du mois au toucher, sans clavier (F-testmax93) ; Progrès : Stats, Records, fiche d'exercice, un seul moteur de graphiques (F-progres93) [code]
    - Ouverture : écran noir complet dès la première image, copie du téléphone d'abord (`sw.js`), code après la première image (F-ouverture93, B-073) [code]
@@ -110,7 +116,8 @@
 
 ## En attente du propriétaire
 
-- **Badges** (2026-12-27, « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement ») : choix à faire sur la maquette animée (artefact privé « Badges Carnet : trois animations ») : A épinglé sur la veste (recommandée), B frappé à chaud, C carte à ouvrir ; 32 badges dessinés au lieu de 12, progrès réel seulement, donc pas de retour des badges de fréquence retirés en 8.6 [demande], détail dans REQUIREMENTS.md, R-badges. Rien n'est codé dans l'appli
+- **Badges** (2026-12-27, « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement ») : choix à faire sur la maquette animée (artefact privé « Badges Carnet : trois animations ») : A épinglé sur la veste (recommandée), B frappé à chaud, C carte à ouvrir ; 32 badges dessinés au lieu de 12, progrès réel seulement, donc pas de retour des badges de fréquence retirés en 8.6 [demande], détail dans REQUIREMENTS.md, R-badges. Rien n'est codé dans l'appli [obsolète depuis v9.4.0 : animation A et 32 badges codés]
+- **Accord pour publier la 9.4.0 sur `main`** : à demander, contrôle qualité et images à l'appui [demande]
 - ~~Accord pour publier la 9.3.0 sur `main`~~ : donné et fait le 2026-12-27 [obsolète depuis v9.3.0]
 - Retours sur la 9.3 au téléphone : ouverture sans flash blanc, Progrès sur Stats, test max au toucher ; et la page de fin de l'essai si des séances y avaient été notées [demande en cours]
 - Son avis sur la planche avant / après de Progrès (envoyée le 2026-12-23) et sur celle de l'ouverture (envoyée le 2026-12-25) ; planche finale envoyée le 2026-12-27 [demande en cours]

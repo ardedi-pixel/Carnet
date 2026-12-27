@@ -33,7 +33,7 @@ return {
    P=[...document.querySelectorAll(box?'.snack':'nav.tabs,#mini.on,.fab,#fab,.snack,#toast.on,#pwaBar')].filter(e=>e.getClientRects().length&&vis(e)).map(e=>[e,e.getBoundingClientRect(),e.matches('nav.tabs')?14:0]),
    w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;
   while(n=w.nextNode()){const t=n.data.trim(),e=n.parentElement;if(!/[\p{L}\p{N}]/u.test(t)||!e||e.closest('script,style,[hidden]')||!vis(e))continue;
-   if(e.closest('button:disabled,[aria-disabled=true],.off,.day.out,.sp7mc.out,.pin:not(.on)'))continue; /* inactif : jour d'un autre mois, badge pas encore gagné */
+   if(e.closest('button:disabled,[aria-disabled=true],.off,.day.out,.sp7mc.out,.pin:not(.on),.om'))continue; /* inactif : jour d'un autre mois, badge pas encore gagné, .om : ombre ou halo sous le motif d'un pin's */
    const r=document.createRange();r.selectNodeContents(n);const L=[...r.getClientRects()].filter(q=>q.width>2&&q.height>4);if(!L.length)continue;
    const s=getComputedStyle(e),svg=!!e.closest('svg'),c=svg?s.fill:(s.webkitTextFillColor||s.color),k=op(e);if(k<.05||!/^rgb/.test(c))continue;
    for(const q of L.slice(0,3)){if(br&&(q.top<br.top||q.bottom>br.bottom||q.bottom>innerHeight||q.top<0))continue;
@@ -235,7 +235,7 @@ def va(g,e):
     g.wait_for_timeout(260)
     if e not in('nouvelle','fiche','testmax') and g.evaluate("location.hash")!='#'+e:raise SystemExit('écran inconnu : '+e+' (l\'appli est allée sur '+g.evaluate("location.hash")+')')
 # états rares : les données d'essai ne les montrent pas d'elles-mêmes (v9.3 : douze textes trop pâles s'y cachaient)
-RARES='r-prises r-semaine r-mois r-defis r-nonfaite r-recherche r-bravo r-prenom r-perso r-bilan r-installer r-emporter r-bonjour r-plein r-maj r-minuteur r-pastille r-record r-jour r-avert'.split()
+RARES='r-prises r-semaine r-mois r-defis r-nonfaite r-recherche r-bravo r-prenom r-perso r-bilan r-installer r-emporter r-bonjour r-plein r-maj r-minuteur r-pastille r-record r-badge r-badges r-jour r-avert'.split()
 TMO={'r-depart':'prep','r-emom':'work','r-dernier':'work last','r-go':'go','r-pause':'pause','r-fin':'fin','r-pyramide':'work'};RARES+=TMO;RARES+=['r-formats','r-choix','r-cycles','r-histo','r-semcal','r-rapport','r-comp','r-phrase','r-rappel','r-six']   # les états du minuteur (data-ph)
 ETATS="""()=>{if(window.__rares)return;window.__rares=1;const S=__t9.S,j=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv-SE')},t=j(0),b=S.supp.list[0];
  S.supp.list=['Magnésium','Oméga 3','Vitamine D','Créatine','Zinc'].map((n,i)=>({...b,id:'s'+(i+1),n,tk:[{m:'s',t:''}],mode:i===4?'ponc':b.mode}));
@@ -295,6 +295,8 @@ def rare(g,e):
     elif e=='r-jour':g.evaluate("()=>{const S=__t9.S,s=S.sessions[S.sessions.length-1];s.date=new Date().toLocaleDateString('sv-SE');s.types=['classique','pyramide','emom','controle','explo','force'];__t9.save();render();document.querySelector('#detail .stickers').scrollIntoView({block:'center'})}")   # une journée avec les six types
     elif e=='r-avert':touche(g,'[data-pla=new]');touche(g,'.sheet.open [data-pla=addt]');g.evaluate("()=>document.querySelector('.pl7warn').scrollIntoView({block:'center'})")
     elif e=='r-record':g.evaluate("()=>{celebrate('Développé militaire',142.5,'kg',137.5)}");g.wait_for_timeout(1300)
+    elif e in('r-badge','r-badges'):   # l'écran « Nouveau badge », pin's déjà épinglé ; puis plusieurs badges d'un coup
+        g.evaluate("([un])=>{const K=badgeList().filter(b=>b.on).map(b=>b.k);__t9.S.anim='os';window.matchMedia=(f=>q=>/reduced-motion/.test(q)?{matches:true,addEventListener(){},addListener(){}}:f.call(window,q))(window.matchMedia);bdgShow(un?['3L']:K,null,1,'Grâce à ce que tu as déjà noté')}",[e=='r-badge'])
     g.wait_for_timeout(260)
 def prise(g,m,att=0):
     T=g.evaluate('__li.textes()');g.evaluate('__li.cache(1)')

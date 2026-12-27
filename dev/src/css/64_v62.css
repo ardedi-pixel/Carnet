@@ -19,17 +19,10 @@ html.rm .tbr{display:none!important}
 /* ---- D9 : badges en pin's sur une veste en jean ---- */
 .jkt{position:relative;width:min(100%,380px);aspect-ratio:320/300;margin:6px auto 0;container-type:inline-size}
 .jkt>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pin{position:absolute;width:10%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r,0deg));border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.5);background:rgba(255,255,255,.06);color:rgba(255,255,255,.62);font:900 11px/1 var(--fd);font-size:clamp(9px,3.3cqw,14px);letter-spacing:-.02em}
-.pin.on{border:2px solid #1b1b1f;background:radial-gradient(circle at 35% 30%,#fff6c9,#f2c23d 45%,#b9860c 100%);box-shadow:0 3px 0 rgba(0,0,0,.35)}
-.pin.on b{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--pc,#ff5a5f);color:#fff;border:1.5px solid rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
-.pin.on.lt b{color:#1b1b1f}
-.pin b{font:inherit}
-.pin.sel{outline:3px solid var(--lead);outline-offset:2px}
 .pin.new{animation:pinIn .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i,0)*70ms)}
 @keyframes pinIn{0%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(0)}70%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1.25)}100%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}}
 .jinfo{text-align:center;margin:8px 0 0;min-height:1.4em;color:var(--mute);font-size:calc(14px*var(--fs,1))}
 .jinfo b{color:var(--ink)}
-.badges.bd6.jk:not(.all){display:none}
 html.rm .pin.new{animation:none}
 /* ---- D14 : fin de séance animée ---- */
 .boom .bxch{display:block;width:150px;aspect-ratio:200/260;margin:-6px 0 2px}

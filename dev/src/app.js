@@ -176,7 +176,8 @@ function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}
    une seule mise en texte des données (plus rapide avec un long historique) */
 async function save(){if(window.CARNET_WIPED)return;S.upd=Date.now();try{exIdSync()}catch(e){}
   try{revJoin();if(window.CARNET_WIPED)return;localStorage.setItem('carnet-seances',JSON.stringify(packData()));revNew();bkSaveOk()}catch(e){bkSaveFail(e)} /* v7.6 : échec signalé, sauvegarde automatique (15_backup.js) ; v9.3 : plusieurs fenêtres (14_sur.mjs) */
-  const sv=$('save');if(sv)sv.textContent='Enregistré sur ce téléphone.'}
+  const sv=$('save');if(sv)sv.textContent='Enregistré sur ce téléphone.';
+  try{bdgSync();bdgSoon()}catch(e){}} /* v9.4 : un badge gagné est annoncé, quelle que soit l'action (72_badges.mjs) */
 function load(v,q){try{v=v?JSON.parse(JSON.stringify(v)):null}catch(e){v=null} /* q : sans affichage (aperçu d'une sauvegarde) */const exg=v&&Array.isArray(v.exg)&&v.exg.length?v.exg:clone(EXG0);if(v&&Array.isArray(v.custom)&&v.custom.length)exg.push(['Mes exercices',v.custom]);const recs=v&&Array.isArray(v.recs)?v.recs:[];
   if(v&&Array.isArray(v.sessions)&&!v.demo&&v.sessions.length+((v.rest||[]).length)+((v.recs||[]).length)>=0){S={sessions:v.sessions,rest:Array.isArray(v.rest)?v.rest:[],exg,recs,demo:false}}else{S={sessions:[],rest:[],exg,recs,demo:false}}S.upd=v&&v.upd||0;S.name=v&&v.name||'';S.fav=v&&Array.isArray(v.fav)?v.fav:[];S.onb=!!(v&&v.onb);loadExtra(v);if(!q)render()}
 const BED='<svg viewBox="0 0 80 56" aria-hidden="true"><rect x="4" y="12" width="7" height="40" rx="2" fill="#a59c90"/><rect x="69" y="30" width="6" height="22" rx="2" fill="#a59c90"/><rect x="4" y="40" width="71" height="6" rx="2" fill="#a59c90"/><rect x="11" y="32" width="58" height="9" rx="3" fill="#f4f1ea"/><rect x="12" y="24" width="19" height="10" rx="5" fill="#fff"/><circle cx="21" cy="24" r="7" fill="#f2c29b"/><path d="M14 23a7 7 0 0 1 14-2q-5-3-10 0z" fill="#2b1d14"/><path d="M18 26q2 1.6 4 0" stroke="#2b1d14" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M27 34q2-12 18-11q16 1 24 6v5z" fill="#e4ff1a"/><path d="M30 30q14-5 38 1" stroke="#9fb300" stroke-width="1.6" fill="none"/><text x="31" y="17" font-family="Archivo,sans-serif" font-weight="900" font-size="9" fill="#fff">z</text><text x="38" y="10" font-family="Archivo,sans-serif" font-weight="900" font-size="11" fill="#fff">Z</text></svg>';
@@ -194,11 +195,6 @@ function wStreak(){const w=new Set(S.sessions.map(s=>wkOf(s.date)));let st=monda
 /* v7.3 : 10 badges de plus (200 séances, 26 et 52 semaines, 10 records, les quatre saisons, 24 h, soir, week-end, défi, mesures) ; l = étiquette affichée si différente de la clé */
 /* v8.6 (audit) : seulement des badges de progression réelle (records, skills, défis, variété, découverte) ; plus de badge de fréquence,
    de séries d'affilée, de volume cumulé ni d'heure de séance : rien qui pousse à s'entraîner plus au détriment de la récupération */
-function badgeList(){const n=S.sessions.length,pl=new Set(S.sessions.map(s=>s.place)),rb=S.recs.some(r=>r.beat||arr(r.hist).length>1),c=obj(S.cnt),skc=SKILLS.reduce((a,sk)=>a+Object.keys(skDone(sk.k)).length,0),skf=SKILLS.some(sk=>Object.keys(skDone(sk.k)).length>=sk.st.length);
-  const sea=new Set(S.sessions.map(s=>['h','h','p','p','p','e','e','e','a','a','a','h'][+s.date.slice(5,7)-1])),df=arr(S.chalH).some(x=>x.done)||!!(S.chal&&S.chal.won)||arr(S.chals).some(x=>x&&x.st==='done');
-  return [['1','Première séance',n>=1],['R','Premier record battu',rb],['10R','10 records battus',recEv('').length>=10],['3L','Street, garage et salle',pl.size>=3],['4sa','Une séance à chaque saison',sea.size>=4,' '],
-   ['EM','Premier EMOM terminé',(c.emom||0)>=1],['PY','Première pyramide terminée',(c.pyr||0)>=1],['10↑','Pyramide jusqu\'à 10',(c.pyr10||0)>=1],['DF','Défi réussi',df],
-   ['S1','Première étape de skill',skc>=1],['S10','10 étapes de skills',skc>=10],['★','Un skill complet',skf]].map(b=>({k:b[0],t:b[1],on:!!b[2],l:b[3]||b[0]}))}
 function renderSet(){$('setName').value=S.name||'';const n=$('setNick');if(n)n.value=S.nick||'';const g=$('setGoalT');if(g)g.value=S.goalT||''}
 let onbStep=0;
 function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('div');o.id='onb';o.className='onb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
@@ -209,7 +205,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.scrollTop=0;o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='9.3.0';
+const APP_V='9.4.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -456,7 +452,7 @@ function drawMeta5(){if(!form)return;const d=form.date||sel,yest=key(add(T,-1)),
   $('cMeta').innerHTML='<h5>Moment</h5><div class="chips">'+TODS.map(t=>'<button type="button" class="chip" data-tod="'+t[0]+'" aria-pressed="'+(form.tod===t[0])+'">'+t[1]+'</button>').join('')+'</div>'
    +'<h5>Durée <small>facultatif</small></h5><div class="chips">'+D.map(m=>'<button type="button" class="chip" data-dur="'+m+'" aria-pressed="'+(+form.dur===m)+'">'+fmtDur(m)+'</button>').join('')+'<label class="chip dmin"><input type="text" inputmode="numeric" autocomplete="off" min="1" max="600" id="fDur" placeholder="autre" value="'+(D.includes(+form.dur)?'':(form.dur||''))+'"> min</label></div>';
   $('cFeel').innerHTML='<h5>Ressenti <small>facultatif</small></h5><div class="chips feel"></div><h5>Note <small>facultatif</small></h5><textarea id="fNote" rows="2" maxlength="500" placeholder="Ex. douleur à l\'épaule, nouvelle prise…">'+esc(form.note||'')+'</textarea>'}
-function ctxSnap(){const wk=monday(T).getTime(),on=badgeList().filter(b=>b.on);return {bad:on.length,badk:on.map(b=>b.k),wn:S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,last:lastSess()}}
+function ctxSnap(){const wk=monday(T).getTime();return {wn:S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,last:lastSess()}}
 function submitForm(){if(!form)return;const d=form.date&&form.date<=TK?form.date:(sel<=TK?sel:TK);if(!form.place)form.place='street';clearDemo();
   /* v9.0 (B-008) : l'effort (RPE / RIR) et le type de série (échauffement, dégressive, échec) sont gardés ; le résumé (records) ignore les échauffements */
   const perf={};form.ex.forEach((x,xi)=>{const p=form.perf[x];if(!p)return;const fo=typeof s9FmOut==='function'?s9FmOut(x,p):null; /* v9.2 : EMOM, pyramide */
@@ -794,8 +790,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id==='bilBtn'){bilSheet('w',TK);return} /* v8.3 : bilans semaine / mois, PDF, comparaison */
   if(t.id==='gAdd'){const ex=$('gEx').value,v=parseFloat(String($('gVal').value).replace(',','.'));if(!ex){$('gMsg').textContent='Choisis un exercice.';return}if(!(v>0)){$('gMsg').textContent='Entre la valeur à atteindre.';return}
     const g={ex,target:v,unit:$('gUnit').value,by:$('gBy').value||'',done:''};if(goalCur(g)>=v)g.done=TK;S.goals.push(g);$('gVal').value='';$('gBy').value='';$('gMsg').textContent='';save();renderGoals();return}
-  if(ds.gdel!==undefined){const i=+ds.gdel,g=S.goals[i];if(!g||!once9('rm',450))return;S.goals.splice(i,1);save();renderGoals(); /* v9.3 : un double toucher en supprimait deux, sans retour possible */
-    snack('Objectif supprimé','Annuler',()=>{if(S.goals.includes(g))return;S.goals.splice(Math.min(i,S.goals.length),0,g);save();renderGoals()});return}
+  if(ds.gdel!==undefined){const i=+ds.gdel,g=S.goals[i];if(!g||!once9('rm',450))return;S.goals.splice(i,1);if(g.done)S.cnt.obj=(+S.cnt.obj||0)+1; /* v9.4 : objectif atteint puis supprimé : son badge reste */save();renderGoals(); /* v9.3 : un double toucher en supprimait deux, sans retour possible */
+    snack('Objectif supprimé','Annuler',()=>{if(S.goals.includes(g))return;if(g.done)S.cnt.obj=Math.max(0,(+S.cnt.obj||0)-1);S.goals.splice(Math.min(i,S.goals.length),0,g);save();renderGoals()});return}
   if(t.id==='expCsv'){exportCSV();return}
   if(t.id==='expPdf'){exportPDF();return}
   if(ds.pt){S.ptab=ds.pt;save();location.hash='#'+(ds.pt==='mz'?'mesures':ds.pt);return}

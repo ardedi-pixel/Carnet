@@ -49,12 +49,12 @@ function helloPick(){const h=new Date().getHours(),ls=lastSess(),days=ls?jEntre(
 function afterAdd(ss,beat,c){const gh=checkGoals();if(gh.length)save();v6Saved();
   /* v8.6 (audit) : sans « message d'encouragement » (Réglages > Messages), une simple confirmation, sans animation */
   /* v9.0 : résumé de la séance (exercices, séries, volume, records, comparaison avec la séance précédente), modifiable */
-  const recs=(autoRecs.all||[]).slice();if(S.cheer===false){setTimeout(()=>s9Sum(ss,recs),250);return}
-  setTimeout(()=>s9Sum(ss,recs),beat?4600:2700);
-  const nb=badgeList().filter(b=>b.on),wk=monday(T).getTime(),inWeek=monday(parse(ss.date)).getTime()===wk,wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,goal=S.goal||3,gap=c.last?jEntre(c.last.date,ss.date):0,run=noRestRun();let m;
+  const recs=(autoRecs.all||[]).slice();if(S.cheer===false){bdgAfter(()=>s9Sum(ss,recs),250,250);return}
+  /* v9.4 : un badge gagné a son écran, après le record ou l'objectif et avant le résumé */
+  const nb=bdgAfter(()=>s9Sum(ss,recs),beat?4600:2700,beat&&gh.length?4700:300),wk=monday(T).getTime(),inWeek=monday(parse(ss.date)).getTime()===wk,wn=S.sessions.filter(s=>monday(parse(s.date)).getTime()===wk).length,goal=S.goal||3,gap=c.last?jEntre(c.last.date,ss.date):0,run=noRestRun();let m;
   if(beat){celebrate(beat.name,beat.v,beat.unit,beat.prev,ss.id);if(gh.length)setTimeout(()=>boomMsg(msg('aGoal'),goalTxt(gh[0])),4200);return}
   if(gh.length)m=[msg('aGoal'),goalTxt(gh[0])];
-  else if(nb.length>c.bad)m=[msg('aBadge'),nb.filter(b=>!c.badk||!c.badk.includes(b.k)).map(b=>b.t).pop()||nb[nb.length-1].t];
+  else if(nb)return;
   else if(run>=7)m=msg2('aRun',{k:run});
   else if(inWeek&&c.wn<goal&&wn>=goal)m=msg2('aWeek',{k:wn});
   else if(gap>=5)m=msg2('aBack',{d:gap});

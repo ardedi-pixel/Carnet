@@ -61,4 +61,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chnew],[da
   if(a==='pause'){c.st='pause';c.u=Date.now();save();closeSheet();chPanel();snack('Défi en pause','Annuler',undo);return}
   if(a==='resume'){c.st='on';delete c.dn;if(c.d1&&c.d1<TK)c.d1='';c.u=Date.now();save();closeSheet();chSync(1);chPanel();return}
   if(a==='end'){c.st=chCur(c)>=c.tgt?'done':'stop';if(c.st==='done')c.dn=TK;c.u=Date.now();save();closeSheet();chPanel();snack('Défi terminé','Annuler',undo);return}
-  if(a==='del'){const i=L.indexOf(c);L.splice(i,1);save();closeSheet();chPanel();snack('Défi supprimé','Annuler',()=>{L.splice(Math.min(i,L.length),0,JSON.parse(bk));save();chPanel()});return}});
+  if(a==='del'){const i=L.indexOf(c),won=c.st==='done';L.splice(i,1);if(won)S.cnt.def=(+S.cnt.def||0)+1; /* v9.4 : le badge d'un défi réussi reste */save();closeSheet();chPanel();snack('Défi supprimé','Annuler',()=>{if(won)S.cnt.def=Math.max(0,(+S.cnt.def||0)-1);L.splice(Math.min(i,L.length),0,JSON.parse(bk));save();chPanel()});return}});

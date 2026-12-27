@@ -2,8 +2,9 @@
 """Le contrôle qualité est-il fiable ? Chaque contrôle reçoit une version de l'appli abîmée exprès et doit la refuser, pour la bonne raison.
   python3 dev/tools/epreuve.py                les contrôles rapides (environ 4 min)
   python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : majour ouverture film attente chiffres abime pieges vitesse lisible webkit robotwk images robot mobile regressions)
-À refaire quand un outil de contrôle change. Tout se passe dans une copie temporaire : le projet n'est jamais touché."""
-import os,sys,re,shutil,subprocess,tempfile,time
+À refaire quand un outil de contrôle change. Tout se passe dans une copie temporaire : le projet n'est jamais touché.
+Une version refusée est notée (dev/.t16_epreuve.json, jamais publié) : relancée après une coupure, l'épreuve reprend où elle en était, tant que ni l'appli ni les outils n'ont changé."""
+import os,sys,re,json,shutil,hashlib,subprocess,tempfile,threading,time
 from concurrent.futures import ThreadPoolExecutor
 RAC=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))
 J='dev/src/js/'
@@ -242,10 +243,11 @@ CAS=[
 GROUPE={'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages preparation mesures'.split()}
 OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py','robotwk':'dev/tools/robot.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture ; « robotwk » : le robot dans WebKit, une partie du contrôle webkit
 RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
-def copie(d,k):
+def fichiers():
     L=subprocess.run(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=RAC,capture_output=True,text=True,check=True).stdout.split('\0')
-    for f in L:
-        if not f or f.startswith(('graphify-out/','dev/brain/','dev/graph/')) or not os.path.isfile(os.path.join(RAC,f)):continue
+    return sorted(f for f in L if f and not f.startswith(('graphify-out/','dev/brain/','dev/graph/')) and os.path.isfile(os.path.join(RAC,f)))
+def copie(d,k):
+    for f in fichiers():
         t=os.path.join(d,f);os.makedirs(os.path.dirname(t),exist_ok=True);shutil.copy2(os.path.join(RAC,f),t)
     subprocess.run(['git','init','-q'],cwd=d,check=True)
     # la version publiée : le contrôle « majour » part d'elle
@@ -273,10 +275,28 @@ def essai(L):
         return [(k,L[0][1],bool(m) and r.returncode==1 and L[0][5] in m[1],(m[1] if m else o.strip()[-300:])[:260]+' (%.0f s)'%(time.time()-t0))]
     except subprocess.CalledProcessError as e:return R(None,'construction impossible : '+(e.stdout+e.stderr)[-200:])
     finally:shutil.rmtree(d,ignore_errors=True)
+NOTE=os.path.join(RAC,'dev','.t16_epreuve.json');VERROU=threading.Lock()
+def deja():
+    try:return json.load(open(NOTE,encoding='utf-8'))
+    except Exception:return {}
+def cle(L):
+    """l'appli, les outils et le défaut, à l'octet près (sans les notes de version, les résultats du contrôle ni les autres défauts de ce fichier)"""
+    h=hashlib.sha256(repr(L).encode())
+    for f in fichiers():
+        if f not in('CLAUDE.md','dev/PLAN.md','dev/qualite.json','dev/tools/epreuve.py'):h.update(f.encode()+b'\0'+hashlib.sha256(open(os.path.join(RAC,f),'rb').read()).digest())
+    return h.hexdigest()[:24]
+def un(L):
+    k=cle(L);Z=deja().get(k)
+    if Z:return Z
+    Z=essai(L)
+    if all(z[2] is True for z in Z) and cle(L)==k:
+        with VERROU:
+            d=deja();d[k]=Z;open(NOTE+'.tmp','w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False));os.replace(NOTE+'.tmp',NOTE)
+    return Z
 if __name__=='__main__':
     assert all(c[5] for c in CAS),'un cas accepterait n\'importe quel refus'
     K=sys.argv[1:] or RAPIDES;L=[c for c in CAS if c[0] in K];n=0;lot=[[c] for c in L if c[0] not in GROUPE]+[[c for c in L if c[0]==k] for k in GROUPE]
     with ThreadPoolExecutor(3 if set(K)<=set(RAPIDES) else 1) as ex:
-        for Z in ex.map(essai,[x for x in lot if x]):
+        for Z in ex.map(un,[x for x in lot if x]):
             for k,quoi,ok,det in Z:n+=ok is not True;print(' %s %-12s %s\n     %s'%('refusé ' if ok else '???    ' if ok is None else 'PASSÉ À TORT',k,quoi,det),flush=True)
     print('ÉPREUVE : %d version(s) abîmée(s), %d non refusée(s)'%(len(L),n));sys.exit(1 if n else 0)

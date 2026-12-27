@@ -53,7 +53,12 @@ def construit(u):
     try:
         if c:return False,fin(o)
         if open(f,encoding='utf-8').read()!=lis('index.html'):return False,'index.html ne correspond pas aux sources : python3 dev/build.py'
-        P,n=installation();return not P,' | '.join(P[:6]) if P else re.sub(r'^built (\d+)',lambda m:'%.2f Mo'%(int(m[1])/1e6),o.strip())+' · %d images d\'installation'%n
+        n=os.path.join(d,'notes.html');r=subprocess.run([sys.executable,'dev/build.py',n],cwd=RAC,env=dict(os.environ,CARNET_NOTES='1'),capture_output=True,text=True);memes=''
+        if r.returncode:return False,fin(r.stdout+r.stderr)
+        if shutil.which('eslint') and shutil.which('node'):   # la page publiée, sans ses notes de travail, dit exactement la même chose que les sources
+            c,memes=lance(['node','dev/tools/memecode.js',n,f],cwd=RAC)
+            if c:return False,'le retrait des commentaires a changé le code : '+fautes(memes)
+        P,n=installation();return not P,' | '.join(P[:6]) if P else re.sub(r'^built (\d+)',lambda m:'%.2f Mo'%(int(m[1])/1e6),o.strip())+' · %d images d\'installation'%n+(' · '+memes.strip()[-160:] if memes else ' · retrait des commentaires pas vérifié (acorn absent)')
     finally:shutil.rmtree(d)
 def code(u):
     """Aucun nom inconnu, aucun code mort, aucun bouton sans effet, aucune erreur d'écriture"""

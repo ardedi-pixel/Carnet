@@ -12,6 +12,7 @@ J='dev/src/js/'
 CAS=[
  ('construit','index.html retouché à la main','index.html','</body>','<!-- à la main --></body>','ne correspond pas'),
  ('construit','une capture d\'installation annoncée à une mauvaise taille (Android ne la montre plus, sans rien dire)','manifest.webmanifest','"screen-2.jpg","sizes":"1080x2340"','"screen-2.jpg","sizes":"1080x1920"','annoncée 1080x1920'),
+ ('construit','un retrait de commentaires qui emporte du code (« image/* »)','dev/build.py','(?:(?<=[;,{}()\\[\\]>&|?:=+])|(?<=[ \\t]))[ \\t]*/\\*','[ \\t]*/\\*','a changé le code'),
  ('code','un nom qui n\'existe pas','dev/src/app.js',"const APP_V='","function epreuveX(){return nomInconnu(1)}\nconst APP_V='",'nomInconnu'),
  ('code','une fonction qui ne sert plus','dev/src/app.js',"const APP_V='","function epreuveX(){return 1}\nconst APP_V='",'epreuveX'),
  ('code','un bouton que rien n\'écoute',J+'70_prog.mjs','data-stf="open"','data-epreuve="1" data-stf="open"','data-epreuve'),

@@ -18,15 +18,15 @@
   "ok": true
  },
  "code": {
-  "date": "2026-12-27T22:24",
-  "detail": "5651 lignes vérifiées",
-  "empreinte": "c9aa3a6232e3a6ca",
+  "date": "2026-12-27T22:42",
+  "detail": "5516 lignes vérifiées",
+  "empreinte": "3c902e1a8971ce27",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-27T22:24",
-  "detail": "1.44 Mo · 18 modules isolés · version 9.4.0 · 45 images d'installation",
-  "empreinte": "c9aa3a6232e3a6ca",
+  "date": "2026-12-27T22:42",
+  "detail": "1.41 Mo · 18 modules isolés · version 9.4.0 · 45 images d'installation · MÊME CODE : 308718 mots comparés, 157303 caractères de notes retirés, 0 différence(s)",
+  "empreinte": "3c902e1a8971ce27",
   "ok": true
  },
  "images": {
@@ -74,10 +74,10 @@
   "659a2920115c7304 ce2359dc4108e4a5": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
  },
  "pieges": {
-  "date": "2026-12-27T22:31",
-  "detail": "un test n'a pas tourné : 367 vérifications au lieu de 368 au moins · PIÈGES : 367 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 46 s",
+  "date": "2026-12-27T22:40",
+  "detail": "PIÈGES : 377 champs piégés dans 67 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 56 s",
   "empreinte": "c9aa3a6232e3a6ca",
-  "ok": false
+  "ok": true
  },
  "regressions": {
   "date": "2026-12-27T13:24",
@@ -98,9 +98,9 @@
   "ok": true
  },
  "style": {
-  "date": "2026-12-27T22:24",
+  "date": "2026-12-27T22:42",
   "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 266983",
-  "empreinte": "c9aa3a6232e3a6ca",
+  "empreinte": "3c902e1a8971ce27",
   "ok": true
  },
  "surete": {
@@ -122,9 +122,9 @@
   "ok": true
  },
  "vitesse": {
-  "date": "2026-12-27T12:18",
-  "detail": "VITESSE : démarrage 0.8 s · écran le plus lent stats 113 ms · enregistrement 57 ms · 442 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
-  "empreinte": "659a2920115c7304",
+  "date": "2026-12-27T22:43",
+  "detail": "VITESSE : démarrage 0.9 s · écran le plus lent stats 107 ms · enregistrement 54 ms · 443 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
+  "empreinte": "3c902e1a8971ce27",
   "ok": true
  },
  "webkit": {

@@ -482,6 +482,8 @@ Le propriétaire a envoyé un audit complet (architecture, ergonomie, mode séan
 - Un badge gagné par un défi ou un objectif reste si on supprime ensuite le défi ou l'objectif (`S.cnt.def`, `S.cnt.obj`).
 - Progrès > Records : la liste montre pour chaque badge comment l'avoir et où on en est (« 13 sur 20 »).
 - Trouvé et corrigé en vérifiant, avant toute publication : l'écran du badge cachait « Annuler » après une étape de skill touchée par erreur (« Annuler » attend maintenant dessous) ; après un test max, la veste gardait l'ancien compte (vu par le robot) ; en Aurore, le chiffre du pin's manquait de contraste.
+- **Page plus légère** (`dev/build.py`) : les notes de travail restées dans la page publiée et les espaces inutiles sont retirés à la construction ; 456 Ko à télécharger sans cela, 444 avec (442 en 9.3). `dev/tools/memecode.js` compare mot par mot avec les sources (308 718 mots, 0 différence), dans le contrôle `construit`.
+- `dev/tools/pieges.py` piège aussi les écrans des badges (377 champs, 0 problème) ; un prénom glissé dans le dessin d'ouverture est de nouveau signalé au lieu d'arrêter le contrôle.
 - Contrôle : nouveau `dev/tools/badges.py` (197 vérifications : seuil exact des 32 badges, noms pièges, 12 thèmes, 6 tailles d'écran, parcours réels), 21e contrôle de `qualite.py` ; 8 défauts provoqués exprès, tous refusés (`epreuve.py badges`).
 
 ## v9.3.0 (27/12/2026) : test max sans clavier, Progrès refait, ouverture sans écran blanc, audit et contrôle qualité ; **publiée** le 27/12/2026 sur demande du propriétaire (« effectue tout ce que tu as dit dans Encore conseiller et ensuite publie »)

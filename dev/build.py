@@ -104,7 +104,13 @@ js=pre+'\n'.join(mods)+post
 css=R('style.css')+''.join(R('css/'+f) for f in sorted(os.listdir(D+'css')) if f.endswith('.css'))
 out=R('head.html')+'<style>'+css+R('body.html')+js+R('tail.html')
 # v9.3 : un commentaire seul sur ses lignes reste dans les sources, pas dans la page publiée : 10 % de moins à télécharger, et pas de notes de travail chez les gens
-out=re.sub(r'^[ \t]*(?:/\*(?:(?!\*/).)*\*/|<!--(?:(?!-->).)*-->)[ \t]*\n','',out,flags=re.M|re.S)
+# v9.4 : ceux du milieu et du bout de ligne aussi (encore 11 Ko de moins). Seulement là où un commentaire peut commencer : après un espace ou un signe, jamais
+# dans « image/* ». « dev/tools/memecode.js » vérifie mot par mot que le code n'a pas changé (contrôle « construit »). CARNET_NOTES=1 garde tout, pour comparer.
+if not os.environ.get('CARNET_NOTES'):
+    out=re.sub(r'^[ \t]*(?:/\*(?:(?!\*/).)*\*/|<!--(?:(?!-->).)*-->)[ \t]*\n','',out,flags=re.M|re.S)
+    out=re.sub(r'(?:(?<=[;,{}()\[\]>&|?:=+])|(?<=[ \t]))[ \t]*/\*(?:(?!\*/).)*\*/([ \t]*$)?',lambda m:'' if m[1] is not None else ' ' if m[0][:1] in ' \t' else '',out,flags=re.M|re.S)
+    out=re.sub(r'(?<=[;,{}()])[ \t]+// [^\n]*$','',out,flags=re.M)
+    out=re.sub(r'^[ \t]+|[ \t]+$|\n(?=\n)','',out,flags=re.M)   # espaces de début et de fin de ligne, lignes vides
 # v9.3 : la version s'écrit à un seul endroit, APP_V dans src/app.js ; version.json (« nouvelle version disponible ») et le nom du cache
 # de sw.js suivent tout seuls. Avec une adresse de sortie en argument, seul ce fichier est écrit.
 V=re.search(r"^const APP_V='(\d+\.\d+\.\d+)';",R('app.js'),re.M)

@@ -39,7 +39,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,os.path.dirname(MOI))
 import lisible as L,jeux
 UA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
-# hasard identique dans les deux moteurs (suite fixe) : mêmes phrases d'accueil
+# hasard identique dans les deux moteurs (suite fixe) ; les phrases tirées au hasard : voir UNE
 GRAINES="{const o=%s;for(const k in o)if(localStorage.getItem(k)===null)localStorage.setItem(k,o[k]);window.__noSum9=1;window.__er=[];addEventListener('error',e=>__er.push(String(e.message)));addEventListener('unhandledrejection',e=>__er.push(String(e.reason)));let k=.5;Math.random=()=>k=(k+.6180339887)%%1}"
 def graines(d):return GRAINES%json.dumps({'carnet-seances':json.dumps(d),'carnet-info':'x','carnet-inst':'x','carnet-bkn':str(int(time.time()*1000))})
 PROPRE=lambda **k:dict({a:b for a,b in os.environ.items() if a!='PYTHONPATH'},**k)
@@ -140,9 +140,12 @@ VU="""()=>{const o=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_
 FINI="()=>Promise.race([Promise.allSettled(document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&a.effect.getComputedTiming().endTime!==Infinity).map(a=>a.finished)),new Promise(r=>setTimeout(r,1500))]).then(()=>0)"
 # points d'un noir absolu : dans une fenêtre WebKit, ce qui n'est pas peint est noir (thème Été, où ce noir n'existe presque pas)
 NOIR="async b=>{const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let n=0;for(let k=0;k<d.length;k+=4)if(!(d[k]|d[k+1]|d[k+2]))n++;return n}"
+# l'appli tire une phrase au hasard (cinq au plus par message) : toujours la première pour comparer, un moteur plus lent n'en est pas au même tirage (2026-12-27)
+UNE="()=>{const h=Math.random;Math.random=()=>h()*.19;renderHome()}"
 def memes(a):
     lg,E=a;d=jeux.donnees('moyen');d.update(th='ete',splash='off',lang=lg);R={};I={};o=[];n=0
     def tour(g):
+        g.evaluate(UNE)
         for e in E:
             try:L.va(g,e);g.wait_for_timeout(250);g.evaluate(FINI);R.setdefault(e,[]).append(g.evaluate(VU));I.setdefault(e,[]).append(base64.b64encode(g.screenshot()).decode())
             except Exception as x:R.setdefault(e,[]).append(['ERREUR '+str(x)[:200]])

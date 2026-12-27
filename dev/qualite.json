@@ -1,14 +1,14 @@
 {
  "abime": {
-  "date": "2026-12-27T04:57",
-  "detail": "graine 739977 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 14 s",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T12:16",
+  "detail": "graine 739977 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 16 s",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-27T04:57",
+  "date": "2026-12-27T12:16",
   "detail": "23854 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "code": {
@@ -24,9 +24,9 @@
   "ok": true
  },
  "images": {
-  "date": "2026-12-27T04:52",
-  "detail": "IMAGES : 169 images, 0 problème(s), 20 s",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T12:45",
+  "detail": "IMAGES : 169 images, 0 problème(s), 32 s",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "iphone": {
@@ -36,15 +36,15 @@
   "ok": true
  },
  "lisible": {
-  "date": "2026-12-27T04:22",
-  "detail": "LISIBLE : 12 thèmes, 64 écrans, 0 problème(s), 602 s",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T12:29",
+  "detail": "LISIBLE : 12 thèmes, 64 écrans, 0 problème(s), 654 s",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "majour": {
-  "date": "2026-12-27T04:56",
+  "date": "2026-12-27T12:14",
   "detail": "MISE À JOUR : 9.2.1 vers 9.3.0, 22 / 22",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "mobile": {
@@ -54,22 +54,18 @@
   "ok": true
  },
  "ouverture": {
-  "date": "2026-12-27T04:56",
-  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 340 ms (processeur ralenti 6 fois) · aucun problème",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T12:15",
+  "detail": "OUVERTURE : 20 premières images et 6 films, première image à 444 ms (processeur ralenti 6 fois) · aucun problème",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "passages": {
-  "8a7bb7b4a4fe4274 1eb0e183fff8f131": "ROBOT : 1305 touchers, 0 problème(s), 1268 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "8a7bb7b4a4fe4274 6759529c8fe61909": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "8a7bb7b4a4fe4274 747bb0bf31192a4a": "ROBOT : 1315 touchers, 0 problème(s), 1278 sortes de boutons touchées, 0 en attente, 99 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "8a7bb7b4a4fe4274 e46422231d3769c0": "ROBOT : 288 touchers, 0 problème(s), 257 sortes de boutons touchées, 770 en attente, 4 « Annuler » vérifiés, 771 sortes vues mais jamais touchées",
-  "8a7bb7b4a4fe4274 f97e7cfc66d67a15": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées"
+  "659a2920115c7304 1821d0c062c889c1": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
  },
  "pieges": {
-  "date": "2026-12-27T04:58",
-  "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 46 s",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T12:17",
+  "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 52 s",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "regressions": {
@@ -115,15 +111,15 @@
   "ok": true
  },
  "vitesse": {
-  "date": "2026-12-27T03:59",
-  "detail": "VITESSE : démarrage 0.7 s · écran le plus lent stats 72 ms · enregistrement 40 ms · 442 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T12:18",
+  "detail": "VITESSE : démarrage 0.8 s · écran le plus lent stats 113 ms · enregistrement 57 ms · 442 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "webkit": {
-  "date": "2026-12-27T04:12",
-  "detail": "WEBKIT : 64 écrans en 8 tailles, 20366 textes comparés avec Chromium, 6 parcours, 0 problème(s) (238 s) · robot : 1300 touchers, 1263 sortes de boutons, 100 « Annuler »",
-  "empreinte": "8a7bb7b4a4fe4274",
-  "ok": true
+  "date": "2026-12-27T12:44",
+  "detail": "✗ r-six              affiché autrement : WebKit [\"Séance notée aujourd'hui. Bien joué.\"], Chromium [\"C'est fait pour aujourd'hui.\"]  [fr] | ✗ r-six              affiché autrement : WebKit ['Session logged today. Well done.'], Chromium ['Done for today.']  [en] · robot : 1300 touchers, 1263 sortes de boutons, 100 « Annuler »",
+  "empreinte": "659a2920115c7304",
+  "ok": false
  }
 }

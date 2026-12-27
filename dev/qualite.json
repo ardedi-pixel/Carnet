@@ -77,8 +77,8 @@
   "ok": true
  },
  "robot": {
-  "date": "2026-12-27T01:15",
-  "detail": "1314 touchers, 100 « Annuler » vérifiés, 1277 sortes de boutons en français, graine 739977 | ✗ page pas à jour : affiche «  » au lieu de « Aujourd'hui · 01:06 | Automatique | 75 séances · 10 records · 35 mesures | Restaurer » · Mes donnéesExport, sauvegarde, confident > Historique des sauvegardes > Restaurer > F",
+  "date": "2026-12-27T02:11",
+  "detail": "3134 touchers, 212 « Annuler » vérifiés, 1279 sortes de boutons en français, 1269 sortes de boutons en anglais, graine 739977 | ✗ l'écran saute de -121 px au toucher (button.btn.tstb[data-tsta=ed]) · Noter décembre | ✗ l'écran saute de -475 px au toucher (summary.=Comment mesurer le reste[]§) · Nouvelle mesure > (tout remplir) > Comment mesurer le reste | ✗ l'écran saute de -475 px au toucher (button.btn.nbig[data-bw7=save]§d) · Nouvelle mesure > (changer seulement la date) > Enregistrer",
   "empreinte": "5c719c506161ed1b",
   "ok": false
  },

@@ -4,7 +4,7 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-113)._
+_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, pas encore publiée ; la 9.2.1 en ligne a encore B-024 à B-115)._
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -19,7 +19,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 
 ## Corrigés
 
-> B-024 à B-113 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
+> B-024 à B-115 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par Diego), présents en 9.2.1, corrigés dans la 9.3.0 (pas encore publiée).
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -484,6 +484,16 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Où : `openSheet` (`app.js`), en 9.2.1 et avant : la boîte des feuilles gardait la position de la précédente, même fermée. Mesuré en 390 × 844, bilan du mois lu jusqu'en bas : « Comparer deux périodes » s'ouvre 1 113 px sous son titre, « Modifier la fiche » 878 px. Pareil pour la fiche d'un exercice ouverte depuis une autre (`showGuide` remplissait la feuille à la main), pour le choix d'exercices rouvert (`s9Pick`, champ de recherche caché), pour l'introduction et les étapes d'installation en grand texte sur un petit écran.
 - Correction : une autre feuille s'ouvre en haut ; la même, redessinée (même titre), ne bouge pas. `showGuide` passe par `openSheet` ; un « Reprendre » affiché s'en va donc aussi quand elle s'ouvre (il restait à l'écran et ne faisait plus rien). `showOnb`, `instRender` et `instFin` : chaque étape s'ouvre en haut.
 - Test : `robot.py` lit chaque feuille jusqu'en bas avant de la fermer et refuse une feuille ouverte au milieu ; `surete.py`, cas `navigateur`, pour l'introduction et les étapes ; deux versions abîmées dans `epreuve.py`.
+
+### B-114 Vidéo d'une séance : « Création de la vidéo… », puis plus rien sur un téléphone qui la refuse [corrigé v9.3.0] [test]
+- Où : `sessAnim` (`85_share6.js`), en 9.2.1 et avant. Quand l'enregistreur vidéo existe mais refuse de démarrer (`rec.start` lève `NotSupportedError`), l'erreur arrivait dans une attente que rien ne surveillait : la feuille se fermait, le message restait, rien ne suivait. Les autres refus donnaient déjà l'image à la place.
+- Correction : tous les refus passent par le même endroit, « Vidéo impossible sur cet appareil : voici l'image. »
+- Test : `t16.py`, étape B12b (« vidéo refusée par le téléphone ») ; vu par le robot dans WebKit, qui n'a pas d'encodeur vidéo ici. Pas su si un vrai iPhone est concerné.
+
+### B-115 Réglages : un long prénom coupé en deux en très grand texte [corrigé v9.3.0] [test]
+- Où : `.prof6` (`62_feat.css`), écran de 320 px, texte à 150 % : « Maximilien » passait à la ligne avant sa dernière lettre, vu dans WebKit.
+- Correction : la taille du prénom suit la largeur de l'écran au-delà d'un certain point.
+- Test : `webkit.py` (écran `reglages`, noms longs).
 
 ### B-022 Test max du mois : la saisie s'effaçait en touchant Pompes ou Dips [corrigé v9.2.1] [test]
 - Où : `renderTests` (`app.js`), Progrès > Records, en 9.2.0 et avant.

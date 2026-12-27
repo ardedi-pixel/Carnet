@@ -242,6 +242,13 @@ with sync_playwright() as p:
         pg.wait_for_timeout(420);pg.click('#gsheet [data-shf="anim"]');pg.wait_for_timeout(8500)
         v=pg.evaluate("(async()=>{const v=document.querySelector('.vidp');if(!v)return 0;return (await (await fetch(v.src)).blob()).size})()");ok(v>20000,'D14 vidéo créée ('+str(v)+' octets)')
         pg.evaluate("document.getElementById('gsheet').classList.remove('open')")
+        # v9.3 (B-114) : l'enregistreur existe mais refuse de démarrer : l'image à la place, pas un « Création de la vidéo… » sans suite
+        pg.evaluate("()=>{const P=MediaRecorder.prototype;window.__st=P.start;P.start=()=>{throw new DOMException('refus','NotSupportedError')}}");pg.evaluate("shareCard('%s')"%sid);pg.wait_for_timeout(460);n=''
+        try:
+            with pg.expect_download(timeout=9000) as dl:pg.click('#gsheet [data-shf="anim"]')
+            n=dl.value.suggested_filename
+        except Exception:pass
+        ok(n.endswith('.png'),'v9.3 vidéo refusée par le téléphone : l\'image à la place ('+(n or 'rien')+')');pg.evaluate("()=>{MediaRecorder.prototype.start=window.__st;document.getElementById('gsheet').classList.remove('open')}")
         pg.evaluate("boomMsg('Test','',sessArt(%s))"%json.dumps(st(pg)['sessions'][-1]));pg.wait_for_timeout(300);ok(pg.locator('#boom .bxch svg animate').count()>0,'D14 fin de séance : le perso refait l\'exercice')
         d=st(pg);d['musSeen']=0;pg.evaluate("localStorage.setItem('carnet-seances',%s)"%json.dumps(json.dumps(d)));pg.reload();pg.wait_for_timeout(2600);pg.mouse.click(5,5);pg.wait_for_timeout(300)
         ok(pg.evaluate("typeof musCheck")=='undefined' and pg.locator('#rw6').count()==0,'D10 v8.6 : plus d\'écran « perso musclé » (fréquence)')

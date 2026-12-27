@@ -1,14 +1,14 @@
 {
  "abime": {
-  "date": "2026-12-26T11:53",
-  "detail": "graine 739976 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 22 s",
-  "empreinte": "d3a2554c84a4119c",
+  "date": "2026-12-27T03:53",
+  "detail": "graine 739977 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 13 s",
+  "empreinte": "5c719c506161ed1b",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-26T11:52",
-  "detail": "23559 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
-  "empreinte": "d3a2554c84a4119c",
+  "date": "2026-12-27T03:53",
+  "detail": "23854 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
+  "empreinte": "5c719c506161ed1b",
   "ok": true
  },
  "code": {
@@ -36,9 +36,9 @@
   "ok": true
  },
  "lisible": {
-  "date": "2026-12-26T01:18",
-  "detail": "✗ dépasse      nutrition   mot coupé « bolognaise »   [320 px 1.5]",
-  "empreinte": "273d80e8ff08bb22",
+  "date": "2026-12-27T03:52",
+  "detail": "✗ dépasse      reglages    mot coupé « Maximilien »   [320 px 1.5 mots longs]",
+  "empreinte": "5c719c506161ed1b",
   "ok": false
  },
  "majour": {
@@ -69,9 +69,9 @@
   "5c719c506161ed1b ee295405931305ea": "ROBOT : 1306 touchers, 0 problème(s), 1269 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
  },
  "pieges": {
-  "date": "2026-12-26T11:54",
-  "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739976, 66 s",
-  "empreinte": "d3a2554c84a4119c",
+  "date": "2026-12-27T03:54",
+  "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 46 s",
+  "empreinte": "5c719c506161ed1b",
   "ok": true
  },
  "regressions": {
@@ -121,5 +121,11 @@
   "detail": "VITESSE : démarrage 0.9 s · écran le plus lent stats 154 ms · enregistrement 52 ms · 439 Ko à télécharger · au repos plus rien ne tourne · 0 problème(s)",
   "empreinte": "273d80e8ff08bb22",
   "ok": true
+ },
+ "webkit": {
+  "date": "2026-12-27T03:41",
+  "detail": "✗ r-histo            date coupée « 00/00/0000 » (110 px pour 92) sp7go Go to a date  [320×568 ete 100 % en] | ✗ r-histo            date coupée « 00/00/0000 » (118 px pour 100) sp7go Aller à une date  [390×844 minimal 100 % fr, 375×667 automne 100 % fr] | ✗ r-histo            date coupée « 00/00/0000 » (126 px pour 106) sp7go Aller à une date  [390×844 printemps 112 % fr] | ✗ r-histo            date coupée « 00/00/0000 » (134 px pour 112) sp7go Go to a date  [375×667 ete 125 % en] | ✗ r-histo            date coupée « 00/00/0000 » (148 px pour 126) sp7go Go to a date  [393×852 automne 125 % en] | ✗ r-histo            date coupée « 00/00/0000 » (172 px pour 154) sp7go Aller à une date  [320×568 hiver 150 % fr, 430×932 nuit 150 % fr] | ✗ reglages           mot coupé « Maximilien »  [320×568 hiver 150 % fr] | robot : ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr  · Rappels et horaires (+19) | ✗ largeur : date coupée « 00/00/0000 » (118 px pour 100) sp7go Aller à une date · Historique (+5) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Matin · Ajouter (+33) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Soir · Cycles > MagnésiumContinueDepuis le 17 nov. · san (+1) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Midi · Ajouter > Midi (+1) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Coucher · Ajouter > (tout remplir) > Coucher | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure :",
+  "empreinte": "5c719c506161ed1b",
+  "ok": false
  }
 }

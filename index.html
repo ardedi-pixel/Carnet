@@ -709,7 +709,7 @@ html[lang=en] #splash .fr,html:not([lang=en]) #splash .en{display:none}
 .set6{padding:8px}
 .prof6{display:flex;align-items:center;gap:14px;padding:10px 10px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .pav{width:62px;height:62px;border-radius:18px;overflow:hidden;flex:none}.pav svg,.pav img{width:100%;height:100%;display:block}
-.prof6 b{font:900 calc(20px*var(--fs,1)) var(--fd)}.prof6 p{margin:2px 0 0;color:var(--mute);font-size:calc(13px*var(--fs,1))}
+.prof6 b{font:900 min(calc(20px*var(--fs,1)),7.6vw) var(--fd)}.prof6 p{margin:2px 0 0;color:var(--mute);font-size:calc(13px*var(--fs,1))}
 .srow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;color:var(--ink);text-decoration:none;min-height:58px}
 .srow:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .sic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--lead) 16%,var(--card2));color:var(--acct);flex:none}
@@ -7456,7 +7456,8 @@ const EXVB={pull:[0,8,200,224],dip:[0,34,200,226],push:[0,102,200,142],sq:[0,52,
 function sessAnimSvg(s){const f=exFam(mainEx(s)),A=CH_ANIM[f];return charAnim(myChar({ex:f==='cheer'?'grin':'effort',vb:EXVB[f]}),A[2],A[0],A[1])}
 function sessArt(s){const f=exFam(mainEx(s)),v=EXVB[f];return '<span class="bxch'+(f==='cheer'?' sq2':v&&v[2]>v[3]?' wd':'')+'"'+(v?' style="aspect-ratio:'+v[2]+'/'+v[3]+'"':'')+'>'+sessAnimSvg(s)+'</span>'}
 async function sessAnim(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;
-  if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)){toast('Vidéo impossible sur cet appareil : voici l\'image.');return sessCard(id,'story')}
+  const non=()=>{toast('Vidéo impossible sur cet appareil : voici l\'image.');return sessCard(id,'story')};
+  if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream))return non()
   toast('Création de la vidéo…');try{await document.fonts.ready}catch(e){}
   const W=1080,H=1920,bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext('2d'),t=shTheme();shBase(g,W,H,t);await shHead(g,72,72,t,shownName()?'La séance '+deMot(shownName()):'Ma séance');
   const ex=mainEx(s),fam=exFam(ex),A=CH_ANIM[fam],pr=shPerf(s.perf&&s.perf[ex],ex)
@@ -7464,15 +7465,15 @@ async function sessAnim(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;
   g.font='900 56px '+t.F;g.fillStyle=t.ink;g.fillText(fitTxt(g,ex||'Séance notée',W-144),72,540);if(pr){g.font='800 44px '+t.F;g.fillStyle=t.at;g.fillText(pr,72,600)}
   const sets=Object.values(s.perf||{}).reduce((a,q)=>a+(q.s||0),0),vol=sVol(s);statTiles(g,72,H-280,W-144,160,[[sets?String(sets):'–','séries'],[s.dur?fmtDur(s.dur):'–','durée'],[vol?fmtKg(vol):'–','soulevés']],t);shFoot(g,W,H,t);
   const o=myChar({ex:fam==='cheer'?'grin':'effort'}),N=16,fr=[];for(let i=0;i<N;i++)fr.push(await svgImg(charAt(o,A[0],A[1],.5-.5*Math.cos(Math.PI*i/(N-1)))));
-  if(fr.some(x=>!x)){toast('Vidéo impossible sur cet appareil : voici l\'image.');return sessCard(id,'story')}
+  if(fr.some(x=>!x))return non()
   const ph=CH_POSE[A[0]].H||200,cw=fam==='push'?1000:ph>200?820:900,chh=cw*ph/200,cx=(W-cw)/2,cy=H-310-chh,v=document.createElement('canvas');v.width=720;v.height=1280;const vg=v.getContext('2d'),k=720/W;
   const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
   const dur=A[2]*1000,total=Math.max(4200,dur*3),draw=ms=>{const q=(ms%dur)/dur,e=q<.5?q*2:2-q*2;vg.drawImage(bg,0,0,720,1280);vg.drawImage(fr[Math.round(e*(N-1))],cx*k,cy*k,cw*k,chh*k)};draw(0);
-  let rec;const chunks=[];try{rec=new MediaRecorder(v.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:5e6}:{})}catch(e){toast('Vidéo impossible sur cet appareil : voici l\'image.');return sessCard(id,'story')}
+  let rec;const chunks=[];try{rec=new MediaRecorder(v.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:5e6}:{})}catch(e){return non()}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  await new Promise(res=>{rec.onstop=res;rec.start(250);const t0=performance.now();(function step(){const ms=performance.now()-t0;draw(ms);if(ms<total)requestAnimationFrame(step);else rec.stop()})()});
+  try{await new Promise(res=>{rec.onstop=res;rec.start(250);const t0=performance.now();(function step(){const ms=performance.now()-t0;draw(ms);if(ms<total)requestAnimationFrame(step);else if(rec.state!=='inactive')rec.stop()})()})}catch(e){return non()}
   const type=((rec.mimeType||mime||'video/webm').split(';')[0])||'video/webm',blob=new Blob(chunks,{type});
-  if(blob.size<3000){toast('Vidéo impossible sur cet appareil : voici l\'image.');return sessCard(id,'story')}
+  if(blob.size<3000)return non()
   S.cnt.cards=(S.cnt.cards||0)+1;save();const name='seance-'+s.date+(type.includes('mp4')?'.mp4':'.webm');if(sessAnim.u)URL.revokeObjectURL(sessAnim.u);const u=sessAnim.u=URL.createObjectURL(blob);
   openSheet('<h3>Ta vidéo est prête</h3><video class="vidp" src="'+u+'" autoplay muted loop playsinline></video><div class="acts"><button type="button" class="btn ghost" id="gClose">Fermer</button><button type="button" class="btn" id="vidShare">'+ico('share')+' Partager</button></div>');
   const sb=$('vidShare');if(sb)sb.onclick=()=>shareFile(blob,name)}

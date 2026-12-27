@@ -59,6 +59,9 @@
   "empreinte": "b6d8ed24eec00f56",
   "ok": true
  },
+ "passages": {
+  "5c719c506161ed1b 6fddc31e9ab4effe": "ROBOT : 1316 touchers, 0 problème(s), 1279 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
+ },
  "pieges": {
   "date": "2026-12-26T11:54",
   "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739976, 66 s",

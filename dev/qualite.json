@@ -67,9 +67,9 @@
   "8a7bb7b4a4fe4274 f97e7cfc66d67a15": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées"
  },
  "pieges": {
-  "date": "2026-12-27T03:54",
+  "date": "2026-12-27T04:58",
   "detail": "PIÈGES : 368 champs piégés dans 60 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739977, 46 s",
-  "empreinte": "5c719c506161ed1b",
+  "empreinte": "8a7bb7b4a4fe4274",
   "ok": true
  },
  "regressions": {

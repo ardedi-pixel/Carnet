@@ -64,7 +64,8 @@
   "659a2920115c7304 8b94810639179a4f": "ROBOT : 288 touchers, 0 problème(s), 257 sortes de boutons touchées, 771 en attente, 4 « Annuler » vérifiés, 772 sortes vues mais jamais touchées",
   "659a2920115c7304 a215b00a0081975a": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées",
   "659a2920115c7304 ab5d78810a7c6ee9": "ROBOT : 1314 touchers, 0 problème(s), 1277 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "659a2920115c7304 c420a912228114f5": "ROBOT : 1304 touchers, 0 problème(s), 1267 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
+  "659a2920115c7304 c420a912228114f5": "ROBOT : 1304 touchers, 0 problème(s), 1267 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
+  "659a2920115c7304 ce2359dc4108e4a5": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
  },
  "pieges": {
   "date": "2026-12-27T12:17",
@@ -73,9 +74,9 @@
   "ok": true
  },
  "regressions": {
-  "date": "2026-12-27T05:03",
-  "detail": "892 / 892",
-  "empreinte": "8a7bb7b4a4fe4274",
+  "date": "2026-12-27T13:24",
+  "detail": "894 / 894",
+  "empreinte": "659a2920115c7304",
   "ok": true
  },
  "robot": {
@@ -121,9 +122,9 @@
   "ok": true
  },
  "webkit": {
-  "date": "2026-12-27T12:44",
-  "detail": "✗ r-six              affiché autrement : WebKit [\"Séance notée aujourd'hui. Bien joué.\"], Chromium [\"C'est fait pour aujourd'hui.\"]  [fr] | ✗ r-six              affiché autrement : WebKit ['Session logged today. Well done.'], Chromium ['Done for today.']  [en] · robot : 1300 touchers, 1263 sortes de boutons, 100 « Annuler »",
+  "date": "2026-12-27T13:40",
+  "detail": "WEBKIT : 64 écrans en 8 tailles, 20366 textes comparés avec Chromium, 6 parcours, 0 problème(s) (268 s) · robot : 1300 touchers, 1263 sortes de boutons, 100 « Annuler »",
   "empreinte": "659a2920115c7304",
-  "ok": false
+  "ok": true
  }
 }

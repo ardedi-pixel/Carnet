@@ -60,13 +60,7 @@
   "ok": true
  },
  "passages": {
-  "5c719c506161ed1b 09ab19b136b79cb5": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées",
-  "5c719c506161ed1b 17d57fbbd24491d7": "ROBOT : 1313 touchers, 0 problème(s), 1276 sortes de boutons touchées, 0 en attente, 99 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "5c719c506161ed1b 1f07858be1c4fa2f": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées",
-  "5c719c506161ed1b 6fddc31e9ab4effe": "ROBOT : 1316 touchers, 0 problème(s), 1279 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "5c719c506161ed1b 905dca1a0575e117": "ROBOT : 1305 touchers, 0 problème(s), 1268 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "5c719c506161ed1b bc0995270751dfdf": "ROBOT : 288 touchers, 0 problème(s), 257 sortes de boutons touchées, 770 en attente, 4 « Annuler » vérifiés, 771 sortes vues mais jamais touchées",
-  "5c719c506161ed1b ee295405931305ea": "ROBOT : 1306 touchers, 0 problème(s), 1269 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
+  "8a7bb7b4a4fe4274 6759529c8fe61909": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
  },
  "pieges": {
   "date": "2026-12-27T03:54",
@@ -123,9 +117,9 @@
   "ok": true
  },
  "webkit": {
-  "date": "2026-12-27T03:41",
-  "detail": "✗ r-histo            date coupée « 00/00/0000 » (110 px pour 92) sp7go Go to a date  [320×568 ete 100 % en] | ✗ r-histo            date coupée « 00/00/0000 » (118 px pour 100) sp7go Aller à une date  [390×844 minimal 100 % fr, 375×667 automne 100 % fr] | ✗ r-histo            date coupée « 00/00/0000 » (126 px pour 106) sp7go Aller à une date  [390×844 printemps 112 % fr] | ✗ r-histo            date coupée « 00/00/0000 » (134 px pour 112) sp7go Go to a date  [375×667 ete 125 % en] | ✗ r-histo            date coupée « 00/00/0000 » (148 px pour 126) sp7go Go to a date  [393×852 automne 125 % en] | ✗ r-histo            date coupée « 00/00/0000 » (172 px pour 154) sp7go Aller à une date  [320×568 hiver 150 % fr, 430×932 nuit 150 % fr] | ✗ reglages           mot coupé « Maximilien »  [320×568 hiver 150 % fr] | robot : ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr  · Rappels et horaires (+19) | ✗ largeur : date coupée « 00/00/0000 » (118 px pour 100) sp7go Aller à une date · Historique (+5) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Matin · Ajouter (+33) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Soir · Cycles > MagnésiumContinueDepuis le 17 nov. · san (+1) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Midi · Ajouter > Midi (+1) | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure : Coucher · Ajouter > (tout remplir) > Coucher | ✗ largeur : date coupée « 10:00 » (71 px pour 55) sp7tkr Heure :",
-  "empreinte": "5c719c506161ed1b",
-  "ok": false
+  "date": "2026-12-27T04:12",
+  "detail": "WEBKIT : 64 écrans en 8 tailles, 20366 textes comparés avec Chromium, 6 parcours, 0 problème(s) (238 s) · robot : 1300 touchers, 1263 sortes de boutons, 100 « Annuler »",
+  "empreinte": "8a7bb7b4a4fe4274",
+  "ok": true
  }
 }

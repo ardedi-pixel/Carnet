@@ -44,7 +44,7 @@ def ecrans(b):
             if not(r[1] and r[2]):bad.append(r)
             pg.click('#prev');pg.wait_for_timeout(60)
         ok(not bad,'calendrier %d px %s : flèches dans le cadre sur 12 mois'%(w,lang),bad or '')
-        pg.evaluate("location.hash='#conseils'");pg.wait_for_timeout(600);ok(pg.evaluate("[...document.querySelectorAll('.adv .btn')].every(b=>b.getBoundingClientRect().right<=b.closest('.adv').getBoundingClientRect().right-8)"),'ressources %d px %s : boutons dans leur carte'%(w,lang))
+        pg.evaluate("location.hash='#conseils'");pg.wait_for_timeout(600);ok(pg.evaluate("(L=>L.length>2&&L.every(b=>{const r=b.getBoundingClientRect(),z=b.closest('.panel').getBoundingClientRect();return r.left>=z.left+8&&r.right<=z.right-8}))([...document.querySelectorAll('.adv .btn')])"),'ressources %d px %s : boutons dans leur carte'%(w,lang))
         if w==390:
             pg.evaluate("location.hash='#calendrier'");pg.wait_for_timeout(500);t=pg.evaluate("(()=>{const h=document.querySelector('.dh h3');return [h.textContent,getComputedStyle(h).textTransform]})()");ok(t[1]=='none','date du jour sans majuscule au mois (%s)'%lang,t[0])
             pg.evaluate("location.hash='#accueil'");pg.wait_for_timeout(500);ok(pg.evaluate("getComputedStyle(document.querySelector('.btn .pl6 .plus')).color===getComputedStyle(document.querySelector('.btn .pl6').parentElement).color"),'« + » du bouton principal : couleur du texte')

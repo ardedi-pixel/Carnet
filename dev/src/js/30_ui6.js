@@ -9,7 +9,7 @@ function viewKey(){const v=curV;return v==='pr'?'pr:'+S.ptab:v==='tools'?'tools:
 function viewIdx(){const v=curV,base=v==='set'?9:S.tabs.order.indexOf(v),sub=v==='pr'?['mz','stats','records','skills'].indexOf(S.ptab):v==='tools'?['tm','tuto','wu','adv'].indexOf(S.xtab):v==='set'?(S.setSub?1:0)+.5:0;return (base<0?9:base)*10+sub}
 function route(){const h=location.hash.slice(1);if(h==='noter'){history.replaceState(null,'','#accueil');route();setTimeout(()=>goTo('note'),300);return}if(h.startsWith('outils-')){S.xtab='tm';tmTab=h.slice(7)==='pyr'?'pyr':h.slice(7)==='emom'?'emom':'rest';history.replaceState(null,'','#outils')}
   S.setSub=location.hash.slice(1).startsWith('reglages-')?location.hash.slice(10):'';
-  route5();renderTabs();if(curV==='tools'){const pb=$('plusBar');let h=$('hidT');if(S.tabs.off.length){if(!h){h=document.createElement('div');h.id='hidT';h.className='hidT';pb.prepend(h)}h.innerHTML=S.tabs.off.map(k=>'<a href="'+TABS6[k][0]+'">'+ico(TABS6[k][2])+TABS6[k][1]+'</a>').join('')}else if(h)h.remove()}
+  route5();renderTabs();if(curV==='tools'){let h=$('hidT');if(S.tabs.off.length){if(!h){h=document.createElement('section');h.id='hidT';h.className='panel wide';$('vSet').before(h)}h.innerHTML=S.tabs.off.map(k=>'<a class="srow" href="'+TABS6[k][0]+'"><span class="sic">'+ico(TABS6[k][2])+'</span><span class="stx"><b>'+TABS6[k][1]+'</b></span>'+ico('chev','scv')+'</a>').join('')}else if(h)h.remove()}else if($('hidT'))$('hidT').remove() /* v9.5 : sous les outils, plus au-dessus du sélecteur */
   if(curV==='set'){if(typeof renderSet6==='function')renderSet6()}
   if(typeof hdr6==='function')hdr6();helpify();
   const k=viewKey(),i=viewIdx();

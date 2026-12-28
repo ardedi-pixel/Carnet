@@ -8,7 +8,7 @@ html.glow .btn:not(.ghost){box-shadow:0 0 18px color-mix(in srgb,var(--lead) 40%
 #hStart .btn.big:active{transform:scale(.97)!important;box-shadow:none}
 .pm.plus,.pyplay{box-shadow:none}
 /* Accueil : le message devient une simple ligne d'info (plus de bulle de BD) */
-#hStart .hmsg{background:none;color:var(--mute);border:0;box-shadow:none;border-radius:0;padding:0;margin:8px 0 0;font:600 calc(14.5px*var(--fs,1))/1.35 var(--ft)}
+#hStart .hmsg{background:none;color:var(--mute);border:0;box-shadow:none;border-radius:0;padding:0;margin:8px 0 0;font:600 calc(15px*var(--fs,1))/1.35 var(--ft)}
 #hStart .hmsg::before{display:none}
 #hStart .hmsg.say{color:var(--ink);animation:say6 .3s ease both}
 @keyframes say6{from{opacity:0;transform:translateY(3px)}}
@@ -20,7 +20,7 @@ html.rm #hStart .hmsg.say{animation:none}
 #hCards .hcic .ico{color:var(--acct)}
 #hCards .hc.chal.won .hcic{background:color-mix(in srgb,#d9b04a 20%,var(--card2));color:#d9b04a}
 /* Fin de séance, objectif, récompenses : carte nette, coche au lieu du smiley */
-.boom .bx{border:0;border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop6 .32s cubic-bezier(.2,.9,.3,1) both}
+.boom .bx{border:0;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop6 .32s cubic-bezier(.2,.9,.3,1) both}
 @keyframes pop6{from{transform:scale(.92);opacity:0}}
 .boom .bt{font-weight:800;font-size:calc(28px*var(--fs,1))}
 .boom .bs{font-weight:700;font-size:calc(16px*var(--fs,1))}

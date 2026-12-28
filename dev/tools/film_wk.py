@@ -2,6 +2,7 @@
 """Film de l'ouverture dans WebKit, la famille de moteur de Safari (v9.3, B-073 : « des flash d'écrans blancs » avant l'animation de traction).
   python3 dev/tools/film_wk.py                         la version construite, thème hiver, 3 passages (environ 40 s)
   python3 dev/tools/film_wk.py ete 3 origin/main       la même chose, puis la version publiée, pour comparer
+  python3 dev/tools/film_wk.py retenue                 le début de la page seul (24 Ko) : l'ouverture doit déjà se voir (v9.5, aussi dans le contrôle « webkit »)
   ATTENTE=150 DEBIT=1500 python3 dev/tools/film_wk.py  avec un mauvais réseau (150 ms avant chaque réponse, 1 500 Ko/s)
 Comme sur un téléphone qui a déjà l'appli : première visite avec un carnet de 6 mois, fenêtre fermée, puis appli rouverte à froid et filmée à 60 images
 par seconde. Une bande sous la page devient verte à l'instant où l'adresse est demandée : tous les temps partent de là.
@@ -10,6 +11,7 @@ Hors du contrôle qualité (qui a son film dans Chromium, ouverture.py) : à ref
 WebKitGTK sous Linux, présenté comme un iPhone : ni Safari ni un vrai iPhone. Moteur à installer : voir webkit.py."""
 import sys,os,json,time
 MOI=os.path.abspath(__file__)
+DEMAIN="(()=>{const R=Date,add=26*3600e3,N=function(...a){return a.length?new R(...a):new R(R.now()+add)};N.prototype=R.prototype;N.now=()=>R.now()+add;N.parse=R.parse;N.UTC=R.UTC;window.Date=N;document.dispatchEvent(new Event('visibilitychange'))})()"
 def fenetre(url,dos,mode,duree):
     """partie lancée à part, avec le Python du système : une fenêtre WebKit qui garde ses données d'une visite à l'autre"""
     import gi
@@ -27,6 +29,8 @@ def fenetre(url,dos,mode,duree):
         except Exception as e:print(json.dumps({'erreur':str(e)[:200]}),flush=True)
         Gtk.main_quit()
     ETAT="JSON.stringify({version:(document.documentElement.innerHTML.match(/const APP_V='([\\d.]+)'/)||[])[1]||'?',copie:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),seances:JSON.parse(localStorage.getItem('carnet-seances')||'{}').sessions?.length||0})"
+    # v9.5 : l'appli laissée ouverte et rouverte le lendemain : elle se recharge d'elle-même (dayTurn) ; la bande devient bleue à cet instant
+    if mode=='jour':GLib.timeout_add(4200,lambda:(z.override_background_color(Gtk.StateFlags.NORMAL,Gdk.RGBA(0,0,1,1)),v.evaluate_javascript(DEMAIN,-1,None,None,None,None)) and False)
     GLib.timeout_add(int(duree*1000),lambda:v.evaluate_javascript(ETAT,-1,None,None,None,lu) and False);Gtk.main()
 if sys.argv[1:2]==['--fenetre']:fenetre(sys.argv[2],sys.argv[3],sys.argv[4],float(sys.argv[5]));sys.exit()
 sys.dont_write_bytecode=True;sys.path.insert(0,os.path.dirname(MOI))
@@ -66,9 +70,43 @@ def film(nom,url,th,N):
             for z in A[V[0]:V[-1]+1,:421].astype(np.int16):m=np.median(z.reshape(-1,3),axis=0);P.append((np.abs(z-m).max(2)>14).mean());F.append('blanc' if m.mean()>225 else 'noir' if m.mean()<32 else 'couleur')
             deb=next((i for i,x in enumerate(P) if x>.004),None);per=next((i for i,x in enumerate(P) if x>.06),None);ms=lambda i:None if i is None else round(i*1000/IPS)
             print('%s %s, %s, passage %d : première image dessinée à %s ms, personnage à %s ms, écran %s avant, %d image(s) vide(s) après'%(nom,e.get('version'),th,k,ms(deb),ms(per),F[0],sum(x<=.004 for x in P[deb or 0:])),flush=True)
+        # le lendemain : de l'accueil d'hier à l'accueil du jour, en passant par l'ouverture
+        time.sleep(.6);q=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','x11grab','-draw_mouse','0','-framerate',str(IPS),'-video_size','%dx%d'%(L,H),'-i',':'+n,'-t','10','-vf','scale=195:428:flags=area','-pix_fmt','rgb24','-f','rawvideo',dos+'/film'],stdin=subprocess.DEVNULL)
+        time.sleep(.25);ouvre('jour',9);q.wait(timeout=30);A=np.fromfile(dos+'/film',dtype=np.uint8);A=A[:len(A)//(195*428*3)*(195*428*3)].reshape(-1,428,195,3);V=np.nonzero((A[:,425,:,2].mean(1)>200)&(A[:,425,:,1].mean(1)<60))[0]
+        if not len(V):print(nom,'lendemain : départ jamais vu')
+        else:
+            P=[];N0=[]
+            for z in A[V[0]:V[-1]+1,:421].astype(np.int16):m=np.median(z.reshape(-1,3),axis=0);P.append((np.abs(z-m).max(2)>14).mean());N0.append(bool(np.abs(z[3:30]-11).max()<14))
+            deb=next((i for i,x in enumerate(N0) if x),None);print('%s, %s, lendemain : ouverture affichée %s ms après le retour dans l\'appli, %d image(s) vide(s), retour de l\'ouverture après l\'avoir quittée : %d fois'%(nom,th,None if deb is None else round(deb*1000/IPS),sum(x<=.004 for x in P),max(0,sum(b and not a for a,b in zip(N0,N0[1:]))-1)),flush=True)
     finally:xv.terminate();shutil.rmtree(dos,ignore_errors=True)
+DEBUT=24*1024
+def retenue(rac=None):
+    """v9.5 : le téléphone n'a encore reçu que le début de la page (24 Ko sur 1,4 Mo), la suite tarde : l'écran d'ouverture doit déjà être là. Tant que la page n'a rien dessiné, l'iPhone montre son propre
+    écran vide, blanc en mode clair ; jusqu'à la 9.4 l'ouverture venait après 400 Ko de styles. Rend la liste des défauts"""
+    import urllib.request
+    b=urllib.request.urlopen(rac,timeout=20).read() if str(rac).startswith('http') else open(os.path.join(rac or copie.RAC,'index.html'),'rb').read();k=DEBUT;rac=copie.RAC if str(rac).startswith('http') else rac or copie.RAC
+    class Retient(copie.Muet):
+        def do_GET(s):
+            if s.path.split('?')[0]!='/':return super().do_GET()
+            s.send_response(200);s.send_header('Content-Type','text/html; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b[:k]);s.wfile.flush();time.sleep(6)
+            try:s.wfile.write(b[k:])
+            except OSError:pass
+    av,copie.Muet=copie.Muet,Retient;dos=tempfile.mkdtemp(prefix='carnet-retenue-');open(dos+'/ua','w').write(webkit.UA)
+    r,w=os.pipe();xv=subprocess.Popen(['Xvfb','-displayfd',str(w),'-screen','0','%dx%dx24'%(L,H),'-nolisten','tcp'],pass_fds=(w,),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);os.close(w)
+    with os.fdopen(r) as f:n=f.readline().strip()
+    try:
+        with copie.site(rac) as u:
+            q=subprocess.Popen([webkit.python(),MOI,'--fenetre',u,dos,'film','4.6'],env=webkit.PROPRE(DISPLAY=':'+n,GDK_BACKEND='x11',NO_AT_BRIDGE='1',HOME=dos),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(3.6)
+            subprocess.run(['ffmpeg','-loglevel','error','-y','-f','x11grab','-draw_mouse','0','-video_size','%dx%d'%(L,H),'-i',':'+n,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',dos+'/vue'],stdin=subprocess.DEVNULL,timeout=20);q.wait(timeout=30)
+        A=np.fromfile(dos+'/vue',dtype=np.uint8).reshape(H,L,3)[:844].astype(int);t=(A[472:505].min(2)>150).sum()   # le titre, sous le milieu de l'écran
+        if A[:100].max()>40:return ['début de page seul : l\'écran reste vide (couleur %s) au lieu de montrer l\'ouverture'%A[50,195].tolist()]
+        return [] if t>300 else ['début de page seul : fond noir mais pas de titre (%d points)'%t]
+    finally:copie.Muet=av;xv.terminate();shutil.rmtree(dos,ignore_errors=True)
 if ATT or DEB:copie.Muet=Lent   # copie.site sert alors les fichiers avec ce serveur-ci
 if __name__=='__main__':
+    if sys.argv[1:2]==['retenue']:
+        if not webkit.python():print('WebKit absent : début de page seul non vérifié');sys.exit(3)
+        R=retenue(sys.argv[2] if len(sys.argv)>2 else None);print('\n'.join('✗ '+x for x in R) or '✓ début de page seul (24 Ko) : l\'ouverture est déjà à l\'écran');sys.exit(bool(R))
     if not webkit.python():print('WebKit absent : film impossible ici (voir webkit.py)');sys.exit(3)
     th=sys.argv[1] if len(sys.argv)>1 else 'hiver';N=int(sys.argv[2]) if len(sys.argv)>2 else 3
     with copie.site() as u:film('construite',u,th,N)

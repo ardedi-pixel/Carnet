@@ -55,9 +55,9 @@ const isRest=k=>S.rest.includes(k);
 const stk=(t,cls)=>'<span class="st'+(cls||'')+'" style="background:'+tyC[t]+';color:'+tyF[t]+';transform:rotate('+rot(t+cls)+'deg)" title="'+esc(tyN[t])+'">'+ic(t)+'</span>';
 
 let lastH='#accueil',curV='home';
-function setHead(){const v=curV,hc=v==='home',T2={cal:['Calendrier','Tes séances'],pr:['Progrès','Tes performances'],tools:['Outils',{tm:'Minuteurs',wu:'Préparation',adv:'Ressources',tuto:'Exercices'}[S.xtab]||'Outils'],set:['Carnet de séances','Réglages'],nut:['Nutrition',S.ntab==='supp'?'Compléments':typeof nutHead==='function'?nutHead():'Aujourd\'hui'],notes:['Carnet','Mes notes']};
-  document.body.dataset.v=v;$('hLogo').hidden=!hc;$('figs').hidden=!hc;$('back').hidden=v!=='set';$('gear').hidden=v==='set';if($('srch'))$('srch').hidden=v==='set';
-  if(hc){$('hKick').textContent='Carnet de séances';$('hello').textContent=shownName()?'Salut '+shownName()+' !':'Salut !'}else{$('hKick').textContent=T2[v][0];$('hello').textContent=T2[v][1]}fitHead()}
+function setHead(){const v=curV,hc=v==='home',T2={cal:'Calendrier',pr:'Progrès',tools:'Outils',set:'Réglages',nut:'Nutrition',notes:'Carnet'},pv=v==='cal'&&location.hash==='#programmes'; /* v9.5 : un seul titre, le nom de l'onglet ; la sous-page se lit dans le sélecteur juste dessous */
+  document.body.dataset.v=v;$('hLogo').hidden=!hc;$('figs').hidden=!hc;$('back').hidden=v!=='set'&&!pv;$('gear').hidden=v==='set';if($('srch'))$('srch').hidden=v==='set';
+  if(hc){$('hKick').textContent='Carnet de séances';$('hello').textContent=shownName()?'Salut '+shownName()+' !':'Salut !'}else{$('hKick').textContent='';$('hello').textContent=pv?'Programmes':T2[v]}fitHead()}
 /* v9.3 : titre trop long (petit écran, grand texte, long prénom, autre langue) : il rétrécit au lieu d'être coupé par « … » ; mesuré après la traduction */
 function fitHead(){requestAnimationFrame(()=>{const h=$('hello'),L=()=>h.getBoundingClientRect().width,plein=f=>{h.style.cssText='position:absolute;width:max-content;max-width:none';if(f)h.style.setProperty('font-size',f+'px','important');const w=L();h.style.cssText='';return w};
   h.style.cssText='';const l=L(),w=plein();if(w<=l+.05)return; /* titre plus large que sa place : il rétrécit, il n'est jamais coupé. On mesure la boîte entière : scrollWidth est arrondi (un demi-pixel de trop affichait « Complémen… ») et une plage de texte oublie la première lettre dans Safari (::first-letter) */
@@ -124,11 +124,12 @@ function render(){
 function renderDetail(){
   const ss=sOf(sel),rest=isRest(sel),ph=typeof plDayHtml==='function'?plDayHtml(sel):'',hasPl=!!ph&&plOn(sel).some(i=>!i.sid&&plSt(i)!=='skip');
   /* v7.7 : jour de repos aussi pour un jour à venir (planification), sauf s'il a une séance prévue (la reporter d'abord) */
-  $('detail').innerHTML='<div class="dh"><h3>'+esc(fmtDay(parse(sel)))+'</h3><div class="row">'+(ss.length||hasPl?'':'<button type="button" class="btn ghost" id="rest">'+(rest?'Retirer le repos':'Jour de repos')+'</button>')+'</div></div>' /* v8.1 : plus de « + Séance » ici (doublon du bouton + toujours visible) */
+  $('detail').innerHTML='<div class="dh"><h3>'+esc(fmtDay(parse(sel)))+'</h3></div>' /* v8.1 : plus de « + Séance » ici (doublon du bouton + toujours visible) */
   +ph+(!ss.length&&!rest&&ph?'':ss.length?ss.map(s=>{const f=feelOf(s),meta=[s.tod?todN[s.tod]:'',s.dur?fmtDur(s.dur):'',f||'',sVol(s)?'Volume '+fmtKg(sVol(s)):''].filter(Boolean);
     return '<div class="sess"><div class="pic">'+scene(s.place,s.date,{who:1,fam:i7fam([s],s.place)})+'<b class="tagp">'+esc(plN[s.place]||s.place)+'</b></div><div><div class="stickers">'+s.types.filter(okT).map(t=>'<span class="stkr" style="background:'+tyC[t]+';color:'+tyF[t]+';transform:rotate('+(rot(s.id+t)/3)+'deg)"><span class="ic">'+ic(t)+'</span>'+esc(tyN[t])+'</span>').join('')+'</div>'+(meta.length?'<div class="smeta">'+meta.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(s.ex.length?'<div class="exl">'+s.ex.map(x=>'<span>'+esc(x)+perfTxt(s,x)+(s.rp&&s.rp[x]?'<small class="rp8"><span>à la place de</span> <span>'+esc(s.rp[x])+'</span></small>':'')+'</span>').join('')+'</div>':'')+(typeof wodHtml==='function'&&s.wod?wodHtml(s.wod,'wod8l'):'')+(s.note?'<p class="snote">'+esc(s.note)+'</p>':'')+'</div><div class="sbtn"><button type="button" class="ib" data-edit="'+esc(s.id)+'" aria-label="Modifier la séance">'+PEN+'</button><button type="button" class="ib" data-more="'+esc(s.id)+'" aria-label="Partager, dupliquer, déplacer ou supprimer">'+DOTS+'</button></div></div>'}).join('')
   :rest?'<div class="empty"><span class="bedbig r7">'+illTile('rest')+'</span><span><b>Repos</b>'+emo('Récupération, ça fait partie de l\'entraînement. 😴')+'</span></div>'
-  :(sel>TK?emptyArt('Pas encore passé','Ce jour n\'est pas encore arrivé.','sleep'):emptyArt('Rien de noté','Ajoute une séance ou marque ce jour comme repos.','idle')));
+  :(sel>TK?emptyArt('Pas encore passé','Ce jour n\'est pas encore arrivé.','sleep'):emptyArt('Rien de noté','Ajoute une séance ou marque ce jour comme repos.','idle')))
+  +(ss.length||hasPl?'':'<button type="button" class="btn ghost dhr" id="rest">'+(rest?'Retirer le repos':'Jour de repos')+'</button>');
 }
 function renderStats(){
   const wm=monday(T),wk=[];for(let i=0;i<7;i++)wk.push(key(add(wm,i)));
@@ -205,7 +206,7 @@ function showOnb(n){onbStep=n;let o=$('onb');if(!o){o=document.createElement('di
   o.scrollTop=0;o.querySelector('input')?.focus()}
 function onbGo(a){if(onbStep===0){const v=($('onbName')||{}).value;S.name=(v||'').trim()}if(a==='done'){S.onb=true;S.lastSeen=Date.now();$('onb')?.remove();save();route();return}save();showOnb(Number(a))}
 /* ===================== v4 ===================== */
-const APP_V='9.4.0';
+const APP_V='9.5.0';
 const ACC={jaune:['#e4ff1a','#7d8c00','Jaune fluo','#5c6800'],vert:['#3dff8b','#0c8a45','Vert','#08773a'],orange:['#ff9f1c','#a35a00','Orange','#9a4f00'],bleu:['#38c8ff','#0a6f99','Bleu','#0a6a92'],rose:['#ff5fa8','#a3245f','Rose','#a3245f'],violet:['#b18cff','#5b3fb0','Violet','#5b3fb0']};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const EXTRA=['name','fav','onb','live','bw','goals','acc','goal','bilanSeen','restAck','calMode','tmc','v','tset','skills','tests','presets','tpls','snd','voice','theme','cnt','deloads','notes','wuNote','wuMode','wuW','fPl','fTy','evo','ptab','icon','links','lastSeen','xtab'];
@@ -433,8 +434,8 @@ const pxFor=x=>PX[x]||(()=>{const d=dbOf(x);return d&&PX[d[3]]?PX[d[3]]:PX._})()
 const picto=(x,c)=>'<svg class="px'+(c?' '+c:'')+'" viewBox="0 0 100 80" aria-hidden="true">'+pxFor(x)+'</svg>';
 let guideFor='';
 function showGuide(x){openSheet(lbCard(x),1);guideFor=x} /* v8.2 : fiche complète de la bibliothèque (79_lib.js) */
-function openSheet(html,rd){guideFor='';const g=$('gbox'),o=$('gsheet').classList.contains('open');if(!o||!gForm())gSaisie=false;if(gRep){if(snackFn===gRep)snackHide();gRep=null}g.innerHTML=html;g.classList.toggle('rdx',!!rd);$('gsheet').classList.add('open'); /* v8.5 : rd = texte à lire (sélection possible) */
-  const t=(g.querySelector('h2,h3')||{}).textContent;if(!o||!t||t!==gTit)g.scrollTop=0;gTit=t} /* v9.3 : une autre feuille s'ouvre en haut (elle gardait la position de la précédente, même fermée) ; la même, redessinée, ne bouge pas */
+function openSheet(html,rd){guideFor='';const g=$('gbox'),o=$('gsheet').classList.contains('open');if(!o||!gForm())gSaisie=false;if(gRep){if(snackFn===gRep)snackHide();gRep=null}g.innerHTML='<button type="button" class="ib shx" data-shx="1" aria-label="Fermer">'+ico('close')+'</button>'+html;g.classList.toggle('rdx',!!rd); /* v9.5 : la croix, toujours au même endroit, remplace les boutons « Fermer » et « OK » qui ne faisaient que fermer */$('gsheet').classList.add('open'); /* v8.5 : rd = texte à lire (sélection possible) */
+  const t=(g.querySelector('h2,h3')||{}).textContent;if(!o||!t||t!==gTit){g.scrollTop=g._d=0;g.style.setProperty('--d','0px')}gTit=t} /* v9.3 : une autre feuille s'ouvre en haut (elle gardait la position de la précédente, même fermée) ; la même, redessinée, ne bouge pas */
 const closeSheet=()=>{gSaisie=false;$('gsheet').classList.remove('open')};
 /* v9.3 : une fiche à remplir (elle a « Enregistrer ») fermée en touchant à côté, tirée vers le bas ou avec le bouton retour : ce qui était tapé était perdu sans rien dire. « Reprendre » la rouvre telle quelle.
    L'éditeur de programme garde son brouillon lui-même (67_plan.js) */
@@ -517,7 +518,7 @@ function maybeBilan(){const mk=prevMk();if(S.bilanSeen===mk)return false;S.bilan
 /* ---------- page Plus : réglages ---------- */
 function renderGuideList(){const raw=(($('gxQ')||{}).value||'').trim(),L=allEx().filter(x=>exHit(x,raw)&&(typeof lbPass!=='function'||lbPass(x)));
   {let f=$('lb8fb');if(!f){f=document.createElement('div');f.id='lb8fb';$('guideList').before(f)}f.innerHTML=typeof lbFilterHtml==='function'?lbFilterHtml():''} /* v8.2 : filtres muscle / matériel, nouvel exercice */
-  $('guideList').innerHTML=(L.length?'':'<p class="note">Aucun exercice avec ces filtres.</p>')+L.map(x=>'<button type="button" class="gcard" data-guide="'+esc(x)+'">'+picto(x)+'<span>'+esc(x)+'</span></button>').join('')+(raw&&!allEx().includes(exOf(raw))?'<button type="button" class="gcard gadd" data-gadd="1"><b>+</b><span>Ajouter « '+esc(exOf(raw))+' »</span></button>':'')}
+  $('guideList').innerHTML=(L.length?'':'<p class="note">Aucun exercice avec ces filtres.</p>')+L.map(x=>'<button type="button" class="gcard" data-guide="'+esc(x)+'">'+picto(x)+'<span>'+esc(x)+'</span><small>'+esc(lbMus(x).mp.map(trS).join(' · '))+'</small>'+ico('chev')+'</button>').join('')+(raw&&!allEx().includes(exOf(raw))?'<button type="button" class="gcard gadd" data-gadd="1"><b>+</b><span>Ajouter « '+esc(exOf(raw))+' »</span></button>':'')}
 
 /* ---------- export ---------- */
 const exTr=t=>/\p{L}{3}/u.test(t)?trS(t):t; /* « 11/10/9 · 75 kg » n'a rien à traduire : 10 ans de séances s'exportent deux fois plus vite en anglais */
@@ -737,7 +738,7 @@ function showHello(){if($('hey')||$('onb')||$('bil')||$('gsheet').classList.cont
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.onb)reveil(maybeHello)});
 
 /* ---------- menu d'une séance : partager, dupliquer, déplacer, supprimer ---------- */
-function actSheet(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;openSheet('<h3>Séance du '+esc(dLong(s.date))+'</h3><p class="findsub">'+esc([plN[s.place],s.tod?todN[s.tod]:''].filter(Boolean).join(' · '))+'</p><div class="acl"><button type="button" class="arow" data-sact="share:'+esc(id)+'">'+SHARE+'<span>Partager en image</span></button><div class="arow"><span>Dupliquer le</span><input type="date" id="dupD" max="'+TK+'" value="'+TK+'" aria-label="Date de la copie"><button type="button" class="btn sm" data-sact="dup:'+esc(id)+'">OK</button></div><div class="arow"><span>Déplacer au</span><input type="date" id="movD" max="'+TK+'" value="'+s.date+'" aria-label="Nouvelle date"><button type="button" class="btn sm" data-sact="mov:'+esc(id)+'">OK</button></div><button type="button" class="arow danger" data-sact="del:'+esc(id)+'">'+TRASH+'<span>Supprimer la séance</span></button></div><div class="acts"><button type="button" class="btn ghost" id="gClose">Fermer</button></div>')}
+function actSheet(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;openSheet('<h3>Séance du '+esc(dLong(s.date))+'</h3><p class="findsub">'+esc([plN[s.place],s.tod?todN[s.tod]:''].filter(Boolean).join(' · '))+'</p><div class="acl"><button type="button" class="arow" data-sact="share:'+esc(id)+'">'+SHARE+'<span>Partager en image</span></button><details class="arow"><summary>'+ico('add')+'<span>Dupliquer la séance</span></summary><div><input type="date" id="dupD" max="'+TK+'" value="'+TK+'" aria-label="Date de la copie"><button type="button" class="btn" data-sact="dup:'+esc(id)+'">Dupliquer</button></div></details><details class="arow"><summary>'+ico('cal')+'<span>Déplacer la séance</span></summary><div><input type="date" id="movD" max="'+TK+'" value="'+s.date+'" aria-label="Nouvelle date"><button type="button" class="btn" data-sact="mov:'+esc(id)+'">Déplacer</button></div></details><button type="button" class="arow danger" data-sact="del:'+esc(id)+'">'+TRASH+'<span>Supprimer la séance</span></button></div>')}
 function sAct(v){const p=v.indexOf(':'),a=v.slice(0,p),id=v.slice(p+1),s=S.sessions.find(x=>x.id===id);if(!s)return;
   if(a==='share'){closeSheet();shareCard(id);return}if(a==='del'){closeSheet();delSession(id);return}
   const d=$(a==='dup'?'dupD':'movD').value;if(!d||d>TK){toast('Choisis un jour passé');return}
@@ -756,7 +757,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()
 /* v9.2.1 : appli restée ouverte la nuit : TK (aujourd'hui) est fixé au démarrage, donc la page se recharge au changement de jour.
    Jamais pendant une saisie (formulaire, fenêtre, champ actif) ni un minuteur : on réessaie à la minute suivante. */
 function saisie(){if(form||document.querySelector('#sheet.open,#gsheet.open,#onb'))return true;const a=document.activeElement;return !!(a&&a.matches&&a.matches('input:not([type=range]):not([type=checkbox]),textarea,select'))}
-function dayTurn(){if(document.hidden||key(new Date())===TK||TM||saisie())return false;location.reload();return true}
+function dayTurn(){if(document.hidden||key(new Date())===TK||TM||$('splash')||saisie())return false;rideau(()=>location.reload());return true}
 document.addEventListener('visibilitychange',dayTurn);addEventListener('pageshow',dayTurn);setInterval(dayTurn,60000);
 setInterval(checkUpd,30*60*1000);
 
@@ -775,7 +776,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.sact){sAct(ds.sact);return}
   if(t.id==='undo'){const f=snackFn;clearTimeout($('snack')._t);$('snack').hidden=true;$('snack').classList.remove('on','off');snackFn=null;if(f)f();return}
   if(t.id==='updGo'){t.disabled=true;t.textContent='Mise à jour…';location.replace('?maj='+Date.now()+location.hash);return} /* v9.3 : ?maj= : sw.js va chercher la page sur le site au lieu de la copie du téléphone */
-  if(t.id==='back'){location.hash=lastH||'#accueil';return}
+  if(t.id==='back'){location.hash=curV==='cal'?'#calendrier':lastH||'#accueil';return}
   if(ds.cal){S.calMode=ds.cal;save();render();return}
   if(t.id==='restOk'){S.restAck=TK;save();render();return}
   if(ds.icon){S.icon=ds.icon;applyIcon();save();if($('onb'))showOnb(1);else renderSet2();return}
@@ -785,7 +786,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.guide!==undefined){showGuide(ds.guide);return}
   if(ds.gadd){const n=addExercise($('gxQ').value);if(n){$('gxQ').value='';renderGuideList();showGuide(n)}return}
   if(ds.tgltimed){if(!guideFor)return;S.tset[guideFor]=!isTimed(guideFor);save();showGuide(guideFor);return}
-  if(t.id==='gClose'){closeSheet();return}
+  if(t.id==='gClose'){closeSheet();return}if(t.closest&&t.closest('[data-shx]')){gFerme();return}
   if(t.id==='bilOk'){$('bil')?.remove();return}
   if(t.id==='bilBtn'){bilSheet('w',TK);return} /* v8.3 : bilans semaine / mois, PDF, comparaison */
   if(t.id==='gAdd'){const ex=$('gEx').value,v=parseFloat(String($('gVal').value).replace(',','.'));if(!ex){$('gMsg').textContent='Choisis un exercice.';return}if(!(v>0)){$('gMsg').textContent='Entre la valeur à atteindre.';return}

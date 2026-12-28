@@ -2,7 +2,7 @@
 <script>
 /* v9.3 : l'écran d'ouverture est dessiné d'abord, le code de l'appli part juste après. Dans la foulée, le téléphone n'affichait rien (blanc sur iPhone) tant que tout n'était pas prêt */
 window.CARNET_FIN=1; /* la page est arrivée en entier (head.html) */
-(function(){var d=document,f=0;function va(){if(f)return;f=1;var c=d.getElementById('appli'),s=d.createElement('script'),z=d.getElementById('secours');if(z)z.remove();s.textContent=c.textContent;c.remove();d.body.appendChild(s);if(!window.CARNET_OK)secours()}
+(function(){var d=document,f=0;function va(){if(f)return;f=1;var c=d.getElementById('appli'),s=d.createElement('script'),z=d.getElementById('secours'),n=d.getElementById('vne');if(z)z.remove();if(n)n.remove();s.textContent=c.textContent;c.remove();d.body.appendChild(s);if(!window.CARNET_OK)secours()}
 requestAnimationFrame(function(){setTimeout(va,0)});setTimeout(va,200)})(); /* 200 ms : appli ouverte sans être visible, aucune image n'est dessinée */
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>

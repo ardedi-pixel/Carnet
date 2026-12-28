@@ -41,7 +41,7 @@ function trS0(t,D,dp){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),core=m[2];if(!cor
   return t}
 /* trou d'un modèle : nom d'exercice écrit en minuscules (« 120 secondes de gainage ») -> cherché aussi avec une majuscule */
 function trCap(g,D,dp){const r=trS0(g,D,dp);if(r!==g||!/^\p{Ll}/u.test(g))return r;const u=g[0].toUpperCase()+g.slice(1),r2=trS0(u,D,dp);return r2!==u?r2[0].toLowerCase()+r2.slice(1):r}
-const EN0=/(^|[^\d.,])0 (set|session|step|exercise|rep|day|week|month|record|result|value|badge|skill|interval|measurement|dose|note|item|challenge|capsule|tablet)(?![a-z])/g;
+const EN0=/(^|[^\d.,])0 (active day|set|session|step|exercise|rep|day|week|month|record|result|value|badge|skill|interval|measurement|dose|note|item|challenge|capsule|tablet)(?![a-z])/g;
 function trS(t){if(S.lang==='fr'||!t)return t;const D=DICT[S.lang];if(!D)return t;t=String(t);
   const ck=S.lang+(S.emo?1:0),C=TRC[ck]||(TRC[ck]=new Map()),c=C.get(t);if(c!==undefined)return c;
   let r=trS0(t,D,0);if(r!==t)r=r.replace(EN0,(m,a,w)=>a+'0 '+w+'s'); /* v9.3 : zéro est au pluriel en anglais (« 0 sets »), au singulier en français (« 0 série ») */

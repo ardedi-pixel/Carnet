@@ -2,10 +2,10 @@
 .an7body{display:flex;justify-content:center;gap:18px}
 .an7body figure{margin:0;display:grid;justify-items:center;gap:4px}
 .an7body svg{width:96px;height:auto}
-.an7body figcaption{font-size:calc(12px*var(--fs,1));color:var(--mute);font-weight:700}
-.an7obs{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
-.an7obs b{font-weight:800;font-size:calc(14.5px*var(--fs,1))}
-.an7obs small{color:var(--mute);font-size:calc(12.5px*var(--fs,1))}
-.an7obs p{margin:4px 0 0;font-size:calc(13.5px*var(--fs,1));color:var(--mute)}
+.an7body figcaption{font-size:calc(12px*var(--fs,1));color:var(--mute);font-weight:600}
+.an7obs{display:grid;gap:4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.an7obs b{font-weight:800;font-size:calc(15px*var(--fs,1))}
+.an7obs small{color:var(--mute);font-size:calc(13px*var(--fs,1))}
+.an7obs p{margin:4px 0 0;font-size:calc(13px*var(--fs,1));color:var(--mute)}
 .an7obs.ov{border-color:color-mix(in srgb,var(--lead) 60%,transparent)}
 .an7ovb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

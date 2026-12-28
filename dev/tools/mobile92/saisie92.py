@@ -24,11 +24,13 @@ with sync_playwright() as p:
     R['rec_apres_81']=ev("Math.max(...__t9.S.recs.find(r=>r.name==='Dips').hist.map(h=>h.v))")
     R['lien_fix']=pg.locator('#rec6 [data-s9rf]').count()
     if R['lien_fix']:
-        tap(pg,cdp,'#rec6 [data-s9rf]',wait=700);pg.screenshot(path='out/ask.png');tap(pg,cdp,'[data-s9ra="emom"]',wait=500)
+        tap(pg,cdp,'#rec6 [data-s9rf]',wait=1500);pg.screenshot(path='out/ask.png');R['question_libre']=ev("(()=>{const b=document.querySelector('[data-s9ra=\"emom\"]'),r=b.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b})()");tap(pg,cdp,'[data-s9ra="emom"]',wait=500)
     pg.wait_for_timeout(4500)
     R['rec_corrige']=ev("Math.max(...__t9.S.recs.find(r=>r.name==='Dips').hist.map(h=>h.v))")
     R['fm_seance']=ev("(__t9.S.sessions.find(s=>s.date===new Date().toLocaleDateString('sv-SE')&&s.ex.includes('Dips'))||{perf:{Dips:{}}}).perf.Dips.fm")
-    pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+    # v9.4 : après l'écran du record viennent les badges gagnés, puis le résumé de la séance ; chacun se ferme
+    R['badges_puis_resume']=[ev("!document.getElementById('bdgs').hidden")];pg.keyboard.press('Escape');pg.wait_for_timeout(700)
+    R['badges_puis_resume'].append(pg.locator('#gsheet.open .s9sl').count()>0);R['resume_sans_faux_record']=ev("!document.querySelector('#gsheet .s9sl.rec')&&/EMOM/.test(document.querySelector('#gsheet .s9sl').textContent)");pg.keyboard.press('Escape');pg.wait_for_timeout(500);R['badges_puis_resume'].append(pg.locator('#gsheet.open,#sheet.open').count()==0)
     # 3. nouvelle séance EMOM directement : 10 min, 8/min, total 81
     ev("window.__noSum9=1;__t9.openForm()");pg.wait_for_timeout(400);tap(pg,cdp,'#s9add')
     pg.fill('#fxQ','Dips');pg.dispatch_event('#fxQ','input');pg.wait_for_timeout(200);tap(pg,cdp,'#cEx [data-ex="Dips"]');tap(pg,cdp,'#s9pickOk')
@@ -62,7 +64,7 @@ with sync_playwright() as p:
     R['errs']=errs
     b.close()
 import json;print(json.dumps(R,ensure_ascii=False,indent=1))
-C=[('colonnes vides',R['vide']==['','','']),('une seule ligne',R['lignes']==1),('lien sur l\'écran du record',R['celeb_lien']==1),('record corrigé à 25',R['rec_corrige']==25),('séance convertie en EMOM',R['fm_seance']=='emom'),
+C=[('colonnes vides',R['vide']==['','','']),('une seule ligne',R['lignes']==1),('lien sur l\'écran du record',R['celeb_lien']==1),('record corrigé à 25',R['rec_corrige']==25),('séance convertie en EMOM',R['fm_seance']=='emom'),('question « C\'était un EMOM ? » jamais recouverte par les badges',R['question_libre'] is True),('résumé : le record corrigé n\'est plus annoncé',R['resume_sans_faux_record'] is True),('badges gagnés, puis résumé de la séance, chacun fermé une fois',R['badges_puis_resume']==[True,True,True]),
  ('EMOM enregistré : 10 lignes, total 81, max 9',R['emom_saved']['fm']=='emom' and R['emom_saved']['n']==10 and R['emom_saved']['sum']==81 and R['emom_saved']['max']==9),('record après EMOM : 25',R['rec_apres_emom']==25),
  ('texte EMOM',R['texte_hist']=='EMOM 10 min · 81 rép.'),('pyramide 1→5→1',R['py_saved']['L']==[1,2,3,4,5,4,3,2,1] and R['py_saved']['txt']=='Pyramide 1→5→1 · 25 rép.'),
  ('exercice ajouté coché',R['ajout_coche']),('exercice cochable après rouverture',R['liste_cochable']==1 and R['edit_ferme']),('bouton flottant retiré',R['kbNext'] is False),

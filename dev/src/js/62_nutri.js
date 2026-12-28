@@ -38,7 +38,7 @@ function nutSlot(){const h=new Date().getHours();return h<10?'b':h<14?'l':h<18?'
 function nPush(d,it){it.t=Date.now();nDayW(d)[d===TK?nutSlot():'d'].push(it)}
 /* ---- page Nutrition ---- */
 function nCount(lab,val,goal,unit,cls){const u=unit?' '+unit:'',has=goal>0,left=goal-val,p=has?Math.min(1,val/goal):0;
-  return '<div class="nc7c '+cls+'"><span class="nc7l">'+lab+'</span><b class="nc7v"><span>'+kfmt(val)+'</span>'+(has?'<wbr><small> / '+kfmt(goal)+u+'</small>':(u?'<small>'+u+'</small>':''))+'</b>'
+  return '<div class="nc7c '+cls+'"><span class="nc7l">'+lab+'</span><b class="nc7v"><span>'+kfmt(val)+'</span>'+(has?'<wbr><small> / '+kfmt(goal)+'</small>':(u?'<small>'+u+'</small>':''))+'</b>'
    +(has?'<span class="nbt"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><span class="nc7r'+(left<0&&cls==='k'?' over':'')+'">'+(left>=0?'Reste '+kfmt(left)+u:cls==='p'?'Objectif atteint':kfmt(-left)+u+' au-dessus')+'</span>':'<span class="nc7r nc8no">Pas d\'objectif</span>')+'</div>'}
 /* raccourcis d'ajout : favoris, repas enregistrés (v7.0), puis ce que tu as noté récemment */
 function nQuick(){const out=[],seen=new Set(),kf=x=>nrm(x.n)+'|'+Math.round(+x.k||0);
@@ -51,15 +51,15 @@ let nQ=[];
 function nutQuickHtml(){nQ=nQuick();if(!nQ.length)return '';return '<div class="nq8c" role="list" aria-label="Ajouter en un geste">'+nQ.map((x,i)=>'<button type="button" class="nq8k'+(x.pin!==undefined?' fav':'')+'" data-nqk="'+i+'" role="listitem"><span>'+(x.pin!==undefined?ico('star2'):'')+'<i>'+esc(x.n)+'</i>'+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span><small>'+kfmt(x.k)+' kcal · '+gfmt(x.p)+' g</small></button>').join('')+'</div>'}
 function renderNut(){const v=$('vNut');if(!v)return;if(!nutD||nutD>TK)nutD=TK;const n=S.nut,x=dayTot(nutD),R=nRows(nutD),past=nutD<TK;
   let h='<section class="panel wide nc7 nc8"><div class="ndh"><button type="button" class="ib" data-nu="prev" aria-label="Jour précédent">'+ico('left')+'</button><label class="nd8d"><b>'+esc(nutHead())+'</b><input type="date" id="nuDate" value="'+nutD+'" max="'+TK+'" aria-label="Choisir un jour"></label><button type="button" class="ib" data-nu="next" aria-label="Jour suivant"'+(past?'':' disabled')+'>'+ico('right')+'</button></div>'
-   +'<div class="nc7g">'+nCount('Kcal',x.k,n.kG,'','k')+nCount('Prot',x.p,n.pG,'g','p')+'</div>'
-   +(past?'<button type="button" class="nlink nc8b" data-nu="today">Revenir à aujourd\'hui</button>':'')+'</section>';
-  h+='<section class="panel wide nl7 nl8"><h2 class="t">Journal</h2>'+(R.length?'<div class="nl7t"><div class="nl7h"><span>Aliment</span>'+nl7x('Kcal','Prot')+'</div>'
-     +R.map(r=>{const vv=itv(r.it),q=itQty(r.it);return '<button type="button" class="nl7r" data-ne="'+r.m+':'+r.i+'"><span class="nl7n"><span>'+esc(itName(r.it))+'</span>'+(q?'<small>'+esc(q)+'</small>':'')+'</span>'+nl7x(kfmt(vv.k),gfmt(vv.p))+'</button>'}).join('')
-     +'<div class="nl7s"><span>Total</span>'+nl7x(kfmt(x.k),gfmt(x.p))+'</div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant.')+'</p>')
-   +'<div id="nt9box">'+n9Html()+'</div>'
+   +'<div class="nc7g">'+nCount('Calories',x.k,n.kG,'kcal','k')+nCount('Protéines',x.p,n.pG,'g','p')+'</div>'
+   +(past?'<button type="button" class="nlink nc8b" data-nu="today">Revenir à aujourd\'hui</button>':'')
+   +'<div id="nt9box">'+n9Html()+'</div>'+nutQuickHtml()
    +'<details class="nt9man"'+(nManOpen()?' open':'')+'><summary>Saisie manuelle</summary><div class="nq7"><div class="nq7a"><label class="nq7f nq7n"><span>Aliment</span><input id="nqN" autocomplete="off" maxlength="60" placeholder="Œufs, riz, poulet…"></label><label class="nq7f nq7q"><span>Quantité</span><input id="nqQ" autocomplete="off" maxlength="30" placeholder="200 g"></label></div><div class="nq7s" id="nqS" hidden></div>'
    +'<div class="nq7a"><label class="nq7f"><span>Kcal</span><input id="nqK" type="text" inputmode="decimal" autocomplete="off" min="0" step="1"></label><label class="nq7f"><span>Prot (g)</span><input id="nqP" type="text" inputmode="decimal" autocomplete="off" min="0" step="0.1"></label><button type="button" class="btn nq7b" data-nu="qadd">Ajouter</button></div></div></details>'
-   +nutQuickHtml()+'</section>';
+   +'</section>';
+  h+='<section class="panel wide nl7 nl8"><h2 class="t">Journal</h2>'+(R.length?'<div class="nl7t"><div class="nl7h"><span>Aliment</span>'+nl7x('Kcal','Prot')+'</div>'
+     +R.map(r=>{const vv=itv(r.it),q=itQty(r.it);return '<button type="button" class="nl7r" data-ne="'+r.m+':'+r.i+'"><span class="nl7n"><span>'+esc(itName(r.it))+'</span>'+(q?'<small>'+esc(q)+'</small>':'')+'</span>'+nl7x(kfmt(vv.k),gfmt(vv.p))+'</button>'}).join('')
+     +'<div class="nl7s"><span>Total</span>'+nl7x(kfmt(x.k),gfmt(x.p))+'</div></div>':'<p class="nfs nempty">'+(past?'Rien de noté ce jour-là.':'Rien de noté pour l\'instant.')+'</p>')+'</section>';
   h+=nutHistHtml();
   h+='<div class="nx7 nx8"><button type="button" class="btn ghost" data-nu="goal">'+ico('target')+'Mes objectifs</button><a class="btn ghost" href="#carnet" data-ncat="nut">'+ico('note')+'Carnet nutrition</a></div>';
   v.innerHTML=h;nq={f:null}}

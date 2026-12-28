@@ -34,10 +34,12 @@ const bilAv=p=>p.st==='new'?'Première fois':p.st==='same'?'Égal au meilleur d\
 const plusL=(L,n,f,o,c)=>L.length<=n+1?o+L.map(f).join('')+c:o+L.slice(0,n).map(f).join('')+c+'<details class="sk8x"><summary><span>'+esc('+'+(L.length-n)+' autres')+'</span></summary>'+o+L.slice(n).map(f).join('')+c+'</details>',bilUl=(L,n,f)=>plusL(L,n,f,'<ul class="bil8l">','</ul>');
 const bilTri=L=>{const o={up:0,new:1,same:2,down:3};return L.slice().sort((a,b)=>o[a.st]-o[b.st])};
 let bilK='w',bilRef='';
+/* v9.5 : en anglais, zéro est au pluriel (« 0 sessions »), en français au singulier */
+const zPl=(n,a,b)=>n>1||!n&&S.lang!=='fr'?b:a;
 function bilKpi(v,l){return '<div><b>'+v+'</b><span>'+esc(l)+'</span></div>'}
 function bilHtml(D,R){const P=[],mus=Object.entries(D.mus||{}).filter(e=>e[1].v>0).sort((a,b)=>b[1].v-a[1].v),mx=mus.length?mus[0][1].v:1;
   if(!D.n&&!D.rest&&!D.rc.n&&!D.mz.length)return '<p class="note">Rien de noté sur cette période.</p>';
-  P.push('<div class="bil8k">'+bilKpi(D.n,D.n>1?'séances':'séance')+bilKpi(D.dur?fmtDur(D.dur):'–','temps total')+bilKpi(D.vol?fmtKg(D.vol):'–','volume')+bilKpi(D.recs.length,D.recs.length>1?'records battus':'record battu')+'</div>');
+  P.push('<div class="bil8k">'+bilKpi(D.n,zPl(D.n,'séance','séances'))+bilKpi(D.dur?fmtDur(D.dur):'–','temps total')+bilKpi(D.vol?fmtKg(D.vol):'–','volume')+bilKpi(D.recs.length,zPl(D.recs.length,'record battu','records battus'))+'</div>');
   const reg=[D.days+' jour'+(D.days>1?'s':'')+' actif'+(D.days>1?'s':''),D.rest?D.rest+' jour'+(D.rest>1?'s':'')+' de repos noté'+(D.rest>1?'s':''):'',D.goal&&D.weeks.length>1?D.goalHit+' semaine'+(D.goalHit>1?'s':'')+' sur '+D.goalN+' avec l\'objectif atteint':'',D.wod?D.wod+' résultat'+(D.wod>1?'s':'')+' EMOM, AMRAP ou For Time':''].filter(Boolean);
   P.push('<h5 class="h5">Régularité</h5><p class="bil8p">'+reg.map(x=>'<span>'+esc(x)+'</span>').join('<span> · </span>')+'</p>');
   if(D.weeks.length>1)P.push('<div id="bilW"></div>');
@@ -101,7 +103,7 @@ function bilPdfDoc(R){const D=bilData(R.from,R.to),P=pdfDoc(),A=pdfCol(typeof cu
   P.t(M,P.H-58,R.k==='m'?'Bilan du mois':'Bilan de la semaine',24,{b:1,c:'1 1 1'});P.t(M,P.H-84,bilLab(R),13,{c:'0.82 0.82 0.85'});if(S.name)P.tr(W-M,P.H-58,S.name,12,{b:1,c:A});
   P.y=P.H-150;
   /* chiffres clés */
-  const K=[[String(D.n),D.n>1?'séances':'séance'],[D.dur?fmtDur(D.dur):'-','temps total'],[D.vol?fmtKg(D.vol):'-','volume'],[String(D.recs.length),D.recs.length>1?'records battus':'record battu']],tw=(CW-3*10)/4;
+  const K=[[String(D.n),zPl(D.n,'séance','séances')],[D.dur?fmtDur(D.dur):'-','temps total'],[D.vol?fmtKg(D.vol):'-','volume'],[String(D.recs.length),zPl(D.recs.length,'record battu','records battus')]],tw=(CW-3*10)/4;
   K.forEach((k,i)=>{const x=M+i*(tw+10);P.r(x,P.y-58,tw,58,'0.95 0.95 0.96');P.r(x,P.y-58,3,58,A);P.t(x+12,P.y-30,k[0],18,{b:1});P.t(x+12,P.y-48,k[1],9,{c:'0.4 0.4 0.43'})});P.y-=82;
   const {sec,row}=P;
   if(!D.n&&!D.rest&&!D.rc.n&&!D.mz.length){row('Rien de noté sur cette période.');return P.blob()}

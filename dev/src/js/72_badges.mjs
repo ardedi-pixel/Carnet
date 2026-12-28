@@ -98,8 +98,11 @@ function essaie(){att=0;if(fin||S.bdAn===false||!S.onb)return;if(!libre()){bdgSo
   if(v<32){S.cnt=c;c.bd=32;if(!N.L.length){marque(N.on);save();return}bdgShow(N.L.map(b=>b.k),null,0,'Grâce à ce que tu as déjà noté');return}
   if(N.L.length)bdgShow(N.L.map(b=>b.k));else if(marque(N.on))save()}
 /* après une séance : record ou objectif, puis le badge, puis f (le résumé). Sans badge : f après ms. Renvoie vrai s'il y a un badge à montrer (à partir de min) */
-export function bdgAfter(f,ms,min){if(window.__noSum9||S.bdAn===false||!neufs().L.length){setTimeout(f,ms);return false}fin=f;const t0=Date.now();
-  const p=()=>{if(ouvert('rec6')||$('boom').classList.contains('on')||Date.now()-t0<min)return setTimeout(p,120);fin=null;const L=neufs().L;if(!L.length)return f();S.cnt=obj(S.cnt);S.cnt.bd=32;bdgShow(L.map(b=>b.k),f)};setTimeout(p,120);return true}
+let rang=0;
+export function bdgAfter(f,ms,min){const n=++rang;if(window.__noSum9||S.bdAn===false||!neufs().L.length){setTimeout(f,ms);return false}fin=f;const t0=Date.now();let lib=0;
+  /* v9.5 : attend aussi la fin de ce que la personne a ouvert entre-temps (« C'était un EMOM ou une pyramide ? » était recouvert par les badges, la réponse perdue) ; passé une minute, plus de résumé ; une autre séance enregistrée prend la suite */
+  const p=()=>{if(n!==rang)return;if(ouvert('rec6')||$('boom').classList.contains('on')||form||['sheet','gsheet'].some(i=>$(i).classList.contains('open'))||Date.now()-t0<min){lib=0;return setTimeout(p,120)}if(!lib++)return setTimeout(p,120);fin=null; /* libre deux fois de suite : une question s'ouvre 60 ms après l'écran du record */
+    const L=neufs().L,g=Date.now()-t0<60000?f:null;if(!L.length)return g&&g();S.cnt=obj(S.cnt);S.cnt.bd=32;bdgShow(L.map(b=>b.k),g)};setTimeout(p,120);return true}
 /* ---- sons (choix de Réglages > Sons) et étincelles ---- */
 const son=L=>{if(S.snd!=='muet')L.forEach(n=>tone(...n))},ting=()=>son([[1568,.9,.12],[2349,.7,.07,'sine',.03],[3136,.5,.04,'sine',.05]]),clac=()=>son([[210,.09,.22,'square'],[1900,.05,.1,'triangle'],[2600,.16,.05,'sine',.03]]);
 let P=[],cv=null,raf=0;

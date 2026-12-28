@@ -1,10 +1,10 @@
 /* ===================== v7.0 : module Nutrition ===================== */
-.nfs{margin:4px 0 0;color:var(--mute);font-size:calc(14px*var(--fs,1));line-height:1.45}
+.nfs{margin:4px 0 0;color:var(--mute);font-size:calc(15px*var(--fs,1));line-height:1.45}
 .nfs b{color:var(--ink)}
-.nlink{border:0;background:none;color:var(--acct);font:700 calc(14px*var(--fs,1)) var(--ft);padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.nlink{border:0;background:none;color:var(--ink);font:700 calc(15px*var(--fs,1)) var(--ft);padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .nbig{width:100%;height:50px!important;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
 .nbig .ico{width:18px;height:18px}
-.nfl{display:flex;flex-direction:column;gap:6px;font:700 calc(13px*var(--fs,1))/1.2 var(--ft);color:var(--mute);margin-top:12px}
+.nfl{display:flex;flex-direction:column;gap:6px;font:600 calc(13px*var(--fs,1))/1.2 var(--ft);color:var(--mute);margin-top:12px}
 .nfl input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:600 calc(16px*var(--fs,1)) var(--ft);padding:0 12px;-webkit-appearance:none;appearance:none}
 .nfl input:focus{outline:none;border-color:var(--lead)}
 .nfg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -12,12 +12,12 @@
 /* --- configuration et objectif --- */
 /* --- tableau du jour --- */
 .ndh{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ndh b{font:800 calc(17px*var(--fs,1)) var(--fd);text-align:center;flex:1}
+.ndh b{font:800 calc(16px*var(--fs,1)) var(--fd);text-align:center;flex:1}
 .ndh .ib .ico{width:20px;height:20px}
 .ndh .ib[disabled]{opacity:.35}
  /* suit la taille du conteneur (112 px sur petit écran) */
-.nbt{display:block;height:7px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:4px}
-.nbt i{display:block;height:100%;border-radius:9px;background:var(--lead);transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.nbt{display:block;height:7px;border-radius:8px;background:var(--card2);overflow:hidden;margin-top:4px}
+.nbt i{display:block;height:100%;border-radius:8px;background:var(--lead);transition:width .6s cubic-bezier(.2,.9,.3,1)}
 .nbt.sm{height:5px;margin-top:6px}
 /* --- journal --- */
 /* --- objectif, bibliothèque --- */
@@ -26,7 +26,7 @@
 /* --- feuilles : ajout, fiche, idées --- */
 .nsh{padding-bottom:6px}
 .nsh>.t{margin-top:0}
-.ncat{margin:16px 0 4px;color:var(--acct);font:800 calc(11.5px*var(--fs,1))/1 var(--fd);letter-spacing:.06em;text-transform:uppercase}
+.ncat{margin:16px 0 4px;font:700 calc(13px*var(--fs,1))/1 var(--ft)}
 .nempty{padding:18px 4px;text-align:center}
 .nqa{display:grid;gap:4px}
 .ndel{color:var(--mute)!important}

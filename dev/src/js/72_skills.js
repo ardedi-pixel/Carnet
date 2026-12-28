@@ -50,16 +50,16 @@ function skCur(){if(skSel&&SKILLS.some(s=>s.k===skSel))return skSel;let best='',
 /* barre d'étapes : un segment par étape */
 const skBar=(n,t)=>'<span class="sk8bar" aria-hidden="true">'+Array.from({length:t},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</span>';
 function skTop(sel){const tot=SKILLS.reduce((a,s)=>a+s.st.length,0),dn=SKILLS.reduce((a,s)=>a+skN(s.k),0),full=SKILLS.filter(s=>skN(s.k)>=s.st.length).length;
-  return '<div class="sk8top"><div><h2 class="t">Skills</h2><p class="note">'+esc(dn+' étape'+(dn>1?'s':'')+' validée'+(dn>1?'s':'')+' sur '+tot)+(full?'<span> · </span><span>'+esc(full+' skill'+(full>1?'s':'')+' complet'+(full>1?'s':''))+'</span>':'')+'</p></div></div>'
+  return '<p class="note sk8top">'+esc(dn+' étape'+(dn>1?'s':'')+' validée'+(dn>1?'s':'')+' sur '+tot)+(full?'<span> · </span><span>'+esc(full+' skill'+(full>1?'s':'')+' complet'+(full>1?'s':''))+'</span>':'')+'</p>'
    +'<div class="sk8pick" role="tablist" aria-label="Skills">'+SKILLS.map(sk=>{const n=skN(sk.k),t=sk.st.length;return '<button type="button" class="sk8c'+(sk.k===sel?' on':'')+(n>=t?' full':'')+'" data-sksel="'+sk.k+'" role="tab" aria-selected="'+(sk.k===sel)+'"><b>'+esc(sk.n)+'</b><small>'+n+'/'+t+'</small></button>'}).join('')+'</div>'}
 function skPre(p){if(typeof p==='string')return '<li class="sk8p"><span class="sk8pi" aria-hidden="true"></span><span>'+esc(p)+'</span></li>';
   const o=SKILLS.find(s=>s.k===p[0]);if(!o)return '';const ok=!!skDone(o.k)[p[1]];
   return '<li class="sk8p'+(ok?' ok':'')+'"><span class="sk8pi" aria-hidden="true">'+(ok?ico('check'):'')+'</span><span><b>'+esc(o.n)+'</b><span> · </span><span>'+esc(o.st[p[1]])+'</span></span><small>'+(ok?'Validé':'Pas encore validé')+'</small></li>'}
 function skDetail(sk){const d=skDone(sk.k),t=sk.st.length,n=skN(sk.k),nx=sk.st.findIndex((s,i)=>!d[i]),D=SKD[sk.k]||{},tut=S.links.filter(l=>l.c==='skill'&&l.k===sk.k),pre=D.pre||[],preOk=pre.filter(p=>typeof p!=='string'&&skDone(p[0])[p[1]]).length,preL=pre.filter(p=>typeof p!=='string').length;
   const step=(s,i)=>{const dn=!!d[i],st=dn?'done':i===nx?'next':'todo';
-    return '<li class="'+st+'"><button type="button" class="sk8b" data-sk="'+sk.k+':'+i+'" aria-pressed="'+dn+'" aria-label="'+esc(s)+'">'+(dn?ico('check'):'<span>'+(i+1)+'</span>')+'</button><div class="sk8st"><b>'+esc(s)+'</b><small>'+(dn?esc('Validée le '+dLong(d[i])):st==='next'?'Étape en cours':'À venir')+'</small></div>'
+    return '<li class="'+st+'"><button type="button" class="sk8b" data-sk="'+sk.k+':'+i+'" aria-pressed="'+dn+'" aria-label="'+esc(s)+'">'+(dn?ico('check'):'<span>'+(i+1)+'</span>')+'</button><div class="sk8st"><b>'+esc(s)+'</b>'+(dn||st==='next'?'<small>'+(dn?esc('Validée le '+dLong(d[i])):'Étape en cours')+'</small>':'')+'</div>'
       +(st==='next'?'<button type="button" class="btn sm" data-sk="'+sk.k+':'+i+'">Valider</button>':'')+'</li>'};
-  return '<section class="panel sk8d"><div class="sk8h"><div><h3>'+esc(sk.n)+'</h3><p class="sk8n">'+(n>=t?'<span>Toutes les étapes sont validées</span>':'<span>'+esc(n+' étape'+(n>1?'s':'')+' validée'+(n>1?'s':''))+'</span><span> · </span><span>'+esc((t-n)+' restante'+(t-n>1?'s':''))+'</span>')+'</p></div><b class="sk8f">'+n+'/'+t+'</b></div>'+skBar(n,t)
+  return '<section class="panel sk8d"><div class="sk8h"><div><h3>'+esc(sk.n)+'</h3>'+(n>=t?'<p class="sk8n">Toutes les étapes sont validées</p>':'')+'</div><b class="sk8f">'+n+'/'+t+'</b></div>'+skBar(n,t)
     +(D.d?'<p class="sk8desc">'+esc(D.d)+'</p>':'')
     +'<h5 class="h5">Étapes</h5><p class="note">Touche une étape pour la valider (les précédentes aussi). Touche une étape validée pour l\'annuler.</p><ol class="sk8s">'+sk.st.map(step).join('')+'</ol>'
     +(pre.length?'<details class="sk8x"'+(n?'':' open')+'><summary><span>Prérequis</span>'+(preL?'<small>'+preOk+'/'+preL+'</small>':'')+'</summary><ul class="sk8pl">'+pre.map(skPre).join('')+'</ul></details>':'')

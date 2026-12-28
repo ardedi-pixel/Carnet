@@ -1,16 +1,13 @@
 /* ===================== v8.4 : recherche globale, observations d'équilibre ===================== */
 .srch{width:40px;height:40px;margin-right:-10px}
-@media(max-width:430px){header.top h1{font-size:calc(clamp(22px,6.6vw,34px)*var(--fs,1))!important}} /* titre entier avec la loupe */
 /* recherche */
 .fd8f{margin:8px 0 4px}
-.fd8f .chip.on{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}
 .fd8f .chip small{opacity:1;font-weight:600;margin-left:2px}
 #fdR .h5{margin:12px 0 6px}
 #fdR .h5 small{color:var(--mute);font-weight:700}
 .fd8l{display:grid;gap:6px}
-.fd8r{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
+.fd8r{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
 .fd8r b{font-weight:800;font-size:calc(15px*var(--fs,1));overflow-wrap:anywhere}
-.fd8r small{color:var(--mute);font-size:calc(12.5px*var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd8r small{color:var(--mute);font-size:calc(13px*var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fd8l .btn{justify-self:start}
-#gbox .pl7pls .chip.on{background:var(--lead);color:var(--on-lead,#101010);border-color:var(--lead)}
 .h72q{right:calc(max(4vw,16px) + 52px)}

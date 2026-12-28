@@ -1,7 +1,7 @@
 /* ===================== v6 : démarrage ===================== */
 function maybeHello(){const last=+S.lastSeen||0,now=Date.now();S.lastSeen=now;save();if(!S.onb)return;
   setTimeout(()=>{if(maybeRecap())return;if(S.pops==='never')return;const gap=S.pops==='some'?24:6;if(!last||now-last>=gap*3600e3)showHello()},1100)}
-/* v9.3 : écran d'ouverture. Le personnage de la dernière fois est déjà à l'écran, immobile, depuis la première image (body.html, carnet-spl) ; il se met à bouger quand
+/* v9.3 : écran d'ouverture. Le personnage de la dernière fois est déjà à l'écran, immobile, depuis la première image (head.html, carnet-spl) ; il se met à bouger quand
    l'appli est prête et affichée dessous, sans disparaître ni changer de place. Il n'est remplacé que s'il a changé depuis (coupe, couleur, saison)
    v7.6 : une traction et demie (1,6 s) ; il s'arrête menton au-dessus de la barre pendant le fondu */
 const SPL_D=1.1,splTop=()=>SPL_D*1.45; /* 1 répétition, puis la montée suivante (45 % du cycle) */
@@ -15,6 +15,11 @@ function splash6(){const sp=$('splash');if(!sp)return;const neuf=splKeep();if(S.
   const V=[...sp.querySelectorAll('.lg svg')],fige=t=>V.forEach(v=>{v.pauseAnimations();v.setCurrentTime(t)});let fini=0;
   const end=()=>{if(fini)return;fini=1;fige(splTop());sp.classList.add('out');setTimeout(splFin,420)};sp.addEventListener('click',end);fige(0);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(fini)return;V.forEach(v=>v.unpauseAnimations());setTimeout(end,S.splash==='anim'?1600:1100)}))}
+/* v9.5 : rideau : l'écran d'ouverture, tel que la page suivante le montrera, posé juste avant de la recharger (appli rouverte un autre jour, dayTurn) : on passe de l'accueil d'hier à l'ouverture sans rien de vide entre les deux */
+const SPL0=$('splash')&&$('splash').cloneNode(true);
+function rideau(f){const sp=SPL0&&S.onb&&S.splash!=='off'?SPL0.cloneNode(true):null;let fait=0;const va=()=>{if(!fait){fait=1;f()}};if(!sp){va();return}
+  splKeep();const lg=sp.querySelector('.lg');if(lg)lg.remove();sp.insertAdjacentHTML('afterbegin',splHtml());sp.querySelectorAll('.lg svg').forEach(v=>v.pauseAnimations());
+  document.documentElement.style.background='#0b0b0c';document.body.appendChild(sp);tcSync();requestAnimationFrame(()=>requestAnimationFrame(va));setTimeout(va,400)}
 function splFin(){const sp=$('splash');if(sp)sp.remove();document.documentElement.style.background='';tcSync()}
 /* couleur de la barre d'état (Android) : celle du thème, une fois l'écran d'ouverture, toujours sombre, parti */
 function tcSync(){const m=document.querySelector('meta[name=theme-color]'),th=curTh();if(m)m.setAttribute('content',$('splash')?'#0b0b0c':th.light?'#ffffff':th.v.bg)}

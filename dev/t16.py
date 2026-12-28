@@ -87,7 +87,7 @@ with sync_playwright() as p:
     def B1():
         s=st(pg);ok(s.get('v')==11 and s.get('th')=='nuit','B migration v6 → v8.6 (données v11), thème Nuit')
         ok(pg.locator('#hStats svg.flame').count()==0 and 'ce mois' in T(pg,'#hStats') and 'affilée' not in T(pg,'#hStats'),'B v8.6 : plus de série « d\'affilée » sur l\'accueil (séances du mois à la place)')
-        ok(pg.locator('#hStats svg.ring').count()==1,'B anneau de la semaine')
+        ok(bool(re.match(r'\d+/\d+$',T(pg,'#hStats .h72f b'))) and pg.locator('#hStats .h72f').count()==3 and pg.locator('#hStats svg').count()==0,'B v9.5 : semaine en chiffres (séances faites / objectif), trois valeurs sans icône')
         ok(pg.locator('#hStart .w72mz').count()==1 and pg.locator('#hStart .w72nu').count()==1,'B v7.2 : widgets Mesures et Nutrition sur l\'accueil')
         ok(pg.locator('#hCards .qtb').count()==0 and 'Tes outils' not in T(pg,'#vHome'),'B v7 : « Tes outils » retiré de l\'accueil (doublon de l\'onglet Outils)')
         ok(pg.locator('#hCards .une7').count()<=1 and pg.locator('#hCards > *').count()<=4,'B v7 : accueil épuré (une seule carte « À la une »)')
@@ -419,7 +419,7 @@ with sync_playwright() as p:
     step('J2',J2)
     def J3():
         pg.evaluate('location.hash="#carnet"');pg.wait_for_timeout(600)
-        ok(pg.evaluate("!document.getElementById('vNotes').hidden") and T(pg,'#hello')=='Mes notes','J Carnet : page « Mes notes »')
+        ok(pg.evaluate("!document.getElementById('vNotes').hidden") and T(pg,'#hello')=='Carnet','J Carnet : page du carnet (v9.5 : même nom que son lien)')
         ok(pg.locator('#vNotes .nb8x').count()==1 and 'Prise large' in T(pg,'#vNotes .nb8x'),'J Carnet : la note du guide (Tractions) apparaît dans Exercices, sans doublon')
         pg.click('#vNotes [data-nb="new"]');pg.wait_for_timeout(400);pg.click('#gbox [data-nbe="c:train"]');pg.fill('#nbT','Repères tractions');pg.fill('#nbB','5 x 5 lesté\n2 min de repos');pg.wait_for_timeout(900)
         s=st(pg);ok(len(s['carnet'])==1 and s['carnet'][0]['t']=='Repères tractions' and s['carnet'][0]['c']=='train' and '2 min' in s['carnet'][0]['b'],'J créer une note : enregistrée pendant la frappe')
@@ -597,7 +597,7 @@ with sync_playwright() as p:
         pg.evaluate('location.hash="#reglages-apparence"');pg.wait_for_timeout(500);ok('iPhone' not in T(pg,'#apEd') and 'Selon le téléphone' in T(pg,'#apEd'),'L Android : aucun texte « iPhone » dans Apparence')
         pg.evaluate('location.hash="#accueil"');pg.wait_for_timeout(500);h0=pg.evaluate("location.hash");pg.evaluate("showGuide('Tractions')");pg.wait_for_timeout(300)
         pg.go_back();pg.wait_for_timeout(400);ok(not pg.evaluate("document.getElementById('gsheet').classList.contains('open')") and pg.evaluate("location.hash")==h0,'L bouton Retour (Android) : ferme la feuille ouverte sans quitter l\'écran')
-        pg.evaluate("showGuide('Dips')");pg.wait_for_timeout(300);pg.click('#gClose');pg.wait_for_timeout(500);ok(pg.evaluate("location.hash")==h0 and not pg.evaluate("document.getElementById('gsheet').classList.contains('open')"),'L feuille fermée par OK : l\'historique reste propre')
+        pg.evaluate("showGuide('Dips')");pg.wait_for_timeout(300);pg.click('#gsheet .shx');pg.wait_for_timeout(500);ok(pg.evaluate("location.hash")==h0 and not pg.evaluate("document.getElementById('gsheet').classList.contains('open')"),'L feuille fermée par la croix : l\'historique reste propre')
         m=pg.evaluate("(async()=>{const l=document.querySelector('link[rel=manifest]').getAttribute('href');const j=await (await fetch(l)).json();return [j.display,j.screenshots.length,j.icons.some(i=>i.purpose==='maskable'),!!document.querySelector('meta[property=\"og:image\"]'),!!document.querySelector('meta[name=theme-color]')]})()")
         ok(m==['standalone',3,True,True,True],'L PWA : manifeste installable (plein écran, icône adaptative, 3 captures), aperçu du lien (og:image), couleur de barre '+str(m))
     step('L5',L5)
@@ -695,7 +695,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("spNext(SP().list.find(z=>z.id==='ash'),'"+DD(1)+"',60).map(e=>e.k+'@'+e.d).join(',')")=='off@'+DD(23)+',res@'+DD(51),'N prochains changements : OFF puis reprise')
     step('N1',N1)
     def N2():
-        ok(pg.locator('#nutSeg [data-nt="supp"][aria-pressed="true"]').count()==1 and T(pg,'#hello')=='Compléments','N Nutrition > Compléments (sous-onglet)')
+        ok(pg.locator('#nutSeg [data-nt="supp"][aria-pressed="true"]').count()==1 and T(pg,'#hello')=='Nutrition','N Nutrition > Compléments (sous-onglet ; v9.5 : la page garde le nom de son onglet)')
         t=T(pg,'#vSupp');ok('Cycle non renseigné' in t and 'Bore' in T(pg,'#vSupp .sp7off') and 'reprise le' in T(pg,'#vSupp .sp7off'),'N aujourd\'hui : fiche à compléter signalée, Bore en OFF avec sa reprise')
         ok(pg.locator('#vSupp .sp7g').count()>=2 and 'Ashwagandha' in t and 'Magnésium bisglycinate' in t and 'Pré-workout' in t and pg.locator('#vSupp .sp7g [data-spk*="fer"]').count()==0,'N routine du jour : compléments actifs seulement')
         pg.locator('#vSupp [data-spk="'+TK0+'~mg|0"]').click();pg.wait_for_timeout(300);e=st(pg)['supp']['log'].get(TK0,{}).get('mg|0',{})
@@ -880,7 +880,7 @@ with sync_playwright() as p:
         ok(any(x['k']=='safe' and x['why']=='merge' for x in pg.evaluate("bkList()")),'O sauvegarde automatique faite avant la fusion')
         pg.click('#bk7 [data-bk="imp"]');pg.wait_for_timeout(300)
         with pg.expect_file_chooser() as fc:pg.click('[data-bk="file"]')
-        fc.value.set_files(path);pg.wait_for_timeout(800);pg.click('[data-bkm="replace"]');pg.click('#bkGo');pg.wait_for_timeout(300)
+        fc.value.set_files(path);pg.wait_for_timeout(800);pg.click('[data-bkm="replace"]');pg.click('#bkGo');pg.wait_for_timeout(450)
         ok(len(st(pg)['sessions'])==n0 and T(pg,'#bkGo')=='Confirmer le remplacement','O remplacer : demande une confirmation')
         pg.click('#bkGo');pg.wait_for_timeout(900);ok(len(st(pg)['sessions'])==3,'O remplacer : données de la sauvegarde')
         pg.click('#undo');pg.wait_for_timeout(700);ok(len(st(pg)['sessions'])==n0,'O remplacer : annulable')
@@ -983,7 +983,7 @@ with sync_playwright() as p:
     RUN=lambda:st(pg).get('run')
     def Q1():
         # v9.0 : mode séance en direct retiré ; la séance prévue se note après coup, séries préremplies
-        pg.click('#grid [data-k="'+TK0+'"]');pg.wait_for_timeout(300)
+        pg.click('#grid [data-k="'+TK0+'"]');pg.wait_for_timeout(450)  # plus de 350 ms : au même endroit, l'appli ignore le deuxième toucher d'un double toucher (B-067)
         ok(pg.locator('#detail [data-pla^="live:"]').count()==0 and pg.locator('#detail [data-pla^="log:"]').count()>=1,'Q v9.0 : plus de « Commencer » (mode direct), « Noter » reste')
         pg.click('#detail [data-pla^="log:"]');pg.wait_for_timeout(600)
         ok(pg.evaluate(EXN)==['Tractions','Bench press'],'Q « Noter » : exercices du programme dans l\'ordre')
@@ -1202,7 +1202,7 @@ with sync_playwright() as p:
         pg.click('#skList .sk8s li:nth-child(3) .sk8b');pg.wait_for_timeout(300);dn=st(pg).get('skills',{}).get('muscleup',{})
         ok(sorted(dn.keys())==['0','1','2'] and '3 étapes validées' in T(pg,'#snackT'),'T valider une étape valide les précédentes, message court')
         ok(pg.locator('#skList .sk8s li.done').count()==3 and 'Validée le' in T(pg,'#skList .sk8s li.done small') and pg.locator('#skList .sk8s li.next').count()==1,'T statut de chaque étape (validée, en cours, à venir)')
-        ok('3 étapes validées' in T(pg,'#skList .sk8n') and '5 restantes' in T(pg,'#skList .sk8n'),'T progression : étapes validées et restantes')
+        ok(T(pg,'#skList .sk8f')=='3/8' and pg.locator('#skList .sk8s li').count()==8,'T progression : étapes validées sur le total')
         pg.click('#undo');pg.wait_for_timeout(300);ok(not st(pg).get('skills',{}).get('muscleup'),'T validation annulable')
         pg.click('#skList .sk8s li:nth-child(2) .sk8b');pg.wait_for_timeout(200);pg.click('#skList .sk8s li:nth-child(1) .sk8b');pg.wait_for_timeout(300)
         ok(not st(pg).get('skills',{}).get('muscleup') and 'Étape annulée' in T(pg,'#snackT'),'T annuler une étape annule aussi les suivantes')
@@ -1337,8 +1337,8 @@ with sync_playwright() as p:
     def V1():
         ok('Bilans' in T(pg,'#bilBtn'),'V Stats : « Bilans de la semaine et du mois »')
         pg.click('#bilBtn');pg.wait_for_timeout(500);t=T(pg,'#gbox')
-        if 'Rien de noté' in t:  # B-004 : un lundi, la semaine en cours est encore vide ; aucun chiffre inventé, puis semaine d'avant
-            ok('Régularité' not in t,'V semaine encore vide : « Rien de noté », aucun chiffre inventé')
+        vide='Rien de noté' in t;ok(not vide or 'Régularité' not in t,'V semaine encore vide : « Rien de noté », aucun chiffre inventé')   # toujours compté (v9.5) : selon le jour, il manquait un contrôle au total
+        if vide:  # B-004 : un lundi, la semaine en cours est encore vide ; aucun chiffre inventé, puis semaine d'avant
             pg.click('#gbox [data-bilnav="-1"]');pg.wait_for_timeout(400);t=T(pg,'#gbox')
         ok(all(w in t for w in ['Bilan','Régularité','séances','temps total','volume']),'V bilan de la semaine : chiffres clés, régularité')
         pg.click('#gbox [data-bilk="m"]');pg.wait_for_timeout(400);t=T(pg,'#gbox')
@@ -2209,7 +2209,7 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
         av=pg.evaluate("__t9.S.sessions.length");ok(n==av>0 and 'copié' in t1 and 'copié' not in t2 and v.startswith('CARNET6'),'AQ « Copier mon code » : copié pour de vrai, ou le code est montré '+str([t1,n,av,t2,v[:8]]))
         code=pg.evaluate("async()=>{const S=__t9.S,k=S.sessions;S.sessions=[{...k[0],id:'aq1'}];const c=await __t6.packCode();S.sessions=k;return c}")
         def colle():pg.evaluate("document.getElementById('onbAgain').click()");pg.wait_for_timeout(300);pg.locator('[data-onbcode]').click();pg.wait_for_timeout(400);pg.locator('#onbC').fill(code);pg.locator('#onbI').click();pg.wait_for_timeout(700);return pg.evaluate("()=>[__t9.S.sessions.length,document.querySelectorAll('#gsheet.open [data-bkm]').length,document.querySelectorAll('#onb').length]")
-        pg.locator('#gClose').click();pg.wait_for_timeout(400);va('#reglages');e=colle();f=h=i=None
+        pg.locator('#gsheet .shx').click();pg.wait_for_timeout(400);va('#reglages');e=colle();f=h=i=None
         if e[1]:
             pg.locator('#gsheet [data-bk=close]').click();pg.wait_for_timeout(500);f=pg.evaluate("()=>[__t9.S.sessions.length,document.querySelectorAll('#onb').length]")
             h=colle();pg.locator('#bkGo').click();pg.wait_for_timeout(900);i=pg.evaluate("()=>[__t9.S.sessions.length,__t9.S.onb,document.querySelectorAll('#onb').length]")
@@ -2227,7 +2227,7 @@ SDT=charge/Lombaires/Barre;SDT roumain=charge/Ischio-jambiers/Barre;RDL=charge/I
         # note d'un exercice écrite depuis « Mon carnet » : gardée à la fin de la frappe, tout de suite si l'appli est quittée ; la liste derrière la fiche la montre
         pg.evaluate("()=>{__t9.S.notes={Tractions:'Ancien texte'};__t9.save()}");va('#carnet');L="()=>[JSON.parse(localStorage.getItem('carnet-seances')).notes.Tractions,(document.querySelector('.nb8x .nb8p')||{}).textContent]"
         pg.click('.nb8x');pg.wait_for_timeout(350);pg.fill('#gNote','');pg.keyboard.type('Coudes serrés');pg.wait_for_timeout(700);k=[pg.evaluate(L)];pg.keyboard.type(' !')
-        pg.evaluate("()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden}");k.append(pg.evaluate(L));pg.click('#gClose');pg.wait_for_timeout(300);k.append(pg.evaluate(L))
+        pg.evaluate("()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden}");k.append(pg.evaluate(L));pg.click('#gsheet .shx');pg.wait_for_timeout(300);k.append(pg.evaluate(L))
         ok([x[0] for x in k]==['Coudes serrés','Coudes serrés !','Coudes serrés !'],'AQ note d\'un exercice : gardée à la fin de la frappe, et tout de suite si l\'appli est quittée '+str([x[0] for x in k]))
         ok(k[0][1]=='Coudes serrés' and k[2][1]=='Coudes serrés !','AQ note d\'un exercice : la liste de « Mon carnet » montre le nouveau texte '+str([x[1] for x in k]))
     step('AQ',AQ)

@@ -22,7 +22,13 @@
 
 ## Préférences validées depuis la v8.8.0
 
-### R-badges Badges : en créer plus, et une animation quand on en gagne un [demande] [fait, non publié]
+### R-seinen Identité visuelle « manga seinen » (2026-12-28) [demande]
+- Demande, limites et ordre voulu : D-2026-12-28-seinen. Commencée seulement après la publication de la 9.5.0. Images du propriétaire : jamais dans le dépôt ni sur le site.
+
+### R-interface UI et UX de toute l'appli (2026-12-27) [demande] [fait v9.5.0]
+- « retravaille l'entièreté de l'appli sur ces deux trucs-là pour les perfectionner en fonction des besoins de l'appli et de comment elle pourrait être optimisée pour être prise au sérieux ». Règles retenues : D-2026-12-28-publie-95, F-interface95. Son avis sur chaque écran reste attendu [demande en cours].
+
+### R-badges Badges : en créer plus, et une animation quand on en gagne un [demande] [fait v9.5.0]
 - Demande du propriétaire (2026-12-27) : « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement pour l'utilisateur ». Maquette animée faite hors de l'appli, son choix est attendu ; rien n'est codé. [obsolète depuis v9.4.0 : animation A codée avec les 32 badges, et leur look suit le thème et la saison, demandé le même jour ; D-2026-12-27-badges-94, F-badges]
 - Constat [test] (9.3.0, trois cas joués) : un badge gagné n'est jamais dessiné, seulement nommé dans la bulle jaune ; « Premier record battu » est gagné sans être annoncé (l'écran « Nouveau record » passe avant). Lu dans le code [code] : même chose pour les badges du minuteur (`S.cnt`) et des skills (`skTap`). À corriger avec la nouvelle animation.
 - Animations proposées [envisagé] : A « Épinglé sur la veste » (recommandée), B « Frappé à chaud », C « Carte à ouvrir » ; plusieurs badges d'un coup groupés sur un seul écran, surtout à la première ouverture après la mise à jour.

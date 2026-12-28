@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le contrôle qualité est-il fiable ? Chaque contrôle reçoit une version de l'appli abîmée exprès et doit la refuser, pour la bonne raison.
   python3 dev/tools/epreuve.py                les contrôles rapides (environ 4 min)
-  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : badges majour ouverture film attente chiffres abime pieges vitesse lisible webkit robotwk images robot mobile regressions)
+  python3 dev/tools/epreuve.py lisible robot  ceux-là (les longs : badges majour ouverture film film2 attente chiffres abime pieges vitesse lisible webkit robotwk images robot mobile regressions)
 À refaire quand un outil de contrôle change. Tout se passe dans une copie temporaire : le projet n'est jamais touché.
 Une version refusée est notée (dev/.t16_epreuve.json, jamais publié) : relancée après une coupure, l'épreuve reprend où elle en était, tant que ni l'appli ni les outils n'ont changé."""
 import os,sys,re,json,shutil,hashlib,subprocess,tempfile,threading,time
@@ -81,10 +81,10 @@ CAS=[
  ('annuler','un double toucher qui confirme une suppression',J+'59_mobile9.js','JSON.stringify(b.dataset)+','','double toucher pour supprimer un lien'),
  ('annuler','une étape de skill validée puis annulée par un double toucher',J+'72_skills.js',"if(!once9('sk'+v,350))return;",'','double toucher, une étape de skill'),
  ('annuler','deux tranches de pyramide supprimées par un double toucher','dev/src/app.js',"R.length>1&&once9('rm',450)",'R.length>1','double toucher, une tranche de pyramide'),
- ('annuler','l\'écran de secours caché derrière l\'écran d\'ouverture','dev/src/css/61_ui.css','body>:not(#splash,#secours)','body>:not(#splash)','code illisible par le téléphone'),
+ ('annuler','l\'écran de secours caché derrière l\'écran d\'ouverture','dev/src/head.html','body>:not(#splash,#secours,#vne)','body>:not(#splash,#vne)','code illisible par le téléphone'),
  ('annuler','l\'écran de secours qui attend que la page soit commencée','dev/src/head.html','(document.body||document.documentElement).appendChild(d)','document.body.appendChild(d)','connexion coupée dans les styles'),
  ('annuler','le message « connexion coupée » qui reste sur l\'appli démarrée','dev/src/tail.html','if(z)z.remove();','','page arrêtée longtemps, puis repartie'),
- ('annuler','l\'écran d\'ouverture qui s\'efface pendant que la page arrive encore','dev/src/css/61_ui.css','html:not(.dem) #splash{animation','#splash{animation','réseau très lent mais la page avance'),
+ ('annuler','l\'écran d\'ouverture qui s\'efface pendant que la page arrive encore','dev/src/head.html','html:not(.dem) #splash{animation','#splash{animation','réseau très lent mais la page avance'),
  ('annuler','le curseur du ressenti qui s\'élargit sous le doigt','dev/src/css/62_feat.css','.feel6.unset .fclr{visibility:hidden}','.feel6.unset .fclr{display:none}','double toucher, « Effacer le ressenti »'),
  ('majour','une donnée oubliée à la mise à jour',J+'10_core6.js','function v6Load(){','function v6Load(){delete S.tests;','donnée'),
  ('majour','un vieux défi réussi qui se rouvre tout seul après la mise à jour',J+'81_defi.js','if(was&&was.includes(c.id)&&chCur(c)',"if(c.st==='done'&&c.k!=='man'&&chCur(c)",'chals'),
@@ -117,6 +117,8 @@ CAS=[
  ('vitesse','un écran lent',J+'70_prog.mjs','export function renderStatsPage(){','export function renderStatsPage(){for(const t=performance.now();performance.now()-t<350;);','stats'),
  ('lisible','un texte trop pâle','dev/src/css/90_v93.css','','\n.rw9b small{opacity:.3}','× 0.30'),
  ('lisible','un bouton qui sort de sa carte','dev/src/css/90_v93.css','','\n.acts{flex-wrap:nowrap!important}.acts .btn{white-space:nowrap!important;min-width:260px!important}','bouton hors de sa carte'),
+ ('lisible','un libellé coupé en bas de son bouton (« Enregistrer la séance » en très grand texte)','dev/src/style.css','.box>.acts .btn{flex:1 1 auto;height:auto;min-height:52px;','.box>.acts .btn{flex:1 1 auto;height:52px;','plus haut que son bouton « Enregistrer'),
+ ('lisible','la croix d\'une feuille par-dessus les boutons qui défilent','dev/src/style.css','#gbox::before{height:calc(17px + var(--d,0px));margin-bottom:calc(0px - var(--d,0px))}','','posé sur un autre en défilant « Fermer'),
  ('lisible','un titre d\'écran coupé par « … »','dev/src/app.js','if(w<=l+.05)return;','if(w<=l+9e9)return;','titre tronqué'),
  ('lisible','un mot coupé en deux en grand texte','dev/src/css/90_v93.css','','\n.rw9n{max-width:52px}','mot coupé'),
  ('lisible','un texte illisible dans un écran rare (nouvelle version)','dev/src/style.css','.upd button{border:0;background:var(--on-lead,#101010);color:var(--lead);','.upd button{border:0;background:#101010;color:var(--hi);','bouton « Mettre à jour » confondu'),
@@ -124,7 +126,7 @@ CAS=[
  ('lisible','le minuteur en pause blanc sur blanc (thèmes clairs)','dev/src/style.css','.tmo{position:fixed;inset:0;z-index:45;','[data-theme=light] .tmo{background:rgba(243,243,239,.98)}\n.tmo{position:fixed;inset:0;z-index:45;','r-pause'),
  ('lisible','le nom d\'un complément écrasé par son état','dev/src/css/90_v93.css','.sp7rn b,.tpt #tpL','.tpt #tpL','texte coupé « Magnésium'),
  ('lisible','la date et le prénom de l\'accueil sous la loupe','dev/src/css/90_v93.css','calc(max(4vw,16px) + 102px) 0 max(4vw,18px)','76px 0 max(4vw,18px)','sous le bouton « Rechercher »'),
- ('lisible','un en-tête plus large que sa colonne (EMOM, pyramide)','dev/src/css/90_v93.css','.s9ef2 small{font-size:min(calc(11px*var(--fs,1)),3.5vw);overflow:visible}html.fs-l .s9em{grid-template-columns:repeat(2,minmax(0,1fr))}','.s9ef2 small{overflow:visible}','plus large que sa colonne'),
+ ('lisible','un en-tête plus large que sa colonne (EMOM, pyramide)','dev/src/css/90_v93.css','.s9ef2 small{font-size:min(calc(12px*var(--fs,1)),3.5vw);overflow:visible}html.fs-l .s9em{grid-template-columns:repeat(2,minmax(0,1fr))}','.s9ef2 small{overflow:visible}','plus large que sa colonne'),
  ('lisible','un nom d\'exercice coupé par le bouton de son format','dev/src/css/90_v93.css','.s9top b{flex:1 1 auto;width:min-content;','.s9top b{flex:1 1 0;min-width:0;','mot coupé « Rétractions »'),
  ('lisible','un aliment coupé en morceaux dans la phrase à vérifier (grand texte)','dev/src/css/68_v71.css','.nl7n{flex:1 1 0px;min-width:auto;','.nl7n{flex:1 1 0px;min-width:0;','r-phrase'),
  ('lisible','un champ laissé avec le style du navigateur','dev/src/css/90_v93.css','','\n#fNote{border:2px inset gray!important}','fNote'),
@@ -137,10 +139,9 @@ CAS=[
  ('lisible','les barres de « Comparer deux périodes » invisibles','dev/src/css/81_v83.css','.cmp8m li i{grid-column:2}','','graphique invisible'),
  ('lisible','des barres dont l\'échelle change d\'une ligne à l\'autre','dev/src/css/81_v83.css','grid-template-columns:110px 1fr 2.8em','grid-template-columns:110px 1fr auto','échelles différentes'),
  ('lisible','la séance visible sous « Enregistrer la séance » (iPhone à encoche)','dev/src/css/90_v93.css','.box>.acts{bottom:calc(-12px - env(safe-area-inset-bottom,0px));','.box>.acts{','de contenu visibles sous les boutons collés'),
- ('lisible','le titre de la page sur les collines du décor (iPhone à encoche)','dev/src/css/66_v7.css','calc(22% + .78*env(safe-area-inset-top,0px))','22%','(il faut 3) « Tes séances »'),
+ ('lisible','le titre de la page sur les collines du décor (iPhone à encoche)','dev/src/css/66_v7.css','calc(22% + .78*env(safe-area-inset-top,0px))','22%','(il faut 3) « Calendrier »'),
  ('lisible','l\'heure du téléphone, blanche sur un ciel clair (iPhone à encoche)','dev/src/css/90_v93.css','body::after{content:"";','body::after{content:none;','(heure du téléphone)'),
- ('lisible','le flocon d\'un titre à moitié sous le bouton voisin','dev/src/css/90_v93.css','html[data-season] h2.t:is(.notr,:has(button),:has(+button),:has(+#iconNote))::after{display:none}','','emblème'),
- ('lisible','le flocon d\'un titre posé sur l\'icône du calendrier (360 px)','dev/src/css/90_v93.css','html[data-season] .sp7lh h2.t::after{display:none}','','emblème sur le voisin « Historique'),
+ ('lisible','le motif de saison du mois sur le bouton voisin (téléphone)','dev/src/css/90_v93.css','@media(max-width:430px){html[data-season] #month::after{display:none}}','@media(max-width:430px){html[data-season] #month::after{margin-left:96px}}','emblème'),
  ('lisible','un nom d\'exercice très long qui sort de sa puce','dev/src/css/90_v93.css','.chips .chip,.lb8kids .chip{overflow-wrap:anywhere}','','sort de .chip « W'),
  ('lisible','la quantité d\'un aliment coupée dans son raccourci','dev/src/css/70_v72.css','.nq8k>span small{flex:none;','.nq8k>span small{','1 plate'),
  ('lisible','la suite d\'une rangée qui défile, que rien ne montre',J+'59_mobile9.js',"r.classList.toggle('rgD',","r.classList.toggle('rgD',false&&",'la suite de la rangée ne se devine pas'),
@@ -192,13 +193,17 @@ CAS=[
  ('regressions','un programme dont les jours changent sans que le calendrier suive',J+'67_plan.js','function plRegen(p){','function plRegen(p){if(1)return;','jour habituel changé'),
  ('regressions','un programme dont les exercices changent sans que les séances prévues suivent',J+'67_plan.js','function plFresh(pid){','function plFresh(pid){if(1)return 0;','suivent la modification'),
  ('pieges','un prénom glissé dans le dessin gardé pour l\'ouverture suivante',J+'99_boot6.js',"const splHtml=()=>'<div class=\"lg'","const splHtml=()=>'<div title=\"'+S.name+'\" class=\"lg'",'dessin gardé'),
- ('ouverture','le personnage absent de la première image','dev/src/body.html','if(p&&localStorage.getItem("carnet-splash")!=="off"){','if(0){','personnage absent de la première image'),
- ('ouverture','le titre pas à la même place que sur l\'image de lancement','dev/src/css/61_ui.css','top:calc(50% + 54.47px)','top:calc(50% + 58px)','titre différent de l\'image de lancement'),
- ('ouverture','un écran d\'ouverture de la couleur du thème','dev/src/css/61_ui.css','#splash{position:fixed;inset:0;z-index:100;background:#0b0b0c;','#splash{position:fixed;inset:0;z-index:100;background:var(--bg);','fond différent de l\'image de lancement'),
- ('ouverture','une page montrée à moitié composée','dev/src/css/61_ui.css','html.dem body>:not(#splash,#secours){display:none!important}','','page en partie composée'),
+ ('ouverture','le personnage absent de la première image','dev/src/head.html','if(p&&localStorage.getItem("carnet-splash")!=="off"){','if(0){','personnage absent de la première image'),
+ ('ouverture','le titre pas à la même place que sur l\'image de lancement','dev/src/head.html','top:calc(50% + 54.47px)','top:calc(50% + 58px)','titre différent de l\'image de lancement'),
+ ('ouverture','un écran d\'ouverture de la couleur du thème','dev/src/head.html','#splash{position:fixed;inset:0;z-index:100;background:#0b0b0c;','#splash{position:fixed;inset:0;z-index:100;background:var(--bg);','fond différent de l\'image de lancement'),
+ ('ouverture','une page montrée à moitié composée','dev/src/head.html','html.dem body>:not(#splash,#secours,#vne){display:none!important}','','page en partie composée'),
+ ('ouverture','plus assez de lettres pour que Safari dessine sans attendre la page','dev/src/head.html','.'*240,'.'*24,'pas plus de 200 lettres'),
+ ('ouverture','une police demandée avant l\'écran d\'ouverture','dev/src/head.html','<span id="vne"','<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>\n<span id="vne"','demandé avant l\'écran d\'ouverture'),
+ ('ouverture','l\'accueil d\'hier rechargé sans rideau','dev/src/app.js','rideau(()=>location.reload())','location.reload()','lendemain'),
  ('ouverture','une ouverture qui attend le réseau','sw.js','if(!n)return c||fetch(q);','if(!n)return fetch(q).catch(()=>c);','site muet'),
  ('attente','le code de l\'appli lancé avant la première image','dev/src/tail.html','requestAnimationFrame(function(){setTimeout(va,0)});','va();','passe avant la première image'),
  ('film','un écran vide entre l\'ouverture et l\'accueil',J+'99_boot6.js',"sp.classList.add('out');setTimeout(splFin,420)","document.body.style.visibility='hidden';splFin();setTimeout(()=>{document.body.style.visibility=''},300)",'écran vide'),
+ ('film2','une image noire, sans titre, avant l\'ouverture (Chrome)','dev/src/head.html','l.rel="expect"','l.rel="rien"','le titre change pendant l\'ouverture'),
  ('regressions','Progrès qui ne repart pas de Stats à la réouverture de l\'appli',J+'99_boot6.js',"S.ptab='stats';","",'rouverte repart de Stats'),
  ('regressions','un texte anglais traduit une deuxième fois',J+'95_i18n.js','n._tr===n.data||','','chacun traduit une seule fois'),
  ('regressions','un record faux qui reste après avoir été corrigé',J+'73_records.mjs','r.hist=H.filter(h=>h.v<=v);','r.hist=H.slice();','ajusté à 13'),
@@ -248,15 +253,17 @@ CAS=[
  ('badges','un badge donné une répétition trop tôt',J+'72_badges.mjs',"STAT,L.T,10,","STAT,L.T,9,",'badge « T10 » : pas gagné juste en dessous'),
  ('badges','des tractions avec élastique comptées comme de vraies tractions',J+'72_badges.mjs',"|assist|elast|","|assist|",'Tractions élastique : ne compte pas'),
  ('badges','un écran de badge par-dessus une saisie',J+'72_badges.mjs',"if(!libre()){bdgSoon(700);return}","",'jamais pendant une saisie'),
- ('badges','le résumé ouvert sans attendre le badge',J+'72_badges.mjs',"if(!L.length)return f();S.cnt=obj(S.cnt);","return f();S.cnt=obj(S.cnt);",'fin de séance : le résumé attend'),
+ ('badges','le résumé ouvert sans attendre le badge',J+'72_badges.mjs',"if(!L.length)return g&&g();S.cnt=obj(S.cnt);","return g&&g();S.cnt=obj(S.cnt);",'fin de séance : le résumé attend'),
+ ('badges2','la question « C\'était un EMOM ? » recouverte par un badge',J+'72_badges.mjs',"||form||['sheet','gsheet'].some(i=>$(i).classList.contains('open'))","",'reste devant, aucun badge par-dessus'),
+ ('badges','un record corrigé encore annoncé dans le résumé',J+'61_seance9.js',"q&&recMax(q)>=r.v}","1}",'puis le résumé, sans le record corrigé'),
  ('badges','« Annuler » perdu sous l\'écran du badge',J+'72_badges.mjs',"if(undoOn()){annul=1;clearTimeout($('snack')._t)}","",'étape touchée par erreur'),
  ('badges','un thème sans sa propre matière',J+'71_pins.mjs'," hiver:{m:"," hivver:{m:",'une matière différente dans chacun'),
  ('badges','un motif illisible sur l\'émail',J+'71_pins.mjs',"'#fff6e8');while(ctr(e,g)<4.6)","'#c07a6a');while(0)",'motif lisible sur chaque couleur'),
  ('badges','des boutons trop petits pour un doigt','dev/src/css/91_v94.css',".bgin .acts .btn{flex:1;height:52px}",".bgin .acts .btn{flex:1;height:36px;min-height:0;padding:0}",'bouton Continuer'),
 ]
 # contrôles longs : tous leurs défauts dans une même version abîmée, un seul passage de l'outil, et chaque défaut doit être vu
-GROUPE={'badges':[],'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet'],'film':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition','r-histo'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages preparation mesures'.split()}
-OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','attente':'dev/tools/ouverture.py','robotwk':'dev/tools/robot.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture ; « robotwk » : le robot dans WebKit, une partie du contrôle webkit
+GROUPE={'badges':[],'badges2':['record'],'annuler':['annule','double','frappe','secours'],'ouverture':['premiere','muet','tete','jour'],'film':['film'],'film2':['film'],'attente':['premiere'],'pieges':['7'],'lisible':[],'images':[],'webkit':['gestes','stats','records','nutrition','r-histo'],'robotwk':'--moteur webkit --n 1 --jeu moyen --partage 1 --tel iphone mesures'.split(),'regressions':['6'],'robot':'--n 4 --jeu moyen --partage 1 --tel iphone --contraste 6 --tailles 1 --graine 7 stats records nouvelle programmes skills reglages preparation mesures'.split()}
+OUTIL={'regressions':'dev/t16_par.py','annuler':'dev/tools/surete.py','film':'dev/tools/ouverture.py','film2':'dev/tools/ouverture.py','badges2':'dev/tools/badges.py','attente':'dev/tools/ouverture.py','robotwk':'dev/tools/robot.py'}   # les autres : dev/tools/<contrôle>.py ; « annuler » : une partie du contrôle surete ; « film » et « attente » : une partie du contrôle ouverture ; « robotwk » : le robot dans WebKit, une partie du contrôle webkit
 RAPIDES=['construit','code','iphone','version','textes','style','securite','surete','annuler']
 def fichiers():
     L=subprocess.run(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=RAC,capture_output=True,text=True,check=True).stdout.split('\0')

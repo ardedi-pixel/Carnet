@@ -7,22 +7,22 @@
 #hStart .masc::before{content:"";position:absolute;left:8px;right:8px;top:14px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--lead) 55%,transparent),color-mix(in srgb,var(--lead) 18%,transparent) 70%);border:3px solid color-mix(in srgb,var(--lead) 60%,#1b1b1f);z-index:-1}
 #hStart .masc.mini{width:72px;height:76px}#hStart .masc.mini::before{left:4px;right:4px;top:6px}
 #hStart .masc svg{position:relative;z-index:1}
-#hStart .hmsg{position:relative;margin:10px 0 0;background:#fff;color:#141416;border:2.5px solid #1b1b1f;box-shadow:0 3px 0 #1b1b1f;border-radius:16px 16px 16px 6px;padding:9px 12px;font:700 calc(14.5px*var(--fs,1))/1.32 var(--ft)}
+#hStart .hmsg{position:relative;margin:10px 0 0;background:#fff;color:#141416;border:2.5px solid #1b1b1f;box-shadow:0 3px 0 #1b1b1f;border-radius:12px 12px 12px 8px;padding:9px 12px;font:700 calc(15px*var(--fs,1))/1.32 var(--ft)}
 #hStart .hmsg::before{content:"";position:absolute;left:-11px;bottom:8px;width:14px;height:14px;background:#fff;border-left:2.5px solid #1b1b1f;border-bottom:2.5px solid #1b1b1f;transform:skewY(32deg) rotate(8deg);border-radius:0 0 0 4px}
 #hStart .btn.big{border:3px solid #1b1b1f;box-shadow:0 5px 0 #1b1b1f;height:58px;font-weight:900}
 #hStart .btn.big.ghost{border-color:color-mix(in srgb,var(--ink) 25%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 15%,transparent)}
 #hStart .btn.big:active{transform:translateY(4px)!important;box-shadow:0 1px 0 #1b1b1f}
 /* outils en tuiles colorées */
 /* icônes des cartes façon autocollant */
-#hCards .hcic{background:var(--lead);color:var(--on-lead,#111);border:2.5px solid #1b1b1f;box-shadow:0 3px 0 #1b1b1f;width:50px;height:50px;border-radius:15px}
+#hCards .hcic{background:var(--lead);color:var(--on-lead,#111);border:2.5px solid #1b1b1f;box-shadow:0 3px 0 #1b1b1f;width:50px;height:50px;border-radius:12px}
 #hCards .hcic .ico{color:var(--on-lead,#111)}
-#hCards .hc{border-radius:22px}
+#hCards .hc{border-radius:20px}
 #hCards .hc.chal.won .hcic{background:#f5c542;color:#1b1b1f}
 /* ---- N9 : aides (i) ---- */
 .hlpb{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:2px;border-radius:50%;border:0;background:none;color:var(--mute);padding:0;cursor:pointer}
 .hlpb .ico{width:20px;height:20px}
 .hlpb[aria-expanded=true]{background:var(--lead);border-color:var(--lead);color:var(--on-lead,#111)}
 p.hlp{display:none}
-p.hlp.open{display:block;animation:hlpIn .25s ease both;background:color-mix(in srgb,var(--lead) 9%,var(--card2));border-radius:14px;padding:10px 12px}
+p.hlp.open{display:block;animation:hlpIn .25s ease both;background:color-mix(in srgb,var(--lead) 9%,var(--card2));border-radius:12px;padding:10px 12px}
 @keyframes hlpIn{from{opacity:0;transform:translateY(-4px)}}
-@media (max-width:380px){#hStart .masc{width:108px;height:116px}#hStart .hmsg{font-size:calc(13.5px*var(--fs,1))}}
+@media (max-width:380px){#hStart .masc{width:108px;height:116px}#hStart .hmsg{font-size:calc(13px*var(--fs,1))}}

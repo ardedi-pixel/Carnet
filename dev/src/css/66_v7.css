@@ -11,7 +11,7 @@
 #vTools #tmSeg button{border:1px solid var(--line);border-radius:999px;min-height:38px}
 #vTools #tmSeg button[aria-pressed=true]{border-color:transparent}
 /* ===== univers de saison (motifs générés dans 57_season7.js : --sg glyphe, --snav barre du bas, --sgr sol) ===== */
-html[data-season] h2.t::after,html[data-season] #month::after{content:'';display:inline-block;width:.78em;height:.78em;margin-left:.42em;vertical-align:-.04em;background:var(--acct);opacity:.5;-webkit-mask:var(--sg) no-repeat center/contain;mask:var(--sg) no-repeat center/contain}
+html[data-season] #month::after{content:'';display:inline-block;width:.78em;height:.78em;margin-left:.42em;vertical-align:-.04em;background:var(--acct);opacity:.5;-webkit-mask:var(--sg) no-repeat center/contain;mask:var(--sg) no-repeat center/contain}
 /* barre du bas : liseré de saison + petit glyphe sur l'onglet actif */
 html[data-season] .tabs::before{content:'';position:absolute;left:0;right:0;top:-8px;height:9px;pointer-events:none;background:var(--acct);opacity:.5;-webkit-mask:var(--snav) repeat-x left bottom/auto 100%;mask:var(--snav) repeat-x left bottom/auto 100%}
 html[data-season=winter] .tabs::before{background:#eef6ff;opacity:.92;top:-7px;height:8px}

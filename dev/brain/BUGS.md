@@ -4,7 +4,9 @@
 
 ## Ouverts
 
-_Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, en ligne)._
+_Aucun bug de l'appli ouvert connu au 2026-12-28 (v9.5.0)._
+
+_Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-27 (v9.3.0, en ligne). » [obsolète depuis v9.5.0 : B-116, signalé le 2026-12-28]_
 
 _Ancien : « Aucun bug de l'appli ouvert connu au 2026-12-23 (v9.2.1). » [obsolète depuis v9.3.0]_
 
@@ -20,6 +22,29 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 ## Corrigés
 
 > B-024 à B-115 : trouvés par l'audit des 2026-12-23 au 27 (B-073 signalé par le propriétaire), présents en 9.2.1, corrigés dans la 9.3.0.
+
+> B-117 à B-119 : trouvés en relisant la 9.5 écran par écran avant de la publier (2026-12-28).
+
+### B-117 L'écran d'un badge recouvrait la question « C'était un EMOM ou une pyramide ? » [corrigé v9.5.0] [test]
+- Jamais publié (9.4 seulement) : après une séance avec un record trop beau pour être une série, la question s'ouvre 60 ms après l'écran « Nouveau record » ; `bdgAfter` (`72_badges.mjs`) voyait l'écran libre entre les deux et posait le badge par-dessus. Et le résumé de la séance (`s9Sum`, `61_seance9.js`) annonçait encore le record que la réponse venait de corriger.
+- Correction : l'écran doit être libre deux fois de suite avant le badge ; le résumé relit les records au moment de s'afficher.
+- Tests : `badges.py` (201 vérifications, dont ce parcours), version abîmée `badges2` de `epreuve.py`, refusée.
+
+### B-118 Petit écran (320 px) : la liste « Unité » dépassait de la fiche d'un complément [corrigé v9.5.0] [test]
+- Fiche « Modifier le complément », ligne dose et unité : la liste gardait sa largeur naturelle et sortait de la feuille. `.nrow2` (`72_v74.css`) la laisse maintenant rétrécir. Vu avec la page et la feuille mesurées à 320 × 568.
+
+### B-119 Anglais : « Reste 800 kcal » en français, « 0 session », « record beaten » [corrigé v9.5.0] [test]
+- « Reste {0} kcal » manquait au dictionnaire ; zéro se met au pluriel en anglais (`EN0`, `95_i18n.js` ; `zPl`, `81_bilan.js`), pas en français ; « record battu » se dit « record broken ».
+
+### B-116 Flash blanc à l'ouverture, encore, sur le vrai iPhone [corrigé v9.5.0] [test]
+- Signalé par le propriétaire (2026-12-28, 9.3.0 sur son iPhone) : « le bug des deux images, enfin des deux petits flashs blancs là pendant une demi-seconde avant l'animation du loup pour l'ouverture de l'appli est revenu ». Suite de B-073, dont la correction était incomplète.
+- Cause, lue dans le code public de WebKit : tant que la page n'a encore rien dessiné, l'iPhone montre son propre écran vide, blanc si le téléphone est en mode clair, noir en mode sombre (`WKWebViewIOS.mm`, `scrollViewBackgroundColor`). La page n'y peut rien : elle peut seulement dessiner plus tôt. D'où « revenu » : la durée est la même, mais il se voit de jour (mode clair) et pas le soir (mode sombre) [hypothèse pour le téléphone du propriétaire].
+- Ce qui faisait durer ce vide dans l'appli : l'écran d'ouverture venait après 250 Ko de page, dont tous les styles ; deux polices étaient demandées avant lui ; et WebKit ne laisse passer la première image qu'une fois plus de 200 lettres ou une vraie image mises en page (`LocalFrameView.cpp`, `checkAndDispatchDidReachVisuallyNonEmptyState`), sinon il attend la page entière et ses polices. L'écran d'ouverture n'est fait que de tracés : essayé ici, un dessin de taille fixe compte dans WebKitGTK 2.52.6, mais pas dans le code le plus récent.
+- Correction : écran d'ouverture, son style et son script en tête de page (`head.html`, dans les 16 premiers Ko), 240 points invisibles pour compter (`#vne`, retiré par `tail.html`), polices demandées juste après. Appli laissée ouverte et retrouvée le lendemain : `rideau()` (`99_boot6.js`) pose l'écran d'ouverture sur l'accueil d'hier avant de recharger (`dayTurn`).
+- Mesuré dans WebKit sous Linux : première image à 117 ms au lieu de 150 à 167 ; processeur ralenti 4 fois, 500 à 517 ms au lieu de 617 à 650 (une page presque vide : 383 à 400, le reste est le démarrage du moteur). Page reçue seulement jusqu'à 24 Ko : la 9.3 et la 9.4 restent blanches, la 9.5 montre l'ouverture. Lendemain : ouverture affichée en 33 ms au lieu de 100.
+- Android et ordinateur (Chrome) : trouvé en contrôlant la correction, une image noire sans titre passait avant l'écran d'ouverture, parce que Chrome dessinait une page à moitié lue. Le début de page lui demande d'attendre que l'ouverture soit complète (`<link rel="expect" href="#vu" blocking="render">`, ajouté par script pour Chrome seulement ; `#vu` est le script vide posé après l'écran d'ouverture).
+- Reste possible, hors de portée de l'appli : le temps que l'iPhone lance le moteur, avant notre première image (défauts WebKit 311569 et 215479, toujours ouverts). L'image de lancement noire le couvre, mais iOS ne la lit qu'à l'ajout à l'écran d'accueil : une icône ajoutée avant la v6.3.0 (26/11/2026) n'en a pas [hypothèse]. Dans ce cas : exporter une sauvegarde, ajouter l'appli une deuxième fois à l'écran d'accueil, y importer la sauvegarde, vérifier, et seulement ensuite retirer l'ancienne icône (la retirer efface ses données).
+- Tests : contrôle `ouverture`, parties `tete` et `jour` ; `film_wk.py retenue` (début de page seul, dans WebKit) ; quatre versions abîmées de plus dans `epreuve.py` (`film`, `film2`, `attente`, `ouverture`). La 9.3.0 y est refusée. Jamais vérifié sur un vrai iPhone.
 
 ### B-024 Deux fenêtres ouvertes : une séance pouvait disparaître [corrigé v9.3.0] [test]
 - Où : `save` (`app.js`), en 9.2.1 et avant. Onglet et appli installée ouverts ensemble (Android, ordinateur) : la dernière fenêtre à enregistrer effaçait ce que l'autre venait d'ajouter.
@@ -267,7 +292,7 @@ _Ancien : « Aucun bug de l'appli ouvert connu au 2026-11-30. » [obsolète depu
 - Causes : `sw.js` demandait la page au site avant de montrer la copie du téléphone (jusqu'à 2 s) ; l'écran d'ouverture était vide dans la page et rempli par le code, donc après l'exécution de toute l'appli ; il prenait la couleur du thème alors que l'image de lancement d'iOS est toujours noire ; son titre attendait la police.
 - Correction : la page contient déjà l'écran d'ouverture complet (`body.html`) : fond noir et titre dessinés à la place exacte de l'image de lancement, personnage gardé du dernier usage (`splKeep`, `99_boot6.js`, clé `carnet-spl`) ; le code de l'appli attend que cette première image soit dessinée (`tail.html`, `va()`) ; `sw.js` ouvre la copie du téléphone tout de suite et cherche la nouvelle version derrière.
 - Mesuré (WebKit sous Linux, personnage à l'écran) : 785 à 816 ms avant, 207 à 247 ms après ; mauvais réseau : 1 658 ms avant, 324 à 334 ms après.
-- Reste : environ 0,1 s vide au tout début, le temps de lire la page. Sur iPhone, iOS peut laisser lui-même quelques images blanches entre son image de lancement et la première image de la page (défauts WebKit 311569 et 215479). Pas vérifié sur un vrai iPhone.
+- [obsolète depuis v9.5.0 : la correction ne suffisait pas sur le vrai iPhone, voir B-116] Reste : environ 0,1 s vide au tout début, le temps de lire la page. Sur iPhone, iOS peut laisser lui-même quelques images blanches entre son image de lancement et la première image de la page (défauts WebKit 311569 et 215479). Pas vérifié sur un vrai iPhone.
 - Suite, en relisant cette correction (jamais publiée) : l'écran de secours apparaissait après 15 s même si la page arrivait encore, sur un réseau très lent, et « Réessayer » la reprenait du début ; il n'apparaît plus que si rien n'arrive depuis 8 s (`secours()`, `head.html`), et l'écran d'ouverture ne s'efface plus avant que le code ait démarré (`61_ui.css`). Le message « Nouvelle version disponible » ne disparaît plus pendant que la mise à jour se fait (`checkUpd`, `app.js`). Tests : contrôle `surete`, partie `secours`.
 - Tests : contrôle `ouverture` (`dev/tools/ouverture.py`) : 20 premières images comparées à l'image de lancement, 6 ouvertures filmées (aucun écran vide, rien qui bouge ou revient), site qui ne répond pas ; versions abîmées dans `epreuve.py`. La 9.2.1 y est refusée pour ces raisons.
 

@@ -4,7 +4,27 @@
 
 ## Décisions depuis la v8.8.0
 
-### D-2026-12-27-badges-94 Version 9.4 : 32 badges, animation « Épinglé sur ta veste », look selon thème et saison [décision] [fait, non publié]
+### D-2026-12-28-seinen Identité visuelle « manga seinen » (après la 9.5) [demande]
+- Demande du propriétaire (2026-12-28, douze puis onze images à l'appui) : « Je ne veux pas d'une simple application noire avec quelques images de mangas ajoutées. Je veux une véritable identité artistique cohérente, reconnaissable et travaillée. » Inspiration : Baki, Vinland Saga, seinen réalistes ; personnages athlétiques et expressifs, encre, ombres et textures ; noir, blanc, gris et quelques couleurs d'accent ; ambiance mature, intense, parfois contemplative. Illustrations fortes sur les écrans importants, interface sobre là où on lit et où on note.
+- Trois niveaux de liberté posés par le propriétaire : « Liberté maximale : direction artistique, illustrations, composition, typographie, couleurs et présentation. Liberté encadrée : ergonomie et navigation visuelle. Autorisation obligatoire : architecture, logique métier, fonctionnalités, stockage et structure des données. » Pour ces derniers : dire quoi, pourquoi et les risques, puis attendre son accord. Rien de ce qui existe ne disparaît.
+- Ses images servent de base, toutes ; pas d'image générée, pas de recherche d'images libres de droits.
+- Dépôt et site publics : **aucune de ces images n'y entre, jamais**. Elles restent sur son téléphone [hypothèse : fichier à part, ouvert une fois dans Réglages ; à lui proposer, parce que cela ajoute une fonction et un stockage].
+- Ordre voulu : la 9.5 d'abord, publiée ; « après seulement tu commences à regarder pour la nouvelle DA ». Une nouvelle publication demandera un nouvel accord.
+
+### D-2026-12-28-publie-95 Version 9.5 : interface refaite, flash blanc corrigé, badges, publication [décision] [fait v9.5.0]
+- Demandes du propriétaire : 2026-12-27, « retravaille l'entièreté de l'appli sur ces deux trucs-là [UI et UX] pour les perfectionner en fonction des besoins de l'appli et de comment elle pourrait être optimisée pour être prise au sérieux » ; 2026-12-28, « [les] deux petits flashs blancs […] avant l'animation du loup pour l'ouverture de l'appli est revenu. Corrige. », puis « publie d'abord tout ce qu'il y avait à faire avant mes prompts sur la nouvelle idée de DA […]. Une fois que tout ça c'est fait, tu publies ». Accord de publication sur `main` pour la 9.5.0 seulement : badges de la 9.4, interface 9.5, flash corrigé.
+- Règles de l'interface depuis la 9.5 (à garder pour tout nouvel écran) :
+  - neuf tailles de texte, pas d'autre : 12, 13, 15, 16, 18, 20, 24, 28, 34 px ;
+  - une page = un titre, et c'est le nom de son onglet ou de son lien ;
+  - un seul look pour « choisi » : fond de la couleur du texte, texte de la couleur du fond ;
+  - un seul bouton plein par écran, l'action principale ; les autres en contour ;
+  - une feuille se ferme par la croix en haut à droite, plus de « Fermer » ou « OK » seul en bas ;
+  - pas d'icône à côté d'un chiffre qui se comprend seul, pas deux fois la même information sur un écran ;
+  - « Comme il y a 12 j » au lieu de « +0 kg en 12 j ».
+- Déplacé, rien de supprimé : Nutrition, la saisie passe juste sous les compteurs et le journal après ; Programmes, « + Nouveau programme » en bas de la liste ; Calendrier, « Jour de repos » sous le jour touché, « Dupliquer la séance » et « Déplacer la séance » dans des lignes à ouvrir ; onglets masqués, en bas d'Outils ; « Revoir l'introduction », dans Réglages avec « Partager l'appli ».
+- Choix faits sans question, dans cette liberté ; le propriétaire peut refuser n'importe lequel.
+
+### D-2026-12-27-badges-94 Version 9.4 : 32 badges, animation « Épinglé sur ta veste », look selon thème et saison [décision] [fait v9.5.0]
 - Demandes du propriétaire (2026-12-27) : « Dans l'idée, créer plus de badges. Et quand on en débloque une animation plus cool visuellement pour l'utilisateur » ; puis, après la maquette (trois animations, 32 badges) et la question « Je code l'animation A et les 32 badges dans l'appli (version 9.4, sans la publier) ? » : « Ok, vérifie que tout est bien, que tu as tout bien fait, et que du coup, par exemple, les badges changent un peu de gueule en fonction de la saison ou du thème de l'appli utilisé. Rappelle-toi que là, la veste dans les screens […] c'est la veste du thème hiver de l'appli ». Accord pour coder, pas pour publier.
 - La matière du pin's suit le thème, un petit détail suit la saison de la veste ; la forme, la couleur et le dessin de chaque badge ne changent jamais, pour qu'on le reconnaisse (`pinSvg`, `pinCol`).
 - Choix faits sans question : aucun badge de fréquence, de série d'affilée ni de volume cumulé (D-v8.6 respectée) ; aucun texte de félicitation enfantin, pas d'émoji ; plusieurs badges d'un coup = un seul écran ; jamais pendant une saisie ni un minuteur ; un réglage à part, « Animation des badges » (`S.bdAn`, allumé par défaut) ; un badge gagné par un défi ou un objectif reste si on supprime ce défi ou cet objectif ; variantes faciles et totaux d'EMOM exclus de « 10 tractions en une série ».

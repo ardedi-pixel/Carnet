@@ -77,7 +77,7 @@ function lbCard(x){const M=lbMus(x),o=lbOf(x)||{},p=lbPar(x),K=lbKids(x),tk=lbTi
     +'<details class="sk8x"'+(tut.length?' open':'')+'><summary><span>Tutos vidéo</span>'+(tut.length?'<small>'+tut.length+'</small>':'')+'</summary><div class="sktu">'+tut.map(l=>linkHtml(l,1)).join('')+'<button type="button" class="chip addx sm" data-lknew="ex:'+esc(x)+'">+ Ajouter une vidéo</button></div></details>'
     +(H.n?'<p class="lb8h"><span>'+esc(H.n+' séance'+(H.n>1?'s':''))+'</span><span> · </span><span>'+esc('Dernière fois : '+dLong(H.last.date))+'</span>'+(perfTxt(H.last,x)?' ·'+perfTxt(H.last,x):'')+'</p><button type="button" class="btn ghost sm" data-lbstats="'+esc(x)+'">'+ico('chart')+' Voir l\'analyse</button>':'')
     +'<button type="button" class="tglrow" data-tgltimed="1" aria-pressed="'+tm+'"><span><b>Se mesure en secondes</b>Pour les tenues (gainage, dead hang, L-sit…)</span><i></i></button>'
-    +'<div class="acts"><button type="button" class="ib" data-lbmore="'+esc(x)+'" aria-label="Autres actions">'+DOTS+'</button><button type="button" class="btn ghost" data-lbedit="'+esc(x)+'">'+ico('edit')+' Modifier la fiche</button><button type="button" class="btn" id="gClose">OK</button></div>'}
+    +'<div class="acts"><button type="button" class="ib" data-lbmore="'+esc(x)+'" aria-label="Autres actions">'+DOTS+'</button><button type="button" class="btn ghost" data-lbedit="'+esc(x)+'">'+ico('edit')+' Modifier la fiche</button></div>'}
 /* ---- éditeur de fiche (nouvel exercice, variante, modification) ---- */
 let lbE=null;
 function lbChips(name,all,sel,multi){return '<div class="lb8ch" data-lbf="'+name+'"'+(multi?' data-multi="1"':'')+'>'+all.map(v=>{const k=Array.isArray(v)?v[0]:v,l=Array.isArray(v)?v[1]:v,on=multi?sel.includes(k):sel===k;return '<button type="button" class="chip sm'+(on?' on':'')+'" data-v="'+esc(k)+'" aria-pressed="'+on+'">'+esc(l)+'</button>'}).join('')+'</div>'}
@@ -167,8 +167,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lbedit],[d
 let lbFm='',lbFe='';
 function lbFilterHtml(){const mus=ANG.filter(g=>allEx().some(x=>lbMus(x).mp.includes(g)));
   return '<div class="lb8f"><select id="lbFm" aria-label="Muscle"><option value="">Muscles : tous</option>'+mus.map(g=>'<option value="'+esc(g)+'"'+(g===lbFm?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'
-    +'<select id="lbFe" aria-label="Matériel"><option value="">Matériel : tout</option>'+LBEQ.map(q=>'<option value="'+esc(q)+'"'+(q===lbFe?' selected':'')+'>'+esc(q==='Aucun'?'Sans matériel':q)+'</option>').join('')+'</select>'
-    +'<button type="button" class="btn sm" data-lbadd="1">'+ico('add')+' Nouvel exercice</button></div>'}
+    +'<select id="lbFe" aria-label="Matériel"><option value="">Matériel : tout</option>'+LBEQ.map(q=>'<option value="'+esc(q)+'"'+(q===lbFe?' selected':'')+'>'+esc(q==='Aucun'?'Sans matériel':q)+'</option>').join('')+'</select>'+'</div>'}
 function lbPass(x){if(lbFm&&!lbMus(x).mp.includes(lbFm))return false;if(lbFe){const E=lbEq(x);if(lbFe==='Aucun'?!(E.length===1&&E[0]==='Aucun'):!E.includes(lbFe))return false}return true}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='lbFm'){lbFm=t.value;renderGuideList()}else if(t.id==='lbFe'){lbFe=t.value;renderGuideList()}});
 /* ---- remplacer un exercice (mode séance, formulaire) : suggestions + recherche + matériel disponible ---- */

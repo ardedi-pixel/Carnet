@@ -18,7 +18,7 @@ function m9Dec(el){if(el.__m9||!M9V||!M9V.get)return;el.__m9=1;const raw=M9V.get
    des compléments, le filtre touché en bout de rangée repartait hors de l'écran */
 const RANG='.mz8m,.nb8c,.nb8ec,.nq8c,.sk8pick,#apEd .thg,#apEd .sws,#apEd .chips',rgBd=r=>{const g=r.scrollLeft;r.classList.toggle('rgG',g>4);r.classList.toggle('rgD',r.scrollWidth-r.clientWidth-g>4)},
   rgRO=new ResizeObserver(L=>L.forEach(e=>rgBd(e.target))),rang=r=>{rgRO.observe(r);rowSel(r)};
-document.addEventListener('scroll',e=>{const r=e.target;if(r.nodeType===1&&r.matches(RANG))rgBd(r)},{capture:true,passive:true});
+document.addEventListener('scroll',e=>{const r=e.target;if(r.nodeType===1&&r.matches(RANG))rgBd(r);if(r.id==='gbox'){const d=Math.max(0,Math.min(41,r.scrollTop));if(d!==r._d)r.style.setProperty('--d',(r._d=d)+'px')}},{capture:true,passive:true}); /* v9.5, feuille qui défile : la bande du haut descend d'autant, le contenu passe dessous et non sous la croix */
 function m9Scan(r){if(!r||!r.querySelectorAll)return;if(r.matches&&r.matches(RANG))rang(r);r.querySelectorAll(RANG).forEach(rang);if(r.matches&&r.matches('input[inputmode="decimal"]'))m9Dec(r);r.querySelectorAll('input[inputmode="decimal"]').forEach(m9Dec)}
 /* tout ce qui est redessiné passe ici ; v9.3 : une carte redessinée toute seule range aussi ses longues explications derrière leur « i » (elles se dépliaient et poussaient les boutons) */
 try{new MutationObserver(L=>{let neuf=0;L.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){m9Scan(n);neuf=1}}));if(neuf)helpify()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Ouverture de l'appli : ni écran blanc, ni saut, ni attente du réseau (v9.3, demande du propriétaire : « des flash d'écrans blancs » avant l'animation).
   python3 dev/tools/copie.py python3 dev/tools/ouverture.py            environ 40 s
-  python3 dev/tools/copie.py python3 dev/tools/ouverture.py photos dossier   garde aussi les images ; premiere, film, muet : une partie seulement
+  python3 dev/tools/copie.py python3 dev/tools/ouverture.py photos dossier   garde aussi les images ; premiere, film, muet, tete, jour : une partie seulement
 Vérifié, dans 6 thèmes clairs et foncés, en français et en anglais :
 1. la toute première image dessinée est déjà l'écran d'ouverture complet (fond, titre, personnage), sans attendre le code de l'appli ;
 2. son fond et son titre sont ceux de l'image de lancement de l'iPhone (splash-*.png), au même endroit, sur les 12 tailles d'écran ;
 3. film de l'ouverture (processeur ralenti 6 fois) : jamais une image vide (blanche ou d'une seule couleur) ou en partie composée avant que l'accueil apparaisse ;
 4. copie déjà sur le téléphone et site muet : l'appli s'ouvre quand même tout de suite ;
-5. les réglages « Logo » et « Aucun », et la toute première ouverture.
+5. les réglages « Logo » et « Aucun », et la toute première ouverture ;
+6. (v9.5) l'écran d'ouverture tient dans les 24 premiers Ko de la page, avant les styles et les polices, avec de quoi « compter » pour WebKit ; le début de page seul l'affiche déjà, dans WebKit s'il est installé ;
+7. (v9.5) appli restée ouverte et retrouvée le lendemain : elle passe de l'accueil d'hier à l'ouverture sans rien de vide, jamais pendant une saisie.
 Simulé dans Chromium : ni Safari ni un vrai iPhone. Sur iPhone, le téléphone peut laisser lui-même quelques images blanches entre son image de
 lancement et la première image de la page (défaut connu de WebKit, https://bugs.webkit.org/show_bug.cgi?id=311569) : l'appli n'y peut rien."""
 import sys,os,io,re,json,time,base64,threading,functools
@@ -130,15 +132,44 @@ def muet(_):
     except Exception as e:out.append('site muet : l\'appli attend le réseau (%s)'%str(e).split('\n')[0][:90])
     finally:s.shutdown();s.server_close();shutil.rmtree(d,ignore_errors=True)
     return out
+def tete(_):
+    """le début de la page : tout ce que l'iPhone attend avant de remplacer son propre écran vide"""
+    import subprocess,urllib.request
+    b=urllib.request.urlopen(U,timeout=20).read();out=[];i=b.find(b'id="splash"');v=re.search(rb'<span id="vne"[^>]*>([^<]*)</span>',b);fin=b.find(b'</script>',b.find(b'carnet-spl"'))
+    if not v or len(re.sub(rb'\s',b'',v[1]))<=200 or v.start()>i:out.append('début de page : pas plus de 200 lettres avant l\'écran d\'ouverture, Safari peut attendre toute la page pour dessiner')
+    if not 0<fin<24*1024:out.append('début de page : l\'écran d\'ouverture est complet après %d Ko (24 au plus)'%(fin/1024))
+    if re.search(rb'<link[^>]*rel="(preload|stylesheet)"',b[:fin]):out.append('début de page : une police ou un style à télécharger est demandé avant l\'écran d\'ouverture')
+    r=subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'film_wk.py'),'retenue',U],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=60)
+    if r.returncode==1:out+=[l.strip(' ✗') for l in r.stdout.split('\n') if '✗' in l] or ['début de page seul : contrôle arrêté : '+r.stdout.strip()[-120:]]
+    return out
+LENDEMAIN="()=>{const R=Date,add=26*3600e3,N=function(...a){return a.length?new R(...a):new R(R.now()+add)};N.prototype=R.prototype;N.now=()=>R.now()+add;N.parse=R.parse;N.UTC=R.UTC;window.Date=N;window.__hier=1;addEventListener('pagehide',()=>{const e=document.elementFromPoint(innerWidth/2,innerHeight/2),s=e&&e.closest('#splash');sessionStorage.setItem('__jour',JSON.stringify([!!s,!!(s&&s.querySelector('.lg svg')),!!(s&&s.querySelector('.spt')),getComputedStyle(document.documentElement).backgroundColor]))});document.dispatchEvent(new Event('visibilitychange'))}"
+def jour(_):
+    """l'appli retrouvée le lendemain : l'ouverture recouvre l'accueil d'hier avant de recharger ; rien pendant une saisie ; réglage « Aucun » respecté"""
+    out=[]
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path=CH)
+        for th,sp,avant,att in(('minimal','anim','1',[True,True,True,'rgb(11, 11, 12)']),('ete','logo','1',[True,True,True,'rgb(11, 11, 12)']),('hiver','off','1',False),('hiver','anim','__t9.openForm()',None),('hiver','anim',"document.getElementById('splash')||document.body.insertAdjacentHTML('beforeend','<input id=__i>'),document.getElementById('__i').focus()",None)):
+            n='lendemain %s %s%s'%(th,sp,'' if avant=='1' else ', saisie en cours');c=ctx(b,390,844,1,donnees(th=th,splash=sp));g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)[:120]));g.goto(U);pret(g);g.wait_for_function("()=>!document.getElementById('splash')",timeout=9000)
+            nb=g.evaluate("()=>__t9.S.sessions.length");g.evaluate(avant);g.wait_for_timeout(350);g.evaluate(LENDEMAIN);g.wait_for_timeout(900);r=g.evaluate("()=>[window.__hier===1,JSON.parse(sessionStorage.getItem('__jour')||'null')]")
+            if att is None:
+                if r[0] is not True or g.evaluate("()=>!!document.getElementById('splash')"):out.append(n+' : l\'appli s\'est rechargée ou couverte pendant une saisie')
+            elif r[0]:out.append(n+' : l\'appli reste sur le jour d\'avant')
+            else:
+                pret(g)
+                if (r[1]!=att if att else r[1][0]):out.append(n+' : au moment de recharger, [ouverture visible, personnage, titre, fond] = %s, attendu %s'%(r[1],att or 'aucune ouverture'))
+                if g.evaluate("()=>__t9.S.sessions.length")!=nb:out.append(n+' : des séances manquent après le rechargement')
+            out+=[n+' : erreur '+x for x in er];c.close()
+        b.close()
+    return out
 if __name__=='__main__':
-    P=[x for x in sys.argv[1:] if x in('premiere','film','muet')] or ['premiere','film','muet'];out=[];K=[0]
+    P=[x for x in sys.argv[1:] if x in('premiere','film','muet','tete','jour')] or ['premiere','film','muet','tete','jour'];out=[];K=[0]
     T=[(th,la,'anim',390,844,3,'splash-1170x2532.png') for th,la in(('hiver','fr'),('ete','fr'),('minimal','fr'),('nuit','en'))]+[('automne','fr','logo',390,844,3,'splash-1170x2532.png'),('ete','fr','off',390,844,1,''),('printemps','fr','off',390,844,1,''),('neon','fr','anim',320,568,2,''),('nuit','fr','anim',844,390,1,'')]
     T+=[('hiver','fr','anim',w,h,e,f) for w,h,e,f in IMGS if (w,h)!=(390,844)];V=[('hiver','fr',0),('ete','fr',0),('printemps','en',0),('minimal','fr',0),('nuit','fr',0),('hiver','fr',1)]
     if len(IMGS)<12:out.append('images de lancement : %d trouvées dans la page, 12 attendues'%len(IMGS))
     with ProcessPoolExecutor(4) as x:
-        A=x.map(premiere,T) if 'premiere' in P else ();D=x.submit(muet,0) if 'muet' in P else None
+        A=x.map(premiere,T) if 'premiere' in P else ();D=[x.submit(f,0) for f in(muet,tete,jour) if f.__name__ in P]
         for r in A:out+=r
-        if D:out+=D.result()
+        for f in D:out+=f.result()
     if 'film' in P:
         with ProcessPoolExecutor(2) as x:   # films : deux à la fois, le ralentissement simulé doit rester réaliste
             K=[]

@@ -149,7 +149,7 @@ def navigateur(b):
 def sansbase(b):
     # base des sauvegardes impossible (navigation privée, téléphone plein) : « Remplacer » doit le dire avant d'agir
     c=ctx(b,jeux.donnees('peu'));c.add_init_script("IDBFactory.prototype.open=function(){throw new Error('non')}");A=page(c,'#reglages-donnees',900);n=len(ids(A))
-    A.click('[data-bk="imp"]');A.fill('#bk7c',json.dumps({'sessions':[]}));A.click('[data-bk="code"]');A.click('[data-bkm="replace"]');A.click('#bkGo');A.wait_for_timeout(300)
+    A.click('[data-bk="imp"]');A.fill('#bk7c',json.dumps({'sessions':[]}));A.click('[data-bk="code"]');A.click('[data-bkm="replace"]');A.click('#bkGo');A.wait_for_timeout(600) # un second toucher trop rapide au même endroit est ignoré exprès (B-067)
     t=A.locator('#bkGo').inner_text();ok(t=='Remplacer sans sauvegarde' and len(ids(A))==n,'remplacer sans sauvegarde possible : c\'est dit avant, rien n\'est encore changé',[t,len(ids(A))])
     A.click('#bkGo');A.wait_for_timeout(500);v=len(ids(A));A.click('#snack button');A.wait_for_timeout(400);ok(v==0 and len(ids(A))==n,'… et « Annuler » remet les données d\'avant',[v,len(ids(A))]);c.close()
 def essai(b):

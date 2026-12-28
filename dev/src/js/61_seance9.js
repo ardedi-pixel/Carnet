@@ -159,7 +159,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!form||!t.closest||!t.
   if(t.dataset.ps!==undefined){const p=form.perf[t.dataset.ps];if(p&&p.pre){p.pre=0;const c=t.closest('.pf'),s=c&&c.querySelector('.s9pre');if(s)s.remove()}
     const c=t.closest('.pf'),v=c&&c.querySelector('.s9v');if(v&&p)v.textContent=s9Vol(p.sets,t.dataset.ps)}
   s9DraftSave()});
-document.addEventListener('click',e=>{if(form&&e.target.closest&&e.target.closest('#sheet'))s9DraftSave()});
+document.addEventListener('click',e=>{if(form&&e.target.closest&&e.target.closest('#sheet'))s9DraftSave()},true); /* v9.5 : avant les autres (capture) ; un bouton qui se remplace lui-même (« Effacer le ressenti ») n'était plus dans la feuille au moment de regarder, et le brouillon gardait l'ancienne valeur (B-120) */
 /* ---- glisser un exercice par sa poignée (v9.1 : liste compacte pendant le geste, défilement automatique, geste interrompu = rien ne bouge) ---- */
 const s9Cards=()=>[...document.querySelectorAll('#cPerf .pf[data-pfx]')];
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-s9drag]');if(!h||!form||form.ex.length<2)return;const c=h.closest('.pf');form.s9m='';form.s9xm=-1;

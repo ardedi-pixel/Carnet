@@ -85,10 +85,11 @@ def retenue(rac=None):
     écran vide, blanc en mode clair ; jusqu'à la 9.4 l'ouverture venait après 400 Ko de styles. Rend la liste des défauts"""
     import urllib.request
     b=urllib.request.urlopen(rac,timeout=20).read() if str(rac).startswith('http') else open(os.path.join(rac or copie.RAC,'index.html'),'rb').read();k=DEBUT;rac=copie.RAC if str(rac).startswith('http') else rac or copie.RAC
+    envoi=[];fini=threading.Event()
     class Retient(copie.Muet):
         def do_GET(s):
             if s.path.split('?')[0]!='/':return super().do_GET()
-            s.send_response(200);s.send_header('Content-Type','text/html; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b[:k]);s.wfile.flush();time.sleep(6)
+            s.send_response(200);s.send_header('Content-Type','text/html; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b[:k]);s.wfile.flush();envoi.append(time.time());fini.wait(9)
             try:s.wfile.write(b[k:])
             except OSError:pass
     av,copie.Muet=copie.Muet,Retient;dos=tempfile.mkdtemp(prefix='carnet-retenue-');open(dos+'/ua','w').write(webkit.UA)
@@ -96,11 +97,17 @@ def retenue(rac=None):
     with os.fdopen(r) as f:n=f.readline().strip()
     try:
         with copie.site(rac) as u:
-            q=subprocess.Popen([webkit.python(),MOI,'--fenetre',u,dos,'film','4.6'],env=webkit.PROPRE(DISPLAY=':'+n,GDK_BACKEND='x11',NO_AT_BRIDGE='1',HOME=dos),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(3.6)
-            subprocess.run(['ffmpeg','-loglevel','error','-y','-f','x11grab','-draw_mouse','0','-video_size','%dx%d'%(L,H),'-i',':'+n,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',dos+'/vue'],stdin=subprocess.DEVNULL,timeout=20);q.wait(timeout=30)
-        A=np.fromfile(dos+'/vue',dtype=np.uint8).reshape(H,L,3)[:844].astype(int);t=(A[472:505].min(2)>150).sum()   # le titre, sous le milieu de l'écran
-        if A[:100].max()>40:return ['début de page seul : l\'écran reste vide (couleur %s) au lieu de montrer l\'ouverture'%A[50,195].tolist()]
-        return [] if t>300 else ['début de page seul : fond noir mais pas de titre (%d points)'%t]
+            q=subprocess.Popen([webkit.python(),MOI,'--fenetre',u,dos,'film','25'],env=webkit.PROPRE(DISPLAY=':'+n,GDK_BACKEND='x11',NO_AT_BRIDGE='1',HOME=dos),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);d=time.time();faute='le moteur n\'a pas demandé la page'
+            # l'écran est regardé jusqu'à 8 s après l'envoi du début (la suite n'arrive qu'à 9 s) : une machine chargée ne fait plus échouer ce contrôle, une page qui attend la suite reste vide jusqu'au bout
+            while faute and time.time()<(envoi[0]+8 if envoi else d+25):
+                time.sleep(.3)
+                if not envoi:continue
+                subprocess.run(['ffmpeg','-loglevel','error','-y','-f','x11grab','-draw_mouse','0','-video_size','%dx%d'%(L,H),'-i',':'+n,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',dos+'/vue'],stdin=subprocess.DEVNULL,timeout=20)
+                if time.time()>envoi[0]+9:break
+                A=np.fromfile(dos+'/vue',dtype=np.uint8).reshape(H,L,3)[:844].astype(int);t=(A[472:505].min(2)>150).sum()   # le titre, sous le milieu de l'écran
+                faute='l\'écran reste vide (couleur %s) au lieu de montrer l\'ouverture'%A[50,195].tolist() if A[:100].max()>40 else '' if t>300 else 'fond noir mais pas de titre (%d points)'%t
+            fini.set();q.terminate();q.wait(timeout=20)
+        return ['début de page seul : '+faute] if faute else []
     finally:copie.Muet=av;xv.terminate();shutil.rmtree(dos,ignore_errors=True)
 if ATT or DEB:copie.Muet=Lent   # copie.site sert alors les fichiers avec ce serveur-ci
 if __name__=='__main__':

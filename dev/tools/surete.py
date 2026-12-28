@@ -258,6 +258,10 @@ def frappe(b):
     c=ctx(b,jeux.donnees('moyen'),reduced_motion='reduce');A=page(c,'',900);A.evaluate("()=>{__t9.openForm();document.getElementById('redo').click()}");A.wait_for_timeout(600)
     r=A.evaluate("()=>{const e=document.querySelector('#cPerf input[data-pk=\"r\"]');e.focus();e.value='8641';e.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('sheet').click();return [!__t9.form,(localStorage.getItem('carnet-draft9')||'').includes('8641')]}")
     ok(r==[True,True] and not A.er,'une séance : saisie fermée aussitôt le dernier chiffre tapé, le brouillon l\'a gardé',[r,A.er]);c.close()
+    # un bouton qui se remplace lui-même (« Effacer le ressenti ») : le brouillon doit suivre, sinon l'ancienne valeur revient avec « Reprendre ma saisie » (B-120)
+    c=ctx(b,jeux.donnees('moyen'),reduced_motion='reduce');A=page(c,'',900);A.evaluate("()=>{__t9.openForm();document.getElementById('redo').click();const e=document.getElementById('fFeel');e.value=3;e.dispatchEvent(new Event('input',{bubbles:true}))}");A.wait_for_timeout(500)
+    lu="()=>(JSON.parse(localStorage.getItem('carnet-draft9')||'{}').f||{}).feel";r=[A.evaluate(lu)];A.click('.fclr');A.wait_for_timeout(500);r+=[A.evaluate(lu),A.evaluate('()=>__t9.form.feel')]
+    ok(r==[3,0,0] and not A.er,'« Effacer le ressenti » : effacé aussi dans le brouillon',[r,A.er]);c.close()
 # le milieu du bouton, seulement s'il est vraiment sous le doigt (rien par-dessus)
 VISE="s=>{for(const e of document.querySelectorAll(s)){e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,o=document.elementFromPoint(x,y);if(r.width&&o&&(o===e||e.contains(o)))return [x,y]}return null}"
 def vise(A,s):

@@ -98,7 +98,7 @@ class Onglet:
         s.p.demande({'url':u})
         if u=='about:blank':s.p.attend("location.href==='about:blank'")
     def wait_for_function(s,js,timeout=6000):
-        if not s.p.attend(js,timeout):raise RuntimeError('jamais vrai : '+js[:80])
+        if not s.p.attend(js,max(timeout,30000)):raise RuntimeError('jamais vrai : '+js[:80])   # 30 s : machine chargée ; la vitesse est mesurée ailleurs (ouverture, vitesse)
     def wait_for_timeout(s,ms):time.sleep(ms/1000)
     def screenshot(s,path=None):return s.p.screenshot(path)
     def evaluate(s,js,arg=None):

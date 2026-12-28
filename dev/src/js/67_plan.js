@@ -156,7 +156,7 @@ function plDrSave(){tard(plDrNow,350)}
 function plDrNow(){if(!plEd||!$('plN'))return;try{plRead();if(!plChanged(plEd)){localStorage.removeItem(PLDK);return}
   const c=JSON.parse(JSON.stringify(plEd));delete c._dr;delete c._ok;localStorage.setItem(PLDK,JSON.stringify({at:Date.now(),id:c.id,nw:!!plEd._new,p:c}))}catch(e){}}
 document.addEventListener('input',e=>{if(plEd&&e.target.closest&&e.target.closest('#gbox'))plDrSave()});
-document.addEventListener('click',e=>{if(plEd&&e.target.closest&&e.target.closest('#gbox'))setTimeout(()=>{if(plEd)plDrSave()},0)});
+document.addEventListener('click',e=>{if(plEd&&e.target.closest&&e.target.closest('#gbox'))setTimeout(()=>{if(plEd)plDrSave()},0)},true);
 /* v9.3 : éditeur fermé sans « Enregistrer » ni « Annuler » (toucher à côté, bouton retour) : le brouillon est écrit et la page derrière propose tout de suite « Reprendre ». Avant, rien ne le disait jusqu'au passage suivant : la modification semblait perdue */
 (()=>{const g=$('gsheet');let o=false;new MutationObserver(()=>{const n=g.classList.contains('open');if(o&&!n&&plEd&&$('plN')){tard(plDrNow,0);plDrNow();const ch=plChanged(plEd);plRefresh();
   const r=[...document.querySelectorAll('.s9dr')].find(x=>!x.closest('#gsheet,#sheet')),q=r&&r.getBoundingClientRect();if(ch&&!(q&&q.height&&q.top>=0&&q.bottom<=innerHeight))gReprend(plEdDraw)}o=n}).observe(g,{attributes:true,attributeFilter:['class']})})();

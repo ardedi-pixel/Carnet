@@ -67,10 +67,11 @@ x('small',m?t[4]:window.CARNET_E0||'','color:#9b9ba1;overflow-wrap:anywhere;max-
 <style>
 /* même fond et même titre, à la même place, que l'image de lancement du téléphone, dans tous les thèmes : rien ne clignote ni ne saute.
    Le reste de la page est caché tant que l'appli n'est pas prête (classe « dem », retirée à la première ligne du code). Piloté par 99_boot6.js ; filet de sécurité ici : 8 s après le
-   démarrage du code, jamais avant (page encore en route : un écran vide à la place) */
+   démarrage du code, jamais avant (page encore en route : un écran vide à la place). L'ombre déborde de 99 px tout autour : au lancement, l'iPhone peut donner quelques instants une
+   page plus courte que l'écran, et le fond du thème, clair ou non, se verrait dans la bande restante */
 #vne{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);font:12px/1 system-ui,sans-serif}
 html.dem body>:not(#splash,#secours,#vne){display:none!important}html.dem body{margin:0;min-height:100vh}
-#splash{position:fixed;inset:0;z-index:100;background:#0b0b0c;cursor:pointer;transition:opacity .4s ease,visibility .4s}html:not(.dem) #splash{animation:spOut .45s ease 8s forwards}
+#splash{position:fixed;inset:0;z-index:100;background:#0b0b0c;box-shadow:0 0 0 99px #0b0b0c;cursor:pointer;transition:opacity .4s ease,visibility .4s}html:not(.dem) #splash{animation:spOut .45s ease 8s forwards}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none}
 html.nosplash #splash{display:none}
 #splash .lg{position:absolute;left:0;right:0;bottom:calc(50% - 36px);margin:0 auto;width:min(220px,56vw,36vh);aspect-ratio:1;border-radius:28%;overflow:hidden}

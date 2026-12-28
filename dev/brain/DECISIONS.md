@@ -4,12 +4,13 @@
 
 ## Décisions depuis la v8.8.0
 
-### D-2026-12-28-seinen Identité visuelle « manga seinen » (après la 9.5) [demande]
+### D-2026-12-28-seinen Identité visuelle « manga seinen » (après la 9.5) : en pause [demande] [décision]
 - Demande du propriétaire (2026-12-28, douze puis onze images à l'appui) : « Je ne veux pas d'une simple application noire avec quelques images de mangas ajoutées. Je veux une véritable identité artistique cohérente, reconnaissable et travaillée. » Inspiration : Baki, Vinland Saga, seinen réalistes ; personnages athlétiques et expressifs, encre, ombres et textures ; noir, blanc, gris et quelques couleurs d'accent ; ambiance mature, intense, parfois contemplative. Illustrations fortes sur les écrans importants, interface sobre là où on lit et où on note.
 - Trois niveaux de liberté posés par le propriétaire : « Liberté maximale : direction artistique, illustrations, composition, typographie, couleurs et présentation. Liberté encadrée : ergonomie et navigation visuelle. Autorisation obligatoire : architecture, logique métier, fonctionnalités, stockage et structure des données. » Pour ces derniers : dire quoi, pourquoi et les risques, puis attendre son accord. Rien de ce qui existe ne disparaît.
 - Ses images servent de base, toutes ; pas d'image générée, pas de recherche d'images libres de droits.
 - Dépôt et site publics : **aucune de ces images n'y entre, jamais**. Elles restent sur son téléphone [hypothèse : fichier à part, ouvert une fois dans Réglages ; à lui proposer, parce que cela ajoute une fonction et un stockage].
 - Ordre voulu : la 9.5 d'abord, publiée ; « après seulement tu commences à regarder pour la nouvelle DA ». Une nouvelle publication demandera un nouvel accord.
+- **En pause depuis le 2026-12-28** : « Pour l'instant, on met en pause le projet truc animé, là finalement j'aime pas mon appli comme elle est. » Rien n'en est publié ni poussé ; ne rien reprendre sans une nouvelle demande. [décision]
 
 ### D-2026-12-28-publie-95 Version 9.5 : interface refaite, flash blanc corrigé, badges, publication [décision] [fait v9.5.0]
 - Demandes du propriétaire : 2026-12-27, « retravaille l'entièreté de l'appli sur ces deux trucs-là [UI et UX] pour les perfectionner en fonction des besoins de l'appli et de comment elle pourrait être optimisée pour être prise au sérieux » ; 2026-12-28, « [les] deux petits flashs blancs […] avant l'animation du loup pour l'ouverture de l'appli est revenu. Corrige. », puis « publie d'abord tout ce qu'il y avait à faire avant mes prompts sur la nouvelle idée de DA […]. Une fois que tout ça c'est fait, tu publies ». Accord de publication sur `main` pour la 9.5.0 seulement : badges de la 9.4, interface 9.5, flash corrigé.

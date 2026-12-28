@@ -23,7 +23,7 @@
 ## Préférences validées depuis la v8.8.0
 
 ### R-seinen Identité visuelle « manga seinen » (2026-12-28) [demande]
-- Demande, limites et ordre voulu : D-2026-12-28-seinen. Commencée seulement après la publication de la 9.5.0. Images du propriétaire : jamais dans le dépôt ni sur le site.
+- Demande, limites et ordre voulu : D-2026-12-28-seinen. Commencée seulement après la publication de la 9.5.0. Images du propriétaire : jamais dans le dépôt ni sur le site. En pause depuis le 2026-12-28, à sa demande.
 
 ### R-interface UI et UX de toute l'appli (2026-12-27) [demande] [fait v9.5.0]
 - « retravaille l'entièreté de l'appli sur ces deux trucs-là pour les perfectionner en fonction des besoins de l'appli et de comment elle pourrait être optimisée pour être prise au sérieux ». Règles retenues : D-2026-12-28-publie-95, F-interface95. Son avis sur chaque écran reste attendu [demande en cours].

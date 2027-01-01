@@ -1,62 +1,56 @@
 {
  "abime": {
-  "date": "2026-12-28T04:22",
-  "detail": "graine 739978 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 28 s",
-  "empreinte": "d4dba0fd0b9222ae",
+  "date": "2026-12-28T12:15",
+  "detail": "graine 739978 · HASARD : 160 jeux abîmés × 19 pages, 0 erreur(s) différente(s), 30 s",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "badges": {
-  "date": "2026-12-28T04:21",
+  "date": "2026-12-28T12:13",
   "detail": "BADGES : 201 / 201 contrôles, 0 échec(s)",
-  "empreinte": "d4dba0fd0b9222ae",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "chiffres": {
-  "date": "2026-12-28T04:22",
+  "date": "2026-12-28T12:14",
   "detail": "23563 comparaisons, 0 différence ; 42 carnets au hasard, aujourd'hui et 3 jours pièges (2027-01-01, 2027-04-02, 2028-02-29)",
-  "empreinte": "d4dba0fd0b9222ae",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "code": {
-  "date": "2026-12-28T04:44",
-  "detail": "5524 lignes vérifiées",
-  "empreinte": "62adf21a5b61880a",
+  "date": "2026-12-28T12:03",
+  "detail": "5525 lignes vérifiées",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "construit": {
-  "date": "2026-12-28T04:44",
-  "detail": "1.41 Mo · 18 modules isolés · version 9.5.0 · 45 images d'installation · MÊME CODE : 309233 mots comparés, 159089 caractères de notes retirés, 0 différence(s)",
-  "empreinte": "62adf21a5b61880a",
+  "date": "2026-12-28T12:03",
+  "detail": "1.41 Mo · 18 modules isolés · version 9.5.0 · 45 images d'installation · MÊME CODE : 309321 mots comparés, 159704 caractères de notes retirés, 0 différence(s)",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "images": {
-  "date": "2026-12-28T04:21",
-  "detail": "IMAGES : 169 images, 0 problème(s), 29 s",
-  "empreinte": "d4dba0fd0b9222ae",
+  "date": "2026-12-28T12:36",
+  "detail": "IMAGES : 169 images, 0 problème(s), 31 s",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "iphone": {
-  "date": "2026-12-28T04:44",
+  "date": "2026-12-28T12:03",
   "detail": "IPHONE : 5 fonction(s) absentes de certains iPhone, toutes vérifiées avant usage, écriture et styles compris par iOS 16.2",
-  "empreinte": "62adf21a5b61880a",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "lisible": {
-  "date": "2026-12-28T04:20",
-  "detail": "✗ dépasse      mesures     texte plus large que sa colonne « 28 décembre » · texte plus large que sa colonne « 26 décembre »   [320 px 1.5 mots longs] | ✗ dépasse      nouvelle    bouton hors de sa carte « Annuler »   [390 px hiver 1.25 mots longs] | ✗ dépasse      r-avert     titre coupé en deux « Nouveau programme »   [375 px printemps 1.5, 360 px automne 1.25 noms longs] | ✗ dépasse      r-bravo     bouton hors de sa carte « Modifier »   [320 px ete, 375 px, 390 px hiver 1.25 mots longs, 375 px hiver, 375 px nom de 60 lettres, 375 px noms longs, 360 px hiver, 393 px hiver encoche] | ✗ dépasse      r-bravo     bouton hors de sa carte « Modifier » · texte hors d'atteinte « Modifier »   [375 px 1.5, 375 px printemps 1.5, 360 px automne 1.25 noms longs] | ✗ dépasse      r-bravo     bouton hors de sa carte « Edit »   [320 px 1.25 en] | ✗ dépasse      r-bravo     bouton hors de sa carte « Modifier » · bouton hors d'atteinte « Modifier » (derrière gbox) · texte hors d'atteinte « Modifier »   [320 px 1.5 mots longs] | ✗ dépasse      r-bravo     bouton hors de sa carte « Modifier » · 7 px de contenu visibles sous les boutons collés « Modifier PartagerFermer »   [430 px ete 1.5 encoche] … (+8)",
-  "empreinte": "d4dba0fd0b9222ae",
-  "ok": false
- },
- "majour": {
-  "date": "2026-12-28T04:16",
-  "detail": "MISE À JOUR : 9.3.0 vers 9.5.0, 22 / 22",
-  "empreinte": "d4dba0fd0b9222ae",
+  "date": "2026-12-28T12:35",
+  "detail": "LISIBLE : 12 thèmes, 66 écrans, 0 problème(s), 718 s",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "mobile": {
-  "date": "2026-12-28T04:11",
+  "date": "2026-12-28T12:06",
   "detail": "voix921_an 77/77 · voix921 51/51 · emom92 8/8 · pyr92 fr 6/6 · pyr92 en 6/6 · tour921 40/40 · saisie92 17/17",
-  "empreinte": "d4dba0fd0b9222ae",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "ouverture": {
@@ -66,59 +60,54 @@
   "ok": true
  },
  "passages": {
-  "659a2920115c7304 1821d0c062c889c1": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "659a2920115c7304 8b94810639179a4f": "ROBOT : 288 touchers, 0 problème(s), 257 sortes de boutons touchées, 771 en attente, 4 « Annuler » vérifiés, 772 sortes vues mais jamais touchées",
-  "659a2920115c7304 a215b00a0081975a": "ROBOT : 224 touchers, 0 problème(s), 187 sortes de boutons touchées, 787 en attente, 7 « Annuler » vérifiés, 781 sortes vues mais jamais touchées",
-  "659a2920115c7304 ab5d78810a7c6ee9": "ROBOT : 1314 touchers, 0 problème(s), 1277 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "659a2920115c7304 c420a912228114f5": "ROBOT : 1304 touchers, 0 problème(s), 1267 sortes de boutons touchées, 0 en attente, 101 « Annuler » vérifiés, 0 sortes vues mais jamais touchées",
-  "659a2920115c7304 ce2359dc4108e4a5": "ROBOT : 1300 touchers, 0 problème(s), 1263 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 0 sortes vues mais jamais touchées"
+  "3f356094fd00bff2 b94a76ce61e18cbf": "ROBOT : 1291 touchers, 0 problème(s), 1255 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 1 sortes vues mais jamais touchées"
  },
  "pieges": {
-  "date": "2026-12-28T04:24",
-  "detail": "ÉCHEC · plan.it.*.d : inséré dans la page, démarrage → hStart : <button type=\"button\" class=\"rc7home\" data-goday=\"2026-12-28'\"><img src=\"x\" class=\"pie roll\" data-n=\"163\" onerror=\"window.PIEGE=163\" aria-label=\"163\">",
-  "empreinte": "d4dba0fd0b9222ae",
-  "ok": false
+  "date": "2026-12-28T12:11",
+  "detail": "PIÈGES : 377 champs piégés dans 67 pages et feuilles, 7 façons de glisser du code, 44 textes libres gardés, 0 problème(s), graine 739978, 96 s",
+  "empreinte": "3f356094fd00bff2",
+  "ok": true
  },
  "regressions": {
-  "date": "2026-12-28T04:20",
+  "date": "2026-12-28T12:19",
   "detail": "896 / 896",
-  "empreinte": "d4dba0fd0b9222ae",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "robot": {
-  "date": "2026-12-27T13:19",
-  "detail": "3130 touchers, 212 « Annuler » vérifiés, 1277 sortes de boutons en français, 1267 sortes de boutons en anglais, graine 739977",
-  "empreinte": "659a2920115c7304",
-  "ok": true
+  "date": "2026-12-28T12:23",
+  "detail": "1291 touchers, 100 « Annuler » vérifiés, 1255 sortes de boutons en français, graine 739978 | mesures      moyen    20 touchers,  17 sortes de boutons touchées,  3 « Annuler » vérifiés,   7 affichages différents,  14 rechargements,  47 s  OK | ressources   moyen     3 touchers,   2 sortes de boutons touchées,  0 « Annuler » vérifiés,   2 affichages différents,   3 rechargements,  15 s  OK | nutrition    moyen    56 touchers,  53 sortes de boutons touchées,  7 « Annuler » vérifiés,  18 affichages différents,  49 rechargements, 159 s  OK | minuteurs    moyen    80 touchers,  78 sortes de boutons touchées,  0 « Annuler » vérifiés,  30 affichages différents,  79 rechargements, 274 s  OK | « Annuler » vérifiés : 9 exercice ajouté · 9 exercices ajoutés · 9 étapes validées · Ajouté · Bien joué ! Nouveau record · Complément supprimé (historique gardé) · Complément terminé aujourd'hui · Données remplacées · Dé | ROBOT : 1291 touchers, 0 problème(s), 1255 sortes de boutons touchées, 0 en attente, 100 « Annuler » vérifiés, 1 sortes vues mais jamais touchées, 1148 s",
+  "empreinte": "3f356094fd00bff2",
+  "ok": false
  },
  "securite": {
-  "date": "2026-12-28T04:45",
+  "date": "2026-12-28T12:03",
   "detail": "aucune requête extérieure, CSP stricte, ni adresse, ni clé, ni détail personnel dans le dépôt public, notes de projet hors du site, aucun fichier inattendu",
-  "empreinte": "62adf21a5b61880a",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "style": {
-  "date": "2026-12-28T04:44",
-  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 261460",
-  "empreinte": "62adf21a5b61880a",
+  "date": "2026-12-28T12:03",
+  "detail": "css_mort : 0 sélecteurs morts, 0 octets sur 261493",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "surete": {
-  "date": "2026-12-28T04:15",
-  "detail": "84 / 85 · ÉCHEC sansbase : le contrôle s'est arrêté : Page.click: Timeout 30000ms exceeded.",
-  "empreinte": "d4dba0fd0b9222ae",
-  "ok": false
+  "date": "2026-12-28T12:09",
+  "detail": "86 / 86",
+  "empreinte": "3f356094fd00bff2",
+  "ok": true
  },
  "textes": {
-  "date": "2026-12-28T04:44",
-  "detail": "2497 textes et 1374 phrases composées demandés à l'appli | total 0",
-  "empreinte": "62adf21a5b61880a",
+  "date": "2026-12-28T12:03",
+  "detail": "2497 textes et 1375 phrases composées demandés à l'appli | total 0",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "version": {
-  "date": "2026-12-28T04:44",
+  "date": "2026-12-28T12:03",
   "detail": "9.5.0",
-  "empreinte": "62adf21a5b61880a",
+  "empreinte": "3f356094fd00bff2",
   "ok": true
  },
  "vitesse": {
@@ -128,9 +117,9 @@
   "ok": true
  },
  "webkit": {
-  "date": "2026-12-27T13:40",
-  "detail": "WEBKIT : 64 écrans en 8 tailles, 20366 textes comparés avec Chromium, 6 parcours, 0 problème(s) (268 s) · robot : 1300 touchers, 1263 sortes de boutons, 100 « Annuler »",
-  "empreinte": "659a2920115c7304",
-  "ok": true
+  "date": "2026-12-28T12:38",
+  "detail": "WEBKIT : 66 écrans en 8 tailles, 19778 textes comparés avec Chromium, 6 parcours, 0 problème(s) (343 s) | robot : ✗ robot : jamais vrai : ()=>!!(window.__rb&&window.__t9) · Calendrier > Semaine | Exception ignored in: <_io.TextIOWrapper name=21 encoding='UTF-8'> | BrokenPipeError: [Errno 32] Broken pipe",
+  "empreinte": "3f356094fd00bff2",
+  "ok": false
  }
 }
